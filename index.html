@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bark Microquadrat Analyzer – helyben futó böngészős technikai prototípus">
+  <title>Bark Microquadrat Analyzer – webes prototípus</title>
+  <style>
+    :root { color-scheme: light; --bg:#f4f6f5; --panel:#fff; --ink:#1e2925; --muted:#64736c; --line:#dce4df; --accent:#28664d; --accent2:#e7f1eb; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif }
+    header { padding:22px clamp(16px,4vw,44px); background:#173d30; color:white }
+    header h1 { margin:0 0 4px; font-size:clamp(21px,3vw,29px); font-weight:650 }
+    header p { margin:0; color:#d7e7de }
+    main { max-width:1440px; margin:0 auto; padding:22px clamp(12px,3vw,32px) 48px }
+    .notice { background:#fff8e8; border:1px solid #eed9a9; padding:12px 15px; border-radius:10px; margin-bottom:18px }
+    .layout { display:grid; grid-template-columns:minmax(260px,330px) minmax(0,1fr); gap:18px; align-items:start }
+    .panel,.viewer { background:var(--panel); border:1px solid var(--line); border-radius:13px; box-shadow:0 2px 8px #20382b0a }
+    .panel { padding:17px }
+    .panel h2,.viewer h2 { font-size:16px; margin:0 0 13px }
+    .group { padding:13px 0; border-top:1px solid var(--line) }
+    .group:first-of-type { border-top:0; padding-top:0 }
+    label { display:block; font-weight:600; margin-bottom:6px }
+    input[type=file] { width:100%; font-size:13px }
+    input[type=range] { width:100%; accent-color:var(--accent) }
+    button,.button { border:0; border-radius:8px; padding:9px 12px; background:var(--accent); color:white; font-weight:600; cursor:pointer }
+    button.secondary { background:#edf2ef; color:var(--ink); border:1px solid var(--line) }
+    button:disabled { opacity:.45; cursor:not-allowed }
+    .buttons { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px }
+    .small { color:var(--muted); font-size:12px }
+    .status { padding:9px 10px; border-radius:8px; background:#f0f3f1; color:#46564e; font-size:13px; overflow-wrap:anywhere }
+    .status.ok { background:#e7f3eb; color:#20583c }
+    .status.warn { background:#fff5df; color:#765514 }
+    .viewer { padding:14px; min-width:0 }
+    .viewer-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px }
+    .viewer-top h2 { margin:0 }
+    .canvas-wrap { min-height:440px; height:min(68vh,850px); background:#202522; border-radius:9px; overflow:hidden; display:flex; align-items:center; justify-content:center; position:relative }
+    canvas { max-width:100%; max-height:100%; object-fit:contain; cursor:crosshair }
+    .empty { color:#cbd5cf; text-align:center; padding:25px; max-width:420px }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px }
+    .metric { background:#f3f6f4; border-radius:8px; padding:9px 10px; min-width:0 }
+    .metric span { display:block; color:var(--muted); font-size:11px }
+    .metric strong { display:block; font-size:14px; overflow-wrap:anywhere }
+    .footer { margin-top:18px; color:var(--muted); font-size:12px }
+    @media(max-width:850px) { .layout { grid-template-columns:1fr } .canvas-wrap { min-height:300px; height:55vh } }
+    @media(max-width:500px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Bark Microquadrat Analyzer</h1>
+  <p>Böngészőben futó technikai prototípus · v37-alapú fejlesztési ág</p>
+</header>
+<main>
+  <div class="notice"><strong>Prototípus – nem tudományos kiértékelésre kész verzió.</strong> Ez a változat a helyi képbetöltést, a Canvas-megjelenítést és az OpenCV.js/WebAssembly képfeldolgozási környezetet teszteli. A v37 teljes detektálási algoritmusa és mérőeszközei még nincsenek átültetve.</div>
+  <div class="layout">
+    <aside class="panel">
+      <h2>1. Kép betöltése</h2>
+      <div class="group">
+        <label for="fileInput">Képfájl kiválasztása</label>
+        <input id="fileInput" type="file" accept="image/*">
+        <p class="small">A kép nem kerül feltöltésre. A böngésző a saját számítógépeden olvassa be.</p>
+      </div>
+      <div class="group">
+        <label>Megjelenítés</label>
+        <div class="buttons">
+          <button id="fitBtn" class="secondary" disabled>Illesztés</button>
+          <button id="originalBtn" class="secondary" disabled>Eredeti</button>
+          <button id="downloadBtn" class="secondary" disabled>PNG mentése</button>
+        </div>
+        <p class="small">Nagyítás: egérgörgő. Mozgatás: húzd a képet.</p>
+      </div>
+      <div class="group">
+        <label>OpenCV.js próbaművelet</label>
+        <label for="threshold" class="small">Szürkeárnyalatos küszöbérték: <span id="thresholdValue">120</span></label>
+        <input id="threshold" type="range" min="0" max="255" value="120" disabled>
+        <div class="buttons">
+          <button id="grayBtn" class="secondary" disabled>Szürkeárnyalat</button>
+          <button id="thresholdBtn" disabled>Küszöbölés</button>
+          <button id="resetBtn" class="secondary" disabled>Eredeti kép</button>
+        </div>
+        <p class="small">Ezek általános technikai tesztműveletek, nem a v37-es fissure/spine detektálás.</p>
+      </div>
+      <div class="group">
+        <label>Rendszerállapot</label>
+        <div id="cvStatus" class="status warn">OpenCV.js betöltése folyamatban…</div>
+        <p id="imageStatus" class="small">Még nincs betöltött kép.</p>
+      </div>
+    </aside>
+    <section class="viewer">
+      <div class="viewer-top">
+        <h2>Képnézet</h2>
+        <span id="viewMode" class="small">Nincs kép</span>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="empty" id="emptyState">Válassz ki egy képfájlt a bal oldali panelen. A kép feldolgozása teljes egészében a böngészőben történik.</div>
+        <canvas id="canvas" hidden></canvas>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>Képszélesség</span><strong id="widthMetric">–</strong></div>
+        <div class="metric"><span>Képmagasság</span><strong id="heightMetric">–</strong></div>
+        <div class="metric"><span>Fájlméret</span><strong id="sizeMetric">–</strong></div>
+        <div class="metric"><span>OpenCV.js</span><strong id="versionMetric">Betöltés…</strong></div>
+      </div>
+    </section>
+  </div>
+  <p class="footer">Adatvédelem: a prototípus nem küld képet vagy mérési adatot külső szerverre. Az OpenCV.js futtatókörnyezet első betöltéskor a hivatalos OpenCV dokumentációs tárhelyéről töltődik le.</p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = $('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const fileInput = $('fileInput');
+  let originalImage = null, originalMat = null, currentMat = null, cvReady = false;
+  let scale = 1, offsetX = 0, offsetY = 0, dragging = false, lastX = 0, lastY = 0;
+  let sourceName = 'image';
+
+  function setCvStatus(message, kind='warn') { $('cvStatus').textContent = message; $('cvStatus').className = 'status ' + kind; }
+  function enableImageControls(enabled) {
+    ['fitBtn','originalBtn','downloadBtn','grayBtn','thresholdBtn','resetBtn','threshold'].forEach(id => $(id).disabled = !enabled || (['grayBtn','thresholdBtn'].includes(id) && !cvReady));
+  }
+  function drawView() {
+    if (!originalImage) return;
+    const wrap = $('canvasWrap');
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    canvas.width = w; canvas.height = h;
+    ctx.fillStyle = '#202522'; ctx.fillRect(0,0,w,h);
+    const image = currentMat ? matToImageData(currentMat) : originalImage;
+    const iw = image.width, ih = image.height;
+    ctx.save(); ctx.translate(offsetX, offsetY); ctx.scale(scale, scale);
+    if (image instanceof ImageData) {
+      const temp = document.createElement('canvas'); temp.width = image.width; temp.height = image.height;
+      temp.getContext('2d').putImageData(image, 0, 0); ctx.drawImage(temp, 0, 0);
+    } else ctx.drawImage(image, 0, 0);
+    ctx.restore();
+  }
+  function matToImageData(mat) {
+    const rgba = new cv.Mat();
+    if (mat.channels() === 1) cv.cvtColor(mat, rgba, cv.COLOR_GRAY2RGBA);
+    else if (mat.channels() === 3) cv.cvtColor(mat, rgba, cv.COLOR_BGR2RGBA);
+    else mat.copyTo(rgba);
+    const data = new Uint8ClampedArray(rgba.data);
+    const result = new ImageData(data, rgba.cols, rgba.rows);
+    rgba.delete(); return result;
+  }
+  function fitImage() {
+    if (!originalImage) return;
+    const w = $('canvasWrap').clientWidth, h = $('canvasWrap').clientHeight;
+    const iw = originalImage.width, ih = originalImage.height;
+    scale = Math.min((w-24)/iw, (h-24)/ih, 1);
+    offsetX = (w-iw*scale)/2; offsetY = (h-ih*scale)/2;
+    drawView();
+  }
+  function loadFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { $('imageStatus').textContent = 'A kiválasztott fájl nem kép.'; return; }
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      if (originalMat) originalMat.delete(); if (currentMat) { currentMat.delete(); currentMat = null; }
+      originalImage = img; sourceName = file.name.replace(/\.[^.]+$/, '') || 'image';
+      canvas.hidden = false; $('emptyState').hidden = true;
+      $('widthMetric').textContent = img.naturalWidth.toLocaleString('hu-HU') + ' px';
+      $('heightMetric').textContent = img.naturalHeight.toLocaleString('hu-HU') + ' px';
+      $('sizeMetric').textContent = (file.size/1024/1024).toFixed(2) + ' MB';
+      $('imageStatus').textContent = file.name + ' · ' + img.naturalWidth + ' × ' + img.naturalHeight + ' px';
+      $('viewMode').textContent = 'Eredeti kép';
+      enableImageControls(true); fitImage();
+      if (cvReady) makeOriginalMat();
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => { $('imageStatus').textContent = 'A kép nem olvasható be.'; URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+  function makeOriginalMat() {
+    if (!originalImage || !cvReady) return;
+    const temp = document.createElement('canvas'); temp.width = originalImage.naturalWidth; temp.height = originalImage.naturalHeight;
+    temp.getContext('2d').drawImage(originalImage,0,0);
+    originalMat = cv.imread(temp);
+  }
+  function showMat(mat, label) {
+    if (currentMat) currentMat.delete(); currentMat = mat;
+    $('viewMode').textContent = label; drawView();
+  }
+  function runGray() {
+    if (!originalMat) return;
+    const src = originalMat.clone(), dst = new cv.Mat();
+    cv.cvtColor(src,dst,cv.COLOR_RGBA2GRAY); src.delete(); showMat(dst,'Szürkeárnyalatos próba');
+  }
+  function runThreshold() {
+    if (!originalMat) return;
+    const gray = new cv.Mat(), dst = new cv.Mat();
+    cv.cvtColor(originalMat,gray,cv.COLOR_RGBA2GRAY);
+    cv.threshold(gray,dst,Number($('threshold').value),255,cv.THRESH_BINARY);
+    gray.delete(); showMat(dst,'Küszöbölt próbakép');
+  }
+  function restoreOriginal() { if (currentMat) { currentMat.delete(); currentMat = null; } $('viewMode').textContent='Eredeti kép'; drawView(); }
+
+  fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
+  $('fitBtn').addEventListener('click',fitImage);
+  $('originalBtn').addEventListener('click',() => { scale=1; offsetX=12; offsetY=12; restoreOriginal(); });
+  $('resetBtn').addEventListener('click',restoreOriginal);
+  $('grayBtn').addEventListener('click',runGray);
+  $('thresholdBtn').addEventListener('click',runThreshold);
+  $('threshold').addEventListener('input',e => $('thresholdValue').textContent=e.target.value);
+  $('downloadBtn').addEventListener('click',() => {
+    if (!originalImage) return;
+    const out=document.createElement('canvas'); out.width=originalImage.naturalWidth; out.height=originalImage.naturalHeight;
+    if (currentMat) { const data=matToImageData(currentMat); out.getContext('2d').putImageData(data,0,0); }
+    else out.getContext('2d').drawImage(originalImage,0,0);
+    const a=document.createElement('a'); a.download=sourceName+'_preview.png'; a.href=out.toDataURL('image/png'); a.click();
+  });
+  $('canvasWrap').addEventListener('wheel',e => {
+    if (!originalImage) return; e.preventDefault();
+    const rect=canvas.getBoundingClientRect(), mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    const factor=e.deltaY<0?1.12:1/1.12, next=Math.min(12,Math.max(.05,scale*factor));
+    offsetX=mx-(mx-offsetX)*(next/scale); offsetY=my-(my-offsetY)*(next/scale); scale=next; drawView();
+  },{passive:false});
+  canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(!dragging)return;offsetX+=e.clientX-lastX;offsetY+=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;drawView();});
+  canvas.addEventListener('pointerup',()=>dragging=false); canvas.addEventListener('pointercancel',()=>dragging=false);
+  window.addEventListener('resize',()=>{if(originalImage)drawView();});
+
+  window.Module = { onRuntimeInitialized() {
+    cvReady = true; setCvStatus('OpenCV.js sikeresen betöltődött. A WebAssembly képfeldolgozó motor működik.','ok');
+    $('versionMetric').textContent = cv.getBuildInformation ? 'Elérhető' : 'Betöltve';
+    if (originalImage) { makeOriginalMat(); enableImageControls(true); }
+    else { $('grayBtn').disabled=true; $('thresholdBtn').disabled=true; }
+  }};
+})();
+</script>
+<script async src="https://docs.opencv.org/4.x/opencv.js" onerror="document.getElementById('cvStatus').textContent='Az OpenCV.js nem tölthető be. Ellenőrizd az internetkapcsolatot, majd frissítsd az oldalt.'"></script>
+</body>
+</html>

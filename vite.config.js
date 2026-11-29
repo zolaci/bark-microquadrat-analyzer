@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
 
 // Base path for GitHub Pages deployment.
-// Set to '/<repository-name>/' when deploying to GitHub Pages.
-// Set to '/' for local development or a custom domain.
-const BASE_PATH = process.env.VITE_BASE_PATH || '/';
+// Defaults to './' (relative paths) so the built dist/ works on any subpath
+// such as https://<user>.github.io/<repo>/ as well as root '/'.
+// Override with VITE_BASE_PATH=/<repo>/ if an absolute base path is needed.
+const BASE_PATH = process.env.VITE_BASE_PATH || './';
 
 export default defineConfig({
   base: BASE_PATH,

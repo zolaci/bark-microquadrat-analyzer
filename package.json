@@ -1,0 +1,23 @@
+{
+  "name": "bark-microquadrat-analyzer",
+  "version": "1.0.0",
+  "description": "Browser-based Bark Microquadrat Quantitative Analyzer v37.0 (Ridge & Side Edition)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  },
+  "keywords": [
+    "bark",
+    "microquadrat",
+    "image-analysis",
+    "ecology",
+    "scientific"
+  ],
+  "author": "László Zoltán, Eötvös Loránd University",
+  "license": "UNLICENSED"
+}

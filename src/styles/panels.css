@@ -1,0 +1,279 @@
+/* ==========================================================
+   PANELS.CSS – Left & right panel internals
+   ========================================================== */
+
+/* ── Workflow Navigation ─────────────────────────────────── */
+#workflow-nav {
+  display: flex;
+  flex-direction: row;
+  background: var(--color-bg-dark);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.nav-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 8px 4px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition-normal);
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-dim);
+  gap: 1px;
+  flex: 1 1 auto;
+}
+
+.nav-step:hover:not(.disabled) {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-section);
+}
+
+.nav-step.active {
+  color: var(--color-accent-cyan);
+  border-bottom-color: var(--color-accent-cyan);
+}
+
+.nav-step.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.step-num {
+  font-size: 10px;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* ── Left panel scrollable content ──────────────────────── */
+#left-panel-content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-sm) 0;
+}
+
+/* ── Collapsible Sections ────────────────────────────────── */
+.collapsible-section {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 6px var(--space-md);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-header);
+  border: none;
+  border-top: 1px solid var(--color-border);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.section-header:hover {
+  background: var(--color-bg-btn);
+  color: var(--color-text-primary);
+}
+
+.section-arrow {
+  font-size: 9px;
+  flex-shrink: 0;
+  transition: transform var(--transition-normal);
+}
+
+.section-body {
+  padding: var(--space-md);
+  background: var(--color-bg-panel-alt);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Right panel sections have different bg */
+#right-panel .section-body {
+  background: var(--color-bg-section);
+}
+
+#right-panel .section-header {
+  background: #182028;
+}
+
+/* ── Info list (image metadata) ──────────────────────────── */
+.info-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--space-md);
+  font-size: var(--font-size-sm);
+  padding: var(--space-sm) 0;
+}
+
+.info-list dt {
+  color: var(--color-text-dim);
+  font-weight: 600;
+}
+
+.info-list dd {
+  color: var(--color-text-primary);
+  word-break: break-all;
+  font-family: var(--font-mono);
+}
+
+.info-placeholder {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-dim);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.info-placeholder.not-implemented {
+  color: #546e7a;
+  background: #0d161c;
+  padding: var(--space-md);
+  border-radius: var(--radius-sm);
+  border-left: 2px solid #37474f;
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.panel-btn {
+  width: 100%;
+  padding: 5px var(--space-md);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  background: var(--color-bg-btn);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.panel-btn:hover:not(:disabled) {
+  background: var(--color-bg-btn-hover);
+  border-color: var(--color-border-light);
+}
+
+.panel-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.panel-btn.primary  { background: var(--color-btn-primary); border-color: transparent; color: #fff; }
+.panel-btn.primary:hover:not(:disabled)  { background: #00695c; }
+
+.panel-btn.accent   { background: var(--color-btn-accent); border-color: transparent; color: #fff; }
+.panel-btn.accent:hover:not(:disabled)   { background: #ad1457; }
+
+.panel-btn.success  { background: var(--color-btn-success); border-color: transparent; color: #fff; }
+.panel-btn.success:hover:not(:disabled)  { background: #1b5e20; }
+
+.panel-btn.danger   { background: var(--color-btn-danger); border-color: transparent; color: #fff; }
+.panel-btn.danger:hover:not(:disabled)   { background: #7f0000; }
+
+.btn-group.vertical {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* ── Overlay Toggles ─────────────────────────────────────── */
+.overlay-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  transition: background var(--transition-fast);
+}
+
+.toggle-row:hover { background: var(--color-bg-btn); }
+
+.toggle-row input[type="checkbox"] {
+  accent-color: var(--color-accent-cyan);
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.toggle-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ── Scale status ────────────────────────────────────────── */
+.scale-status-block {
+  padding: var(--space-xs) 0;
+}
+
+#scale-status-text {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.scale-uncal { color: var(--color-status-warn); }
+.scale-cal   { color: var(--color-status-ok); }
+
+/* ── Statistics panel ────────────────────────────────────── */
+#stats-panel {
+  flex: 1 1 auto;
+}
+
+#stats-empty {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-dim);
+  font-style: italic;
+}
+
+#stats-content {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-primary);
+  line-height: 1.6;
+}
+
+/* Make the statistics section grow in the right panel */
+#right-panel .collapsible-section.flex-grow {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#right-panel .collapsible-section.flex-grow .section-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+}

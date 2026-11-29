@@ -1,0 +1,164 @@
+/* ==========================================================
+   CANVAS.CSS – Center panel: toolbar, canvas area, statusbar
+   ========================================================== */
+
+/* ── Canvas Toolbar ──────────────────────────────────────── */
+#canvas-toolbar {
+  height: var(--canvas-toolbar-h);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 0 var(--space-md);
+  background: var(--color-bg-panel);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.tool-btn {
+  padding: 2px 10px;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  background: var(--color-bg-btn);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  min-width: 28px;
+  transition: background var(--transition-fast);
+}
+
+.tool-btn:hover:not(:disabled) {
+  background: var(--color-bg-btn-hover);
+}
+
+.tool-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+#zoom-level-display {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  min-width: 48px;
+}
+
+#cursor-coords {
+  font-size: var(--font-size-sm);
+  font-family: var(--font-mono);
+}
+
+/* ── Canvas Wrapper ──────────────────────────────────────── */
+#canvas-wrapper {
+  flex: 1 1 auto;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bg-canvas);
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+/* ── Drop Zone ───────────────────────────────────────────── */
+#drop-zone {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  pointer-events: none;
+  transition: background var(--transition-normal);
+  z-index: 10;
+}
+
+#drop-zone.drag-over {
+  background: rgba(64, 196, 255, 0.07);
+  pointer-events: all;
+}
+
+#drop-zone.hidden {
+  display: none;
+}
+
+#drop-zone-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  text-align: center;
+  padding: var(--space-2xl);
+}
+
+#drop-icon {
+  width: 72px;
+  height: 72px;
+  color: #2a3d4a;
+  margin-bottom: var(--space-sm);
+}
+
+.drop-title {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: #3a5566;
+}
+
+.drop-hint {
+  font-size: var(--font-size-md);
+  color: #2a3d4a;
+}
+
+.drop-formats {
+  font-size: var(--font-size-sm);
+  color: #1e2f3a;
+  font-style: italic;
+}
+
+#drop-zone.drag-over .drop-title { color: var(--color-accent-blue); }
+#drop-zone.drag-over .drop-hint  { color: var(--color-text-secondary); }
+#drop-zone.drag-over #drop-icon  { color: var(--color-accent-blue); }
+
+/* ── Main Canvas ─────────────────────────────────────────── */
+#main-canvas {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;   /* sharper when zoomed in */
+  image-rendering: crisp-edges;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+#main-canvas.visible {
+  display: block;
+}
+
+#main-canvas.panning {
+  cursor: grabbing;
+}
+
+/* ── Canvas Statusbar ────────────────────────────────────── */
+#canvas-statusbar {
+  height: var(--canvas-statusbar-h);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-md);
+  background: var(--color-bg-dark);
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+#canvas-status-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

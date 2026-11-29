@@ -1,0 +1,129 @@
+/* ==========================================================
+   BASE.CSS – Design tokens, reset, typography
+   ========================================================== */
+
+/* ── Design Tokens ─────────────────────────────────────── */
+:root {
+  /* Core palette (matches Python app's color scheme) */
+  --color-bg-dark:      #0d1117;
+  --color-bg-panel:     #161b22;
+  --color-bg-section:   #1c242b;
+  --color-bg-panel-alt: #263238;
+  --color-bg-header:    #1e2a32;
+  --color-bg-btn:       #37474f;
+  --color-bg-btn-hover: #455a64;
+  --color-bg-canvas:    #111820;
+  --color-bg-input:     #263238;
+
+  /* Text */
+  --color-text-primary:   #e0e0e0;
+  --color-text-secondary: #b0bec5;
+  --color-text-dim:       #607d8b;
+  --color-text-accent:    #80deea;
+
+  /* Accent colours */
+  --color-accent-cyan:    #80deea;
+  --color-accent-green:   #00e676;
+  --color-accent-red:     #ff5252;
+  --color-accent-orange:  #ff9800;
+  --color-accent-blue:    #40c4ff;
+  --color-accent-purple:  #ce93d8;
+  --color-accent-yellow:  #ffd740;
+
+  /* Overlay colours (matching Python app) */
+  --color-overlay-fissure:      #ff5252;
+  --color-overlay-ridge:        #00ff00;
+  --color-overlay-side:         #ff00ff;
+  --color-overlay-spine:        #40c4ff;
+  --color-overlay-ridge-spine:  #ff9800;
+
+  /* Status */
+  --color-status-idle:    #607d8b;
+  --color-status-ok:      #00e676;
+  --color-status-warn:    #ffd740;
+  --color-status-error:   #ff5252;
+  --color-status-working: #40c4ff;
+
+  /* Button accent variants */
+  --color-btn-primary:  #00897b;
+  --color-btn-accent:   #d81b60;
+  --color-btn-success:  #2e7d32;
+  --color-btn-danger:   #b71c1c;
+  --color-btn-purple:   #6a1b9a;
+  --color-btn-info:     #0277bd;
+
+  /* Borders */
+  --color-border:       #37474f;
+  --color-border-light: #455a64;
+
+  /* Typography */
+  --font-family:        'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:          'Consolas', 'Courier New', monospace;
+  --font-size-sm:       11px;
+  --font-size-base:     12px;
+  --font-size-md:       13px;
+  --font-size-lg:       14px;
+  --font-size-xl:       16px;
+
+  /* Spacing */
+  --space-xs:  2px;
+  --space-sm:  4px;
+  --space-md:  8px;
+  --space-lg:  12px;
+  --space-xl:  16px;
+  --space-2xl: 24px;
+
+  /* Radii */
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+
+  /* Transitions */
+  --transition-fast:   100ms ease;
+  --transition-normal: 180ms ease;
+
+  /* Panel dimensions */
+  --left-panel-width:   300px;
+  --right-panel-width:  280px;
+  --top-bar-height:     44px;
+  --canvas-toolbar-h:   36px;
+  --canvas-statusbar-h: 24px;
+}
+
+/* ── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  background: var(--color-bg-dark);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbars ─────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track { background: var(--color-bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-border-light); }
+
+/* ── Utility helpers ────────────────────────────────────── */
+.hidden { display: none !important; }
+.visible { display: block; }
+.dimmed { color: var(--color-text-dim); }
+.flex-grow { flex: 1 1 auto; }
+
+dl, dt, dd { margin: 0; padding: 0; }
+button { font-family: inherit; cursor: pointer; }
+input, select, textarea { font-family: inherit; }
+pre { white-space: pre-wrap; word-break: break-word; }

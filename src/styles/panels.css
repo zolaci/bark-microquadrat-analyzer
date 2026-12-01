@@ -277,3 +277,120 @@
   overflow-y: auto;
   min-height: 0;
 }
+
+/* ── Analysis Parameters & Engine Status ─────────────────── */
+.engine-status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  padding: 2px 0;
+}
+
+.param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mask-layer-row {
+  margin-top: var(--space-xs);
+}
+
+.param-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.param-label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.param-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-accent-cyan);
+  white-space: nowrap;
+}
+
+.panel-select {
+  width: 100%;
+  padding: 4px var(--space-sm);
+  font-size: var(--font-size-sm);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.panel-select:focus {
+  outline: none;
+  border-color: var(--color-accent-cyan);
+}
+
+.param-slider {
+  width: 100%;
+  accent-color: var(--color-accent-cyan);
+  cursor: pointer;
+}
+
+.param-hint {
+  font-size: 10px;
+  color: var(--color-text-dim);
+  line-height: 1.35;
+}
+
+/* ── Progress indicator ──────────────────────────────────── */
+.progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--color-accent-blue);
+  transition: width 150ms ease;
+}
+
+.progress-label {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--color-accent-cyan);
+}
+
+/* ── Patch Inspector ─────────────────────────────────────── */
+.patch-inspector {
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.patch-detail-box {
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  white-space: pre-line;
+}

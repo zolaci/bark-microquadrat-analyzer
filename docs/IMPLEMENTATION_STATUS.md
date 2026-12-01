@@ -1,7 +1,7 @@
 # Implementation Status
 
-**Last updated:** 2026-11-28  
-**Current phase:** Phase 1 — Application shell
+**Last updated:** 2026-12-01  
+**Current phase:** Phase 2 — First scientific image-processing pipeline (Fissure segmentation, spine extraction, skeleton & fissure metrics)
 
 This document tracks what is actually implemented and tested versus planned.
 
@@ -14,118 +14,74 @@ This document tracks what is actually implemented and tested versus planned.
 | Symbol | Meaning |
 |--------|---------|
 | ✅ | Implemented and tested |
-| 🧪 | Implemented, not yet formally tested |
+| 🧪 | Implemented, not yet formally / scientifically validated on real bark data |
 | 🔲 | Planned, not yet implemented |
 | ❌ | Will not be implemented (with reason) |
 
 ---
 
-## Phase 1 — Application Shell
-
-### Project infrastructure
+## Phase 1 — Application Shell & Image Handling
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Vite project setup | ✅ | `npm run dev` works |
-| Modular directory structure | ✅ | `src/ui`, `src/image`, `src/algorithms`, etc. |
-| ES modules throughout | ✅ | No CommonJS |
-| Production build (`npm run build`) | ✅ | Build succeeds (`dist/` generated cleanly) |
-| GitHub Pages deployment config | 🔲 | `vite.config.js` has `VITE_BASE_PATH` support; CI not yet set up |
-
-### User interface
-
-| Item | Status | Notes |
-|------|--------|-------|
-| Three-column layout | ✅ | Left / center / right panels |
-| Top bar | ✅ | App title, file actions, status, language selector |
-| Left panel: workflow navigation steps | ✅ | Steps 1–5 visible; steps 2–5 disabled until image loaded |
-| Left panel: collapsible sections | ✅ | Sections 1–4 present |
-| Right panel: view & overlays section | ✅ | Checkboxes present; overlay rendering pending |
-| Right panel: analysis parameters section | ✅ | Placeholder (pending algorithm implementation) |
-| Right panel: scale & calibration | ✅ | Shows uncalibrated/calibrated status |
-| Right panel: statistics panel | ✅ | Shows placeholder until analysis runs |
-| Right panel: export section | ✅ | Buttons present; functionality pending |
-| Canvas toolbar: zoom controls | ✅ | +/− / Reset buttons; zoom % display |
-| Canvas toolbar: cursor coordinates | ✅ | Shows px or cm depending on calibration |
-| Canvas statusbar | ✅ | Descriptive messages |
-| Drop zone (empty state) | ✅ | Visible before image load |
-| Toast notification system | ✅ | info / success / warn / error |
-| Modal dialogs | ✅ | Pre-rectified width dialog implemented |
-| Responsive layout | 🧪 | Desktop target; not tested on small screens |
-
-### Image handling
-
-| Item | Status | Notes |
-|------|--------|-------|
-| Load PNG from file dialog | ✅ | Tested |
-| Load JPEG from file dialog | ✅ | Tested |
-| Drag-and-drop image loading | 🧪 | Implemented; not physically tested via drag-and-drop |
-| Display image on canvas | ✅ | Correct aspect ratio preserved |
-| Mouse-wheel zoom | ✅ | Anchored to cursor position |
-| Right-drag / middle-drag pan | ✅ | Implemented |
-| Touch zoom (pinch) | 🧪 | Implemented; not tested on touch device |
-| Touch pan | 🧪 | Implemented; not tested on touch device |
-| Zoom buttons in toolbar | ✅ | Implemented |
-| Reset view (R key) | ✅ | Implemented |
-| Show image filename, dimensions, format, size | ✅ | In left panel |
-| Load pre-rectified image with width in cm | ✅ | Dialog + scale calculation |
-| Clear image | ✅ | Resets all state |
-| TIFF support | ❌ | Requires third-party decoder; documented as future task |
-| BMP support | ❌ | Low priority; not tested |
-
-### Language system
-
-| Item | Status | Notes |
-|------|--------|-------|
-| English translations | ✅ | All UI strings covered |
-| Hungarian translations | ✅ | All UI strings covered |
-| EN/HU toggle in top bar | ✅ | Switches language immediately |
-| Dynamic DOM re-translation | ✅ | `data-i18n` attributes re-applied on switch |
-| Interpolation (`{placeholder}`) | ✅ | e.g. `toast.imageLoaded` |
-
-### Scientific pipeline (Phase 2+)
-
-| Item | Status | Notes |
-|------|--------|-------|
-| Fissure detection | 🔲 | Requires OpenCV.js |
-| Ridge/side classification | 🔲 | Requires OpenCV.js |
-| Skeletonisation | 🔲 | Requires OpenCV.js |
-| Tick detection / ruler path | 🔲 | — |
-| Perspective rectification | 🔲 | — |
-| Interactive cropping | 🔲 | — |
-| Scale calibration (2-point) | 🔲 | — |
-| Fissure measurements | 🔲 | — |
-| Ecological indices (RI, σ, D/W) | 🔲 | — |
-| Interactive fissure depth measurement | 🔲 | — |
-
-### Export / IO
-
-| Item | Status | Notes |
-|------|--------|-------|
-| Export canvas as PNG | 🧪 | Implemented via `canvas.toDataURL()` |
-| Export single-row CSV | 🔲 | Requires analysis results |
-| Merge multiple CSVs | 🔲 | Planned |
-| Save .bark session | 🔲 | Requires JSZip; documented |
-| Load .bark session | 🔲 | Requires JSZip; documented |
+| Vite project setup (`dev`, `build`, `preview`, `test`) | ✅ | `npm run build` and `npm test` pass |
+| Modular directory structure | ✅ | `src/ui`, `src/image`, `src/algorithms`, `src/workers`, `src/i18n`, `src/state` |
+| Three-column layout & top bar | ✅ | Preserved intact from Phase 1 |
+| PNG / JPEG image loading & clearing | ✅ | Tested; drag-and-drop & touch gestures still marked 🧪 |
+| Zoom / pan / reset view / scale frame | ✅ | Tested |
+| English / Hungarian (`EN`/`HU`) i18n | ✅ | Updated for all Phase 2 controls, progress, stats, and patch inspector |
+| TIFF / BMP support | ❌ | Deferred; requires third-party local decoder |
 
 ---
 
-## Known Limitations (Phase 1)
+## Phase 2 — First Scientific Pipeline (Fissure Detection & Spines)
 
-1. **No scientific processing.** All algorithm buttons show "not yet implemented" notices.
-2. **No session persistence.** `.bark` files cannot be saved or loaded yet.
-3. **No TIFF support.** Only PNG and JPEG are decoded natively by the browser.
-4. **Canvas overlay rendering.** Fissure, ridge, and side overlays are toggleable in the UI but no actual overlay data exists yet.
-5. **Touch device testing.** Zoom/pan on touch screens has not been physically tested.
+### Execution & OpenCV.js infrastructure
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Local OpenCV.js bundling (`@techstark/opencv-js` 4.12.0-release.1) | ✅ | Bundled locally inside worker chunk; zero CDN requests |
+| Explicit OpenCV.js initialization & readiness gating | ✅ | `opencvLoader.js` + `workerClient.js` block execution until WASM ready |
+| Dedicated Web Worker execution (`analysis.worker.js`) | ✅ | Keeps UI thread responsive; transfers `Uint8Array` buffers zero-copy |
+| Explicit OpenCV `Mat` memory cleanup (`try/finally`) | ✅ | Every Mat deleted after use |
+
+### Scientific algorithms (`src/algorithms/`)
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Reddish-brown segmentation (BGR ratio + LAB a* + vertical close + H/W filter) | 🧪 | Unit-tested on synthetic buffer; real bark validation pending |
+| Dark segmentation (LAB bilateral filter + K=4 K-means + close/open) | 🧪 | Unit-tested on synthetic image; real bark validation pending |
+| Light segmentation (LAB L*/a*/b* + RGB guard + vertical close + H/W filter) | 🧪 | Unit-tested on synthetic buffer; real bark validation pending |
+| Tone-based mask fusion (`Dark`, `Reddish-brown`, `Mixed`, `Light`) | 🧪 | Unit-tested; intermediate masks inspectable |
+| Connected components & area/spine filtering | 🧪 | Preserves per-patch IDs, centroids, bboxes, metrics |
+| Patch-level spine extraction (`_extract_patch_spine` port) | 🧪 | 2D PCA, slicing, Kruskal MST, chain extraction, BFS fragment connection, UF2 cycle prevention, smoothing, `cv.approxPolyDP` |
+| Zhang–Suen thinning (`thinning.js`) | ✅ | Verified byte-exact (SHA-256) against Python `cv2.ximgproc.thinning` on synthetic Y-pattern |
+| Fissure skeleton rasterisation & V-index | 🧪 | Thick skeleton + overlap exclusion + >=3-px branch clusters |
+| Final fissure mask smoothing & de-islanding | 🧪 | `smoothAndDeislandMask` unit-tested |
+| Per-fissure & aggregate fissure metrics | 🧪 | Area, length, mean/max width, orientation, aspect ratio, coverage %, vertical ratio %, count/m², V-index, V-index/m² |
+
+### Phase 2 UI & debugging integration
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Right-panel controls (tone, kernel, min area, min spine length, run/clear) | ✅ | Exact Python v37 parameter ranges and defaults |
+| Quick scale calibration button (`Set image width (cm)…`) | ✅ | Allows calibrating raw PNG/JPEG images for Phase 2 testing |
+| Processing progress bar & OpenCV status indicator | ✅ | Shows worker readiness and per-stage % |
+| Translucent mask & opaque spine overlays on `CanvasView` | ✅ | Toggleable independently without altering original image |
+| Intermediate mask layer selector (`Final`, `Fused`, `Dark`, `Reddish-brown`, `Light`) | ✅ | Inspectable for debugging & validation |
+| Patch inspector (`#patch-inspector`) + canvas patch highlight | ✅ | Inspects individual patch metrics & vector spine geometry |
 
 ---
 
-## Upcoming Phases
+## Planned / Out of Scope for Phase 2 (Phases 3–5)
 
-| Phase | Focus |
-|-------|-------|
-| **Phase 2** | OpenCV.js integration, fissure detection algorithm port |
-| **Phase 3** | Ridge/side classification, skeletonisation |
-| **Phase 4** | Measurements, ecological indices, export |
-| **Phase 5** | Rectification, calibration, session persistence |
-| **Phase 6** | Validation against Python application, performance tuning |
+| Item | Status | Notes |
+|------|--------|-------|
+| Ridge/side classification (6-score ensemble) | 🔲 | Scheduled for Phase 3 |
+| Ridge spine extraction & X-index | 🔲 | Scheduled for Phase 3 |
+| Interactive fissure depth & 3D side geometry | 🔲 | Scheduled for Phase 3–4 |
+| Full ecological indices (RI, orientation vector $\sigma$, D/W) | 🔲 | Scheduled for Phase 4 |
+| Ruler polyline, auto tick detection, 2-point calibration, rectification | 🔲 | Scheduled for Phase 5 |
+| Interactive & margin cropping | 🔲 | Scheduled for Phase 5 |
+| `.bark` ZIP session save/load & CSV export/merge | 🔲 | Scheduled for Phase 4–5 |
+| Real bark image scientific validation against Python v37 | 🔲 | Pending user-supplied reference bark images and Python v37 outputs |

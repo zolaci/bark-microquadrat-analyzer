@@ -1,0 +1,72 @@
+/**
+ * image/imageUtils.js — ImageData extraction & binary mask canvas helpers
+ *
+ * Bridges browser HTMLImageElement / Canvas API with pure Uint8Array/ImageData
+ * buffers passed to the scientific Web Worker.
+ *
+ * @module image/imageUtils
+ */
+
+/**
+ * Extract full-resolution RGBA ImageData from a decoded HTMLImageElement
+ * without modifying the original element.
+ *
+ * @param {HTMLImageElement} imageEl
+ * @returns {ImageData}
+ */
+export function extractImageData(imageEl) {
+  const width = imageEl.naturalWidth || imageEl.width;
+  const height = imageEl.naturalHeight || imageEl.height;
+
+  const offscreen = document.createElement('canvas');
+  offscreen.width = width;
+  offscreen.height = height;
+
+  const ctx = offscreen.getContext('2d', { willReadFrequently: true });
+  if (!ctx) {
+    throw new Error('Failed to create 2D context for image data extraction.');
+  }
+
+  ctx.drawImage(imageEl, 0, 0, width, height);
+  return ctx.getImageData(0, 0, width, height);
+}
+
+/**
+ * Bake a binary Uint8Array mask (0 / 255) into an offscreen HTMLCanvasElement
+ * filled with a solid RGBA color where mask > 0 (transparent elsewhere).
+ *
+ * @param {Uint8Array} maskData
+ * @param {number} width
+ * @param {number} height
+ * @param {[number, number, number, number]} rgba - [R, G, B, A] (0..255)
+ * @returns {HTMLCanvasElement|null}
+ */
+export function maskToOverlayCanvas(maskData, width, height, rgba) {
+  if (!maskData || !width || !height || maskData.length !== width * height) {
+    return null;
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const imgData = ctx.createImageData(width, height);
+  const out = imgData.data;
+  const [r, g, b, a] = rgba;
+
+  for (let p = 0; p < maskData.length; p++) {
+    if (maskData[p] > 0) {
+      const idx = p * 4;
+      out[idx] = r;
+      out[idx + 1] = g;
+      out[idx + 2] = b;
+      out[idx + 3] = a;
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return canvas;
+}

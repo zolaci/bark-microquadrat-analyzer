@@ -1,175 +1,132 @@
 /**
  * state/AppState.js — Central application state
  *
- * This module holds the single source of truth for the application's runtime
- * state. It follows a simple reactive store pattern:
+ * Single source of truth for runtime state:
  *  - State is a plain JS object.
  *  - Mutations are performed via setState().
- *  - Components subscribe to changes via subscribe().
+ *  - UI modules subscribe via subscribe().
+ *  - Scientific algorithm modules NEVER import AppState directly.
  *
- * Design rationale:
- *  - No framework dependencies.
- *  - Scientific algorithm modules receive state snapshots or specific slices;
- *    they should NOT import AppState directly (they receive data as arguments).
- *  - UI modules may import and subscribe to AppState.
- *
- * Property documentation mirrors the Python app's self.* attributes where
- * they correspond to the same concept.
+ * @module state/AppState
  */
 
-/**
- * @typedef {Object} ImageInfo
- * @property {string}  filename   - Original filename.
- * @property {number}  width      - Image width in pixels.
- * @property {number}  height     - Image height in pixels.
- * @property {string}  format     - Detected format string (e.g. 'PNG', 'JPEG').
- * @property {number}  filesize   - File size in bytes.
- */
-
-/**
- * @typedef {Object} ExtraMetadata
- * @property {string} id
- * @property {string} species
- * @property {string} circumference_cm
- * @property {string} dbh_cm
- * @property {string} bark_thickness_mm
- * @property {'North'|'South'} orientation
- * @property {string} comment
- */
-
-/**
- * @typedef {Object} ViewState
- * @property {number} scale   - Current zoom scale factor (1.0 = 100%).
- * @property {number} panX    - Horizontal pan offset in canvas pixels.
- * @property {number} panY    - Vertical pan offset in canvas pixels.
- */
-
-/**
- * @typedef {Object} AnalysisState
- * @property {ImageData|null} fissureMask
- * @property {ImageData|null} ridgeMask
- * @property {ImageData|null} sideMask
- * @property {ImageData|null} fissureSkeleton
- * @property {object[]}       fissureMetrics
- * @property {Record<number,number>} fissureDepths  - fissure_id → depth_cm
- * @property {object[]}       fissureDepthRecords
- * @property {number|null}    estimatedSideArea3dCm2
- * @property {number}         xIndex
- * @property {number}         vIndex
- * @property {number|null}    rugosityIndex
- * @property {number|null}    fissureOrientationVector
- * @property {number|null}    depthToWidthRatio
- */
-
-/**
- * Full application state shape.
- * @type {object}
- */
 const _initialState = {
   // ── Image ──────────────────────────────────────────────────
   /** @type {HTMLImageElement|null} Currently loaded HTMLImageElement */
-  image:        null,
+  image: null,
 
-  /** @type {ImageInfo|null} */
-  imageInfo:    null,
+  /** @type {import('../image/ImageLoader').ImageInfo|null} */
+  imageInfo: null,
 
   /** @type {string|null} Object URL for the loaded image (must be revoked on unload) */
   imageObjectUrl: null,
 
-  /**
-   * Raw ImageData of the working image (may differ from loaded if cropped/rectified).
-   * @type {ImageData|null}
-   */
-  imageData:    null,
+  /** @type {ImageData|null} Raw ImageData of the working image */
+  imageData: null,
 
   // ── Scale / calibration ────────────────────────────────────
-  /**
-   * Pixels per centimetre. null means uncalibrated.
-   * Python: self.current_pxcm
-   * @type {number|null}
-   */
-  pxPerCm:      null,
+  /** Pixels per centimetre. null means uncalibrated. Python: self.current_pxcm */
+  pxPerCm: null,
 
   // ── View state ─────────────────────────────────────────────
-  /** @type {ViewState} */
   view: {
     scale: 1.0,
-    panX:  0.0,
-    panY:  0.0,
+    panX: 0.0,
+    panY: 0.0,
   },
 
   // ── Interaction mode ───────────────────────────────────────
-  /**
-   * Active interaction mode on the canvas.
-   * null | 'PAN' | 'ZOOM_BOX' | 'DRAW_POLYLINE' | 'EDIT_POINTS' |
-   * 'CROP_DRAG' | 'CALIB_P1' | 'CALIB_P2' | 'ADD_DEPTH'
-   * @type {string|null}
-   */
   mode: null,
 
   // ── Overlay visibility ─────────────────────────────────────
   overlays: {
-    fissures:    true,
-    ridge:       true,
-    side:        true,
-    spines:      true,
+    fissures: true,
+    ridge: true,
+    side: true,
+    spines: true,
     ridgeSpines: true,
+    /** Which fissure mask layer to inspect: 'final' | 'fused' | 'dark' | 'reddishBrown' | 'light' */
+    maskLayer: 'final',
+  },
+
+  // ── Analysis parameters (Python v37 defaults) ──────────────
+  params: {
+    kernelCm: 0.05,
+    minAreaCm2: 0.15,
+    minSpineLengthCm: 0.05,
   },
 
   // ── Analysis results ───────────────────────────────────────
-  /** @type {AnalysisState} */
   analysis: {
-    fissureMask:              null,
-    ridgeMask:                null,
-    sideMask:                 null,
-    fissureSkeleton:          null,
-    fissureMetrics:           [],
-    fissureDepths:            {},
-    fissureDepthRecords:      [],
-    estimatedSideArea3dCm2:   null,
-    xIndex:                   0,
-    vIndex:                   0,
-    rugosityIndex:            null,
+    /** @type {{ data: Uint8Array, width: number, height: number }|null} */
+    fissureMask: null,
+    ridgeMask: null,
+    sideMask: null,
+    /** @type {{ data: Uint8Array, width: number, height: number }|null} */
+    fissureSkeleton: null,
+    /** @type {{ dark: Uint8Array|null, reddishBrown: Uint8Array|null, light: Uint8Array|null, fused: Uint8Array|null, width: number, height: number }|null} */
+    intermediateMasks: null,
+    /** @type {Record<number, Array<Array<[number, number]>>>} */
+    fissureSpinePts: {},
+    fissureMetrics: [],
+    fissureDepths: {},
+    fissureDepthRecords: [],
+    estimatedSideArea3dCm2: null,
+    xIndex: 0,
+    vIndex: 0,
+    reddishBrownDetected: false,
+    summary: null,
+    paramsUsed: null,
+    timingMs: null,
+    rugosityIndex: null,
     fissureOrientationVector: null,
-    depthToWidthRatio:        null,
+    depthToWidthRatio: null,
   },
+
+  /** Currently inspected patch ID in Patch Inspector (null = none) */
+  selectedFissureId: null,
 
   // ── Extra metadata (matches Python self.extra_metadata) ────
-  /** @type {ExtraMetadata} */
   metadata: {
-    id:               '',
-    species:          '',
+    id: '',
+    species: '',
     circumference_cm: '',
-    dbh_cm:           '',
-    bark_thickness_mm:'',
-    orientation:      'North',
-    comment:          '',
+    dbh_cm: '',
+    bark_thickness_mm: '',
+    orientation: 'North',
+    comment: '',
   },
 
-  // ── UI ────────────────────────────────────────────────────
-  /** Selected fissure tone for analysis */
-  fissureTone: '',  // 'Dark' | 'Reddish-brown' | 'Mixed (Dark & Reddish-brown)' | 'Light' | ''
+  // ── UI & Runtime ───────────────────────────────────────────
+  /** Selected fissure tone: '' | 'Dark' | 'Reddish-brown' | 'Mixed (Dark & Reddish-brown)' | 'Light' */
+  fissureTone: '',
 
   /** Active UI language */
   language: 'en',
 
-  /** Whether the application is busy (e.g. running analysis) */
+  /** Whether analysis is running */
   busy: false,
+
+  /** OpenCV.js worker status: 'uninitialized' | 'loading' | 'ready' | 'error' */
+  opencvStatus: 'uninitialized',
+  opencvError: null,
+
+  /** Progress info while busy */
+  progress: {
+    stage: '',
+    percent: 0,
+    messageKey: '',
+  },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Store implementation
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** @type {typeof _initialState} */
-let _state = _deepClone(_initialState);
+let _state = _cloneInitial(_initialState);
 
 /** @type {Set<(state: typeof _initialState) => void>} */
 const _subscribers = new Set();
 
 /**
- * Read a snapshot of the full state.
- * Returns a shallow clone — do not mutate the returned object.
+ * Read current application state snapshot.
  *
  * @returns {typeof _initialState}
  */
@@ -179,12 +136,11 @@ export function getState() {
 
 /**
  * Merge a partial state update and notify all subscribers.
- * Supports one level of deep merge for nested objects (view, analysis, overlays, metadata).
  *
  * @param {Partial<typeof _initialState>} patch
  */
 export function setState(patch) {
-  const DEEP_MERGE_KEYS = ['view', 'analysis', 'overlays', 'metadata'];
+  const DEEP_MERGE_KEYS = ['view', 'analysis', 'overlays', 'metadata', 'params', 'progress'];
 
   for (const [key, value] of Object.entries(patch)) {
     if (DEEP_MERGE_KEYS.includes(key) && value !== null && typeof value === 'object') {
@@ -201,22 +157,29 @@ export function setState(patch) {
 }
 
 /**
- * Reset state to initial values (call when loading a new image).
+ * Reset state to initial values (call when unloading an image).
+ * Preserves runtime OpenCV status and active language.
  */
 export function resetState() {
-  // Revoke any existing object URL to prevent memory leaks
   if (_state.imageObjectUrl) {
     URL.revokeObjectURL(_state.imageObjectUrl);
   }
-  _state = _deepClone(_initialState);
+  const { language, opencvStatus, opencvError } = _state;
+  _state = _cloneInitial(_initialState);
+  _state.language = language;
+  _state.opencvStatus = opencvStatus;
+  _state.opencvError = opencvError;
   _notifySubscribers();
 }
 
 /**
- * Reset analysis state only (keep image and calibration).
+ * Reset analysis results only (keep image, calibration, and parameters).
  */
 export function resetAnalysisState() {
-  setState({ analysis: _deepClone(_initialState.analysis) });
+  setState({
+    analysis: _cloneInitial(_initialState.analysis),
+    selectedFissureId: null,
+  });
 }
 
 /**
@@ -230,17 +193,16 @@ export function subscribe(callback) {
   return () => _subscribers.delete(callback);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Internal helpers
-// ─────────────────────────────────────────────────────────────────────────────
-
 function _notifySubscribers() {
   for (const cb of _subscribers) {
-    try { cb(_state); } catch (e) { console.error('[AppState]', e); }
+    try {
+      cb(_state);
+    } catch (e) {
+      console.error('[AppState]', e);
+    }
   }
 }
 
-function _deepClone(obj) {
-  // JSON round-trip is sufficient for plain-data state (no Dates, functions, etc.)
+function _cloneInitial(obj) {
   return JSON.parse(JSON.stringify(obj));
 }

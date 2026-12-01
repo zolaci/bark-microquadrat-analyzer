@@ -17,9 +17,12 @@
 import { t, applyTranslationsToDOM, onLanguageChange } from './i18n/index.js';
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
 import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
-import { initCanvasView, setImage, clearImage,
+import { initCanvasView, setImage, clearImage, clearOverlayCache,
          resetView, zoomIn, zoomOut, render,
          getZoomPercent }                              from './image/CanvasView.js';
+import { extractImageData }                            from './image/imageUtils.js';
+import { initAnalysisWorker, onOpenCVStatusChange,
+         runAnalysisPipeline }                         from './algorithms/index.js';
 import { initPanels, updateImageInfo, setActiveStep,
          setEnabledSteps }                             from './ui/panels.js';
 import { initTopBar, setStatusIndicator,
@@ -28,6 +31,7 @@ import { initTopBar, setStatusIndicator,
          setCanvasStatus }                             from './ui/topbar.js';
 import { askImageWidthCm }                             from './ui/modals.js';
 import { notify }                                      from './ui/toast.js';
+import { resetAnalysisState }                          from './state/AppState.js';
 import { openFilePicker }                              from './utils/index.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -37,6 +41,7 @@ import { openFilePicker }                              from './utils/index.js';
 document.addEventListener('DOMContentLoaded', () => {
   _initI18n();
   _initUI();
+  _initOpenCVWorker();
   _initDropZone();
   _initFileInputs();
   _initKeyboardShortcuts();
@@ -75,7 +80,11 @@ function _initUI() {
   });
 
   // Panels (left & right)
-  initPanels();
+  initPanels({
+    onRunAnalysis:   _handleRunAnalysis,
+    onClearAnalysis: _handleClearAnalysis,
+    onSetScale:      _handleSetScale,
+  });
 
   // Canvas view
   const canvas = document.getElementById('main-canvas');
@@ -214,11 +223,42 @@ function _initPanelButtons() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function _initStateReactions() {
-  // Keep zoom percentage display in sync with state.view.scale (covers wheel, pinch, and button zoom).
+  let prevRenderKey = null;
+
   subscribe((state) => {
     if (state.image) {
       setZoomDisplay(`${Math.round(state.view.scale * 100)}%`);
     }
+
+    // Trigger canvas redraw whenever overlay toggles, mask layer, analysis masks,
+    // selected patch, or calibration scale changes.
+    const renderKey = [
+      state.overlays.fissures,
+      state.overlays.spines,
+      state.overlays.maskLayer,
+      state.selectedFissureId,
+      state.pxPerCm,
+      state.analysis?.fissureMask?.data === undefined ? 0 : 1,
+      state.analysis?.timingMs ?? 0,
+    ].join('|');
+
+    if (renderKey !== prevRenderKey) {
+      prevRenderKey = renderKey;
+      if (state.image) render();
+    }
+  });
+}
+
+function _initOpenCVWorker() {
+  onOpenCVStatusChange((status, error) => {
+    setState({ opencvStatus: status, opencvError: error });
+    if (status === 'error' && error) {
+      notify.error(`OpenCV.js: ${error}`);
+    }
+  });
+
+  initAnalysisWorker().catch((err) => {
+    console.error('[BarkAnalyzer] OpenCV.js worker init failed:', err);
   });
 }
 
@@ -292,6 +332,7 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
     if (prevUrl) URL.revokeObjectURL(prevUrl);
 
     const loaded = await loadImageFile(file);
+    const imageData = extractImageData(loaded.element);
 
     // Compute pxPerCm if loading a pre-rectified image
     let pxPerCm = null;
@@ -299,24 +340,37 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
       pxPerCm = loaded.info.width / preRectifiedWidthCm;
     }
 
+    clearOverlayCache();
+
     // Update state
     setState({
       image:          loaded.element,
       imageInfo:      loaded.info,
       imageObjectUrl: loaded.objectUrl,
+      imageData:      imageData,
       pxPerCm:        pxPerCm,
+      selectedFissureId: null,
+      overlays: {
+        maskLayer: 'final',
+      },
       // Reset analysis state when new image loaded
       analysis: {
         fissureMask:              null,
         ridgeMask:                null,
         sideMask:                 null,
         fissureSkeleton:          null,
+        intermediateMasks:        null,
+        fissureSpinePts:          {},
         fissureMetrics:           [],
         fissureDepths:            {},
         fissureDepthRecords:      [],
         estimatedSideArea3dCm2:   null,
         xIndex:                   0,
         vIndex:                   0,
+        reddishBrownDetected:     false,
+        summary:                  null,
+        paramsUsed:               null,
+        timingMs:                 null,
         rugosityIndex:            null,
         fissureOrientationVector: null,
         depthToWidthRatio:        null,
@@ -381,6 +435,139 @@ function _handleClearImage() {
   setCanvasStatus(t('canvas.ready'));
   setZoomDisplay('—');
   setCursorDisplay(null, null);
+}
+
+// ── Scale calibration (quick width in cm) ──────────────────
+
+async function _handleSetScale() {
+  const { image, imageInfo } = getState();
+  if (!image || !imageInfo) {
+    notify.warn(t('error.noImage'));
+    return;
+  }
+
+  let widthCm;
+  try {
+    widthCm = await askImageWidthCm();
+  } catch {
+    return;
+  }
+
+  const pxPerCm = imageInfo.width / widthCm;
+  setState({ pxPerCm });
+  setCanvasStatus(t('scale.calibrated', { value: pxPerCm.toFixed(2) }));
+  notify.success(t('toast.scaleUpdated', { value: pxPerCm.toFixed(2) }), 2500);
+}
+
+// ── Phase 2 Quantitative Analysis ──────────────────────────
+
+async function _handleRunAnalysis() {
+  const state = getState();
+  if (state.busy) return;
+
+  if (!state.image) {
+    notify.warn(t('error.noImage'));
+    return;
+  }
+  if (!state.pxPerCm || state.pxPerCm <= 0) {
+    notify.warn(t('error.noScale'));
+    return;
+  }
+  if (!state.fissureTone) {
+    notify.warn(t('error.noTone'));
+    return;
+  }
+  if (state.opencvStatus !== 'ready') {
+    notify.warn(t('error.opencvNotReady'));
+    return;
+  }
+
+  const imageData = state.imageData || extractImageData(state.image);
+  if (!state.imageData) {
+    setState({ imageData });
+  }
+
+  setState({
+    busy: true,
+    progress: { stage: 'segmentation', percent: 5, messageKey: 'progress.segmentation' },
+  });
+  setStatusIndicator('working', t('status.analyzing'));
+  setCanvasStatus(t('progress.segmentation'));
+  setActiveStep('analysis');
+
+  try {
+    const result = await runAnalysisPipeline(
+      imageData,
+      {
+        pxPerCm:          state.pxPerCm,
+        fissureTone:      state.fissureTone,
+        kernelCm:         state.params.kernelCm,
+        minAreaCm2:       state.params.minAreaCm2,
+        minSpineLengthCm: state.params.minSpineLengthCm,
+        includeIntermediateMasks: true,
+      },
+      (progress) => {
+        setState({ progress });
+        setCanvasStatus(`${t(progress.messageKey)} (${progress.percent}%)`);
+      },
+    );
+
+    clearOverlayCache();
+
+    setState({
+      busy: false,
+      selectedFissureId: null,
+      overlays: {
+        fissures: true,
+        spines: true,
+        maskLayer: 'final',
+      },
+      analysis: {
+        fissureMask:          { data: result.fissureMask, width: result.width, height: result.height },
+        fissureSkeleton:      { data: result.fissureSkeleton, width: result.width, height: result.height },
+        intermediateMasks:    result.intermediateMasks
+          ? { ...result.intermediateMasks, width: result.width, height: result.height }
+          : null,
+        fissureSpinePts:      result.fissureSpinePts,
+        fissureMetrics:       result.fissureMetrics,
+        vIndex:               result.vIndex,
+        reddishBrownDetected: result.reddishBrownDetected,
+        summary:              result.summary,
+        paramsUsed:           result.paramsUsed,
+        timingMs:             result.timingMs,
+      },
+    });
+
+    setStatusIndicator('ok', t('status.complete'));
+    setCanvasStatus(
+      t('toast.analysisDone', {
+        count: result.fissureMetrics.length,
+        vIndex: result.vIndex,
+      }),
+    );
+    notify.success(
+      t('toast.analysisDone', {
+        count: result.fissureMetrics.length,
+        vIndex: result.vIndex,
+      }),
+      3500,
+    );
+  } catch (err) {
+    console.error('[BarkAnalyzer] Analysis error:', err);
+    setState({ busy: false });
+    setStatusIndicator('error', t('status.error'));
+    setCanvasStatus(err?.message || t('status.error'));
+    notify.error(t('toast.analysisError', { message: err?.message || 'Unknown error' }), 5000);
+  }
+}
+
+function _handleClearAnalysis() {
+  clearOverlayCache();
+  resetAnalysisState();
+  render();
+  setStatusIndicator('ok', t('status.loaded'));
+  setCanvasStatus(t('toast.analysisCleared'));
+  notify.info(t('toast.analysisCleared'), 2000);
 }
 
 // ── Session ────────────────────────────────────────────────

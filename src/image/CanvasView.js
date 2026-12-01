@@ -20,6 +20,7 @@
  */
 
 import { getState, setState } from '../state/AppState.js';
+import { maskToOverlayCanvas } from './imageUtils.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -52,6 +53,24 @@ let _panStartY = 0;
 
 /** Callback fired when cursor position changes (for status bar). */
 let _onCursorMove = null;
+
+/** Cached offscreen overlay canvases to keep pan/zoom fast. */
+let _cachedMaskRef = null;
+let _cachedMaskLayer = null;
+let _cachedMaskCanvas = null;
+
+let _cachedSkelRef = null;
+let _cachedSkelCanvas = null;
+
+const MASK_LAYER_COLORS = {
+  final:        [255, 82, 82, 255],   // #ff5252 (matches UI swatch & Python red overlay)
+  fused:        [255, 112, 67, 255],  // #ff7043
+  dark:         [171, 71, 188, 255],  // #ab47bc
+  reddishBrown: [255, 167, 38, 255],  // #ffa726
+  light:        [255, 238, 88, 255],  // #ffee58
+};
+
+const SPINE_COLOR = [64, 196, 255, 255]; // #40c4ff (matches UI swatch)
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Initialisation
@@ -91,9 +110,22 @@ export function setImage(imageEl) {
  */
 export function clearImage() {
   _image = null;
+  _clearOverlayCaches();
   if (_ctx) {
     _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
   }
+}
+
+export function clearOverlayCache() {
+  _clearOverlayCaches();
+}
+
+function _clearOverlayCaches() {
+  _cachedMaskRef = null;
+  _cachedMaskLayer = null;
+  _cachedMaskCanvas = null;
+  _cachedSkelRef = null;
+  _cachedSkelCanvas = null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -147,7 +179,7 @@ export function render() {
 
   _syncCanvasSize();
 
-  const { view } = getState();
+  const { view, overlays, analysis, selectedFissureId } = getState();
   const { scale, panX, panY } = view;
 
   _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
@@ -161,13 +193,131 @@ export function render() {
   _ctx.translate(Math.round(panX), Math.round(panY));
   _ctx.scale(scale, scale);
   _ctx.drawImage(_image, 0, 0);
+
+  // 1. Segmentation mask overlay (0.35 alpha blending, matching Python v37)
+  if (overlays.fissures) {
+    const maskCanvas = _getMaskOverlayCanvas(analysis, overlays.maskLayer || 'final');
+    if (maskCanvas) {
+      _ctx.save();
+      _ctx.globalAlpha = 0.35;
+      _ctx.drawImage(maskCanvas, 0, 0);
+      _ctx.restore();
+    }
+  }
+
+  // 2. Fissure skeleton overlay (opaque, matching Python v37)
+  if (overlays.spines) {
+    const skelCanvas = _getSkeletonOverlayCanvas(analysis);
+    if (skelCanvas) {
+      _ctx.drawImage(skelCanvas, 0, 0);
+    }
+  }
+
   _ctx.restore();
 
-  // Draw calibration scale frame if calibrated (Python: draw_scale_frame)
-  _drawScaleFrame(iw, ih, scale, panX, panY);
+  // 3. Selected patch highlight & geometric spine overlay (in canvas space for crisp 1-2px lines)
+  if (selectedFissureId != null && analysis?.fissureMetrics?.length) {
+    _drawSelectedPatchHighlight(analysis, selectedFissureId, scale, panX, panY);
+  }
 
-  // Future: draw overlay masks, spines, ruler lines here.
-  // These will be added in the analysis phase.
+  // 4. Calibration scale frame if calibrated (Python: draw_scale_frame)
+  _drawScaleFrame(iw, ih, scale, panX, panY);
+}
+
+function _getMaskOverlayCanvas(analysis, maskLayer) {
+  if (!analysis) return null;
+
+  let targetData = null;
+  let w = 0;
+  let h = 0;
+
+  if (maskLayer === 'final') {
+    if (analysis.fissureMask) {
+      targetData = analysis.fissureMask.data;
+      w = analysis.fissureMask.width;
+      h = analysis.fissureMask.height;
+    }
+  } else if (analysis.intermediateMasks && analysis.intermediateMasks[maskLayer]) {
+    targetData = analysis.intermediateMasks[maskLayer];
+    w = analysis.intermediateMasks.width;
+    h = analysis.intermediateMasks.height;
+  }
+
+  if (!targetData) {
+    _cachedMaskRef = null;
+    _cachedMaskLayer = null;
+    _cachedMaskCanvas = null;
+    return null;
+  }
+
+  if (_cachedMaskRef !== targetData || _cachedMaskLayer !== maskLayer) {
+    const color = MASK_LAYER_COLORS[maskLayer] || MASK_LAYER_COLORS.final;
+    _cachedMaskCanvas = maskToOverlayCanvas(targetData, w, h, color);
+    _cachedMaskRef = targetData;
+    _cachedMaskLayer = maskLayer;
+  }
+
+  return _cachedMaskCanvas;
+}
+
+function _getSkeletonOverlayCanvas(analysis) {
+  const skel = analysis?.fissureSkeleton;
+  if (!skel || !skel.data) {
+    _cachedSkelRef = null;
+    _cachedSkelCanvas = null;
+    return null;
+  }
+
+  if (_cachedSkelRef !== skel.data) {
+    _cachedSkelCanvas = maskToOverlayCanvas(skel.data, skel.width, skel.height, SPINE_COLOR);
+    _cachedSkelRef = skel.data;
+  }
+
+  return _cachedSkelCanvas;
+}
+
+function _drawSelectedPatchHighlight(analysis, fissureId, scale, panX, panY) {
+  const metric = analysis.fissureMetrics.find((m) => m.id === fissureId);
+  if (!metric) return;
+
+  const ctx = _ctx;
+  ctx.save();
+
+  if (metric.bbox) {
+    const bx = Math.round(panX) + metric.bbox.x * scale;
+    const by = Math.round(panY) + metric.bbox.y * scale;
+    const bw = metric.bbox.w * scale;
+    const bh = metric.bbox.h * scale;
+
+    ctx.strokeStyle = '#ffd740';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#ffd740';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(`#${metric.id}`, bx, Math.max(12, by - 4));
+  }
+
+  const spineSegs = analysis.fissureSpinePts?.[fissureId];
+  if (spineSegs && spineSegs.length > 0) {
+    ctx.strokeStyle = '#ffd740';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const seg of spineSegs) {
+      if (seg.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(panX) + seg[0][0] * scale, Math.round(panY) + seg[0][1] * scale);
+      for (let i = 1; i < seg.length; i++) {
+        ctx.lineTo(Math.round(panX) + seg[i][0] * scale, Math.round(panY) + seg[i][1] * scale);
+      }
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

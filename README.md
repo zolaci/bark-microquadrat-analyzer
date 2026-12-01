@@ -4,7 +4,7 @@
 
 A browser-based scientific image analysis tool for bark microquadrat studies. This is the web port of the original Python desktop application (`microquadrat_analyzer - ridge detection_v37.py`).
 
-> **Development status:** This is the initial application shell (Phase 1). Scientific image processing algorithms are not yet implemented. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for details.
+> **Development status:** Phase 2 (first scientific image-processing pipeline) is implemented: tone-specific fissure segmentation, mask fusion, connected-component filtering, patch-level spine extraction, fissure skeleton & V-index calculation, and Web Worker OpenCV.js execution. Ridge/side classification, 3D geometry, rectification, `.bark` sessions, and CSV export are scheduled for subsequent phases. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for details.
 
 ---
 
@@ -93,16 +93,27 @@ bark/
 │   │
 │   ├── image/
 │   │   ├── ImageLoader.js     # Local image loading & decoding (PNG, JPEG)
-│   │   └── CanvasView.js      # Canvas rendering: zoom, pan, overlays
+│   │   ├── imageUtils.js      # ImageData extraction & mask-to-canvas helpers
+│   │   └── CanvasView.js      # Canvas rendering: zoom, pan, overlays, patch highlight
 │   │
 │   ├── ui/
-│   │   ├── panels.js          # Left & right panel controllers
+│   │   ├── panels.js          # Left & right panel controllers, parameters, patch inspector
 │   │   ├── topbar.js          # Top bar controller
 │   │   ├── modals.js          # Modal dialog helpers
 │   │   └── toast.js           # Toast notification system
 │   │
 │   ├── algorithms/
-│   │   └── index.js           # Algorithm stubs + documentation (Phase 2+)
+│   │   ├── index.js           # Algorithm exports & worker pipeline entry
+│   │   ├── opencvLoader.js    # Explicit OpenCV.js WASM initialization wrapper
+│   │   ├── cvUtils.js         # Mat/RGBA helpers, 2D PCA, mask-constrained BFS, de-islanding
+│   │   ├── segmentation.js    # Tone-specific segmentation (Dark, Reddish-brown, Light, Mixed)
+│   │   ├── spineExtraction.js # Patch-level spine extraction (_extract_patch_spine port)
+│   │   ├── thinning.js        # Zhang-Suen morphological thinning (ximgproc replacement)
+│   │   └── fissurePipeline.js # Integrated Phase 2 fissure pipeline & metrics
+│   │
+│   ├── workers/
+│   │   ├── analysis.worker.js # Dedicated Web Worker hosting OpenCV.js
+│   │   └── workerClient.js    # Main-thread worker lifecycle & job client
 │   │
 │   ├── io/
 │   │   ├── session.js         # .bark session import/export (stub)
@@ -111,9 +122,13 @@ bark/
 │   └── utils/
 │       └── index.js           # General-purpose utilities
 │
+├── tests/
+│   └── algorithms.test.js     # Node unit tests for Phase 2 algorithms
+│
 └── docs/
     ├── IMPLEMENTATION_STATUS.md
-    └── ARCHITECTURE.md
+    ├── ARCHITECTURE.md
+    └── Phase2_Implementation_Report.md
 ```
 
 ---
@@ -178,9 +193,17 @@ All image processing is performed **locally in your browser**. No images, analys
 
 TIFF files are **not yet supported** in the browser edition. Browser-native `<canvas>` and `Image()` elements do not decode TIFF files. Future support will require a third-party decoder library (e.g. `geotiff.js`), which must be bundled locally (not loaded from a CDN).
 
-### OpenCV.js integration (planned for Phase 2)
+### OpenCV.js integration (Phase 2)
 
-Scientific algorithms (fissure detection, skeletonisation, ridge/side classification) will be implemented using **OpenCV.js**, loaded as a local asset — not via CDN. The integration plan is documented in `src/algorithms/index.js`.
+Scientific image-processing algorithms run locally using **`@techstark/opencv-js` (v4.12.0-release.1)** bundled inside a dedicated ES module Web Worker (`src/workers/analysis.worker.js`), with zero external CDN requests. See [docs/Phase2_Implementation_Report.md](docs/Phase2_Implementation_Report.md) for architecture and compatibility details.
+
+### Running unit tests
+
+```bash
+npm test
+```
+
+Runs `node --test tests/*.test.js` covering PCA, line-in-mask validation, BFS routing, Zhang–Suen thinning, Y/X branch spine extraction, and end-to-end synthetic fissure pipeline runs.
 
 ---
 

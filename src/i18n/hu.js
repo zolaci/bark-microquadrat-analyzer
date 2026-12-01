@@ -20,6 +20,9 @@ const hu = {
   'btn.zoomIn':           'Nagyítás',
   'btn.zoomOut':          'Kicsinyítés',
   'btn.toggleAllOverlays': 'Összes réteg megjelenítése / elrejtése',
+  'btn.runAnalysis':       'Elemzés indítása',
+  'btn.clearAnalysis':     'Rétegek és maszkok törlése',
+  'btn.setScale':          'Képszélesség megadása (cm)…',
 
   // ── Workflow steps ────────────────────────────────────────
   'step.import':         'Importálás',
@@ -50,7 +53,23 @@ const hu = {
   'status.idle':     'Készenléti állapot',
   'status.loading':  'Betöltés…',
   'status.loaded':   'Kép betöltve',
+  'status.analyzing':'Elemzés folyamatban…',
+  'status.complete': 'Elemzés kész',
   'status.error':    'Hiba',
+
+  // ── OpenCV engine status ──────────────────────────────────
+  'engine.uninitialized': 'OpenCV.js: Készenlét',
+  'engine.loading':       'OpenCV.js: Betöltés…',
+  'engine.ready':         'OpenCV.js: Kész',
+  'engine.error':         'OpenCV.js: Hiba',
+
+  // ── Progress stages ───────────────────────────────────────
+  'progress.segmentation': 'Repedéstónusok szegmentálása…',
+  'progress.components':   'Összefüggő komponensek azonosítása…',
+  'progress.spines':       'Repedés-gerincvonalak kinyerése…',
+  'progress.skeleton':     'Váz és V-index számítása…',
+  'progress.smoothing':    'Repedésmaszk simítása…',
+  'progress.complete':     'Elemzés befejezve.',
 
   // ── Canvas area ───────────────────────────────────────────
   'canvas.ready':       'Készen áll. Töltsön be egy képet a kezdéshez.',
@@ -63,20 +82,75 @@ const hu = {
   'dropzone.dragActive': 'Engedje el a kép betöltéséhez',
 
   // ── Overlay toggles ───────────────────────────────────────
-  'overlay.fissures':      'Repedések',
-  'overlay.ridge':         'Gerinc',
-  'overlay.side':          'Oldal',
-  'overlay.fissureSpines': 'Repedés-gerincvonalak',
-  'overlay.ridgeSpines':   'Gerinc-gerincvonalak',
+  'overlay.fissures':         'Repedések',
+  'overlay.ridge':            'Gerinc',
+  'overlay.side':             'Oldal',
+  'overlay.fissureSpines':    'Repedés-gerincvonalak',
+  'overlay.ridgeSpines':      'Gerinc-gerincvonalak',
+  'overlay.maskLayerLabel':   'Maszkréteg',
+  'overlay.maskFinal':        'Végső (simított)',
+  'overlay.maskFused':        'Összevont nyers',
+  'overlay.maskDark':         'Sötét (K-közép)',
+  'overlay.maskReddishBrown': 'Vörösesbarna',
+  'overlay.maskLight':        'Világos',
+
+  // ── Analysis parameters ───────────────────────────────────
+  'params.fissureTone':      'Repedés tónusa',
+  'params.tonePlaceholder':  '-- Válasszon repedéstónust --',
+  'params.toneDark':         'Sötét',
+  'params.toneReddishBrown': 'Vörösesbarna',
+  'params.toneMixed':        'Vegyes (Sötét és Vörösesbarna)',
+  'params.toneLight':        'Világos',
+  'params.kernelCm':         'Szerkezeti kernel (cm)',
+  'params.minAreaCm2':       'Minimális repedésterület (cm²)',
+  'params.minSpineLengthCm': 'Minimális gerinchossz (cm)',
+  'params.hint':             'Töltsön be képet, adja meg a léptéket és válasszon tónust az elemzéshez.',
+  'params.hintNeedImage':    'Először töltsön be egy képet.',
+  'params.hintNeedScale':    'Adja meg a léptéket (képszélesség cm-ben) az elemzés előtt.',
+  'params.hintNeedTone':     'Válasszon repedéstónust az elemzés engedélyezéséhez.',
+  'params.hintNeedOpenCV':   'Várakozás az OpenCV.js inicializálására…',
+  'params.hintReady':        'Készen áll a repedéselemzés futtatására.',
 
   // ── Scale / calibration ───────────────────────────────────
   'scale.uncalibrated':   'Lépték: Kalibrálás nélkül',
   'scale.calibrated':     'Lépték: {value} px/cm',
 
   // ── Statistics ────────────────────────────────────────────
-  'stats.noAnalysis':     'Még nem futott elemzés.',
+  'stats.noAnalysis':        'Még nem futott elemzés.',
+  'stats.patchInspector':    'Folt-vizsgáló',
+  'stats.patchNone':         '-- Válasszon foltot --',
+  'stats.patchOption':       '#{id}: {area} cm², hossz {len} cm, szél. {width} cm',
+  'stats.fileInfoHeader':    '── FÁJLINFORMÁCIÓ ─────────────────',
+  'stats.imageHeader':       '── KÉP ────────────────────────────',
+  'stats.fissuresHeader':    '── REPEDÉSEK ──────────────────────',
+  'stats.scopeNoteHeader':   '── 2. FÁZIS HATÓKÖR ───────────────',
+  'stats.scopeNoteBody':     'A gerinc/oldal osztályozás, X-index, 3D geometria és további ökológiai mutatók a következő fázisokban készülnek el.',
+  'stats.fileLabel':         'Fájl',
+  'stats.scaleLabel':        'Lépték',
+  'stats.imageAreaLabel':    'Képterület',
+  'stats.toneLabel':         'Repedés tónusa',
+  'stats.countLabel':        'Repedések száma',
+  'stats.countM2Label':      'Repedésszám/m²',
+  'stats.totalAreaLabel':    'Összterület',
+  'stats.meanLengthLabel':   'Átlagos hossz',
+  'stats.coverageLabel':     'Borítottság',
+  'stats.meanWidthLabel':    'Átlagos szélesség',
+  'stats.vertRatioLabel':    'Függőleges arány',
+  'stats.vIndexLabel':       'V-index',
+  'stats.vIndexM2Label':     'V-index/m²',
+  'stats.runtimeLabel':      'Futási idő',
+  'stats.patchCentroid':     'Súlypont',
+  'stats.patchArea':         'Terület',
+  'stats.patchLength':       'Gerinchossz',
+  'stats.patchMeanWidth':    'Átlagos szélesség',
+  'stats.patchMaxWidth':     'Maximális szélesség',
+  'stats.patchOrientation':  'Orientáció',
+  'stats.patchAspectRatio':  'Oldalarány',
+  'stats.patchSegments':     'Gerincszakaszok',
 
   // ── Placeholder text ──────────────────────────────────────
+  'info.analysisPhase2':
+    'A repedésszegmentálás, gerincvonal-kinyerés és repedésmérések a jobb oldali Elemzési paraméterek panelen érhetők el. A gerinc/oldal osztályozás és a 3D mutatók a későbbi fázisokban készülnek el.',
   'placeholder.rectification':
     'A perspektíva-rektifikáció egy jövőbeli fázisban kerül megvalósításra.',
   'placeholder.cropping':
@@ -101,10 +175,17 @@ const hu = {
   'toast.canvasExported':    'Vászon exportálva PNG-ként.',
   'toast.formatUnsupported': 'Nem támogatott fájlformátum. Kérjük, PNG vagy JPEG fájlt használjon.',
   'toast.loadError':         'A kép betöltése sikertelen.',
+  'toast.analysisDone':      'Elemzés kész: {count} repedés észlelve (V-index: {vIndex}).',
+  'toast.analysisCleared':   'Rétegek és maszkok törölve.',
+  'toast.scaleUpdated':      'Lépték kalibrálva: {value} px/cm.',
+  'toast.analysisError':     'Az elemzés sikertelen: {message}',
 
   // ── Error messages ────────────────────────────────────────
-  'error.noImage':      'Nincs betöltött kép.',
-  'error.noAnalysis':   'Kérjük, először futtassa az elemzést.',
+  'error.noImage':        'Nincs betöltött kép.',
+  'error.noScale':        'Az elemzéshez kalibrált lépték (px/cm) szükséges.',
+  'error.noTone':         'Kérjük, először válasszon repedéstónust.',
+  'error.opencvNotReady': 'Az OpenCV.js még nem áll készen.',
+  'error.noAnalysis':     'Kérjük, először futtassa az elemzést.',
   'error.loadFailed':   'A fájl betöltése sikertelen.',
   'error.invalidWidth': 'Kérjük, adjon meg egy érvényes pozitív számot.',
 };

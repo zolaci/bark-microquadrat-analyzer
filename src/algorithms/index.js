@@ -1,90 +1,53 @@
 /**
  * algorithms/index.js — Scientific algorithm module index
  *
- * This file documents the planned algorithm modules and exports
- * stub interfaces that will be replaced with real implementations
- * in future phases.
+ * Phase 2 implemented modules:
+ *   - opencvLoader.js    — Explicit OpenCV.js WASM initialization wrapper
+ *   - cvUtils.js         — Mat/RGBA conversions, 2D PCA, BFS, mask smoothing
+ *   - segmentation.js    — Tone-specific segmentation (Dark, Reddish-brown, Light, Mixed) + fusion
+ *   - spineExtraction.js — Patch-level spine extraction (_extract_patch_spine port)
+ *   - thinning.js        — Zhang-Suen morphological thinning (cv2.ximgproc.thinning replacement)
+ *   - fissurePipeline.js — Integrated Phase 2 fissure pipeline & metrics
  *
- * =================================================================
- * IMPLEMENTATION STATUS
- * =================================================================
- *
- * Phase 1 (current):  NOT IMPLEMENTED — stubs only.
- * Phase 2 (planned):  Fissure detection, spine extraction.
- * Phase 3 (planned):  Ridge/side classification.
- * Phase 4 (planned):  Measurements, ecological indices.
- *
- * =================================================================
- * PLANNED MODULE STRUCTURE
- * =================================================================
- *
- * algorithms/
- *   fissureDetection.js   — Dark/light/mixed fissure segmentation
- *                           Python: run_fissure_detection(), detect_fissures_*()
- *   ridgeSideClassify.js  — Ridge vs. side region classification
- *                           Python: classify_ridge_and_side()
- *   skeletonisation.js    — Spine extraction (medial axis / thinning)
- *                           Python: fissure_skeleton, ridge_skeleton
- *   measurements.js       — Area, length, width, orientation metrics
- *                           Python: fissure_metrics[], x_index, v_index
- *   ecologicalIndices.js  — Rugosity, orientation vector, D/W ratio
- *                           Python: rugosity_index, fissure_orientation_vector
- *   rectification.js      — Perspective rectification (ruler-based)
- *                           Python: rectify()
- *   calibration.js        — Pixel/cm scale calibration
- *                           Python: execute_calibration()
- *   tickDetection.js      — Automatic ruler tick-mark detection
- *                           Python: detect_ticks_along_polyline()
- *
- * =================================================================
- * OPENCV.JS INTEGRATION PLAN
- * =================================================================
- *
- * When OpenCV.js is integrated (planned for Phase 2):
- *
- *  1. Download opencv.js from the official OpenCV releases page and
- *     place it in public/vendor/opencv.js (do NOT use a CDN).
- *
- *  2. Load it lazily in a Web Worker via importScripts() to avoid
- *     blocking the main thread during the heavyweight initialisation.
- *
- *  3. Each algorithm module will receive ImageData objects as input
- *     and return plain-object results (no OpenCV objects cross the
- *     module boundary — this ensures testability and replaceability).
- *
- *  4. The Web Worker will expose a postMessage-based API; the main
- *     thread sends task descriptors and receives result objects.
- *
- *  5. If a Python/OpenCV function cannot be reproduced exactly,
- *     the limitation will be documented in the relevant module's
- *     JSDoc comment and a nearest-equivalent implementation proposed.
- *
- * =================================================================
+ * Planned for future phases (Phases 3–5):
+ *   - ridgeSideClassify.js — 6-score ensemble ridge vs. side classification
+ *   - ecologicalIndices.js — Rugosity, orientation vector, D/W ratio, 3D side geometry
+ *   - rectification.js     — Perspective rectification & ruler tick detection
+ *   - calibration.js       — 2-point pixel/cm scale calibration
  *
  * @module algorithms/index
  */
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Stub exports (not yet implemented)
-// ─────────────────────────────────────────────────────────────────────────────
+export {
+  initAnalysisWorker,
+  getOpenCVStatus,
+  onOpenCVStatusChange,
+  runFissureAnalysisInWorker,
+} from '../workers/workerClient.js';
+
+export { FISSURE_TONES, segmentReddishBrown, segmentDarkKMeans, segmentLight, fuseToneMasks, runToneSegmentation } from './segmentation.js';
+export { extractPatchSpine } from './spineExtraction.js';
+export { thinningZhangSuen } from './thinning.js';
+export { computeVIndex, runFissurePipeline } from './fissurePipeline.js';
+export { computePca2D, isLineInMask, bfsToTarget, smoothAndDeislandMask } from './cvUtils.js';
+
+import { runFissureAnalysisInWorker } from '../workers/workerClient.js';
 
 /**
- * Run the full analysis pipeline on the current image.
- * NOT YET IMPLEMENTED.
+ * Run the Phase 2 fissure analysis pipeline via the dedicated Web Worker.
  *
- * @param {ImageData}  imageData
- * @param {object}     params
- * @param {number}     params.pxPerCm
- * @param {string}     params.fissureTone  - 'Dark'|'Reddish-brown'|'Mixed...'|'Light'
- * @param {number}     params.kernelCm
- * @param {number}     params.minAreaCm2
- * @param {number}     params.minSpineLengthCm
- * @param {boolean}    params.analyzeSides
- * @returns {Promise<never>}
+ * @param {ImageData} imageData
+ * @param {{
+ *   pxPerCm: number,
+ *   fissureTone: string,
+ *   kernelCm?: number,
+ *   minAreaCm2?: number,
+ *   minSpineLengthCm?: number,
+ *   includeIntermediateMasks?: boolean,
+ * }} params
+ * @param {(progress: { stage: string, percent: number, messageKey: string }) => void} [onProgress]
+ * @returns {Promise<object>}
  */
-export async function runAnalysisPipeline(imageData, params) {  // eslint-disable-line
-  throw new Error(
-    'Scientific analysis pipeline is not yet implemented. ' +
-    'This will be added in Phase 2 using OpenCV.js.'
-  );
+export async function runAnalysisPipeline(imageData, params, onProgress = null) {
+  return runFissureAnalysisInWorker(imageData, params, onProgress);
 }

@@ -36,6 +36,7 @@ const en = {
   'btn.runAnalysis':       'Run analysis',
   'btn.clearAnalysis':     'Clear overlays & masks',
   'btn.setScale':          'Set image width (cm)…',
+  'btn.retryOpenCV':       'Retry',
 
   // ── Workflow steps ────────────────────────────────────────
   'step.import':         'Import',
@@ -50,6 +51,7 @@ const en = {
   'section.cropping':     '3. Cropping',
   'section.analysis':     '4. Quantitative Analysis',
   'section.viewOverlays': 'View & Overlays',
+  'section.systemStatus': 'System & Processing',
   'section.parameters':   'Analysis Parameters',
   'section.scaleInfo':    'Scale & Calibration',
   'section.statistics':   'Statistics',

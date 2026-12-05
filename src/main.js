@@ -21,7 +21,7 @@ import { initCanvasView, setImage, clearImage, clearOverlayCache,
          resetView, zoomIn, zoomOut, render,
          getZoomPercent }                              from './image/CanvasView.js';
 import { extractImageData }                            from './image/imageUtils.js';
-import { initAnalysisWorker, onOpenCVStatusChange,
+import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
          runAnalysisPipeline }                         from './algorithms/index.js';
 import { initPanels, updateImageInfo, setActiveStep,
          setEnabledSteps }                             from './ui/panels.js';
@@ -84,6 +84,7 @@ function _initUI() {
     onRunAnalysis:   _handleRunAnalysis,
     onClearAnalysis: _handleClearAnalysis,
     onSetScale:      _handleSetScale,
+    onRetryOpenCV:   _handleRetryOpenCV,
   });
 
   // Canvas view
@@ -259,6 +260,12 @@ function _initOpenCVWorker() {
 
   initAnalysisWorker().catch((err) => {
     console.error('[BarkAnalyzer] OpenCV.js worker init failed:', err);
+  });
+}
+
+function _handleRetryOpenCV() {
+  retryAnalysisWorker().catch((err) => {
+    console.error('[BarkAnalyzer] OpenCV.js worker retry failed:', err);
   });
 }
 

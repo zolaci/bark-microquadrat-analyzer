@@ -23,6 +23,7 @@ const hu = {
   'btn.runAnalysis':       'Elemzés indítása',
   'btn.clearAnalysis':     'Rétegek és maszkok törlése',
   'btn.setScale':          'Képszélesség megadása (cm)…',
+  'btn.retryOpenCV':       'Újrapróbálás',
 
   // ── Workflow steps ────────────────────────────────────────
   'step.import':         'Importálás',
@@ -37,6 +38,7 @@ const hu = {
   'section.cropping':     '3. Vágás',
   'section.analysis':     '4. Kvantitatív elemzés',
   'section.viewOverlays': 'Nézet és rétegek',
+  'section.systemStatus': 'Rendszer és feldolgozás',
   'section.parameters':   'Elemzési paraméterek',
   'section.scaleInfo':    'Lépték és kalibrálás',
   'section.statistics':   'Statisztikák',

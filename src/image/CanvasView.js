@@ -138,8 +138,9 @@ function _clearOverlayCaches() {
 export function resetView() {
   if (!_image || !_canvas) return;
 
-  const cw = _canvas.clientWidth  || _canvas.width;
-  const ch = _canvas.clientHeight || _canvas.height;
+  const wrapper = _canvas.parentElement;
+  const cw = wrapper?.clientWidth  || _canvas.clientWidth  || _canvas.width;
+  const ch = wrapper?.clientHeight || _canvas.clientHeight || _canvas.height;
   const iw = _image.naturalWidth;
   const ih = _image.naturalHeight;
 
@@ -181,18 +182,30 @@ export function render() {
 
   const { view, overlays, analysis, selectedFissureId } = getState();
   const { scale, panX, panY } = view;
+  const dpr = window.devicePixelRatio || 1;
 
+  _ctx.setTransform(1, 0, 0, 1, 0, 0);
   _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
 
   if (!_image) return;
+
+  // Render in CSS-pixel logical coordinates scaled to the physical HiDPI backing store
+  _ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const iw = _image.naturalWidth;
   const ih = _image.naturalHeight;
 
   _ctx.save();
-  _ctx.translate(Math.round(panX), Math.round(panY));
+  _ctx.translate(panX, panY);
   _ctx.scale(scale, scale);
+
+  // Use high-quality interpolation for the original photo (disable only at deep >=300% pixel inspection)
+  _ctx.imageSmoothingEnabled = scale < 3.0;
+  _ctx.imageSmoothingQuality = 'high';
   _ctx.drawImage(_image, 0, 0);
+
+  // Keep binary segmentation masks & 1-px skeletons crisp and aligned
+  _ctx.imageSmoothingEnabled = false;
 
   // 1. Segmentation mask overlay (0.35 alpha blending, matching Python v37)
   if (overlays.fissures) {
@@ -284,8 +297,8 @@ function _drawSelectedPatchHighlight(analysis, fissureId, scale, panX, panY) {
   ctx.save();
 
   if (metric.bbox) {
-    const bx = Math.round(panX) + metric.bbox.x * scale;
-    const by = Math.round(panY) + metric.bbox.y * scale;
+    const bx = panX + metric.bbox.x * scale;
+    const by = panY + metric.bbox.y * scale;
     const bw = metric.bbox.w * scale;
     const bh = metric.bbox.h * scale;
 
@@ -309,9 +322,9 @@ function _drawSelectedPatchHighlight(analysis, fissureId, scale, panX, panY) {
     for (const seg of spineSegs) {
       if (seg.length < 2) continue;
       ctx.beginPath();
-      ctx.moveTo(Math.round(panX) + seg[0][0] * scale, Math.round(panY) + seg[0][1] * scale);
+      ctx.moveTo(panX + seg[0][0] * scale, panY + seg[0][1] * scale);
       for (let i = 1; i < seg.length; i++) {
-        ctx.lineTo(Math.round(panX) + seg[i][0] * scale, Math.round(panY) + seg[i][1] * scale);
+        ctx.lineTo(panX + seg[i][0] * scale, panY + seg[i][1] * scale);
       }
       ctx.stroke();
     }
@@ -626,12 +639,17 @@ function _syncCanvasSize() {
   const wrapper = _canvas.parentElement;
   if (!wrapper) return;
 
-  const w = wrapper.clientWidth;
-  const h = wrapper.clientHeight;
+  const cw = wrapper.clientWidth;
+  const ch = wrapper.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  const targetW = Math.max(1, Math.round(cw * dpr));
+  const targetH = Math.max(1, Math.round(ch * dpr));
 
-  if (_canvas.width !== w || _canvas.height !== h) {
-    _canvas.width  = w;
-    _canvas.height = h;
+  if (_canvas.width !== targetW || _canvas.height !== targetH) {
+    _canvas.width  = targetW;
+    _canvas.height = targetH;
+    _canvas.style.width  = `${cw}px`;
+    _canvas.style.height = `${ch}px`;
   }
 }
 

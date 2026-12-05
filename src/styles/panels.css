@@ -282,10 +282,40 @@
 .engine-status-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-sm);
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   padding: 2px 0;
+}
+
+.engine-status-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.retry-btn {
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--color-bg-btn);
+  color: var(--color-accent-cyan);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.retry-btn:hover {
+  background: var(--color-bg-btn-hover);
+}
+
+.engine-error-detail {
+  font-size: 10px;
+  color: var(--color-status-error);
+  line-height: 1.35;
+  word-break: break-word;
 }
 
 .param-row {

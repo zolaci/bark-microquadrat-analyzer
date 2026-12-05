@@ -9,10 +9,11 @@
  *     { type: 'init' }
  *     { type: 'run-fissure-analysis', id: number, payload: { rgbaBuffer, width, height, params } }
  *   Outgoing:
- *     { type: 'opencv-status', status: 'loading'|'ready'|'error', error?: string }
+ *     { type: 'worker-ready' }
+ *     { type: 'opencv-status', status: 'loading'|'ready'|'error', stage?: string, error?: string, stack?: string }
  *     { type: 'progress', id: number, stage: string, percent: number, messageKey: string }
  *     { type: 'result', id: number, result: object }
- *     { type: 'error', id: number, error: string }
+ *     { type: 'error', id: number, error: string, stack?: string }
  *
  * @module workers/analysis.worker
  */
@@ -26,26 +27,68 @@ let cvInstance = null;
 /** @type {Promise<void>|null} */
 let initPromise = null;
 
-function ensureInitialized() {
-  if (cvInstance) return Promise.resolve();
+function _formatError(err, fallback) {
+  if (!err) return { message: fallback, stack: undefined };
+  if (typeof err === 'string') return { message: err, stack: undefined };
+  return {
+    message: err.message || String(err) || fallback,
+    stack: err.stack,
+  };
+}
+
+// Catch any uncaught synchronous/async errors inside the worker so they are never swallowed.
+self.addEventListener('error', (event) => {
+  const details = _formatError(event.error || event.message, 'Uncaught error in analysis worker.');
+  console.error('[AnalysisWorker] Uncaught error:', event);
+  self.postMessage({
+    type: 'opencv-status',
+    status: 'error',
+    stage: 'worker-runtime',
+    error: details.message,
+    stack: details.stack,
+  });
+});
+
+self.addEventListener('unhandledrejection', (event) => {
+  const details = _formatError(event.reason, 'Unhandled promise rejection in analysis worker.');
+  console.error('[AnalysisWorker] Unhandled rejection:', event.reason);
+  self.postMessage({
+    type: 'opencv-status',
+    status: 'error',
+    stage: 'worker-runtime',
+    error: details.message,
+    stack: details.stack,
+  });
+});
+
+async function ensureInitialized() {
+  if (cvInstance) return;
   if (initPromise) return initPromise;
 
-  self.postMessage({ type: 'opencv-status', status: 'loading' });
+  initPromise = (async () => {
+    self.postMessage({ type: 'opencv-status', status: 'loading', stage: 'wasm' });
 
-  initPromise = waitForOpenCV(rawCvModule)
-    .then(({ cv }) => {
+    try {
+      const { cv } = await waitForOpenCV(rawCvModule);
+      if (!cv || typeof cv.Mat !== 'function' || typeof cv.cvtColor !== 'function') {
+        throw new Error('OpenCV.js WASM runtime initialized without expected cv.Mat / cv.cvtColor API.');
+      }
       cvInstance = cv;
-      self.postMessage({ type: 'opencv-status', status: 'ready' });
-    })
-    .catch((err) => {
+      self.postMessage({ type: 'opencv-status', status: 'ready', stage: 'ready' });
+    } catch (err) {
+      const details = _formatError(err, 'Failed to initialize OpenCV.js WASM runtime.');
+      console.error('[AnalysisWorker] OpenCV WASM init failed:', err);
       initPromise = null;
       self.postMessage({
         type: 'opencv-status',
         status: 'error',
-        error: err?.message || 'Failed to initialize OpenCV.js',
+        stage: 'wasm',
+        error: details.message,
+        stack: details.stack,
       });
       throw err;
-    });
+    }
+  })();
 
   return initPromise;
 }
@@ -58,7 +101,7 @@ self.addEventListener('message', async (event) => {
     try {
       await ensureInitialized();
     } catch {
-      // Status message already posted
+      // Status message with full error details already posted
     }
     return;
   }
@@ -100,14 +143,18 @@ self.addEventListener('message', async (event) => {
 
       self.postMessage({ type: 'result', id, result }, transferables);
     } catch (err) {
+      const details = _formatError(err, 'Analysis failed in Web Worker.');
+      console.error('[AnalysisWorker] Pipeline error:', err);
       self.postMessage({
         type: 'error',
         id,
-        error: err?.message || String(err),
+        error: details.message,
+        stack: details.stack,
       });
     }
   }
 });
 
-// Start loading OpenCV.js immediately when worker spawns
+// Signal worker startup immediately, then begin loading OpenCV.js
+self.postMessage({ type: 'worker-ready' });
 ensureInitialized().catch(() => {});

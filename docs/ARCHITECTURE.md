@@ -27,14 +27,14 @@
 | Path | Role |
 |------|------|
 | `index.html` | Main HTML shell defining the top bar, 3-column layout, hidden file inputs, and script entry. |
-| `vite.config.js` | Vite configuration with configurable `VITE_BASE_PATH` for GitHub Pages static deployment. |
+| `vite.config.js` | Vite configuration with `base: './'` (configurable via `VITE_BASE_PATH`) and `worker: { format: 'es' }` for GitHub Pages static deployment. |
 | `src/main.js` | Application bootstrap and orchestration. Wires UI events to state, image loader, and canvas view. |
 | `src/state/AppState.js` | Central state store (`getState`, `setState`, `resetState`, `subscribe`). |
 | `src/image/ImageLoader.js` | Local `File` validation (PNG/JPEG), `URL.createObjectURL` decoding, and metadata extraction. |
 | `src/image/imageUtils.js` | Full-resolution `ImageData` extraction from `HTMLImageElement` and binary `Uint8Array` mask-to-canvas baking. |
-| `src/image/CanvasView.js` | Canvas 2D rendering, cursor-anchored zoom, right/middle-drag pan, touch pan/pinch, scale frame, translucent mask & skeleton overlays, selected-patch highlight, and `canvasToImage` / `imageToCanvas` coordinate transforms. |
+| `src/image/CanvasView.js` | HiDPI (`devicePixelRatio`) Canvas 2D rendering, cursor-anchored zoom, right/middle-drag pan, touch pan/pinch, scale frame, high-quality photo interpolation (`imageSmoothingEnabled = scale < 3.0`), crisp (`imageSmoothingEnabled = false`) mask & skeleton overlays, selected-patch highlight, and `canvasToImage` / `imageToCanvas` coordinate transforms. |
 | `src/ui/topbar.js` | Top bar actions, status indicator dot/text, language switcher (`EN`/`HU`), zoom & cursor coordinate readouts. |
-| `src/ui/panels.js` | Collapsible sections, workflow nav, right-panel overlay & mask-layer toggles, analysis parameter controls, OpenCV status, progress bar, scale status/input, statistics display, and per-patch inspector. |
+| `src/ui/panels.js` | Collapsible sections, workflow nav, left-panel scale calibration & analysis parameter controls, right-panel overlay & mask-layer toggles, OpenCV status/retry, progress bar, statistics display, and per-patch inspector. |
 | `src/ui/modals.js` | Promise-based modal dialogs (e.g., pre-rectified image width prompt). |
 | `src/ui/toast.js` | Non-blocking toast notification queue (`info`, `success`, `warn`, `error`). |
 | `src/i18n/index.js` | Translation engine (`t(key, vars)`, `setLanguage`, `applyTranslationsToDOM`). |

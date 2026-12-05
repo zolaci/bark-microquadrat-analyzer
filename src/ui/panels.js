@@ -17,7 +17,7 @@ import { getState, setState, subscribe } from '../state/AppState.js';
 import { t, onLanguageChange }          from '../i18n/index.js';
 import { formatFileSize }                from '../image/ImageLoader.js';
 
-/** @type {{ onRunAnalysis?: () => void, onClearAnalysis?: () => void, onSetScale?: () => void }} */
+/** @type {{ onRunAnalysis?: () => void, onClearAnalysis?: () => void, onSetScale?: () => void, onRetryOpenCV?: () => void }} */
 let _callbacks = {};
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -27,7 +27,7 @@ let _callbacks = {};
 /**
  * Initialise all panel behaviours.
  *
- * @param {{ onRunAnalysis?: () => void, onClearAnalysis?: () => void, onSetScale?: () => void }} [callbacks]
+ * @param {{ onRunAnalysis?: () => void, onClearAnalysis?: () => void, onSetScale?: () => void, onRetryOpenCV?: () => void }} [callbacks]
  */
 export function initPanels(callbacks = {}) {
   _callbacks = callbacks;
@@ -145,6 +145,9 @@ function _initAnalysisControls() {
 
   document.getElementById('btn-set-scale')
     ?.addEventListener('click', () => _callbacks.onSetScale?.());
+
+  document.getElementById('btn-retry-opencv')
+    ?.addEventListener('click', () => _callbacks.onRetryOpenCV?.());
 
   document.getElementById('select-patch-inspect')
     ?.addEventListener('change', (e) => {
@@ -411,9 +414,11 @@ function _syncFromState(state) {
   _setText('val-min-area', `${Number(state.params.minAreaCm2).toFixed(2)} cm²`);
   _setText('val-min-spine', `${Number(state.params.minSpineLengthCm).toFixed(2)} cm`);
 
-  // OpenCV status badge
+  // OpenCV status badge & retry / error detail
   const cvDot = document.getElementById('opencv-status-dot');
   const cvText = document.getElementById('opencv-status-text');
+  const cvRetryBtn = document.getElementById('btn-retry-opencv');
+  const cvErrDetail = document.getElementById('opencv-error-detail');
   if (cvDot && cvText) {
     const mapDot = {
       uninitialized: 'dot-idle',
@@ -423,6 +428,18 @@ function _syncFromState(state) {
     };
     cvDot.className = `dot ${mapDot[state.opencvStatus] || 'dot-idle'}`;
     cvText.textContent = t(`engine.${state.opencvStatus || 'uninitialized'}`);
+  }
+  if (cvRetryBtn) {
+    cvRetryBtn.classList.toggle('hidden', state.opencvStatus !== 'error');
+  }
+  if (cvErrDetail) {
+    if (state.opencvStatus === 'error' && state.opencvError) {
+      cvErrDetail.textContent = state.opencvError;
+      cvErrDetail.classList.remove('hidden');
+    } else {
+      cvErrDetail.textContent = '';
+      cvErrDetail.classList.add('hidden');
+    }
   }
 
   // Progress bar

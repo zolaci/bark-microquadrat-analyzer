@@ -1,7 +1,7 @@
 # Implementation Status
 
-**Last updated:** 2026-12-01  
-**Current phase:** Phase 2 — First scientific image-processing pipeline (Fissure segmentation, spine extraction, skeleton & fissure metrics)
+**Last updated:** 2026-12-05  
+**Current phase:** Maintenance Phase (post-Phase 2) — Worker init, HiDPI rendering, left-panel parameters, GitHub Pages deploy & favicon fix
 
 This document tracks what is actually implemented and tested versus planned.
 
@@ -28,7 +28,7 @@ This document tracks what is actually implemented and tested versus planned.
 | Modular directory structure | ✅ | `src/ui`, `src/image`, `src/algorithms`, `src/workers`, `src/i18n`, `src/state` |
 | Three-column layout & top bar | ✅ | Preserved intact from Phase 1 |
 | PNG / JPEG image loading & clearing | ✅ | Tested; drag-and-drop & touch gestures still marked 🧪 |
-| Zoom / pan / reset view / scale frame | ✅ | Tested |
+| Zoom / pan / reset view / scale frame | ✅ | HiDPI (`devicePixelRatio`) backing store + smooth photo interpolation; crisp mask/skeleton overlays |
 | English / Hungarian (`EN`/`HU`) i18n | ✅ | Updated for all Phase 2 controls, progress, stats, and patch inspector |
 | TIFF / BMP support | ❌ | Deferred; requires third-party local decoder |
 
@@ -41,7 +41,7 @@ This document tracks what is actually implemented and tested versus planned.
 | Item | Status | Notes |
 |------|--------|-------|
 | Local OpenCV.js bundling (`@techstark/opencv-js` 4.12.0-release.1) | ✅ | Bundled locally inside worker chunk; zero CDN requests |
-| Explicit OpenCV.js initialization & readiness gating | ✅ | `opencvLoader.js` + `workerClient.js` block execution until WASM ready |
+| Explicit OpenCV.js initialization & readiness gating | ✅ | `opencvLoader.js` + `workerClient.js` distinguish worker startup, WASM load, ready, and error states; supports retry |
 | Dedicated Web Worker execution (`analysis.worker.js`) | ✅ | Keeps UI thread responsive; transfers `Uint8Array` buffers zero-copy |
 | Explicit OpenCV `Mat` memory cleanup (`try/finally`) | ✅ | Every Mat deleted after use |
 
@@ -64,9 +64,8 @@ This document tracks what is actually implemented and tested versus planned.
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Right-panel controls (tone, kernel, min area, min spine length, run/clear) | ✅ | Exact Python v37 parameter ranges and defaults |
-| Quick scale calibration button (`Set image width (cm)…`) | ✅ | Allows calibrating raw PNG/JPEG images for Phase 2 testing |
-| Processing progress bar & OpenCV status indicator | ✅ | Shows worker readiness and per-stage % |
+| Left-panel controls (scale calibration, tone, kernel, min area, min spine length, run/clear) | ✅ | Matches Python v37 left-panel layout, parameter ranges, and defaults |
+| Right-panel System & Processing status + Retry + Progress bar | ✅ | Shows OpenCV worker readiness, error diagnostics, retry button, and per-stage % |
 | Translucent mask & opaque spine overlays on `CanvasView` | ✅ | Toggleable independently without altering original image |
 | Intermediate mask layer selector (`Final`, `Fused`, `Dark`, `Reddish-brown`, `Light`) | ✅ | Inspectable for debugging & validation |
 | Patch inspector (`#patch-inspector`) + canvas patch highlight | ✅ | Inspects individual patch metrics & vector spine geometry |

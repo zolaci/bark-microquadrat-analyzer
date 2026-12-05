@@ -20,6 +20,7 @@
 
 export {
   initAnalysisWorker,
+  retryAnalysisWorker,
   getOpenCVStatus,
   onOpenCVStatusChange,
   runFissureAnalysisInWorker,

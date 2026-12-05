@@ -9,6 +9,10 @@ const BASE_PATH = process.env.VITE_BASE_PATH || './';
 export default defineConfig({
   base: BASE_PATH,
 
+  worker: {
+    format: 'es',
+  },
+
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

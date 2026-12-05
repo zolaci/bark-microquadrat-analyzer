@@ -130,15 +130,62 @@
           </div>
         </section>
 
-        <!-- SECTION 4: QUANTITATIVE ANALYSIS -->
+        <!-- SECTION 4: QUANTITATIVE ANALYSIS & PARAMETERS (matches Python left panel) -->
         <section class="collapsible-section" data-section="analysis">
-          <button class="section-header" aria-expanded="false">
-            <span class="section-arrow">►</span>
+          <button class="section-header" aria-expanded="true">
+            <span class="section-arrow">▼</span>
             <span data-i18n="section.analysis">4. Quantitative Analysis</span>
           </button>
-          <div class="section-body" style="display:none">
-            <p class="info-placeholder" data-i18n="info.analysisPhase2">
-              Fissure segmentation, spine extraction, and fissure measurements are configured in the right-hand Analysis Parameters panel. Ridge/side classification and 3D indices will be added in later phases.
+          <div class="section-body">
+            <div class="scale-status-block">
+              <p id="scale-status-text" class="scale-uncal" data-i18n="scale.uncalibrated">Scale: Uncalibrated</p>
+            </div>
+            <button id="btn-set-scale" class="panel-btn" disabled data-i18n="btn.setScale">Set image width (cm)…</button>
+
+            <div class="section-divider"></div>
+
+            <div class="param-row">
+              <label for="select-fissure-tone" class="param-label" data-i18n="params.fissureTone">Fissure tone</label>
+              <select id="select-fissure-tone" class="panel-select">
+                <option value="" data-i18n="params.tonePlaceholder">-- Select fissure tone --</option>
+                <option value="Dark" data-i18n="params.toneDark">Dark</option>
+                <option value="Reddish-brown" data-i18n="params.toneReddishBrown">Reddish-brown</option>
+                <option value="Mixed (Dark &amp; Reddish-brown)" data-i18n="params.toneMixed">Mixed (Dark &amp; Reddish-brown)</option>
+                <option value="Light" data-i18n="params.toneLight">Light</option>
+              </select>
+            </div>
+
+            <div class="param-row">
+              <div class="param-header">
+                <label for="slider-kernel" class="param-label" data-i18n="params.kernelCm">Structuring kernel (cm)</label>
+                <span id="val-kernel" class="param-value">0.05 cm</span>
+              </div>
+              <input type="range" id="slider-kernel" class="param-slider" min="0.01" max="1.00" step="0.01" value="0.05" />
+            </div>
+
+            <div class="param-row">
+              <div class="param-header">
+                <label for="slider-min-area" class="param-label" data-i18n="params.minAreaCm2">Minimum fissure area (cm²)</label>
+                <span id="val-min-area" class="param-value">0.15 cm²</span>
+              </div>
+              <input type="range" id="slider-min-area" class="param-slider" min="0.01" max="5.00" step="0.01" value="0.15" />
+            </div>
+
+            <div class="param-row">
+              <div class="param-header">
+                <label for="slider-min-spine" class="param-label" data-i18n="params.minSpineLengthCm">Minimum spine length (cm)</label>
+                <span id="val-min-spine" class="param-value">0.05 cm</span>
+              </div>
+              <input type="range" id="slider-min-spine" class="param-slider" min="0.01" max="2.00" step="0.01" value="0.05" />
+            </div>
+
+            <div class="btn-group vertical">
+              <button id="btn-run-analysis" class="panel-btn accent" disabled data-i18n="btn.runAnalysis">Run analysis</button>
+              <button id="btn-clear-analysis" class="panel-btn" disabled data-i18n="btn.clearAnalysis">Clear overlays &amp; masks</button>
+            </div>
+
+            <p id="analysis-requirements-hint" class="param-hint" data-i18n="params.hint">
+              Load an image, calibrate scale, and select a fissure tone to run analysis.
             </p>
           </div>
         </section>
@@ -237,52 +284,21 @@
         </div>
       </section>
 
-      <!-- ANALYSIS PARAMETERS -->
-      <section class="collapsible-section" data-section="parameters">
+      <!-- SYSTEM & PROCESSING STATUS -->
+      <section class="collapsible-section" data-section="system-status">
         <button class="section-header" aria-expanded="true">
           <span class="section-arrow">▼</span>
-          <span data-i18n="section.parameters">Analysis Parameters</span>
+          <span data-i18n="section.systemStatus">System &amp; Processing</span>
         </button>
         <div class="section-body">
           <div class="engine-status-row">
-            <span id="opencv-status-dot" class="dot dot-idle"></span>
-            <span id="opencv-status-text" data-i18n="engine.loading">OpenCV.js: Loading…</span>
-          </div>
-
-          <div class="param-row">
-            <label for="select-fissure-tone" class="param-label" data-i18n="params.fissureTone">Fissure tone</label>
-            <select id="select-fissure-tone" class="panel-select">
-              <option value="" data-i18n="params.tonePlaceholder">-- Select fissure tone --</option>
-              <option value="Dark" data-i18n="params.toneDark">Dark</option>
-              <option value="Reddish-brown" data-i18n="params.toneReddishBrown">Reddish-brown</option>
-              <option value="Mixed (Dark &amp; Reddish-brown)" data-i18n="params.toneMixed">Mixed (Dark &amp; Reddish-brown)</option>
-              <option value="Light" data-i18n="params.toneLight">Light</option>
-            </select>
-          </div>
-
-          <div class="param-row">
-            <div class="param-header">
-              <label for="slider-kernel" class="param-label" data-i18n="params.kernelCm">Structuring kernel (cm)</label>
-              <span id="val-kernel" class="param-value">0.05 cm</span>
+            <div class="engine-status-label">
+              <span id="opencv-status-dot" class="dot dot-idle"></span>
+              <span id="opencv-status-text" data-i18n="engine.loading">OpenCV.js: Loading…</span>
             </div>
-            <input type="range" id="slider-kernel" class="param-slider" min="0.01" max="1.00" step="0.01" value="0.05" />
+            <button id="btn-retry-opencv" class="retry-btn hidden" data-i18n="btn.retryOpenCV">Retry</button>
           </div>
-
-          <div class="param-row">
-            <div class="param-header">
-              <label for="slider-min-area" class="param-label" data-i18n="params.minAreaCm2">Minimum fissure area (cm²)</label>
-              <span id="val-min-area" class="param-value">0.15 cm²</span>
-            </div>
-            <input type="range" id="slider-min-area" class="param-slider" min="0.01" max="5.00" step="0.01" value="0.15" />
-          </div>
-
-          <div class="param-row">
-            <div class="param-header">
-              <label for="slider-min-spine" class="param-label" data-i18n="params.minSpineLengthCm">Minimum spine length (cm)</label>
-              <span id="val-min-spine" class="param-value">0.05 cm</span>
-            </div>
-            <input type="range" id="slider-min-spine" class="param-slider" min="0.01" max="2.00" step="0.01" value="0.05" />
-          </div>
+          <p id="opencv-error-detail" class="engine-error-detail hidden"></p>
 
           <div id="analysis-progress-wrap" class="progress-wrap hidden">
             <div class="progress-track">
@@ -290,29 +306,6 @@
             </div>
             <span id="analysis-progress-text" class="progress-label">0%</span>
           </div>
-
-          <div class="btn-group vertical">
-            <button id="btn-run-analysis" class="panel-btn accent" disabled data-i18n="btn.runAnalysis">Run analysis</button>
-            <button id="btn-clear-analysis" class="panel-btn" disabled data-i18n="btn.clearAnalysis">Clear overlays &amp; masks</button>
-          </div>
-
-          <p id="analysis-requirements-hint" class="param-hint" data-i18n="params.hint">
-            Load an image, calibrate scale, and select a fissure tone to run analysis.
-          </p>
-        </div>
-      </section>
-
-      <!-- SCALE / CALIBRATION STATUS -->
-      <section class="collapsible-section" data-section="scale-info">
-        <button class="section-header" aria-expanded="true">
-          <span class="section-arrow">▼</span>
-          <span data-i18n="section.scaleInfo">Scale &amp; Calibration</span>
-        </button>
-        <div class="section-body">
-          <div class="scale-status-block">
-            <p id="scale-status-text" class="scale-uncal" data-i18n="scale.uncalibrated">Scale: Uncalibrated</p>
-          </div>
-          <button id="btn-set-scale" class="panel-btn" disabled data-i18n="btn.setScale">Set image width (cm)…</button>
         </div>
       </section>
 

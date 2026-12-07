@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bark Microquadrat Quantitative Analyzer – browser-based scientific image analysis tool." />
+  <title>Bark Microquadrat Analyzer v37.0</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./src/styles/base.css" />
+  <link rel="stylesheet" href="./src/styles/layout.css" />
+  <link rel="stylesheet" href="./src/styles/panels.css" />
+  <link rel="stylesheet" href="./src/styles/canvas.css" />
+  <link rel="stylesheet" href="./src/styles/components.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TOP BAR
+  ══════════════════════════════════════════════════════════ -->
+  <header id="top-bar" role="banner">
+    <div id="top-bar-left">
+      <span id="app-title">Bark Microquadrat Quantitative Analyzer</span>
+      <span id="app-version">v37.0 &mdash; Ridge &amp; Side Edition</span>
+    </div>
+    <div id="top-bar-center">
+      <div id="file-actions">
+        <button id="btn-load-raw"       class="top-btn" data-i18n="btn.loadRaw">Load image…</button>
+        <button id="btn-load-rectified" class="top-btn secondary" data-i18n="btn.loadRectified">Load pre-rectified…</button>
+        <button id="btn-load-session"   class="top-btn secondary" data-i18n="btn.loadSession">Open .bark session…</button>
+        <button id="btn-save-session"   class="top-btn secondary" disabled data-i18n="btn.saveSession">Save .bark session…</button>
+        <button id="btn-export-csv"     class="top-btn accent"    disabled data-i18n="btn.exportCsv">Export CSV…</button>
+      </div>
+    </div>
+    <div id="top-bar-right">
+      <div id="status-indicator">
+        <span id="status-dot" class="dot dot-idle"></span>
+        <span id="status-text" data-i18n="status.idle">Ready</span>
+      </div>
+      <div id="lang-selector" aria-label="Language selector">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn"        data-lang="hu">HU</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MAIN LAYOUT
+  ══════════════════════════════════════════════════════════ -->
+  <main id="app-layout" role="main">
+
+    <!-- LEFT PANEL -->
+    <aside id="left-panel" aria-label="Workflow steps">
+      <nav id="workflow-nav">
+        <div class="nav-step active" data-step="import" data-i18n="step.import">
+          <span class="step-num">1</span>
+          <span class="step-label" data-i18n="step.import">Import</span>
+        </div>
+        <div class="nav-step disabled" data-step="rectification" data-i18n="step.rectification">
+          <span class="step-num">2</span>
+          <span class="step-label" data-i18n="step.rectification">Rectification</span>
+        </div>
+        <div class="nav-step disabled" data-step="cropping">
+          <span class="step-num">3</span>
+          <span class="step-label" data-i18n="step.cropping">Cropping</span>
+        </div>
+        <div class="nav-step disabled" data-step="analysis">
+          <span class="step-num">4</span>
+          <span class="step-label" data-i18n="step.analysis">Analysis</span>
+        </div>
+        <div class="nav-step disabled" data-step="export">
+          <span class="step-num">5</span>
+          <span class="step-label" data-i18n="step.export">Export</span>
+        </div>
+      </nav>
+
+      <div id="left-panel-content">
+
+        <!-- SECTION 1: IMAGE INFO -->
+        <section class="collapsible-section" data-section="image-info">
+          <button class="section-header" aria-expanded="true">
+            <span class="section-arrow">▼</span>
+            <span data-i18n="section.imageInfo">Image Info</span>
+          </button>
+          <div class="section-body">
+            <div id="image-info-block">
+              <p id="image-info-empty" class="info-placeholder" data-i18n="info.noImage">No image loaded.</p>
+              <dl id="image-info-list" class="info-list hidden">
+                <dt data-i18n="info.filename">Filename</dt>
+                <dd id="info-filename">—</dd>
+                <dt data-i18n="info.dimensions">Dimensions</dt>
+                <dd id="info-dimensions">—</dd>
+                <dt data-i18n="info.format">Format</dt>
+                <dd id="info-format">—</dd>
+                <dt data-i18n="info.filesize">File size</dt>
+                <dd id="info-filesize">—</dd>
+              </dl>
+            </div>
+            <div class="btn-group vertical" id="import-controls">
+              <button id="btn-load-raw-panel" class="panel-btn primary" data-i18n="btn.loadRaw">Load image…</button>
+              <button id="btn-load-rectified-panel" class="panel-btn" data-i18n="btn.loadRectified">Load pre-rectified…</button>
+              <button id="btn-load-session-panel" class="panel-btn" data-i18n="btn.loadSession">Open .bark session…</button>
+              <button id="btn-clear-image" class="panel-btn danger hidden" data-i18n="btn.clearImage">Clear image</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: RECTIFICATION (placeholder) -->
+        <section class="collapsible-section" data-section="rectification">
+          <button class="section-header" aria-expanded="false">
+            <span class="section-arrow">►</span>
+            <span data-i18n="section.rectification">2. Rectification</span>
+          </button>
+          <div class="section-body" style="display:none">
+            <p class="info-placeholder not-implemented" data-i18n="placeholder.rectification">
+              Perspective rectification will be implemented in a future phase.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 3: CROPPING (placeholder) -->
+        <section class="collapsible-section" data-section="cropping">
+          <button class="section-header" aria-expanded="false">
+            <span class="section-arrow">►</span>
+            <span data-i18n="section.cropping">3. Cropping</span>
+          </button>
+          <div class="section-body" style="display:none">
+            <p class="info-placeholder not-implemented" data-i18n="placeholder.cropping">
+              Crop tools will be implemented in a future phase.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 4: QUANTITATIVE ANALYSIS & PARAMETERS (matches Python left panel) -->
+        <section class="collapsible-section" data-section="analysis">
+          <button class="section-header" aria-expanded="true">
+            <span class="section-arrow">▼</span>
+            <span data-i18n="section.analysis">4. Quantitative Analysis</span>
+          </button>
+          <div class="section-body">
+            <div class="scale-status-block">
+              <p id="scale-status-text" class="scale-uncal" data-i18n="scale.uncalibrated">Scale: Uncalibrated</p>
+            </div>
+            <button id="btn-set-scale" class="panel-btn" disabled data-i18n="btn.setScale">Set image width (cm)…</button>
+
+            <div class="section-divider"></div>
+
+            <div class="param-row">
+              <label for="select-fissure-tone" class="param-label" data-i18n="params.fissureTone">Fissure tone</label>
+              <select id="select-fissure-tone" class="panel-select">
+                <option value="" data-i18n="params.tonePlaceholder">-- Select fissure tone --</option>
+                <option value="Dark" data-i18n="params.toneDark">Dark</option>
+                <option value="Reddish-brown" data-i18n="params.toneReddishBrown">Reddish-brown</option>
+                <option value="Mixed (Dark &amp; Reddish-brown)" data-i18n="params.toneMixed">Mixed (Dark &amp; Reddish-brown)</option>
+                <option value="Light" data-i18n="params.toneLight">Light</option>
+              </select>
+            </div>
+
+            <div class="param-row">
+              <div class="param-header">
+                <label for="slider-kernel" class="param-label" data-i18n="params.kernelCm">Structuring kernel (cm)</label>
+                <span id="val-kernel" class="param-value">0.05 cm</span>
+              </div>
+              <input type="range" id="slider-kernel" class="param-slider" min="0.01" max="1.00" step="0.01" value="0.05" />
+            </div>
+
+            <div class="param-row">
+              <div class="param-header">
+                <label for="slider-min-area" class="param-label" data-i18n="params.minAreaCm2">Minimum fissure area (cm²)</label>
+                <span id="val-min-area" class="param-value">0.15 cm²</span>
+              </div>
+              <input type="range" id="slider-min-area" class="param-slider" min="0.01" max="5.00" step="0.01" value="0.15" />
+            </div>
+
+            <div class="param-row">
+              <div class="param-header">
+                <label for="slider-min-spine" class="param-label" data-i18n="params.minSpineLengthCm">Minimum spine length (cm)</label>
+                <span id="val-min-spine" class="param-value">0.05 cm</span>
+              </div>
+              <input type="range" id="slider-min-spine" class="param-slider" min="0.01" max="2.00" step="0.01" value="0.05" />
+            </div>
+
+            <div class="btn-group vertical">
+              <button id="btn-run-analysis" class="panel-btn accent" disabled data-i18n="btn.runAnalysis">Run analysis</button>
+              <button id="btn-clear-analysis" class="panel-btn" disabled data-i18n="btn.clearAnalysis">Clear overlays &amp; masks</button>
+            </div>
+
+            <p id="analysis-requirements-hint" class="param-hint" data-i18n="params.hint">
+              Load an image, calibrate scale, and select a fissure tone to run analysis.
+            </p>
+          </div>
+        </section>
+
+      </div><!-- /left-panel-content -->
+    </aside>
+
+    <!-- CENTER PANEL: IMAGE CANVAS -->
+    <div id="center-panel">
+      <div id="canvas-toolbar">
+        <div class="toolbar-group">
+          <button id="btn-zoom-in"    class="tool-btn" title="Zoom in (+)" disabled>+</button>
+          <button id="btn-zoom-out"   class="tool-btn" title="Zoom out (−)" disabled>−</button>
+          <button id="btn-zoom-reset" class="tool-btn" title="Reset view (R)" disabled data-i18n="btn.resetView">Reset</button>
+          <span id="zoom-level-display">—</span>
+        </div>
+        <div class="toolbar-group" id="canvas-info-row">
+          <span id="cursor-coords" class="dimmed">—</span>
+        </div>
+      </div>
+
+      <div id="canvas-wrapper">
+        <!-- Drop zone / empty state -->
+        <div id="drop-zone" class="visible">
+          <div id="drop-zone-inner">
+            <svg id="drop-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="8" y="12" width="48" height="40" rx="4"/>
+              <polyline points="8,36 22,24 32,32 44,20 56,32"/>
+              <circle cx="20" cy="22" r="4"/>
+              <line x1="32" y1="4" x2="32" y2="14" stroke-dasharray="3,3"/>
+              <polyline points="28,10 32,14 36,10" stroke-dasharray="0"/>
+            </svg>
+            <p class="drop-title" data-i18n="dropzone.title">Load an image to begin</p>
+            <p class="drop-hint" data-i18n="dropzone.hint">Click "Load image…" or drag a PNG / JPEG file here</p>
+            <p class="drop-formats" data-i18n="dropzone.formats">Supported: PNG, JPEG</p>
+          </div>
+        </div>
+
+        <!-- The actual canvas -->
+        <canvas id="main-canvas"></canvas>
+      </div>
+
+      <div id="canvas-statusbar">
+        <span id="canvas-status-text" data-i18n="canvas.ready">Ready</span>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <aside id="right-panel" aria-label="Parameters and results">
+
+      <!-- VIEW & OVERLAYS -->
+      <section class="collapsible-section" data-section="view-overlays">
+        <button class="section-header" aria-expanded="true">
+          <span class="section-arrow">▼</span>
+          <span data-i18n="section.viewOverlays">View &amp; Overlays</span>
+        </button>
+        <div class="section-body">
+          <div class="overlay-toggles">
+            <label class="toggle-row">
+              <input type="checkbox" id="toggle-fissures" checked>
+              <span class="toggle-swatch" style="background:#ff5252"></span>
+              <span data-i18n="overlay.fissures">Fissures</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="toggle-ridge" checked>
+              <span class="toggle-swatch" style="background:#00ff00"></span>
+              <span data-i18n="overlay.ridge">Ridge</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="toggle-side" checked>
+              <span class="toggle-swatch" style="background:#ff00ff"></span>
+              <span data-i18n="overlay.side">Side</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="toggle-spines" checked>
+              <span class="toggle-swatch" style="background:#40c4ff"></span>
+              <span data-i18n="overlay.fissureSpines">Fissure spines</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="toggle-ridge-spines" checked>
+              <span class="toggle-swatch" style="background:#ff9800"></span>
+              <span data-i18n="overlay.ridgeSpines">Ridge spines</span>
+            </label>
+          </div>
+          <div class="param-row mask-layer-row">
+            <label for="select-mask-layer" class="param-label" data-i18n="overlay.maskLayerLabel">Mask layer</label>
+            <select id="select-mask-layer" class="panel-select">
+              <option value="final" data-i18n="overlay.maskFinal">Final (smoothed)</option>
+              <option value="fused" data-i18n="overlay.maskFused">Fused raw</option>
+              <option value="dark" data-i18n="overlay.maskDark">Dark (K-means)</option>
+              <option value="reddishBrown" data-i18n="overlay.maskReddishBrown">Reddish-brown</option>
+              <option value="light" data-i18n="overlay.maskLight">Light</option>
+            </select>
+          </div>
+          <button id="btn-toggle-all-overlays" class="panel-btn" data-i18n="btn.toggleAllOverlays">Show / Hide all overlays</button>
+        </div>
+      </section>
+
+      <!-- SYSTEM & PROCESSING STATUS -->
+      <section class="collapsible-section" data-section="system-status">
+        <button class="section-header" aria-expanded="true">
+          <span class="section-arrow">▼</span>
+          <span data-i18n="section.systemStatus">System &amp; Processing</span>
+        </button>
+        <div class="section-body">
+          <div class="engine-status-row">
+            <div class="engine-status-label">
+              <span id="opencv-status-dot" class="dot dot-idle"></span>
+              <span id="opencv-status-text" data-i18n="engine.loading">OpenCV.js: Loading…</span>
+            </div>
+            <button id="btn-retry-opencv" class="retry-btn hidden" data-i18n="btn.retryOpenCV">Retry</button>
+          </div>
+          <p id="opencv-error-detail" class="engine-error-detail hidden"></p>
+
+          <div id="analysis-progress-wrap" class="progress-wrap hidden">
+            <div class="progress-track">
+              <div id="analysis-progress-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <span id="analysis-progress-text" class="progress-label">0%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATISTICS / RESULTS -->
+      <section class="collapsible-section flex-grow" data-section="statistics">
+        <button class="section-header" aria-expanded="true">
+          <span class="section-arrow">▼</span>
+          <span data-i18n="section.statistics">Statistics</span>
+        </button>
+        <div class="section-body flex-grow">
+          <div id="stats-panel">
+            <p id="stats-empty" data-i18n="stats.noAnalysis">No analysis run yet.</p>
+            <pre id="stats-content" class="hidden"></pre>
+            <div id="patch-inspector" class="patch-inspector hidden">
+              <label for="select-patch-inspect" class="param-label" data-i18n="stats.patchInspector">Patch inspector</label>
+              <select id="select-patch-inspect" class="panel-select"></select>
+              <div id="patch-detail-box" class="patch-detail-box hidden"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPORT -->
+      <section class="collapsible-section" data-section="export">
+        <button class="section-header" aria-expanded="true">
+          <span class="section-arrow">▼</span>
+          <span data-i18n="section.export">Export</span>
+        </button>
+        <div class="section-body">
+          <div class="btn-group vertical">
+            <button id="btn-export-session" class="panel-btn accent" disabled data-i18n="btn.saveSession">Save .bark session…</button>
+            <button id="btn-export-csv-panel" class="panel-btn success" disabled data-i18n="btn.exportCsv">Export CSV…</button>
+            <button id="btn-export-canvas" class="panel-btn" disabled data-i18n="btn.exportCanvas">Save canvas as PNG…</button>
+            <button id="btn-merge-csv" class="panel-btn" data-i18n="btn.mergeCsv">CSV merger…</button>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- Hidden file input (triggered programmatically) -->
+  <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.PNG,.JPG,.JPEG" style="display:none" />
+  <input type="file" id="file-input-session" accept=".bark" style="display:none" />
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

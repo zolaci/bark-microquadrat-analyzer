@@ -1,0 +1,166 @@
+/* ==========================================================
+   COMPONENTS.CSS – Reusable UI components
+   ========================================================== */
+
+/* ── Toast Notifications ────────────────────────────────── */
+#toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.toast {
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  pointer-events: all;
+  animation: toast-in 0.2s ease;
+  max-width: 320px;
+  line-height: 1.4;
+  border-left: 3px solid var(--color-border-light);
+}
+
+.toast.info    { border-left-color: var(--color-accent-blue); }
+.toast.success { border-left-color: var(--color-status-ok); }
+.toast.warn    { border-left-color: var(--color-status-warn); }
+.toast.error   { border-left-color: var(--color-status-error); }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Modal Dialogs ───────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  background: var(--color-bg-panel-alt);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  min-width: 320px;
+  max-width: 480px;
+  width: 90vw;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.modal-body {
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.modal-footer {
+  padding: var(--space-md) var(--space-lg);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.modal label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.modal input[type="number"],
+.modal input[type="text"],
+.modal select {
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 5px var(--space-sm);
+  font-size: var(--font-size-base);
+  width: 100%;
+  transition: border-color var(--transition-fast);
+}
+
+.modal input[type="number"]:focus,
+.modal input[type="text"]:focus,
+.modal select:focus {
+  outline: none;
+  border-color: var(--color-accent-cyan);
+}
+
+.modal-btn {
+  padding: 5px var(--space-xl);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.modal-btn.primary {
+  background: var(--color-btn-primary);
+  color: #fff;
+}
+.modal-btn.primary:hover { background: #00695c; }
+
+.modal-btn.cancel {
+  background: var(--color-bg-btn);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+.modal-btn.cancel:hover { background: var(--color-bg-btn-hover); }
+
+/* ── Focus styles (accessibility) ───────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-accent-cyan);
+  outline-offset: 2px;
+}
+
+/* ── Loading spinner ─────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-accent-cyan);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Dividers ────────────────────────────────────────────── */
+.section-divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--space-sm) 0;
+}

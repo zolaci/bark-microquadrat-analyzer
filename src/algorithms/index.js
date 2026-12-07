@@ -1,0 +1,54 @@
+/**
+ * algorithms/index.js — Scientific algorithm module index
+ *
+ * Phase 2 implemented modules:
+ *   - opencvLoader.js    — Explicit OpenCV.js WASM initialization wrapper
+ *   - cvUtils.js         — Mat/RGBA conversions, 2D PCA, BFS, mask smoothing
+ *   - segmentation.js    — Tone-specific segmentation (Dark, Reddish-brown, Light, Mixed) + fusion
+ *   - spineExtraction.js — Patch-level spine extraction (_extract_patch_spine port)
+ *   - thinning.js        — Zhang-Suen morphological thinning (cv2.ximgproc.thinning replacement)
+ *   - fissurePipeline.js — Integrated Phase 2 fissure pipeline & metrics
+ *
+ * Planned for future phases (Phases 3–5):
+ *   - ridgeSideClassify.js — 6-score ensemble ridge vs. side classification
+ *   - ecologicalIndices.js — Rugosity, orientation vector, D/W ratio, 3D side geometry
+ *   - rectification.js     — Perspective rectification & ruler tick detection
+ *   - calibration.js       — 2-point pixel/cm scale calibration
+ *
+ * @module algorithms/index
+ */
+
+export {
+  initAnalysisWorker,
+  retryAnalysisWorker,
+  getOpenCVStatus,
+  onOpenCVStatusChange,
+  runFissureAnalysisInWorker,
+} from '../workers/workerClient.js';
+
+export { FISSURE_TONES, segmentReddishBrown, segmentDarkKMeans, segmentLight, fuseToneMasks, runToneSegmentation } from './segmentation.js';
+export { extractPatchSpine } from './spineExtraction.js';
+export { thinningZhangSuen } from './thinning.js';
+export { computeVIndex, runFissurePipeline } from './fissurePipeline.js';
+export { computePca2D, isLineInMask, bfsToTarget, smoothAndDeislandMask } from './cvUtils.js';
+
+import { runFissureAnalysisInWorker } from '../workers/workerClient.js';
+
+/**
+ * Run the Phase 2 fissure analysis pipeline via the dedicated Web Worker.
+ *
+ * @param {ImageData} imageData
+ * @param {{
+ *   pxPerCm: number,
+ *   fissureTone: string,
+ *   kernelCm?: number,
+ *   minAreaCm2?: number,
+ *   minSpineLengthCm?: number,
+ *   includeIntermediateMasks?: boolean,
+ * }} params
+ * @param {(progress: { stage: string, percent: number, messageKey: string }) => void} [onProgress]
+ * @returns {Promise<object>}
+ */
+export async function runAnalysisPipeline(imageData, params, onProgress = null) {
+  return runFissureAnalysisInWorker(imageData, params, onProgress);
+}

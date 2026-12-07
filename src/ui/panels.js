@@ -1,0 +1,503 @@
+/**
+ * ui/panels.js — Left and right panel UI controllers
+ *
+ * Handles:
+ *  - Collapsible section open/close behaviour.
+ *  - Overlay toggle checkboxes & debug mask layer selector.
+ *  - Analysis parameter controls (tone, kernel, min area, min spine length).
+ *  - OpenCV.js status badge, progress bar, and run/clear controls.
+ *  - Image info display & scale status / quick calibration button.
+ *  - Workflow step navigation highlighting.
+ *  - Statistics panel formatting & per-patch inspector.
+ *
+ * @module ui/panels
+ */
+
+import { getState, setState, subscribe } from '../state/AppState.js';
+import { t, onLanguageChange }          from '../i18n/index.js';
+import { formatFileSize }                from '../image/ImageLoader.js';
+
+/** @type {{ onRunAnalysis?: () => void, onClearAnalysis?: () => void, onSetScale?: () => void, onRetryOpenCV?: () => void }} */
+let _callbacks = {};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Initialisation
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Initialise all panel behaviours.
+ *
+ * @param {{ onRunAnalysis?: () => void, onClearAnalysis?: () => void, onSetScale?: () => void, onRetryOpenCV?: () => void }} [callbacks]
+ */
+export function initPanels(callbacks = {}) {
+  _callbacks = callbacks;
+  _initCollapsibles();
+  _initOverlayToggles();
+  _initAnalysisControls();
+  _subscribeToState();
+  onLanguageChange(() => {
+    _syncFromState(getState());
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Collapsible sections
+// ─────────────────────────────────────────────────────────────────────────────
+
+function _initCollapsibles() {
+  document.querySelectorAll('.collapsible-section').forEach((section) => {
+    const header = section.querySelector('.section-header');
+    const body   = section.querySelector('.section-body');
+    const arrow  = header?.querySelector('.section-arrow');
+    if (!header || !body) return;
+
+    header.addEventListener('click', () => {
+      const isExpanded = header.getAttribute('aria-expanded') === 'true';
+      _setExpanded(header, body, arrow, !isExpanded);
+    });
+  });
+}
+
+function _setExpanded(header, body, arrow, expand) {
+  header.setAttribute('aria-expanded', String(expand));
+  body.style.display = expand ? '' : 'none';
+  if (arrow) arrow.textContent = expand ? '▼' : '►';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Overlay toggles & mask layer selector
+// ─────────────────────────────────────────────────────────────────────────────
+
+function _initOverlayToggles() {
+  const mapping = {
+    'toggle-fissures':     'fissures',
+    'toggle-ridge':        'ridge',
+    'toggle-side':         'side',
+    'toggle-spines':       'spines',
+    'toggle-ridge-spines': 'ridgeSpines',
+  };
+
+  for (const [id, key] of Object.entries(mapping)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.addEventListener('change', () => {
+      setState({ overlays: { [key]: el.checked } });
+    });
+  }
+
+  document.getElementById('select-mask-layer')
+    ?.addEventListener('change', (e) => {
+      setState({ overlays: { maskLayer: e.target.value } });
+    });
+
+  document.getElementById('btn-toggle-all-overlays')
+    ?.addEventListener('click', () => {
+      const { overlays } = getState();
+      const anyOn = Boolean(
+        overlays.fissures || overlays.ridge || overlays.side || overlays.spines || overlays.ridgeSpines,
+      );
+      const newVal = !anyOn;
+      setState({
+        overlays: {
+          fissures:    newVal,
+          ridge:       newVal,
+          side:        newVal,
+          spines:      newVal,
+          ridgeSpines: newVal,
+        },
+      });
+    });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Analysis parameter controls & Patch inspector
+// ─────────────────────────────────────────────────────────────────────────────
+
+function _initAnalysisControls() {
+  document.getElementById('select-fissure-tone')
+    ?.addEventListener('change', (e) => {
+      setState({ fissureTone: e.target.value });
+    });
+
+  document.getElementById('slider-kernel')
+    ?.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      setState({ params: { kernelCm: val } });
+    });
+
+  document.getElementById('slider-min-area')
+    ?.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      setState({ params: { minAreaCm2: val } });
+    });
+
+  document.getElementById('slider-min-spine')
+    ?.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      setState({ params: { minSpineLengthCm: val } });
+    });
+
+  document.getElementById('btn-run-analysis')
+    ?.addEventListener('click', () => _callbacks.onRunAnalysis?.());
+
+  document.getElementById('btn-clear-analysis')
+    ?.addEventListener('click', () => _callbacks.onClearAnalysis?.());
+
+  document.getElementById('btn-set-scale')
+    ?.addEventListener('click', () => _callbacks.onSetScale?.());
+
+  document.getElementById('btn-retry-opencv')
+    ?.addEventListener('click', () => _callbacks.onRetryOpenCV?.());
+
+  document.getElementById('select-patch-inspect')
+    ?.addEventListener('change', (e) => {
+      const raw = e.target.value;
+      const parsed = raw ? parseInt(raw, 10) : null;
+      setState({ selectedFissureId: Number.isFinite(parsed) ? parsed : null });
+    });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Image info panel
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Update the image info block in the left panel.
+ *
+ * @param {import('../image/ImageLoader').ImageInfo|null} info
+ */
+export function updateImageInfo(info) {
+  const empty = document.getElementById('image-info-empty');
+  const list  = document.getElementById('image-info-list');
+  const clearBtn = document.getElementById('btn-clear-image');
+
+  if (!info) {
+    empty?.classList.remove('hidden');
+    list?.classList.add('hidden');
+    clearBtn?.classList.add('hidden');
+    return;
+  }
+
+  empty?.classList.add('hidden');
+  list?.classList.remove('hidden');
+  clearBtn?.classList.remove('hidden');
+
+  _setText('info-filename',   info.filename);
+  _setText('info-dimensions', `${info.width} × ${info.height} px`);
+  _setText('info-format',     info.format);
+  _setText('info-filesize',   formatFileSize(info.filesize));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Scale / calibration status
+// ─────────────────────────────────────────────────────────────────────────────
+
+export function updateScaleStatus(pxPerCm) {
+  const el = document.getElementById('scale-status-text');
+  if (!el) return;
+
+  if (pxPerCm === null) {
+    el.textContent = t('scale.uncalibrated');
+    el.className   = 'scale-uncal';
+  } else {
+    el.textContent = t('scale.calibrated', { value: pxPerCm.toFixed(2) });
+    el.className   = 'scale-cal';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Statistics panel & Patch Inspector
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Update the statistics panel in the right panel.
+ *
+ * @param {string|null} statsText
+ */
+export function updateStatsPanel(statsText) {
+  const empty   = document.getElementById('stats-empty');
+  const content = document.getElementById('stats-content');
+  if (!empty || !content) return;
+
+  if (!statsText) {
+    empty.classList.remove('hidden');
+    content.classList.add('hidden');
+    content.textContent = '';
+  } else {
+    empty.classList.add('hidden');
+    content.classList.remove('hidden');
+    content.textContent = statsText;
+  }
+}
+
+function _formatStatsText(state) {
+  const { analysis, imageInfo, pxPerCm, fissureTone } = state;
+  if (!analysis || !analysis.summary) return null;
+
+  const s = analysis.summary;
+  const fname = imageInfo?.filename ?? 'N/A';
+  const pxcmVal = pxPerCm ? pxPerCm.toFixed(2) : '1.00';
+
+  const lines = [
+    t('stats.fileInfoHeader'),
+    `${t('stats.fileLabel')}: ${fname}`,
+    `${t('stats.scaleLabel')}: ${pxcmVal} px/cm`,
+    '',
+    t('stats.imageHeader'),
+    `${t('stats.imageAreaLabel')}: ${s.imgAreaCm2.toFixed(2)} cm²`,
+    '',
+    t('stats.fissuresHeader'),
+    `${t('stats.toneLabel')}: ${_translateTone(fissureTone || analysis.paramsUsed?.fissureTone)}`,
+    `${t('stats.countLabel')}: ${s.totalFissures}`,
+  ];
+
+  if (s.imgAreaM2 > 0) {
+    lines.push(`${t('stats.countM2Label')}: ${s.fissureCountPerM2.toFixed(1)}`);
+  }
+
+  lines.push(
+    `${t('stats.totalAreaLabel')}: ${s.totalFissureAreaCm2.toFixed(2)} cm²`,
+    `${t('stats.meanLengthLabel')}: ${s.meanFissureLengthCm.toFixed(3)} cm`,
+    `${t('stats.coverageLabel')}: ${s.fissureCoveragePct.toFixed(2)}%`,
+    `${t('stats.meanWidthLabel')}: ${s.meanFissureWidthCm.toFixed(3)} cm`,
+    `${t('stats.vertRatioLabel')}: ${s.verticalOrientationRatioPct.toFixed(1)}%`,
+    `${t('stats.vIndexLabel')}: ${s.vIndex}`,
+  );
+
+  if (s.imgAreaM2 > 0) {
+    lines.push(`${t('stats.vIndexM2Label')}: ${s.vIndexPerM2.toFixed(2)}`);
+  }
+  if (analysis.timingMs != null) {
+    lines.push(`${t('stats.runtimeLabel')}: ${analysis.timingMs} ms`);
+  }
+
+  lines.push(
+    '',
+    t('stats.scopeNoteHeader'),
+    t('stats.scopeNoteBody'),
+  );
+
+  return lines.join('\n');
+}
+
+function _translateTone(tone) {
+  if (tone === 'Dark') return t('params.toneDark');
+  if (tone === 'Reddish-brown') return t('params.toneReddishBrown');
+  if (tone === 'Mixed (Dark & Reddish-brown)') return t('params.toneMixed');
+  if (tone === 'Light') return t('params.toneLight');
+  return tone || '—';
+}
+
+function _updatePatchInspector(state) {
+  const wrap = document.getElementById('patch-inspector');
+  const select = document.getElementById('select-patch-inspect');
+  const detailBox = document.getElementById('patch-detail-box');
+  if (!wrap || !select || !detailBox) return;
+
+  const metrics = state.analysis?.fissureMetrics || [];
+  if (metrics.length === 0) {
+    wrap.classList.add('hidden');
+    select.innerHTML = '';
+    detailBox.classList.add('hidden');
+    detailBox.textContent = '';
+    return;
+  }
+
+  wrap.classList.remove('hidden');
+
+  // Rebuild options only when metrics array changes or language updates
+  const currentSignature = `${state.language}:${metrics.length}:${metrics[0]?.id ?? ''}:${metrics[metrics.length - 1]?.id ?? ''}`;
+  if (select.dataset.sig !== currentSignature) {
+    select.innerHTML = '';
+    const emptyOpt = document.createElement('option');
+    emptyOpt.value = '';
+    emptyOpt.textContent = t('stats.patchNone');
+    select.appendChild(emptyOpt);
+
+    for (const m of metrics) {
+      const opt = document.createElement('option');
+      opt.value = String(m.id);
+      opt.textContent = t('stats.patchOption', {
+        id: m.id,
+        area: m.area_cm2.toFixed(2),
+        len: m.length_cm.toFixed(2),
+        width: m.mean_width_cm.toFixed(2),
+      });
+      select.appendChild(opt);
+    }
+    select.dataset.sig = currentSignature;
+  }
+
+  const selId = state.selectedFissureId;
+  select.value = selId != null ? String(selId) : '';
+
+  const chosen = selId != null ? metrics.find((m) => m.id === selId) : null;
+  if (!chosen) {
+    detailBox.classList.add('hidden');
+    detailBox.textContent = '';
+    return;
+  }
+
+  const segs = state.analysis?.fissureSpinePts?.[chosen.id] || [];
+  detailBox.classList.remove('hidden');
+  detailBox.textContent = [
+    `${t('stats.patchCentroid')}: (${chosen.cx_px}, ${chosen.cy_px}) px`,
+    `${t('stats.patchArea')}: ${chosen.area_cm2.toFixed(2)} cm²`,
+    `${t('stats.patchLength')}: ${chosen.length_cm.toFixed(2)} cm`,
+    `${t('stats.patchMeanWidth')}: ${chosen.mean_width_cm.toFixed(2)} cm`,
+    `${t('stats.patchMaxWidth')}: ${chosen.max_width_cm.toFixed(2)} cm`,
+    `${t('stats.patchOrientation')}: ${chosen.orientation_deg.toFixed(1)}°`,
+    `${t('stats.patchAspectRatio')}: ${chosen.aspect_ratio.toFixed(2)}`,
+    `${t('stats.patchSegments')}: ${segs.length}`,
+  ].join('\n');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Workflow navigation
+// ─────────────────────────────────────────────────────────────────────────────
+
+export function setActiveStep(stepKey) {
+  document.querySelectorAll('.nav-step').forEach((el) => {
+    const isActive = el.dataset.step === stepKey;
+    el.classList.toggle('active', isActive);
+  });
+}
+
+export function setEnabledSteps(enabled) {
+  document.querySelectorAll('.nav-step').forEach((el) => {
+    el.classList.toggle('disabled', !enabled.includes(el.dataset.step));
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// State subscription (react to state changes)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function _subscribeToState() {
+  subscribe((state) => {
+    _syncFromState(state);
+  });
+}
+
+function _syncFromState(state) {
+  // Overlay checkboxes
+  const mapping = {
+    'toggle-fissures':     'fissures',
+    'toggle-ridge':        'ridge',
+    'toggle-side':         'side',
+    'toggle-spines':       'spines',
+    'toggle-ridge-spines': 'ridgeSpines',
+  };
+  for (const [id, key] of Object.entries(mapping)) {
+    const el = document.getElementById(id);
+    if (el) el.checked = state.overlays[key];
+  }
+
+  const maskSelect = document.getElementById('select-mask-layer');
+  if (maskSelect) {
+    maskSelect.value = state.overlays.maskLayer || 'final';
+  }
+
+  // Tone & sliders
+  const toneSelect = document.getElementById('select-fissure-tone');
+  if (toneSelect) toneSelect.value = state.fissureTone || '';
+
+  const kernelSlider = document.getElementById('slider-kernel');
+  const minAreaSlider = document.getElementById('slider-min-area');
+  const minSpineSlider = document.getElementById('slider-min-spine');
+
+  if (kernelSlider) kernelSlider.value = String(state.params.kernelCm);
+  if (minAreaSlider) minAreaSlider.value = String(state.params.minAreaCm2);
+  if (minSpineSlider) minSpineSlider.value = String(state.params.minSpineLengthCm);
+
+  _setText('val-kernel', `${Number(state.params.kernelCm).toFixed(2)} cm`);
+  _setText('val-min-area', `${Number(state.params.minAreaCm2).toFixed(2)} cm²`);
+  _setText('val-min-spine', `${Number(state.params.minSpineLengthCm).toFixed(2)} cm`);
+
+  // OpenCV status badge & retry / error detail
+  const cvDot = document.getElementById('opencv-status-dot');
+  const cvText = document.getElementById('opencv-status-text');
+  const cvRetryBtn = document.getElementById('btn-retry-opencv');
+  const cvErrDetail = document.getElementById('opencv-error-detail');
+  if (cvDot && cvText) {
+    const mapDot = {
+      uninitialized: 'dot-idle',
+      loading:       'dot-working',
+      ready:         'dot-ok',
+      error:         'dot-error',
+    };
+    cvDot.className = `dot ${mapDot[state.opencvStatus] || 'dot-idle'}`;
+    cvText.textContent = t(`engine.${state.opencvStatus || 'uninitialized'}`);
+  }
+  if (cvRetryBtn) {
+    cvRetryBtn.classList.toggle('hidden', state.opencvStatus !== 'error');
+  }
+  if (cvErrDetail) {
+    if (state.opencvStatus === 'error' && state.opencvError) {
+      cvErrDetail.textContent = state.opencvError;
+      cvErrDetail.classList.remove('hidden');
+    } else {
+      cvErrDetail.textContent = '';
+      cvErrDetail.classList.add('hidden');
+    }
+  }
+
+  // Progress bar
+  const progWrap = document.getElementById('analysis-progress-wrap');
+  const progBar  = document.getElementById('analysis-progress-bar');
+  const progText = document.getElementById('analysis-progress-text');
+  if (progWrap && progBar && progText) {
+    if (state.busy) {
+      progWrap.classList.remove('hidden');
+      const pct = Math.max(0, Math.min(100, state.progress?.percent ?? 0));
+      progBar.style.width = `${pct}%`;
+      const msg = state.progress?.messageKey ? t(state.progress.messageKey) : t('status.analyzing');
+      progText.textContent = `${msg} (${pct}%)`;
+    } else {
+      progWrap.classList.add('hidden');
+    }
+  }
+
+  // Buttons & hint
+  const hasImage = Boolean(state.image);
+  const hasScale = Boolean(state.pxPerCm && state.pxPerCm > 0);
+  const hasTone  = Boolean(state.fissureTone);
+  const cvReady  = state.opencvStatus === 'ready';
+  const canRun   = hasImage && hasScale && hasTone && cvReady && !state.busy;
+
+  const runBtn = document.getElementById('btn-run-analysis');
+  if (runBtn) runBtn.disabled = !canRun;
+
+  const hasResults = Boolean(state.analysis?.fissureMask || state.analysis?.intermediateMasks);
+  const clearBtn = document.getElementById('btn-clear-analysis');
+  if (clearBtn) clearBtn.disabled = !hasResults || state.busy;
+
+  const setScaleBtn = document.getElementById('btn-set-scale');
+  if (setScaleBtn) setScaleBtn.disabled = !hasImage || state.busy;
+
+  const hintEl = document.getElementById('analysis-requirements-hint');
+  if (hintEl) {
+    if (!hasImage) hintEl.textContent = t('params.hintNeedImage');
+    else if (!hasScale) hintEl.textContent = t('params.hintNeedScale');
+    else if (!hasTone) hintEl.textContent = t('params.hintNeedTone');
+    else if (!cvReady) hintEl.textContent = state.opencvError || t('params.hintNeedOpenCV');
+    else hintEl.textContent = t('params.hintReady');
+  }
+
+  // Scale & Image info
+  updateScaleStatus(state.pxPerCm);
+  updateImageInfo(state.imageInfo);
+
+  // Statistics & Patch Inspector
+  updateStatsPanel(_formatStatsText(state));
+  _updatePatchInspector(state);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
+function _setText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}

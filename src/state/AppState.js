@@ -183,11 +183,20 @@ export function resetState() {
 }
 
 /**
+ * Return a fresh copy of the initial analysis state object.
+ *
+ * @returns {typeof _initialState.analysis}
+ */
+export function getInitialAnalysisState() {
+  return _cloneInitial(_initialState.analysis);
+}
+
+/**
  * Reset analysis results only (keep image, calibration, and parameters).
  */
 export function resetAnalysisState() {
   setState({
-    analysis: _cloneInitial(_initialState.analysis),
+    analysis: getInitialAnalysisState(),
     selectedFissureId: null,
     hoverDepthId: null,
     mode: null,

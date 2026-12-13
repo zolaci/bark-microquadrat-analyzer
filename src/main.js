@@ -33,7 +33,7 @@ import { initTopBar, setStatusIndicator,
 import { askImageWidthCm, askFissureDepthMm,
          openMetadataDialog }                          from './ui/modals.js';
 import { notify }                                      from './ui/toast.js';
-import { resetAnalysisState }                          from './state/AppState.js';
+import { resetAnalysisState, getInitialAnalysisState } from './state/AppState.js';
 import { openFilePicker }                              from './utils/index.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -375,31 +375,13 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
       imageData:      imageData,
       pxPerCm:        pxPerCm,
       selectedFissureId: null,
+      hoverDepthId:   null,
+      mode:           null,
       overlays: {
         maskLayer: 'final',
       },
       // Reset analysis state when new image loaded
-      analysis: {
-        fissureMask:              null,
-        ridgeMask:                null,
-        sideMask:                 null,
-        fissureSkeleton:          null,
-        intermediateMasks:        null,
-        fissureSpinePts:          {},
-        fissureMetrics:           [],
-        fissureDepths:            {},
-        fissureDepthRecords:      [],
-        estimatedSideArea3dCm2:   null,
-        xIndex:                   0,
-        vIndex:                   0,
-        reddishBrownDetected:     false,
-        summary:                  null,
-        paramsUsed:               null,
-        timingMs:                 null,
-        rugosityIndex:            null,
-        fissureOrientationVector: null,
-        depthToWidthRatio:        null,
-      },
+      analysis: getInitialAnalysisState(),
       fissureTone: '',
     });
 

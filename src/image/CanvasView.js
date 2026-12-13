@@ -50,9 +50,14 @@ let _isPanning = false;
 /** Canvas coords where pan started. */
 let _panStartX = 0;
 let _panStartY = 0;
+let _panMoved  = false;
+let _rightDownX = 0;
+let _rightDownY = 0;
 
 /** Callback fired when cursor position changes (for status bar). */
 let _onCursorMove = null;
+let _onLeftClick  = null;
+let _onRightClick = null;
 
 /** Cached offscreen overlay canvases to keep pan/zoom fast. */
 let _cachedMaskRef = null;
@@ -62,6 +67,15 @@ let _cachedMaskCanvas = null;
 let _cachedSkelRef = null;
 let _cachedSkelCanvas = null;
 
+let _cachedRidgeRef = null;
+let _cachedRidgeCanvas = null;
+
+let _cachedSideRef = null;
+let _cachedSideCanvas = null;
+
+let _cachedRidgeSkelRef = null;
+let _cachedRidgeSkelCanvas = null;
+
 const MASK_LAYER_COLORS = {
   final:        [255, 82, 82, 255],   // #ff5252 (matches UI swatch & Python red overlay)
   fused:        [255, 112, 67, 255],  // #ff7043
@@ -70,7 +84,10 @@ const MASK_LAYER_COLORS = {
   light:        [255, 238, 88, 255],  // #ffee58
 };
 
-const SPINE_COLOR = [64, 196, 255, 255]; // #40c4ff (matches UI swatch)
+const RIDGE_COLOR       = [0, 255, 0, 255];     // #00ff00 (matches Python BGR [0, 255, 0])
+const SIDE_COLOR        = [255, 0, 255, 255];   // #ff00ff (matches Python BGR [255, 0, 255])
+const SPINE_COLOR       = [64, 196, 255, 255];  // #40c4ff (matches UI swatch)
+const RIDGE_SPINE_COLOR = [255, 165, 0, 255];   // #ffa500 / #ff9800 (matches Python BGR [0, 165, 255])
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Initialisation
@@ -80,12 +97,18 @@ const SPINE_COLOR = [64, 196, 255, 255]; // #40c4ff (matches UI swatch)
  * Initialise the canvas view module.
  *
  * @param {HTMLCanvasElement} canvasEl
- * @param {{ onCursorMove?: (imgX: number, imgY: number) => void }} [opts]
+ * @param {{
+ *   onCursorMove?: (imgX: number|null, imgY: number|null) => void,
+ *   onLeftClick?: (imgX: number, imgY: number) => void,
+ *   onRightClick?: (imgX: number, imgY: number, clientX: number, clientY: number) => void,
+ * }} [opts]
  */
 export function initCanvasView(canvasEl, opts = {}) {
   _canvas = canvasEl;
   _ctx    = canvasEl.getContext('2d', { willReadFrequently: false });
   _onCursorMove = opts.onCursorMove ?? null;
+  _onLeftClick  = opts.onLeftClick ?? null;
+  _onRightClick = opts.onRightClick ?? null;
 
   _attachEventListeners();
   _startResizeObserver();
@@ -126,6 +149,12 @@ function _clearOverlayCaches() {
   _cachedMaskCanvas = null;
   _cachedSkelRef = null;
   _cachedSkelCanvas = null;
+  _cachedRidgeRef = null;
+  _cachedRidgeCanvas = null;
+  _cachedSideRef = null;
+  _cachedSideCanvas = null;
+  _cachedRidgeSkelRef = null;
+  _cachedRidgeSkelCanvas = null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -180,9 +209,11 @@ export function render() {
 
   _syncCanvasSize();
 
-  const { view, overlays, analysis, selectedFissureId } = getState();
+  const { view, overlays, analysis, selectedFissureId, hoverDepthId, mode } = getState();
   const { scale, panX, panY } = view;
   const dpr = window.devicePixelRatio || 1;
+
+  _canvas.style.cursor = mode === 'ADD_DEPTH' ? 'crosshair' : '';
 
   _ctx.setTransform(1, 0, 0, 1, 0, 0);
   _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
@@ -207,7 +238,41 @@ export function render() {
   // Keep binary segmentation masks & 1-px skeletons crisp and aligned
   _ctx.imageSmoothingEnabled = false;
 
-  // 1. Segmentation mask overlay (0.35 alpha blending, matching Python v37)
+  // 1. Segmentation mask overlays (0.35 alpha blending, matching Python v37)
+  if (overlays.ridge) {
+    const ridgeCanvas = _getSimpleMaskCanvas(
+      analysis?.ridgeMask,
+      RIDGE_COLOR,
+      () => _cachedRidgeRef,
+      (v) => { _cachedRidgeRef = v; },
+      () => _cachedRidgeCanvas,
+      (v) => { _cachedRidgeCanvas = v; },
+    );
+    if (ridgeCanvas) {
+      _ctx.save();
+      _ctx.globalAlpha = 0.35;
+      _ctx.drawImage(ridgeCanvas, 0, 0);
+      _ctx.restore();
+    }
+  }
+
+  if (overlays.side) {
+    const sideCanvas = _getSimpleMaskCanvas(
+      analysis?.sideMask,
+      SIDE_COLOR,
+      () => _cachedSideRef,
+      (v) => { _cachedSideRef = v; },
+      () => _cachedSideCanvas,
+      (v) => { _cachedSideCanvas = v; },
+    );
+    if (sideCanvas) {
+      _ctx.save();
+      _ctx.globalAlpha = 0.35;
+      _ctx.drawImage(sideCanvas, 0, 0);
+      _ctx.restore();
+    }
+  }
+
   if (overlays.fissures) {
     const maskCanvas = _getMaskOverlayCanvas(analysis, overlays.maskLayer || 'final');
     if (maskCanvas) {
@@ -218,11 +283,25 @@ export function render() {
     }
   }
 
-  // 2. Fissure skeleton overlay (opaque, matching Python v37)
+  // 2. Fissure & Ridge skeleton overlays (opaque, matching Python v37)
   if (overlays.spines) {
     const skelCanvas = _getSkeletonOverlayCanvas(analysis);
     if (skelCanvas) {
       _ctx.drawImage(skelCanvas, 0, 0);
+    }
+  }
+
+  if (overlays.ridgeSpines) {
+    const ridgeSkelCanvas = _getSimpleMaskCanvas(
+      analysis?.ridgeSkeleton,
+      RIDGE_SPINE_COLOR,
+      () => _cachedRidgeSkelRef,
+      (v) => { _cachedRidgeSkelRef = v; },
+      () => _cachedRidgeSkelCanvas,
+      (v) => { _cachedRidgeSkelCanvas = v; },
+    );
+    if (ridgeSkelCanvas) {
+      _ctx.drawImage(ridgeSkelCanvas, 0, 0);
     }
   }
 
@@ -233,7 +312,12 @@ export function render() {
     _drawSelectedPatchHighlight(analysis, selectedFissureId, scale, panX, panY);
   }
 
-  // 4. Calibration scale frame if calibrated (Python: draw_scale_frame)
+  // 4. Depth-measured spine sub-segments & hover tooltip (Python lines 1292–1328)
+  if (overlays.spines && analysis?.fissureDepthRecords?.length) {
+    _drawDepthSubsegments(analysis.fissureDepthRecords, hoverDepthId, scale, panX, panY);
+  }
+
+  // 5. Calibration scale frame if calibrated (Python: draw_scale_frame)
   _drawScaleFrame(iw, ih, scale, panX, panY);
 }
 
@@ -289,6 +373,19 @@ function _getSkeletonOverlayCanvas(analysis) {
   return _cachedSkelCanvas;
 }
 
+function _getSimpleMaskCanvas(maskObj, color, getRef, setRef, getCanvas, setCanvas) {
+  if (!maskObj || !maskObj.data) {
+    setRef(null);
+    setCanvas(null);
+    return null;
+  }
+  if (getRef() !== maskObj.data) {
+    setCanvas(maskToOverlayCanvas(maskObj.data, maskObj.width, maskObj.height, color));
+    setRef(maskObj.data);
+  }
+  return getCanvas();
+}
+
 function _drawSelectedPatchHighlight(analysis, fissureId, scale, panX, panY) {
   const metric = analysis.fissureMetrics.find((m) => m.id === fissureId);
   if (!metric) return;
@@ -328,6 +425,65 @@ function _drawSelectedPatchHighlight(analysis, fissureId, scale, panX, panY) {
       }
       ctx.stroke();
     }
+  }
+
+  ctx.restore();
+}
+
+function _drawDepthSubsegments(records, hoverDepthId, scale, panX, panY) {
+  const ctx = _ctx;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  let hoveredRec = null;
+
+  for (const rec of records) {
+    const subSeg = rec.sub_seg;
+    if (!subSeg || subSeg.length < 2) continue;
+
+    const isHov = rec.id === hoverDepthId;
+    if (isHov) hoveredRec = rec;
+
+    const thick = isHov ? 6 : 4;
+    const outlineW = thick + 3;
+
+    ctx.beginPath();
+    ctx.moveTo(panX + subSeg[0][0] * scale, panY + subSeg[0][1] * scale);
+    for (let i = 1; i < subSeg.length; i++) {
+      ctx.lineTo(panX + subSeg[i][0] * scale, panY + subSeg[i][1] * scale);
+    }
+
+    // White outline below blue
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = outlineW;
+    ctx.stroke();
+
+    // Blue spine on top
+    ctx.strokeStyle = '#40c4ff';
+    ctx.lineWidth = thick;
+    ctx.stroke();
+  }
+
+  if (hoveredRec) {
+    const subSeg = hoveredRec.sub_seg;
+    const mid = subSeg[Math.floor(subSeg.length / 2)];
+    const cx = panX + mid[0] * scale;
+    const cy = panY + mid[1] * scale;
+    const tip = `Depth: ${hoveredRec.depth_mm.toFixed(1)} mm (len: ${hoveredRec.length_cm.toFixed(1)} cm)`;
+    ctx.font = 'bold 11px sans-serif';
+    const tw = Math.max(tip.length * 6.5, ctx.measureText(tip).width + 10);
+
+    ctx.fillStyle = '#263238';
+    ctx.strokeStyle = '#ffd600';
+    ctx.lineWidth = 1;
+    ctx.fillRect(cx + 8, cy - 22, tw, 18);
+    ctx.strokeRect(cx + 8, cy - 22, tw, 18);
+
+    ctx.fillStyle = '#ffd600';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tip, cx + 12, cy - 13);
   }
 
   ctx.restore();
@@ -500,11 +656,22 @@ function _onWheel(e) {
 function _onMouseDown(e) {
   if (!_image) return;
 
+  // Left-click (button 0)
+  if (e.button === 0 && _onLeftClick) {
+    const rect = _canvas.getBoundingClientRect();
+    const img = canvasToImage(e.clientX - rect.left, e.clientY - rect.top);
+    _onLeftClick(img.x, img.y);
+    return;
+  }
+
   // Right-click (button 2) or middle-click (button 1 on some mice via button 1 = 4)
   if (e.button === 2 || e.button === 1) {
     _isPanning = true;
+    _panMoved = false;
     _panStartX = e.clientX;
     _panStartY = e.clientY;
+    _rightDownX = e.clientX;
+    _rightDownY = e.clientY;
     _canvas.classList.add('panning');
     e.preventDefault();
   }
@@ -516,13 +683,16 @@ function _onMouseMove(e) {
   const rect = _canvas.getBoundingClientRect();
   const cx = e.clientX - rect.left;
   const cy = e.clientY - rect.top;
+  const img = canvasToImage(cx, cy);
 
   if (_onCursorMove) {
-    const img = canvasToImage(cx, cy);
     _onCursorMove(img.x, img.y);
   }
 
   if (_isPanning) {
+    if (Math.hypot(e.clientX - _rightDownX, e.clientY - _rightDownY) > 4) {
+      _panMoved = true;
+    }
     const dx = e.clientX - _panStartX;
     const dy = e.clientY - _panStartY;
     _panStartX = e.clientX;
@@ -531,13 +701,44 @@ function _onMouseMove(e) {
     const { view } = getState();
     setState({ view: { panX: view.panX + dx, panY: view.panY + dy } });
     render();
+    return;
+  }
+
+  // Hover detection for depth-measured spine sub-segments (Python lines 1627–1642)
+  const { overlays, analysis, view, hoverDepthId } = getState();
+  const records = analysis?.fissureDepthRecords;
+  if (overlays.spines && records && records.length > 0) {
+    let bestId = null;
+    let bestDist = Infinity;
+    for (const rec of records) {
+      if (!rec.sub_seg) continue;
+      for (const sp of rec.sub_seg) {
+        const d = Math.hypot(sp[0] - img.x, sp[1] - img.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestId = rec.id;
+        }
+      }
+    }
+    const newHover = (bestDist * view.scale) < 20 ? bestId : null;
+    if (newHover !== hoverDepthId) {
+      setState({ hoverDepthId: newHover });
+    }
+  } else if (hoverDepthId !== null) {
+    setState({ hoverDepthId: null });
   }
 }
 
 function _onMouseUp(e) {
   if (e.button === 2 || e.button === 1) {
+    const wasRightClickNoDrag = e.button === 2 && !_panMoved;
     _isPanning = false;
     _canvas.classList.remove('panning');
+    if (wasRightClickNoDrag && _onRightClick && _image) {
+      const rect = _canvas.getBoundingClientRect();
+      const img = canvasToImage(e.clientX - rect.left, e.clientY - rect.top);
+      _onRightClick(img.x, img.y, e.clientX, e.clientY);
+    }
   }
 }
 

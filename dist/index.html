@@ -6,8 +6,8 @@
   <meta name="description" content="Bark Microquadrat Quantitative Analyzer – browser-based scientific image analysis tool." />
   <title>Bark Microquadrat Analyzer v37.0</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <script type="module" crossorigin src="./assets/main-FZpDrGZ7.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-B2bnUzWe.css">
+  <script type="module" crossorigin src="./assets/main-CqBHj4t5.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-C_yuVgTC.css">
 </head>
 <body>
 
@@ -176,8 +176,17 @@
               <input type="range" id="slider-min-spine" class="param-slider" min="0.01" max="2.00" step="0.01" value="0.05" />
             </div>
 
+            <div class="param-row">
+              <label class="toggle-row">
+                <input type="checkbox" id="check-analyze-sides" />
+                <span data-i18n="params.analyzeSides">Analyze sides (Ridge / Side)</span>
+              </label>
+            </div>
+
             <div class="btn-group vertical">
               <button id="btn-run-analysis" class="panel-btn accent" disabled data-i18n="btn.runAnalysis">Run analysis</button>
+              <button id="btn-add-depth" class="panel-btn" disabled data-i18n="btn.addDepth">+ Add fissure depth (click)</button>
+              <button id="btn-metadata" class="panel-btn" data-i18n="btn.metadata">Additional metadata…</button>
               <button id="btn-clear-analysis" class="panel-btn" disabled data-i18n="btn.clearAnalysis">Clear overlays &amp; masks</button>
             </div>
 

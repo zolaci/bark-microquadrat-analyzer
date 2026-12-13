@@ -133,6 +133,10 @@ self.addEventListener('message', async (event) => {
       const transferables = [];
       if (result.fissureMask?.buffer) transferables.push(result.fissureMask.buffer);
       if (result.fissureSkeleton?.buffer) transferables.push(result.fissureSkeleton.buffer);
+      if (result.ridgeMask?.buffer) transferables.push(result.ridgeMask.buffer);
+      if (result.sideMask?.buffer) transferables.push(result.sideMask.buffer);
+      if (result.ridgeSkeleton?.buffer) transferables.push(result.ridgeSkeleton.buffer);
+      if (result.ridgeSkelMap?.buffer) transferables.push(result.ridgeSkelMap.buffer);
       if (result.intermediateMasks) {
         for (const m of Object.values(result.intermediateMasks)) {
           if (m && m.buffer && !transferables.includes(m.buffer)) {

@@ -30,6 +30,9 @@ export { FISSURE_TONES, segmentReddishBrown, segmentDarkKMeans, segmentLight, fu
 export { extractPatchSpine } from './spineExtraction.js';
 export { thinningZhangSuen } from './thinning.js';
 export { computeVIndex, runFissurePipeline } from './fissurePipeline.js';
+export { classifyRidgeAndSide, extractRidgeSpinesAndXIndex } from './ridgeSideClassify.js';
+export { projectPointOnPolyline, extractSubsegment } from './geometry.js';
+export { recalculate3dSideGeometry, computeEcologicalIndices } from './ecologicalIndices.js';
 export { computePca2D, isLineInMask, bfsToTarget, smoothAndDeislandMask } from './cvUtils.js';
 
 import { runFissureAnalysisInWorker } from '../workers/workerClient.js';

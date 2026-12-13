@@ -14,6 +14,9 @@ import { thinningZhangSuen } from '../src/algorithms/thinning.js';
 import { extractPatchSpine } from '../src/algorithms/spineExtraction.js';
 import { FISSURE_TONES, runToneSegmentation } from '../src/algorithms/segmentation.js';
 import { runFissurePipeline } from '../src/algorithms/fissurePipeline.js';
+import { classifyRidgeAndSide, extractRidgeSpinesAndXIndex } from '../src/algorithms/ridgeSideClassify.js';
+import { projectPointOnPolyline, extractSubsegment } from '../src/algorithms/geometry.js';
+import { recalculate3dSideGeometry, computeEcologicalIndices } from '../src/algorithms/ecologicalIndices.js';
 
 const require = createRequire(import.meta.url);
 const rawCv = require('@techstark/opencv-js');
@@ -314,5 +317,228 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
       () => runFissurePipeline(cv, { data: rgba, width: w, height: h }, { pxPerCm: 40, fissureTone: '' }),
       /fissure tone/i,
     );
+  });
+});
+
+describe('Phase 3 Step 1: Ridge/Side Classification, Ridge Spines & X-Index', () => {
+  it('analyzeSides=false sets ridgeMask = complement(fissureMask) and sideMask = 0', () => {
+    const w = 120;
+    const h = 120;
+    const rgba = new Uint8ClampedArray(w * h * 4);
+    for (let p = 0; p < w * h; p++) {
+      rgba[p * 4] = 190;
+      rgba[p * 4 + 1] = 190;
+      rgba[p * 4 + 2] = 190;
+      rgba[p * 4 + 3] = 255;
+    }
+    for (let y = 10; y <= 110; y++) {
+      for (let x = 54; x <= 66; x++) {
+        const p = y * w + x;
+        rgba[p * 4] = 20;
+        rgba[p * 4 + 1] = 20;
+        rgba[p * 4 + 2] = 20;
+      }
+    }
+
+    const res = runFissurePipeline(
+      cv,
+      { data: rgba, width: w, height: h },
+      { pxPerCm: 30, fissureTone: FISSURE_TONES.DARK, analyzeSides: false },
+    );
+
+    assert.equal(res.ridgeMask.length, w * h);
+    assert.equal(res.sideMask.length, w * h);
+    for (let p = 0; p < w * h; p++) {
+      assert.equal(res.sideMask[p], 0, 'sideMask must be all zeros when analyzeSides is false');
+      assert.equal(res.ridgeMask[p], res.fissureMask[p] > 0 ? 0 : 255, 'ridgeMask must be exact complement');
+    }
+    assert.equal(res.summary.sideAreaCm2, 0);
+    assert.ok(res.summary.ridgeAreaCm2 > 0);
+  });
+
+  it('analyzeSides=true enforces disjoint full coverage and zero 8-neighbor fissure-ridge contact', () => {
+    const w = 180;
+    const h = 180;
+    const rgba = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const p = y * w + x;
+        const dx = Math.abs(x - 90);
+        let v = 195; // ridge
+        if (dx <= 7) v = 22; // fissure
+        else if (dx <= 28) v = 110; // side
+        rgba[p * 4] = v;
+        rgba[p * 4 + 1] = v;
+        rgba[p * 4 + 2] = v;
+        rgba[p * 4 + 3] = 255;
+      }
+    }
+
+    const res = runFissurePipeline(
+      cv,
+      { data: rgba, width: w, height: h },
+      { pxPerCm: 30, fissureTone: FISSURE_TONES.DARK, analyzeSides: true },
+    );
+
+    let ridgeCount = 0;
+    let sideCount = 0;
+    let fisCount = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const p = y * w + x;
+        const f = res.fissureMask[p] > 0 ? 1 : 0;
+        const r = res.ridgeMask[p] > 0 ? 1 : 0;
+        const s = res.sideMask[p] > 0 ? 1 : 0;
+        assert.equal(f + r + s, 1, `Pixel (${x},${y}) must belong to exactly one class`);
+        fisCount += f;
+        ridgeCount += r;
+        sideCount += s;
+
+        if (r) {
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                assert.equal(
+                  res.fissureMask[ny * w + nx],
+                  0,
+                  `Ridge pixel (${x},${y}) must not touch fissure pixel (${nx},${ny})`,
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+
+    assert.ok(fisCount > 0);
+    assert.ok(ridgeCount > 0);
+    assert.ok(sideCount > 0);
+  });
+
+  it('extractRidgeSpinesAndXIndex detects X-crossing on intersecting ridge network', () => {
+    const w = 140;
+    const h = 140;
+    const ridgeData = makeMask(w, h, (plot) => {
+      for (let t = 15; t <= 125; t++) {
+        const y1 = 70 + 0.18 * (t - 70);
+        const y2 = 70 - 0.18 * (t - 70);
+        for (let k = -4; k <= 4; k++) {
+          plot(t, y1 + k);
+          plot(t, y2 + k);
+        }
+      }
+    });
+    const ridgeMat = uint8ArrayToMat(cv, ridgeData, w, h);
+    try {
+      const res = extractRidgeSpinesAndXIndex(cv, ridgeMat, {
+        minAreaPx: 50,
+        minLenPx: 6,
+        lineThickPx: 2,
+      });
+      assert.ok(res.ridgeSpinePtsList.length >= 2, 'Should extract multiple ridge spine segments');
+      assert.ok(res.xIndex >= 1, `X-shaped ridge should yield xIndex >= 1, got ${res.xIndex}`);
+      assert.equal(res.ridgeSkeleton.length, w * h);
+      assert.equal(res.ridgeSkelMap.length, w * h);
+    } finally {
+      ridgeMat.delete();
+    }
+  });
+});
+
+describe('Phase 3 Step 2: Depth Geometry, 3D Side Area & Ecological Indices', () => {
+  it('projectPointOnPolyline and extractSubsegment clamp to <= 2 cm and handle endpoints', () => {
+    const seg = [[10, 20], [10, 80], [40, 140]];
+    const pxcm = 30;
+
+    const proj = projectPointOnPolyline(seg, [15, 50]);
+    assert.ok(Math.abs(proj.dist - 5) < 1e-6);
+    assert.ok(Math.abs(proj.projPt[0] - 10) < 1e-6);
+    assert.ok(Math.abs(proj.projPt[1] - 50) < 1e-6);
+
+    const mid = extractSubsegment(seg, [12, 60], 1.0 * pxcm);
+    assert.ok(Math.abs(mid.actualLenPx / pxcm - 2.0) < 1e-6);
+    assert.equal(mid.subPts.length, 3);
+
+    const nearStart = extractSubsegment(seg, [10, 22], 1.0 * pxcm);
+    assert.ok(Math.abs(nearStart.actualLenPx / pxcm - (32 / 30)) < 1e-6);
+    assert.equal(nearStart.subPts[0][0], 10);
+    assert.equal(nearStart.subPts[0][1], 20);
+  });
+
+  it('recalculate3dSideGeometry handles no depths, partial depths, and overlapping depths', () => {
+    const pxcm = 30;
+    const sideMask = new Uint8Array(240 * 240);
+    sideMask.fill(255, 0, 13440);
+    const metrics = [
+      { id: 1, length_cm: 4.24, mean_width_cm: 0.4, orientation_deg: 85.0 },
+      { id: 2, length_cm: 3.50, mean_width_cm: 0.5, orientation_deg: 95.0 },
+    ];
+
+    assert.equal(
+      recalculate3dSideGeometry({ analyzeSides: false, sideMaskData: sideMask, fissureMetrics: metrics, fissureDepthRecords: [], pxPerCm: pxcm }),
+      null,
+    );
+
+    const area2d = recalculate3dSideGeometry({
+      analyzeSides: true,
+      sideMaskData: sideMask,
+      fissureMetrics: metrics,
+      fissureDepthRecords: [],
+      pxPerCm: pxcm,
+    });
+    assert.ok(Math.abs(area2d - 13440 / 900) < 1e-9);
+
+    const area3d = recalculate3dSideGeometry({
+      analyzeSides: true,
+      sideMaskData: sideMask,
+      fissureMetrics: metrics,
+      fissureDepthRecords: [
+        { id: 1, depth_cm: 1.2, length_cm: 2.0 },
+        { id: 2, depth_cm: 0.8, length_cm: 1.0666666666666667 },
+      ],
+      pxPerCm: pxcm,
+    });
+    assert.ok(Math.abs(area3d - 17.84890521039452) < 1e-9);
+  });
+
+  it('computeEcologicalIndices matches Python v37 RI, circular std (including 1 vs 179 quirk), and D/W', () => {
+    const pxcm = 30;
+    const ridgeMask = new Uint8Array(240 * 240);
+    ridgeMask.fill(255, 0, 36477);
+    const metrics = [
+      { id: 1, length_cm: 4.24, mean_width_cm: 0.4, orientation_deg: 85.0 },
+      { id: 2, length_cm: 3.50, mean_width_cm: 0.5, orientation_deg: 95.0 },
+    ];
+
+    const eco = computeEcologicalIndices({
+      ridgeMaskData: ridgeMask,
+      estimatedSideArea3dCm2: 17.84890521039452,
+      fissureMetrics: metrics,
+      fissureDepths: { 1: 1.2, 2: 0.8 },
+      imgWidth: 240,
+      imgHeight: 240,
+      pxPerCm: pxcm,
+    });
+    assert.equal(eco.rugosityIndex, 0.9122);
+    assert.equal(eco.fissureOrientationVector, 5.0);
+    assert.equal(eco.depthToWidthRatio, 2.2222);
+
+    const ecoQuirk = computeEcologicalIndices({
+      ridgeMaskData: null,
+      estimatedSideArea3dCm2: null,
+      fissureMetrics: [
+        { orientation_deg: 1.0, mean_width_cm: 0.5 },
+        { orientation_deg: 179.0, mean_width_cm: 0.5 },
+      ],
+      fissureDepths: {},
+      imgWidth: 100,
+      imgHeight: 100,
+      pxPerCm: 10,
+    });
+    assert.equal(ecoQuirk.rugosityIndex, null);
+    assert.equal(ecoQuirk.depthToWidthRatio, null);
+    assert.ok(ecoQuirk.fissureOrientationVector > 150, 'Undirected 1° and 179° yield large directional circular std');
   });
 });

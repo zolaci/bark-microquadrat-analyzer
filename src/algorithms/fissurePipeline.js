@@ -24,6 +24,7 @@
 
 import {
   clamp,
+  countNonZeroUint8,
   matToUint8Array,
   rgbaToBgrMat,
   roundTo,
@@ -32,6 +33,7 @@ import {
 import { FISSURE_TONES, runToneSegmentation } from './segmentation.js';
 import { extractPatchSpine } from './spineExtraction.js';
 import { thinningZhangSuen } from './thinning.js';
+import { classifyRidgeAndSide, extractRidgeSpinesAndXIndex } from './ridgeSideClassify.js';
 
 const VALID_TONES = new Set(Object.values(FISSURE_TONES));
 
@@ -196,6 +198,7 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
   const kernelCm = Number.isFinite(Number(params?.kernelCm)) ? Number(params.kernelCm) : 0.05;
   const minAreaCm2 = Number.isFinite(Number(params?.minAreaCm2)) ? Number(params.minAreaCm2) : 0.15;
   const minSpineLengthCm = Number.isFinite(Number(params?.minSpineLengthCm)) ? Number(params.minSpineLengthCm) : 0.05;
+  const analyzeSides = Boolean(params?.analyzeSides);
   const includeIntermediateMasks = params?.includeIntermediateMasks !== false;
   const useZhangSuenThinning = params?.useZhangSuenThinning !== false;
 
@@ -212,6 +215,8 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
   let visSkeletonMat = null;
   let tempSkelMat = null;
   let finalMaskMat = null;
+  let ridgeMaskMat = null;
+  let sideMaskMat = null;
 
   try {
     // Stages A–D: Tone-specific segmentation & fusion
@@ -425,7 +430,34 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
     const smoothRadius = Math.max(3, Math.round(pxPerCm * 0.15));
     finalMaskMat = smoothAndDeislandMask(cv, filteredMaskMat, minAreaPx, smoothRadius);
 
-    // Summary measurements matching Python update_stats_display (lines 888–968)
+    // Stage J: Ridge & Side Classification
+    report('ridgeSide', 93, 'progress.ridgeSide');
+    const ridgeSideResult = classifyRidgeAndSide(cv, bgrMat, labMat, finalMaskMat, {
+      pxPerCm,
+      minAreaPx,
+      smoothRadius,
+      analyzeSides,
+    });
+    ridgeMaskMat = ridgeSideResult.ridgeMaskMat;
+    sideMaskMat = ridgeSideResult.sideMaskMat;
+
+    // Stage K: Ridge Spine Extraction & X-Index
+    report('ridgeSpines', 96, 'progress.ridgeSpines');
+    const {
+      ridgeSkeleton,
+      ridgeSkelMap,
+      ridgeSpinePtsList,
+      xIndex,
+    } = extractRidgeSpinesAndXIndex(cv, ridgeMaskMat, {
+      minAreaPx,
+      minLenPx,
+      lineThickPx,
+    });
+
+    const ridgeMask = matToUint8Array(ridgeMaskMat);
+    const sideMask = matToUint8Array(sideMaskMat);
+
+    // Summary measurements matching Python update_stats_display (lines 888–975)
     const imgAreaCm2 = (height * width) / (pxPerCm * pxPerCm);
     const imgAreaM2 = imgAreaCm2 / 10000.0;
     const totalFissures = fissureMetrics.length;
@@ -450,6 +482,12 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
     const fissureCountPerM2 = imgAreaM2 > 0 ? totalFissures / imgAreaM2 : 0.0;
     const vIndexPerM2 = imgAreaM2 > 0 ? vIndex / imgAreaM2 : 0.0;
 
+    const ridgeAreaCm2 = countNonZeroUint8(ridgeMask) / (pxPerCm * pxPerCm);
+    const ridgeCoveragePct = imgAreaCm2 > 0 ? (ridgeAreaCm2 / imgAreaCm2) * 100.0 : 0.0;
+    const sideAreaCm2 = countNonZeroUint8(sideMask) / (pxPerCm * pxPerCm);
+    const sideCoveragePct = imgAreaCm2 > 0 ? (sideAreaCm2 / imgAreaCm2) * 100.0 : 0.0;
+    const xIndexPerM2 = imgAreaM2 > 0 ? xIndex / imgAreaM2 : 0.0;
+
     const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     report('done', 100, 'progress.complete');
 
@@ -458,10 +496,16 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
       height,
       fissureMask: matToUint8Array(finalMaskMat),
       fissureSkeleton: matToUint8Array(visSkeletonMat),
+      ridgeMask,
+      sideMask,
+      ridgeSkeleton,
+      ridgeSkelMap,
+      ridgeSpinePtsList,
       intermediateMasks,
       fissureMetrics,
       fissureSpinePts,
       vIndex,
+      xIndex,
       reddishBrownDetected,
       summary: {
         imgAreaCm2,
@@ -475,6 +519,12 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
         verticalOrientationRatioPct,
         vIndex,
         vIndexPerM2,
+        ridgeAreaCm2,
+        ridgeCoveragePct,
+        sideAreaCm2,
+        sideCoveragePct,
+        xIndex,
+        xIndexPerM2,
       },
       paramsUsed: {
         pxPerCm,
@@ -482,6 +532,7 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
         kernelCm,
         minAreaCm2,
         minSpineLengthCm,
+        analyzeSides,
       },
       timingMs: Math.round(t1 - t0),
     };
@@ -497,5 +548,7 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
     if (visSkeletonMat) visSkeletonMat.delete();
     if (tempSkelMat) tempSkelMat.delete();
     if (finalMaskMat) finalMaskMat.delete();
+    if (ridgeMaskMat) ridgeMaskMat.delete();
+    if (sideMaskMat) sideMaskMat.delete();
   }
 }

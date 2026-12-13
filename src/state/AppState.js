@@ -54,16 +54,23 @@ const _initialState = {
     kernelCm: 0.05,
     minAreaCm2: 0.15,
     minSpineLengthCm: 0.05,
+    analyzeSides: false,
   },
 
   // ── Analysis results ───────────────────────────────────────
   analysis: {
     /** @type {{ data: Uint8Array, width: number, height: number }|null} */
     fissureMask: null,
+    /** @type {{ data: Uint8Array, width: number, height: number }|null} */
     ridgeMask: null,
+    /** @type {{ data: Uint8Array, width: number, height: number }|null} */
     sideMask: null,
     /** @type {{ data: Uint8Array, width: number, height: number }|null} */
     fissureSkeleton: null,
+    /** @type {{ data: Uint8Array, width: number, height: number }|null} */
+    ridgeSkeleton: null,
+    /** @type {Array<Array<[number, number]>>} */
+    ridgeSpinePtsList: [],
     /** @type {{ dark: Uint8Array|null, reddishBrown: Uint8Array|null, light: Uint8Array|null, fused: Uint8Array|null, width: number, height: number }|null} */
     intermediateMasks: null,
     /** @type {Record<number, Array<Array<[number, number]>>>} */
@@ -85,6 +92,9 @@ const _initialState = {
 
   /** Currently inspected patch ID in Patch Inspector (null = none) */
   selectedFissureId: null,
+
+  /** Currently hovered depth record ID on canvas (null = none) */
+  hoverDepthId: null,
 
   // ── Extra metadata (matches Python self.extra_metadata) ────
   metadata: {
@@ -179,6 +189,8 @@ export function resetAnalysisState() {
   setState({
     analysis: _cloneInitial(_initialState.analysis),
     selectedFissureId: null,
+    hoverDepthId: null,
+    mode: null,
   });
 }
 

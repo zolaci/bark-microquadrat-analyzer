@@ -104,3 +104,173 @@ export function askImageWidthCm() {
     });
   });
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fissure depth measurement dialog
+// Python equivalent: simpledialog.askfloat("Fissure Depth Measurement", ..., 0.1..500.0)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Ask the user for a measured fissure depth in millimetres (0.1..500.0).
+ *
+ * @returns {Promise<number>} Resolves with depth in mm; rejects on cancel.
+ */
+export function askFissureDepthMm() {
+  return _showModal((overlay) => {
+    return new Promise((resolve, reject) => {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <div class="modal-header">${t('modal.depth.title')}</div>
+        <div class="modal-body">
+          <p class="info-placeholder">${t('modal.depth.prompt')}</p>
+          <label>
+            ${t('modal.depth.label')}
+            <input type="number" id="modal-depth-input"
+                   min="0.1" max="500.0" step="0.1" value=""
+                   autocomplete="off" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn cancel" id="modal-depth-cancel">${t('modal.cancel')}</button>
+          <button class="modal-btn primary" id="modal-depth-ok">${t('modal.ok')}</button>
+        </div>
+      `;
+
+      overlay.appendChild(modal);
+
+      const input = modal.querySelector('#modal-depth-input');
+      const okBtn = modal.querySelector('#modal-depth-ok');
+      const cancelBtn = modal.querySelector('#modal-depth-cancel');
+
+      requestAnimationFrame(() => input.focus());
+
+      const submit = () => {
+        const val = parseFloat(input.value);
+        if (!Number.isFinite(val) || val < 0.1 || val > 500.0) {
+          input.style.borderColor = 'var(--color-status-error)';
+          input.focus();
+          return;
+        }
+        resolve(val);
+      };
+
+      okBtn.addEventListener('click', submit);
+      cancelBtn.addEventListener('click', () => reject(new Error('User cancelled')));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          reject(new Error('User cancelled'));
+        }
+      });
+    });
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Additional metadata dialog
+// Python equivalent: open_metadata_dialog (lines 800–866)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Open modal dialog for entering optional sample metadata.
+ *
+ * @param {{
+ *   id: string,
+ *   species: string,
+ *   circumference_cm: string,
+ *   dbh_cm: string,
+ *   bark_thickness_mm: string,
+ *   orientation: string,
+ *   comment: string,
+ * }} currentMetadata
+ * @returns {Promise<object>} Resolves with updated metadata object; rejects on cancel.
+ */
+export function openMetadataDialog(currentMetadata) {
+  const m = currentMetadata || {};
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+  return _showModal((overlay) => {
+    return new Promise((resolve, reject) => {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <div class="modal-header">${t('modal.metadata.title')}</div>
+        <div class="modal-body">
+          <label>${t('modal.metadata.id')}
+            <input type="text" id="meta-id" value="${esc(m.id)}" autocomplete="off" />
+          </label>
+          <label>${t('modal.metadata.species')}
+            <input type="text" id="meta-species" value="${esc(m.species)}" autocomplete="off" />
+          </label>
+          <label>${t('modal.metadata.circumference')}
+            <input type="text" id="meta-circ" value="${esc(m.circumference_cm)}" autocomplete="off" />
+          </label>
+          <label>${t('modal.metadata.dbh')}
+            <input type="text" id="meta-dbh" value="${esc(m.dbh_cm)}" autocomplete="off" />
+          </label>
+          <label>${t('modal.metadata.barkThickness')}
+            <input type="text" id="meta-bark" value="${esc(m.bark_thickness_mm)}" autocomplete="off" />
+          </label>
+          <label>${t('modal.metadata.orientation')}
+            <select id="meta-orient" class="panel-select">
+              <option value="North" ${m.orientation !== 'South' ? 'selected' : ''}>${t('modal.metadata.north')}</option>
+              <option value="South" ${m.orientation === 'South' ? 'selected' : ''}>${t('modal.metadata.south')}</option>
+            </select>
+          </label>
+          <label>${t('modal.metadata.comment')}
+            <input type="text" id="meta-comment" value="${esc(m.comment)}" autocomplete="off" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn cancel" id="meta-cancel">${t('modal.cancel')}</button>
+          <button class="modal-btn primary" id="meta-save">${t('modal.save')}</button>
+        </div>
+      `;
+
+      overlay.appendChild(modal);
+
+      const idEl = modal.querySelector('#meta-id');
+      const spEl = modal.querySelector('#meta-species');
+      const circEl = modal.querySelector('#meta-circ');
+      const dbhEl = modal.querySelector('#meta-dbh');
+      const barkEl = modal.querySelector('#meta-bark');
+      const orientEl = modal.querySelector('#meta-orient');
+      const commentEl = modal.querySelector('#meta-comment');
+      const saveBtn = modal.querySelector('#meta-save');
+      const cancelBtn = modal.querySelector('#meta-cancel');
+
+      requestAnimationFrame(() => idEl.focus());
+
+      circEl.addEventListener('input', () => {
+        const c = parseFloat(circEl.value);
+        if (Number.isFinite(c) && c > 0) {
+          dbhEl.value = (c / Math.PI).toFixed(2);
+        }
+      });
+
+      const submit = () => {
+        resolve({
+          id: idEl.value.trim(),
+          species: spEl.value.trim(),
+          circumference_cm: circEl.value.trim(),
+          dbh_cm: dbhEl.value.trim(),
+          bark_thickness_mm: barkEl.value.trim(),
+          orientation: orientEl.value,
+          comment: commentEl.value.trim(),
+        });
+      };
+
+      saveBtn.addEventListener('click', submit);
+      cancelBtn.addEventListener('click', () => reject(new Error('User cancelled')));
+      modal.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          reject(new Error('User cancelled'));
+        }
+      });
+    });
+  });
+}

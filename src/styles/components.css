@@ -164,3 +164,39 @@
   background: var(--color-border);
   margin: var(--space-sm) 0;
 }
+
+/* ── Active toggle button & depth context menu ───────────── */
+.panel-btn.active {
+  background: var(--color-accent-cyan);
+  color: #0b141a;
+  border-color: var(--color-accent-cyan);
+  font-weight: 600;
+}
+
+.depth-context-menu {
+  position: fixed;
+  z-index: 2000;
+  background: var(--color-bg-panel, #263238);
+  border: 1px solid var(--color-border, #455a64);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  padding: 4px;
+}
+
+.depth-context-item {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: var(--color-text-primary, #eceff1);
+  border: none;
+  padding: 6px 12px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.depth-context-item:hover {
+  background: rgba(255, 82, 82, 0.2);
+  color: #ff8a80;
+}

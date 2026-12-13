@@ -137,8 +137,19 @@ function _initAnalysisControls() {
       setState({ params: { minSpineLengthCm: val } });
     });
 
+  document.getElementById('check-analyze-sides')
+    ?.addEventListener('change', (e) => {
+      setState({ params: { analyzeSides: e.target.checked } });
+    });
+
   document.getElementById('btn-run-analysis')
     ?.addEventListener('click', () => _callbacks.onRunAnalysis?.());
+
+  document.getElementById('btn-add-depth')
+    ?.addEventListener('click', () => _callbacks.onAddDepth?.());
+
+  document.getElementById('btn-metadata')
+    ?.addEventListener('click', () => _callbacks.onOpenMetadata?.());
 
   document.getElementById('btn-clear-analysis')
     ?.addEventListener('click', () => _callbacks.onClearAnalysis?.());
@@ -231,17 +242,45 @@ export function updateStatsPanel(statsText) {
 }
 
 function _formatStatsText(state) {
-  const { analysis, imageInfo, pxPerCm, fissureTone } = state;
+  const { analysis, imageInfo, pxPerCm, fissureTone, metadata } = state;
   if (!analysis || !analysis.summary) return null;
 
   const s = analysis.summary;
   const fname = imageInfo?.filename ?? 'N/A';
   const pxcmVal = pxPerCm ? pxPerCm.toFixed(2) : '1.00';
 
+  const depthVals = Object.values(analysis.fissureDepths || {});
+  const measuredDepthCount = depthVals.length;
+  const meanDepthCm = measuredDepthCount > 0
+    ? depthVals.reduce((acc, v) => acc + v, 0) / measuredDepthCount
+    : 0.0;
+  const depthStr = measuredDepthCount > 0 ? `${meanDepthCm.toFixed(3)} cm` : 'N/A';
+
   const lines = [
     t('stats.fileInfoHeader'),
     `${t('stats.fileLabel')}: ${fname}`,
     `${t('stats.scaleLabel')}: ${pxcmVal} px/cm`,
+  ];
+
+  const meta = metadata || {};
+  if (meta.id) lines.push(`${t('stats.metaIdLabel')}: ${meta.id}`);
+  if (meta.species) lines.push(`${t('stats.metaSpeciesLabel')}: ${meta.species}`);
+  if (meta.circumference_cm) lines.push(`${t('stats.metaCircLabel')}: ${meta.circumference_cm} cm`);
+  if (meta.dbh_cm) lines.push(`${t('stats.metaDbhLabel')}: ${meta.dbh_cm} cm`);
+  if (meta.bark_thickness_mm) {
+    lines.push(`${t('stats.metaBarkLabel')}: ${meta.bark_thickness_mm} mm`);
+    if (measuredDepthCount > 0) {
+      const barkVal = Number(meta.bark_thickness_mm);
+      if (Number.isFinite(barkVal)) {
+        const innerMm = barkVal - (meanDepthCm * 10.0);
+        lines.push(`${t('stats.metaInnerBarkLabel')}: ${innerMm.toFixed(2)} mm`);
+      }
+    }
+  }
+  if (meta.orientation) lines.push(`${t('stats.metaOrientLabel')}: ${meta.orientation}`);
+  if (meta.comment) lines.push(`${t('stats.metaCommentLabel')}: ${meta.comment}`);
+
+  lines.push(
     '',
     t('stats.imageHeader'),
     `${t('stats.imageAreaLabel')}: ${s.imgAreaCm2.toFixed(2)} cm²`,
@@ -249,7 +288,7 @@ function _formatStatsText(state) {
     t('stats.fissuresHeader'),
     `${t('stats.toneLabel')}: ${_translateTone(fissureTone || analysis.paramsUsed?.fissureTone)}`,
     `${t('stats.countLabel')}: ${s.totalFissures}`,
-  ];
+  );
 
   if (s.imgAreaM2 > 0) {
     lines.push(`${t('stats.countM2Label')}: ${s.fissureCountPerM2.toFixed(1)}`);
@@ -267,15 +306,53 @@ function _formatStatsText(state) {
   if (s.imgAreaM2 > 0) {
     lines.push(`${t('stats.vIndexM2Label')}: ${s.vIndexPerM2.toFixed(2)}`);
   }
-  if (analysis.timingMs != null) {
-    lines.push(`${t('stats.runtimeLabel')}: ${analysis.timingMs} ms`);
-  }
 
   lines.push(
     '',
-    t('stats.scopeNoteHeader'),
-    t('stats.scopeNoteBody'),
+    t('stats.ridgeHeader'),
+    `${t('stats.ridgeAreaLabel')}: ${(s.ridgeAreaCm2 ?? 0).toFixed(2)} cm²`,
+    `${t('stats.ridgeCoverageLabel')}: ${(s.ridgeCoveragePct ?? 0).toFixed(2)}%`,
+    `${t('stats.xIndexLabel')}: ${s.xIndex ?? analysis.xIndex ?? 0}`,
   );
+  if (s.imgAreaM2 > 0) {
+    lines.push(`${t('stats.xIndexM2Label')}: ${(s.xIndexPerM2 ?? 0).toFixed(2)}`);
+  }
+
+  const sideArea2d = s.sideAreaCm2 ?? 0;
+  lines.push(
+    '',
+    t('stats.sideHeader'),
+    `${t('stats.sideAreaLabel')}: ${sideArea2d.toFixed(2)} cm²`,
+    `${t('stats.sideCoverageLabel')}: ${(s.sideCoveragePct ?? 0).toFixed(2)}%`,
+    `${t('stats.depthsMeasuredLabel')}: ${measuredDepthCount}`,
+    `${t('stats.meanDepthLabel')}: ${depthStr}`,
+  );
+
+  const est3d = analysis.estimatedSideArea3dCm2;
+  if (est3d !== null && est3d !== undefined) {
+    const ratio3dVs2d = sideArea2d > 0 ? est3d / sideArea2d : 1.0;
+    lines.push(
+      '',
+      t('stats.recon3dHeader'),
+      `${t('stats.est3dAreaLabel')}: ${est3d.toFixed(2)} cm²`,
+      `${t('stats.ratio3d2dLabel')}: ${ratio3dVs2d.toFixed(4)}x  (${t('stats.ratio3d2dNote')})`,
+    );
+  }
+
+  const ri = analysis.rugosityIndex;
+  const ov = analysis.fissureOrientationVector;
+  const dw = analysis.depthToWidthRatio;
+  lines.push(
+    '',
+    t('stats.ecoHeader'),
+    `${t('stats.riLabel')}: ${ri !== null && ri !== undefined ? ri : 'N/A'}`,
+    `${t('stats.ovLabel')}: ${ov !== null && ov !== undefined ? `${ov}°` : 'N/A'}`,
+    `${t('stats.dwLabel')}: ${dw !== null && dw !== undefined ? dw : 'N/A'}`,
+  );
+
+  if (analysis.timingMs != null) {
+    lines.push('', `${t('stats.runtimeLabel')}: ${analysis.timingMs} ms`);
+  }
 
   return lines.join('\n');
 }
@@ -410,6 +487,9 @@ function _syncFromState(state) {
   if (minAreaSlider) minAreaSlider.value = String(state.params.minAreaCm2);
   if (minSpineSlider) minSpineSlider.value = String(state.params.minSpineLengthCm);
 
+  const analyzeSidesCheck = document.getElementById('check-analyze-sides');
+  if (analyzeSidesCheck) analyzeSidesCheck.checked = Boolean(state.params.analyzeSides);
+
   _setText('val-kernel', `${Number(state.params.kernelCm).toFixed(2)} cm`);
   _setText('val-min-area', `${Number(state.params.minAreaCm2).toFixed(2)} cm²`);
   _setText('val-min-spine', `${Number(state.params.minSpineLengthCm).toFixed(2)} cm`);
@@ -471,6 +551,13 @@ function _syncFromState(state) {
   const hasResults = Boolean(state.analysis?.fissureMask || state.analysis?.intermediateMasks);
   const clearBtn = document.getElementById('btn-clear-analysis');
   if (clearBtn) clearBtn.disabled = !hasResults || state.busy;
+
+  const hasFissureMetrics = Boolean(state.analysis?.fissureMetrics?.length);
+  const addDepthBtn = document.getElementById('btn-add-depth');
+  if (addDepthBtn) {
+    addDepthBtn.disabled = !hasFissureMetrics || state.busy;
+    addDepthBtn.classList.toggle('active', state.mode === 'ADD_DEPTH');
+  }
 
   const setScaleBtn = document.getElementById('btn-set-scale');
   if (setScaleBtn) setScaleBtn.disabled = !hasImage || state.busy;

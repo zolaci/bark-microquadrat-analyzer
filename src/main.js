@@ -22,14 +22,16 @@ import { initCanvasView, setImage, clearImage, clearOverlayCache,
          getZoomPercent }                              from './image/CanvasView.js';
 import { extractImageData }                            from './image/imageUtils.js';
 import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
-         runAnalysisPipeline }                         from './algorithms/index.js';
+         runAnalysisPipeline, projectPointOnPolyline, extractSubsegment,
+         recalculate3dSideGeometry, computeEcologicalIndices } from './algorithms/index.js';
 import { initPanels, updateImageInfo, setActiveStep,
          setEnabledSteps }                             from './ui/panels.js';
 import { initTopBar, setStatusIndicator,
          setZoomDisplay, setCursorDisplay,
          setZoomControlsEnabled, setTopBarButtonStates,
          setCanvasStatus }                             from './ui/topbar.js';
-import { askImageWidthCm }                             from './ui/modals.js';
+import { askImageWidthCm, askFissureDepthMm,
+         openMetadataDialog }                          from './ui/modals.js';
 import { notify }                                      from './ui/toast.js';
 import { resetAnalysisState }                          from './state/AppState.js';
 import { openFilePicker }                              from './utils/index.js';
@@ -85,6 +87,8 @@ function _initUI() {
     onClearAnalysis: _handleClearAnalysis,
     onSetScale:      _handleSetScale,
     onRetryOpenCV:   _handleRetryOpenCV,
+    onAddDepth:      _handleEnableAddDepth,
+    onOpenMetadata:  _handleOpenMetadata,
   });
 
   // Canvas view
@@ -93,6 +97,8 @@ function _initUI() {
     onCursorMove: (imgX, imgY) => {
       setCursorDisplay(imgX, imgY);
     },
+    onLeftClick:  _handleCanvasLeftClick,
+    onRightClick: _handleCanvasRightClick,
   });
 
   // Zoom toolbar buttons
@@ -199,6 +205,11 @@ function _initKeyboardShortcuts() {
       zoomOut();
       _updateZoomDisplay();
     }
+
+    if (e.key === 'Escape' && getState().mode === 'ADD_DEPTH') {
+      setState({ mode: null });
+      setCanvasStatus(t('canvas.ready'));
+    }
   });
 }
 
@@ -235,11 +246,18 @@ function _initStateReactions() {
     // selected patch, or calibration scale changes.
     const renderKey = [
       state.overlays.fissures,
+      state.overlays.ridge,
+      state.overlays.side,
       state.overlays.spines,
+      state.overlays.ridgeSpines,
       state.overlays.maskLayer,
       state.selectedFissureId,
+      state.hoverDepthId,
+      state.mode,
       state.pxPerCm,
       state.analysis?.fissureMask?.data === undefined ? 0 : 1,
+      state.analysis?.ridgeMask?.data === undefined ? 0 : 1,
+      state.analysis?.fissureDepthRecords?.length ?? 0,
       state.analysis?.timingMs ?? 0,
     ].join('|');
 
@@ -511,6 +529,7 @@ async function _handleRunAnalysis() {
         kernelCm:         state.params.kernelCm,
         minAreaCm2:       state.params.minAreaCm2,
         minSpineLengthCm: state.params.minSpineLengthCm,
+        analyzeSides:     state.params.analyzeSides,
         includeIntermediateMasks: true,
       },
       (progress) => {
@@ -521,9 +540,29 @@ async function _handleRunAnalysis() {
 
     clearOverlayCache();
 
+    const prevDepths = state.analysis.fissureDepths || {};
+    const prevDepthRecords = state.analysis.fissureDepthRecords || [];
+    const estimatedSideArea3dCm2 = recalculate3dSideGeometry({
+      analyzeSides: Boolean(result.paramsUsed?.analyzeSides),
+      sideMaskData: result.sideMask,
+      fissureMetrics: result.fissureMetrics,
+      fissureDepthRecords: prevDepthRecords,
+      pxPerCm: state.pxPerCm,
+    });
+    const eco = computeEcologicalIndices({
+      ridgeMaskData: result.ridgeMask,
+      estimatedSideArea3dCm2,
+      fissureMetrics: result.fissureMetrics,
+      fissureDepths: prevDepths,
+      imgWidth: result.width,
+      imgHeight: result.height,
+      pxPerCm: state.pxPerCm,
+    });
+
     setState({
       busy: false,
       selectedFissureId: null,
+      hoverDepthId: null,
       overlays: {
         fissures: true,
         spines: true,
@@ -531,14 +570,31 @@ async function _handleRunAnalysis() {
       },
       analysis: {
         fissureMask:          { data: result.fissureMask, width: result.width, height: result.height },
+        ridgeMask:            result.ridgeMask
+          ? { data: result.ridgeMask, width: result.width, height: result.height }
+          : null,
+        sideMask:             result.sideMask
+          ? { data: result.sideMask, width: result.width, height: result.height }
+          : null,
         fissureSkeleton:      { data: result.fissureSkeleton, width: result.width, height: result.height },
+        ridgeSkeleton:        result.ridgeSkeleton
+          ? { data: result.ridgeSkeleton, width: result.width, height: result.height }
+          : null,
+        ridgeSpinePtsList:    result.ridgeSpinePtsList || [],
         intermediateMasks:    result.intermediateMasks
           ? { ...result.intermediateMasks, width: result.width, height: result.height }
           : null,
         fissureSpinePts:      result.fissureSpinePts,
         fissureMetrics:       result.fissureMetrics,
+        fissureDepths:        prevDepths,
+        fissureDepthRecords:  prevDepthRecords,
+        estimatedSideArea3dCm2,
         vIndex:               result.vIndex,
+        xIndex:               result.xIndex ?? 0,
         reddishBrownDetected: result.reddishBrownDetected,
+        rugosityIndex:            eco.rugosityIndex,
+        fissureOrientationVector: eco.fissureOrientationVector,
+        depthToWidthRatio:        eco.depthToWidthRatio,
         summary:              result.summary,
         paramsUsed:           result.paramsUsed,
         timingMs:             result.timingMs,
@@ -575,6 +631,246 @@ function _handleClearAnalysis() {
   setStatusIndicator('ok', t('status.loaded'));
   setCanvasStatus(t('toast.analysisCleared'));
   notify.info(t('toast.analysisCleared'), 2000);
+}
+
+// ── Step 2: Depth Measurement, 3D Side Geometry & Metadata ──
+
+function _handleEnableAddDepth() {
+  const state = getState();
+  if (!state.analysis?.fissureMetrics?.length) {
+    notify.warn(t('error.noAnalysis'));
+    return;
+  }
+  const nextMode = state.mode === 'ADD_DEPTH' ? null : 'ADD_DEPTH';
+  setState({ mode: nextMode });
+  if (nextMode === 'ADD_DEPTH') {
+    setCanvasStatus(t('canvas.addDepthPrompt'));
+  } else {
+    setCanvasStatus(t('canvas.ready'));
+  }
+}
+
+async function _handleCanvasLeftClick(imgX, imgY) {
+  const state = getState();
+  if (state.mode !== 'ADD_DEPTH') return;
+  const metrics = state.analysis?.fissureMetrics;
+  if (!metrics || metrics.length === 0) return;
+
+  const clickPt = [imgX, imgY];
+  let bestFid = null;
+  let bestSegIdx = null;
+  let bestDist = Infinity;
+
+  for (const m of metrics) {
+    const fid = m.id;
+    const segs = state.analysis.fissureSpinePts?.[fid] || [];
+    for (let sIdx = 0; sIdx < segs.length; sIdx++) {
+      const seg = segs[sIdx];
+      if (!seg || seg.length < 2) continue;
+      const { dist } = projectPointOnPolyline(seg, clickPt);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestFid = fid;
+        bestSegIdx = sIdx;
+      }
+    }
+  }
+
+  // Only accept if click is near a spine (within 35 canvas pixels)
+  if (bestFid === null || (bestDist * state.view.scale) > 35) {
+    return;
+  }
+
+  let depthMm;
+  try {
+    depthMm = await askFissureDepthMm();
+  } catch {
+    return;
+  }
+
+  const latest = getState();
+  const pxcm = latest.pxPerCm ? latest.pxPerCm : 100.0;
+  const halfLenPx = 1.0 * pxcm;
+  const targetSeg = latest.analysis.fissureSpinePts?.[bestFid]?.[bestSegIdx];
+  if (!targetSeg) return;
+
+  const { subPts, actualLenPx } = extractSubsegment(targetSeg, clickPt, halfLenPx);
+  const actualLenCm = actualLenPx / (latest.pxPerCm ? latest.pxPerCm : 1.0);
+
+  const prevRecords = latest.analysis.fissureDepthRecords || [];
+  // Reproduce Python v37 exact rec_id assignment (len(records) + 1)
+  const recId = prevRecords.length + 1;
+  const rec = {
+    id: recId,
+    fid: bestFid,
+    seg_idx: bestSegIdx,
+    depth_mm: Number(depthMm),
+    depth_cm: Number(depthMm) / 10.0,
+    click_pt: [Number(imgX), Number(imgY)],
+    sub_seg: subPts,
+    length_cm: Number(actualLenCm),
+  };
+
+  const nextRecords = [...prevRecords, rec];
+  const nextDepths = { ...(latest.analysis.fissureDepths || {}), [recId]: rec.depth_cm };
+
+  _applyDepthUpdate(nextRecords, nextDepths);
+
+  const msg = t('toast.depthRecorded', {
+    fid: bestFid,
+    depthMm: depthMm.toFixed(2),
+    lenCm: actualLenCm.toFixed(2),
+    total: nextRecords.length,
+  });
+  setCanvasStatus(msg);
+  notify.success(msg, 2500);
+}
+
+function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
+  const state = getState();
+  if (!state.overlays.spines || !state.image) return;
+  const records = state.analysis?.fissureDepthRecords;
+  if (!records || records.length === 0) return;
+
+  let bestRec = null;
+  let bestDist = Infinity;
+  for (const rec of records) {
+    for (const sp of rec.sub_seg || []) {
+      const d = Math.hypot(sp[0] - imgX, sp[1] - imgY);
+      if (d < bestDist) {
+        bestDist = d;
+        bestRec = rec;
+      }
+    }
+  }
+
+  if (!bestRec || (bestDist * state.view.scale) > 25) return;
+
+  _showDepthContextMenu(bestRec, clientX, clientY);
+}
+
+let _activeContextMenu = null;
+
+function _closeDepthContextMenu() {
+  if (_activeContextMenu) {
+    _activeContextMenu.remove();
+    _activeContextMenu = null;
+  }
+}
+
+function _showDepthContextMenu(rec, clientX, clientY) {
+  _closeDepthContextMenu();
+
+  const menu = document.createElement('div');
+  menu.className = 'depth-context-menu';
+  menu.style.left = `${clientX}px`;
+  menu.style.top = `${clientY}px`;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'depth-context-item';
+  btn.textContent = t('context.cancelDepth', {
+    id: rec.id,
+    depthMm: rec.depth_mm.toFixed(1),
+  });
+  btn.addEventListener('click', () => {
+    _closeDepthContextMenu();
+    _cancelFissureDepth(rec.id);
+  });
+
+  menu.appendChild(btn);
+  document.body.appendChild(menu);
+  _activeContextMenu = menu;
+
+  const dismiss = (ev) => {
+    if (!menu.contains(ev.target)) {
+      _closeDepthContextMenu();
+      cleanup();
+    }
+  };
+  const onKey = (ev) => {
+    if (ev.key === 'Escape') {
+      _closeDepthContextMenu();
+      cleanup();
+    }
+  };
+  const cleanup = () => {
+    document.removeEventListener('mousedown', dismiss);
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('wheel', _closeDepthContextMenu);
+  };
+
+  setTimeout(() => {
+    document.addEventListener('mousedown', dismiss);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('wheel', _closeDepthContextMenu, { once: true });
+  }, 0);
+}
+
+function _cancelFissureDepth(recId) {
+  const state = getState();
+  const prevRecords = state.analysis?.fissureDepthRecords || [];
+  const nextRecords = prevRecords.filter((r) => r.id !== recId);
+  const nextDepths = {};
+  for (const r of nextRecords) {
+    nextDepths[r.id] = r.depth_cm;
+  }
+
+  _applyDepthUpdate(nextRecords, nextDepths, true);
+
+  const msg = t('toast.depthRemoved', {
+    id: recId,
+    remaining: nextRecords.length,
+  });
+  setCanvasStatus(msg);
+  notify.info(msg, 2000);
+}
+
+function _applyDepthUpdate(nextRecords, nextDepths, clearHover = false) {
+  const state = getState();
+  const analysis = state.analysis;
+  const analyzeSides = Boolean(analysis.paramsUsed?.analyzeSides ?? state.params.analyzeSides);
+
+  const estimatedSideArea3dCm2 = recalculate3dSideGeometry({
+    analyzeSides,
+    sideMaskData: analysis.sideMask?.data || null,
+    fissureMetrics: analysis.fissureMetrics || [],
+    fissureDepthRecords: nextRecords,
+    pxPerCm: state.pxPerCm,
+  });
+
+  const eco = computeEcologicalIndices({
+    ridgeMaskData: analysis.ridgeMask?.data || null,
+    estimatedSideArea3dCm2,
+    fissureMetrics: analysis.fissureMetrics || [],
+    fissureDepths: nextDepths,
+    imgWidth: analysis.fissureMask?.width || state.imageInfo?.width || 0,
+    imgHeight: analysis.fissureMask?.height || state.imageInfo?.height || 0,
+    pxPerCm: state.pxPerCm,
+  });
+
+  const patch = {
+    analysis: {
+      fissureDepthRecords: nextRecords,
+      fissureDepths: nextDepths,
+      estimatedSideArea3dCm2,
+      rugosityIndex: eco.rugosityIndex,
+      fissureOrientationVector: eco.fissureOrientationVector,
+      depthToWidthRatio: eco.depthToWidthRatio,
+    },
+  };
+  if (clearHover) patch.hoverDepthId = null;
+  setState(patch);
+}
+
+async function _handleOpenMetadata() {
+  try {
+    const updated = await openMetadataDialog(getState().metadata);
+    setState({ metadata: updated });
+    notify.success(t('toast.metadataSaved'), 2000);
+  } catch {
+    // User cancelled
+  }
 }
 
 // ── Session ────────────────────────────────────────────────

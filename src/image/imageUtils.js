@@ -70,3 +70,39 @@ export function maskToOverlayCanvas(maskData, width, height, rgba) {
   ctx.putImageData(imgData, 0, 0);
   return canvas;
 }
+
+/**
+ * Convert an RGBA ImageData buffer into a decoded HTMLImageElement + objectUrl
+ * (used after crop or rectification replaces the working image).
+ *
+ * @param {ImageData} imageData
+ * @returns {Promise<{ element: HTMLImageElement, objectUrl: string }>}
+ */
+export function imageDataToHtmlImage(imageData) {
+  const offscreen = document.createElement('canvas');
+  offscreen.width = imageData.width;
+  offscreen.height = imageData.height;
+
+  const ctx = offscreen.getContext('2d');
+  if (!ctx) {
+    throw new Error('Failed to create 2D context for image conversion.');
+  }
+  ctx.putImageData(imageData, 0, 0);
+
+  return new Promise((resolve, reject) => {
+    offscreen.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('Failed to encode working image buffer.'));
+        return;
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => resolve({ element: img, objectUrl });
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('Failed to decode transformed working image.'));
+      };
+      img.src = objectUrl;
+    }, 'image/png');
+  });
+}

@@ -293,3 +293,61 @@ export function runFissureAnalysisInWorker(imageData, params, onProgress = null)
     );
   });
 }
+
+function _postWorkerImageJob(type, imageData, extraPayload) {
+  if (_opencvStatus !== 'ready') {
+    if (_opencvStatus === 'error') {
+      return Promise.reject(new Error(_opencvError || 'OpenCV.js failed to load.'));
+    }
+    return Promise.reject(new Error('OpenCV.js is still loading. Please wait until initialization completes.'));
+  }
+
+  const worker = _ensureWorker();
+  if (!worker) {
+    return Promise.reject(new Error(_opencvError || 'Analysis Web Worker is unavailable.'));
+  }
+
+  const id = _nextJobId++;
+  const copy = new Uint8ClampedArray(imageData.data);
+
+  return new Promise((resolve, reject) => {
+    _pendingJobs.set(id, { resolve, reject });
+    worker.postMessage(
+      {
+        type,
+        id,
+        payload: {
+          rgbaBuffer: copy.buffer,
+          width: imageData.width,
+          height: imageData.height,
+          ...extraPayload,
+        },
+      },
+      [copy.buffer],
+    );
+  });
+}
+
+/**
+ * Detect ruler tick points along a polyline inside the Web Worker.
+ *
+ * @param {ImageData} imageData
+ * @param {Array<[number, number]>} polyline
+ * @param {number} sensitivity
+ * @returns {Promise<{ points: Array<[number, number]> }>}
+ */
+export function detectTicksInWorker(imageData, polyline, sensitivity) {
+  return _postWorkerImageJob('detect-ticks', imageData, { polyline, sensitivity });
+}
+
+/**
+ * Execute perspective rectification inside the Web Worker using OpenCV.js `cv.remap`.
+ *
+ * @param {ImageData} imageData
+ * @param {object} lineA
+ * @param {object} lineB
+ * @returns {Promise<{ rgbaBuffer: ArrayBuffer, width: number, height: number, pxPerCm: number }>}
+ */
+export function rectifyImageInWorker(imageData, lineA, lineB) {
+  return _postWorkerImageJob('rectify-image', imageData, { lineA, lineB });
+}

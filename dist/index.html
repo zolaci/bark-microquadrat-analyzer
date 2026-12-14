@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Bark Microquadrat Quantitative Analyzer – browser-based scientific image analysis tool." />
   <title>Bark Microquadrat Analyzer v37.0</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <script type="module" crossorigin src="./assets/main-DONBXhTe.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-C_yuVgTC.css">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script type="module" crossorigin src="./assets/main-B6epeT-Z.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BG1f6H7R.css">
 </head>
 <body>
 
@@ -101,29 +101,63 @@
           </div>
         </section>
 
-        <!-- SECTION 2: RECTIFICATION (placeholder) -->
+        <!-- SECTION 2: RECTIFICATION -->
         <section class="collapsible-section" data-section="rectification">
           <button class="section-header" aria-expanded="false">
             <span class="section-arrow">►</span>
             <span data-i18n="section.rectification">2. Rectification</span>
           </button>
           <div class="section-body" style="display:none">
-            <p class="info-placeholder not-implemented" data-i18n="placeholder.rectification">
-              Perspective rectification will be implemented in a future phase.
-            </p>
+            <button id="btn-rect-draw-line" class="panel-btn" disabled data-i18n="rect.drawTop">1. Draw ruler path (TOP)</button>
+
+            <div class="param-row">
+              <div class="param-header">
+                <label for="slider-tick-sensitivity" class="param-label" data-i18n="rect.sensitivity">Tick detection sensitivity (%)</label>
+                <span id="val-tick-sensitivity" class="param-value">70%</span>
+              </div>
+              <input type="range" id="slider-tick-sensitivity" class="param-slider" min="1" max="100" step="1" value="70" />
+            </div>
+
+            <div class="btn-group vertical">
+              <button id="btn-rect-edit-points" class="panel-btn" disabled data-i18n="rect.editPoints">Edit tick marks (+/- points)</button>
+              <button id="btn-rect-calibrate" class="panel-btn" disabled data-i18n="rect.calibrate">Calibrate scale (2 points)</button>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="btn-group vertical">
+              <button id="btn-rect-clear-ruler" class="panel-btn danger" disabled data-i18n="rect.clearRuler">Clear active ruler</button>
+              <button id="btn-rect-execute" class="panel-btn primary" disabled data-i18n="rect.execute">2. Execute rectification</button>
+            </div>
+
+            <div class="rect-status-box">
+              <p id="rect-cal-status" class="rect-cal-status" data-i18n="rect.calStatusDefault">Calibration: 0 / 2 Rulers Set</p>
+              <p id="rect-pt-list" class="rect-pt-list" data-i18n="rect.pointsNone">Active Points: None</p>
+            </div>
           </div>
         </section>
 
-        <!-- SECTION 3: CROPPING (placeholder) -->
+        <!-- SECTION 3: CROPPING -->
         <section class="collapsible-section" data-section="cropping">
           <button class="section-header" aria-expanded="false">
             <span class="section-arrow">►</span>
             <span data-i18n="section.cropping">3. Cropping</span>
           </button>
           <div class="section-body" style="display:none">
-            <p class="info-placeholder not-implemented" data-i18n="placeholder.cropping">
-              Crop tools will be implemented in a future phase.
-            </p>
+            <button id="btn-crop-interactive" class="panel-btn indigo" disabled data-i18n="crop.drawRect">Draw crop rectangle</button>
+
+            <div class="crop-margin-grid">
+              <label for="input-crop-top" class="param-label" data-i18n="crop.topMargin">Top margin (mm):</label>
+              <input type="number" id="input-crop-top" class="panel-number-input" min="0" step="0.5" value="0.0" />
+
+              <label for="input-crop-bottom" class="param-label" data-i18n="crop.bottomMargin">Bottom margin (mm):</label>
+              <input type="number" id="input-crop-bottom" class="panel-number-input" min="0" step="0.5" value="0.0" />
+            </div>
+
+            <div class="btn-group vertical">
+              <button id="btn-crop-margins" class="panel-btn" disabled data-i18n="crop.applyMargins">Crop by margins</button>
+              <button id="btn-crop-undo" class="panel-btn orange" disabled data-i18n="crop.undo">Undo last crop</button>
+            </div>
           </div>
         </section>
 
@@ -206,6 +240,7 @@
           <button id="btn-zoom-in"    class="tool-btn" title="Zoom in (+)" disabled>+</button>
           <button id="btn-zoom-out"   class="tool-btn" title="Zoom out (−)" disabled>−</button>
           <button id="btn-zoom-reset" class="tool-btn" title="Reset view (R)" disabled data-i18n="btn.resetView">Reset</button>
+          <button id="btn-zoom-box"   class="tool-btn" title="Box zoom" disabled data-i18n="btn.zoom">Zoom</button>
           <span id="zoom-level-display">—</span>
         </div>
         <div class="toolbar-group" id="canvas-info-row">
@@ -286,7 +321,10 @@
               <option value="light" data-i18n="overlay.maskLight">Light</option>
             </select>
           </div>
-          <button id="btn-toggle-all-overlays" class="panel-btn" data-i18n="btn.toggleAllOverlays">Show / Hide all overlays</button>
+          <div class="btn-group vertical">
+            <button id="btn-toggle-all-overlays" class="panel-btn" data-i18n="btn.toggleAllOverlays">Show / Hide all overlays</button>
+            <button id="btn-zoom-box-panel" class="panel-btn" disabled data-i18n="btn.zoom">Zoom</button>
+          </div>
         </div>
       </section>
 
@@ -356,6 +394,6 @@
   <!-- Hidden file input (triggered programmatically) -->
   <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.PNG,.JPG,.JPEG" style="display:none" />
   <input type="file" id="file-input-session" accept=".bark" style="display:none" />
-
+
 </body>
 </html>

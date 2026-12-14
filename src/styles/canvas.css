@@ -42,6 +42,12 @@
   cursor: not-allowed;
 }
 
+.tool-btn.active {
+  background: #00b0ff;
+  color: #ffffff;
+  border-color: #00b0ff;
+}
+
 #zoom-level-display {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);

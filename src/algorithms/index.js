@@ -24,6 +24,8 @@ export {
   getOpenCVStatus,
   onOpenCVStatusChange,
   runFissureAnalysisInWorker,
+  detectTicksInWorker,
+  rectifyImageInWorker,
 } from '../workers/workerClient.js';
 
 export { FISSURE_TONES, segmentReddishBrown, segmentDarkKMeans, segmentLight, fuseToneMasks, runToneSegmentation } from './segmentation.js';
@@ -33,6 +35,18 @@ export { computeVIndex, runFissurePipeline } from './fissurePipeline.js';
 export { classifyRidgeAndSide, extractRidgeSpinesAndXIndex } from './ridgeSideClassify.js';
 export { projectPointOnPolyline, extractSubsegment } from './geometry.js';
 export { recalculate3dSideGeometry, computeEcologicalIndices } from './ecologicalIndices.js';
+export {
+  samplePolylinePoints,
+  convolveSame3,
+  findTickPeaks,
+  detectTicksAlongPolyline,
+  sortPointsAlongPolyline,
+  getNearestPointIndex,
+  computeCalibratedCmCoords,
+  interp1D,
+  computeRectificationGeometry,
+  rectifyImage,
+} from './rectification.js';
 export { computePca2D, isLineInMask, bfsToTarget, smoothAndDeislandMask } from './cvUtils.js';
 
 import { runFissureAnalysisInWorker } from '../workers/workerClient.js';

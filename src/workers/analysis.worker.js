@@ -21,6 +21,7 @@
 import rawCvModule from '@techstark/opencv-js';
 import { waitForOpenCV } from '../algorithms/opencvLoader.js';
 import { runFissurePipeline } from '../algorithms/fissurePipeline.js';
+import { detectTicksAlongPolyline, rectifyImage } from '../algorithms/rectification.js';
 
 /** @type {any} */
 let cvInstance = null;
@@ -149,6 +150,61 @@ self.addEventListener('message', async (event) => {
     } catch (err) {
       const details = _formatError(err, 'Analysis failed in Web Worker.');
       console.error('[AnalysisWorker] Pipeline error:', err);
+      self.postMessage({
+        type: 'error',
+        id,
+        error: details.message,
+        stack: details.stack,
+      });
+    }
+    return;
+  }
+
+  if (msg.type === 'detect-ticks') {
+    const { id, payload } = msg;
+    try {
+      await ensureInitialized();
+      const { rgbaBuffer, width, height, polyline, sensitivity } = payload;
+      const rgbaData = new Uint8ClampedArray(rgbaBuffer);
+      const points = detectTicksAlongPolyline(cvInstance, rgbaData, width, height, polyline, sensitivity);
+      self.postMessage({ type: 'result', id, result: { points } });
+    } catch (err) {
+      const details = _formatError(err, 'Tick detection failed in Web Worker.');
+      console.error('[AnalysisWorker] Tick detection error:', err);
+      self.postMessage({
+        type: 'error',
+        id,
+        error: details.message,
+        stack: details.stack,
+      });
+    }
+    return;
+  }
+
+  if (msg.type === 'rectify-image') {
+    const { id, payload } = msg;
+    try {
+      await ensureInitialized();
+      const { rgbaBuffer, width, height, lineA, lineB } = payload;
+      const rgbaData = new Uint8ClampedArray(rgbaBuffer);
+      const result = rectifyImage(cvInstance, rgbaData, width, height, lineA, lineB);
+      const transferables = result.rgbaData?.buffer ? [result.rgbaData.buffer] : [];
+      self.postMessage(
+        {
+          type: 'result',
+          id,
+          result: {
+            rgbaBuffer: result.rgbaData.buffer,
+            width: result.width,
+            height: result.height,
+            pxPerCm: result.pxPerCm,
+          },
+        },
+        transferables,
+      );
+    } catch (err) {
+      const details = _formatError(err, 'Rectification failed in Web Worker.');
+      console.error('[AnalysisWorker] Rectification error:', err);
       self.postMessage({
         type: 'error',
         id,

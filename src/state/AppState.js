@@ -33,10 +33,29 @@ const _initialState = {
     scale: 1.0,
     panX: 0.0,
     panY: 0.0,
+    zoomBoxActive: false,
   },
 
   // ── Interaction mode ───────────────────────────────────────
   mode: null,
+
+  // ── Rectification & ruler calibration ──────────────────────
+  rectification: {
+    sensitivity: 70,
+    lines: [],
+    currentLine: null,
+    tempPolyline: [],
+    calibRef1Idx: null,
+    calibRef2Idx: null,
+    locked: false,
+  },
+
+  // ── Cropping & single-level undo ───────────────────────────
+  crop: {
+    undoImageData: null,
+    topMarginMm: 0.0,
+    botMarginMm: 0.0,
+  },
 
   // ── Overlay visibility ─────────────────────────────────────
   overlays: {
@@ -150,7 +169,7 @@ export function getState() {
  * @param {Partial<typeof _initialState>} patch
  */
 export function setState(patch) {
-  const DEEP_MERGE_KEYS = ['view', 'analysis', 'overlays', 'metadata', 'params', 'progress'];
+  const DEEP_MERGE_KEYS = ['view', 'analysis', 'overlays', 'metadata', 'params', 'progress', 'rectification', 'crop'];
 
   for (const [key, value] of Object.entries(patch)) {
     if (DEEP_MERGE_KEYS.includes(key) && value !== null && typeof value === 'object') {

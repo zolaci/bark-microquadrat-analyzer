@@ -274,3 +274,70 @@ export function openMetadataDialog(currentMetadata) {
     });
   });
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Ruler 2-point calibration distance dialog
+// Python equivalent: simpledialog.askfloat("Scale Calibration", ..., initialvalue=float(num_intervals), minvalue=0.1)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Ask the user for the physical distance in centimetres between two selected tick points.
+ *
+ * @param {number} numIntervals
+ * @returns {Promise<number>} Resolves with distance >= 0.1 cm; rejects on cancel.
+ */
+export function askCalibrationDistanceCm(numIntervals) {
+  return _showModal((overlay) => {
+    return new Promise((resolve, reject) => {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <div class="modal-header">${t('modal.calib.title')}</div>
+        <div class="modal-body">
+          <p class="info-placeholder">${t('modal.calib.prompt', { intervals: numIntervals })}</p>
+          <label>
+            ${t('modal.calib.label')}
+            <input type="number" id="modal-calib-input"
+                   min="0.1" max="10000" step="0.1" value="${numIntervals}"
+                   autocomplete="off" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn cancel" id="modal-calib-cancel">${t('modal.cancel')}</button>
+          <button class="modal-btn primary" id="modal-calib-ok">${t('modal.ok')}</button>
+        </div>
+      `;
+
+      overlay.appendChild(modal);
+
+      const input = modal.querySelector('#modal-calib-input');
+      const okBtn = modal.querySelector('#modal-calib-ok');
+      const cancelBtn = modal.querySelector('#modal-calib-cancel');
+
+      requestAnimationFrame(() => {
+        input.focus();
+        input.select();
+      });
+
+      const submit = () => {
+        const val = parseFloat(input.value);
+        if (!Number.isFinite(val) || val < 0.1) {
+          input.style.borderColor = 'var(--color-status-error)';
+          input.focus();
+          return;
+        }
+        resolve(val);
+      };
+
+      okBtn.addEventListener('click', submit);
+      cancelBtn.addEventListener('click', () => reject(new Error('User cancelled')));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          reject(new Error('User cancelled'));
+        }
+      });
+    });
+  });
+}

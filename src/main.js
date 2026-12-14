@@ -18,11 +18,16 @@ import { t, applyTranslationsToDOM, onLanguageChange } from './i18n/index.js';
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
 import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
 import { initCanvasView, setImage, clearImage, clearOverlayCache,
+         clearTransientPreviews, getPreviewTickPoint,
          resetView, zoomIn, zoomOut, render,
          getZoomPercent }                              from './image/CanvasView.js';
-import { extractImageData }                            from './image/imageUtils.js';
+import { extractImageData, imageDataToHtmlImage }      from './image/imageUtils.js';
+import { computeInteractiveCropRect, computeMarginCropRows,
+         cropRgbaBuffer }                              from './image/cropUtils.js';
 import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
-         runAnalysisPipeline, projectPointOnPolyline, extractSubsegment,
+         runAnalysisPipeline, detectTicksInWorker, rectifyImageInWorker,
+         projectPointOnPolyline, extractSubsegment,
+         sortPointsAlongPolyline, getNearestPointIndex, computeCalibratedCmCoords,
          recalculate3dSideGeometry, computeEcologicalIndices } from './algorithms/index.js';
 import { initPanels, updateImageInfo, setActiveStep,
          setEnabledSteps }                             from './ui/panels.js';
@@ -31,6 +36,7 @@ import { initTopBar, setStatusIndicator,
          setZoomControlsEnabled, setTopBarButtonStates,
          setCanvasStatus }                             from './ui/topbar.js';
 import { askImageWidthCm, askFissureDepthMm,
+         askCalibrationDistanceCm,
          openMetadataDialog }                          from './ui/modals.js';
 import { notify }                                      from './ui/toast.js';
 import { resetAnalysisState, getInitialAnalysisState } from './state/AppState.js';
@@ -83,12 +89,21 @@ function _initUI() {
 
   // Panels (left & right)
   initPanels({
-    onRunAnalysis:   _handleRunAnalysis,
-    onClearAnalysis: _handleClearAnalysis,
-    onSetScale:      _handleSetScale,
-    onRetryOpenCV:   _handleRetryOpenCV,
-    onAddDepth:      _handleEnableAddDepth,
-    onOpenMetadata:  _handleOpenMetadata,
+    onRunAnalysis:          _handleRunAnalysis,
+    onClearAnalysis:        _handleClearAnalysis,
+    onSetScale:             _handleSetScale,
+    onRetryOpenCV:          _handleRetryOpenCV,
+    onAddDepth:             _handleEnableAddDepth,
+    onOpenMetadata:         _handleOpenMetadata,
+    onStartPolyline:        _handleStartPolyline,
+    onToggleEditPoints:     _handleToggleEditPoints,
+    onStartCalibration:     _handleStartCalibration,
+    onClearActiveRuler:     _handleClearActiveRuler,
+    onExecuteRectification: _handleExecuteRectification,
+    onEnableInteractiveCrop:_handleEnableInteractiveCrop,
+    onCropMargins:          _handleCropMargins,
+    onUndoCrop:             _handleUndoCrop,
+    onToggleBoxZoom:        _handleToggleBoxZoom,
   });
 
   // Canvas view
@@ -97,14 +112,16 @@ function _initUI() {
     onCursorMove: (imgX, imgY) => {
       setCursorDisplay(imgX, imgY);
     },
-    onLeftClick:  _handleCanvasLeftClick,
-    onRightClick: _handleCanvasRightClick,
+    onLeftClick:    _handleCanvasLeftClick,
+    onRightClick:   _handleCanvasRightClick,
+    onCropComplete: _handleInteractiveCropComplete,
   });
 
   // Zoom toolbar buttons
   document.getElementById('btn-zoom-in')?.addEventListener('click',    () => { zoomIn();    _updateZoomDisplay(); });
   document.getElementById('btn-zoom-out')?.addEventListener('click',   () => { zoomOut();   _updateZoomDisplay(); });
   document.getElementById('btn-zoom-reset')?.addEventListener('click', () => { resetView(); _updateZoomDisplay(); });
+  document.getElementById('btn-zoom-box')?.addEventListener('click',   _handleToggleBoxZoom);
 
   // Initial state
   setStatusIndicator('idle', t('status.idle'));
@@ -206,9 +223,17 @@ function _initKeyboardShortcuts() {
       _updateZoomDisplay();
     }
 
-    if (e.key === 'Escape' && getState().mode === 'ADD_DEPTH') {
-      setState({ mode: null });
-      setCanvasStatus(t('canvas.ready'));
+    if (e.key === 'Escape') {
+      const st = getState();
+      if (st.mode !== null || st.view.zoomBoxActive) {
+        clearTransientPreviews();
+        setState({
+          mode: null,
+          view: { zoomBoxActive: false },
+          rectification: { tempPolyline: [], calibRef1Idx: null, calibRef2Idx: null },
+        });
+        setCanvasStatus(t('canvas.modeCanceled'));
+      }
     }
   });
 }
@@ -243,8 +268,10 @@ function _initStateReactions() {
     }
 
     // Trigger canvas redraw whenever overlay toggles, mask layer, analysis masks,
-    // selected patch, or calibration scale changes.
+    // selected patch, calibration scale, rectification lines, or view mode changes.
     const renderKey = [
+      state.imageInfo?.width ?? 0,
+      state.imageInfo?.height ?? 0,
       state.overlays.fissures,
       state.overlays.ridge,
       state.overlays.side,
@@ -254,7 +281,13 @@ function _initStateReactions() {
       state.selectedFissureId,
       state.hoverDepthId,
       state.mode,
+      state.view.zoomBoxActive,
       state.pxPerCm,
+      state.rectification?.lines?.length ?? 0,
+      state.rectification?.currentLine?.points?.length ?? -1,
+      state.rectification?.tempPolyline?.length ?? 0,
+      state.rectification?.calibRef1Idx ?? -1,
+      state.rectification?.calibRef2Idx ?? -1,
       state.analysis?.fissureMask?.data === undefined ? 0 : 1,
       state.analysis?.ridgeMask?.data === undefined ? 0 : 1,
       state.analysis?.fissureDepthRecords?.length ?? 0,
@@ -366,6 +399,7 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
     }
 
     clearOverlayCache();
+    clearTransientPreviews();
 
     // Update state
     setState({
@@ -377,6 +411,23 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
       selectedFissureId: null,
       hoverDepthId:   null,
       mode:           null,
+      view: {
+        zoomBoxActive: false,
+      },
+      rectification: {
+        sensitivity: 70,
+        lines: [],
+        currentLine: null,
+        tempPolyline: [],
+        calibRef1Idx: null,
+        calibRef2Idx: null,
+        locked: pxPerCm !== null,
+      },
+      crop: {
+        undoImageData: null,
+        topMarginMm: 0.0,
+        botMarginMm: 0.0,
+      },
       overlays: {
         maskLayer: 'final',
       },
@@ -384,6 +435,11 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
       analysis: getInitialAnalysisState(),
       fissureTone: '',
     });
+
+    const topIn = document.getElementById('input-crop-top');
+    const botIn = document.getElementById('input-crop-bottom');
+    if (topIn) topIn.value = '0.0';
+    if (botIn) botIn.value = '0.0';
 
     // Update canvas
     setImage(loaded.element);
@@ -429,6 +485,11 @@ function _handleClearImage() {
   resetState();
   clearImage();
   _hideCanvas();
+
+  const topIn = document.getElementById('input-crop-top');
+  const botIn = document.getElementById('input-crop-bottom');
+  if (topIn) topIn.value = '0.0';
+  if (botIn) botIn.value = '0.0';
 
   updateImageInfo(null);
   setZoomControlsEnabled(false);
@@ -632,13 +693,67 @@ function _handleEnableAddDepth() {
   }
 }
 
-async function _handleCanvasLeftClick(imgX, imgY) {
+async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
   const state = getState();
+  if (!state.image || state.busy || !state.mode) return;
+
+  const p = [imgX, imgY];
+
+  if (state.mode === 'DRAW_POLYLINE') {
+    const nextPoly = [...(state.rectification.tempPolyline || []), p];
+    setState({ rectification: { tempPolyline: nextPoly } });
+    return;
+  }
+
+  if (state.mode === 'EDIT_POINTS' && state.rectification.currentLine) {
+    const previewPt = extra.previewTickPt ?? getPreviewTickPoint();
+    if (previewPt) {
+      const curLine = state.rectification.currentLine;
+      const updatedPts = sortPointsAlongPolyline(
+        [...(curLine.points || []), [previewPt[0], previewPt[1]]],
+        curLine.polyline,
+      );
+      setState({
+        rectification: {
+          currentLine: { ...curLine, points: updatedPts },
+        },
+      });
+    }
+    return;
+  }
+
+  if (state.mode === 'CALIB_P1') {
+    const pts = state.rectification.currentLine?.points || [];
+    const idx = getNearestPointIndex(pts, p, state.view.scale);
+    if (idx !== null) {
+      setState({
+        mode: 'CALIB_P2',
+        rectification: { calibRef1Idx: idx },
+      });
+      setCanvasStatus(t('canvas.calibP2Prompt'));
+    }
+    return;
+  }
+
+  if (state.mode === 'CALIB_P2') {
+    const pts = state.rectification.currentLine?.points || [];
+    const idx = getNearestPointIndex(pts, p, state.view.scale);
+    if (idx !== null) {
+      if (idx === state.rectification.calibRef1Idx) {
+        notify.error(t('error.sameCalibPoint'));
+        return;
+      }
+      setState({ rectification: { calibRef2Idx: idx } });
+      await _executeCalibration(state.rectification.calibRef1Idx, idx);
+    }
+    return;
+  }
+
   if (state.mode !== 'ADD_DEPTH') return;
   const metrics = state.analysis?.fissureMetrics;
   if (!metrics || metrics.length === 0) return;
 
-  const clickPt = [imgX, imgY];
+  const clickPt = p;
   let bestFid = null;
   let bestSegIdx = null;
   let bestDist = Infinity;
@@ -708,9 +823,86 @@ async function _handleCanvasLeftClick(imgX, imgY) {
   notify.success(msg, 2500);
 }
 
-function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
+async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
   const state = getState();
-  if (!state.overlays.spines || !state.image) return;
+  if (!state.image || state.busy) return;
+
+  if (state.mode === 'DRAW_POLYLINE') {
+    const tempPoly = state.rectification.tempPolyline || [];
+    if (tempPoly.length < 2) {
+      notify.warn(t('error.needTwoPolylinePts'));
+      return;
+    }
+    if (state.opencvStatus !== 'ready') {
+      notify.warn(t('error.opencvNotReady'));
+      return;
+    }
+
+    const imageData = state.imageData || extractImageData(state.image);
+    if (!state.imageData) setState({ imageData });
+
+    setState({ busy: true, progress: { stage: 'ticks', percent: 50, messageKey: 'status.detectingTicks' } });
+    setStatusIndicator('working', t('status.detectingTicks'));
+
+    try {
+      const { points } = await detectTicksInWorker(
+        imageData,
+        tempPoly,
+        state.rectification.sensitivity ?? 70,
+      );
+      clearTransientPreviews();
+      const currentLine = {
+        polyline: tempPoly.map((pt) => [pt[0], pt[1]]),
+        points,
+        cmCoords: [],
+      };
+      setState({
+        busy: false,
+        mode: null,
+        rectification: {
+          currentLine,
+          tempPolyline: [],
+          calibRef1Idx: null,
+          calibRef2Idx: null,
+        },
+      });
+      setStatusIndicator('ok', t('status.loaded'));
+      const msg = t('toast.ticksDetected', { count: points.length });
+      setCanvasStatus(msg);
+      notify.success(msg, 3000);
+    } catch (err) {
+      console.error('[BarkAnalyzer] Tick detection error:', err);
+      setState({ busy: false });
+      setStatusIndicator('error', t('status.error'));
+      notify.error(err?.message || 'Tick detection failed.');
+    }
+    return;
+  }
+
+  if (state.mode === 'EDIT_POINTS' && state.rectification.currentLine?.points?.length) {
+    const curLine = state.rectification.currentLine;
+    const pts = curLine.points;
+    let minIdx = 0;
+    let minDist = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const d = Math.hypot(pts[i][0] - imgX, pts[i][1] - imgY);
+      if (d < minDist) {
+        minDist = d;
+        minIdx = i;
+      }
+    }
+    if ((minDist * state.view.scale) < 25) {
+      const updatedPts = pts.filter((_, i) => i !== minIdx);
+      setState({
+        rectification: {
+          currentLine: { ...curLine, points: updatedPts },
+        },
+      });
+    }
+    return;
+  }
+
+  if (!state.overlays.spines) return;
   const records = state.analysis?.fissureDepthRecords;
   if (!records || records.length === 0) return;
 
@@ -853,6 +1045,324 @@ async function _handleOpenMetadata() {
   } catch {
     // User cancelled
   }
+}
+
+// ── Phase 4: Perspective Rectification, Cropping & Box Zoom ──────────────────
+
+async function _applyTransformedWorkingImage(newImageData, extraState = {}) {
+  const prevState = getState();
+  const prevUrl = prevState.imageObjectUrl;
+
+  const { element, objectUrl } = await imageDataToHtmlImage(newImageData);
+  if (prevUrl) URL.revokeObjectURL(prevUrl);
+
+  clearOverlayCache();
+  clearTransientPreviews();
+
+  setState({
+    image: element,
+    imageObjectUrl: objectUrl,
+    imageData: newImageData,
+    imageInfo: prevState.imageInfo
+      ? { ...prevState.imageInfo, width: newImageData.width, height: newImageData.height }
+      : { filename: 'transformed.png', width: newImageData.width, height: newImageData.height, format: 'PNG', filesize: 0 },
+    selectedFissureId: null,
+    hoverDepthId: null,
+    mode: null,
+    analysis: getInitialAnalysisState(),
+    ...extraState,
+  });
+
+  setImage(element);
+  _updateZoomDisplay();
+  setTopBarButtonStates({ exportCsv: false });
+  _setRightPanelButtonState('btn-export-csv-panel', false);
+}
+
+function _handleStartPolyline() {
+  const state = getState();
+  if (!state.image || state.busy || state.rectification.locked) return;
+
+  clearTransientPreviews();
+  const rulerTarget = state.rectification.lines.length === 0 ? 'TOP' : 'BOTTOM';
+  const rulerNum = state.rectification.lines.length + 1;
+
+  setState({
+    mode: 'DRAW_POLYLINE',
+    rectification: {
+      tempPolyline: [],
+      currentLine: null,
+      calibRef1Idx: null,
+      calibRef2Idx: null,
+    },
+  });
+  setActiveStep('rectification');
+  setCanvasStatus(t('canvas.drawPolylinePrompt', { target: rulerTarget, num: rulerNum }));
+}
+
+function _handleToggleEditPoints() {
+  const state = getState();
+  if (!state.image || state.busy || !state.rectification.currentLine) return;
+
+  if (state.mode === 'EDIT_POINTS') {
+    clearTransientPreviews();
+    setState({ mode: null });
+    setCanvasStatus(t('canvas.editPointsDone'));
+  } else {
+    clearTransientPreviews();
+    setState({ mode: 'EDIT_POINTS' });
+    setCanvasStatus(t('canvas.editPointsPrompt'));
+  }
+}
+
+function _handleStartCalibration() {
+  const state = getState();
+  if (!state.image || state.busy) return;
+  const pts = state.rectification.currentLine?.points || [];
+  if (pts.length < 2) {
+    notify.warn(t('error.needTwoTicks'));
+    return;
+  }
+
+  clearTransientPreviews();
+  setState({
+    mode: 'CALIB_P1',
+    rectification: { calibRef1Idx: null, calibRef2Idx: null },
+  });
+  setCanvasStatus(t('canvas.calibP1Prompt'));
+}
+
+async function _executeCalibration(idx1, idx2) {
+  const state = getState();
+  const curLine = state.rectification.currentLine;
+  if (!curLine || !curLine.points || curLine.points.length < 2) return;
+
+  const numIntervals = Math.abs(idx2 - idx1);
+  if (numIntervals <= 0) return;
+
+  let distCm;
+  try {
+    distCm = await askCalibrationDistanceCm(numIntervals);
+  } catch {
+    setState({
+      mode: null,
+      rectification: { calibRef1Idx: null, calibRef2Idx: null },
+    });
+    return;
+  }
+
+  const latest = getState();
+  const latestLine = latest.rectification.currentLine;
+  if (!latestLine) return;
+
+  const cmCoords = computeCalibratedCmCoords(latestLine.points.length, idx1, idx2, distCm);
+  const calibratedLine = {
+    polyline: latestLine.polyline,
+    points: latestLine.points,
+    cmCoords,
+  };
+  const nextLines = [...latest.rectification.lines, calibratedLine];
+
+  clearTransientPreviews();
+  setState({
+    mode: null,
+    rectification: {
+      lines: nextLines,
+      currentLine: null,
+      calibRef1Idx: null,
+      calibRef2Idx: null,
+    },
+  });
+
+  if (nextLines.length >= 2) {
+    setCanvasStatus(t('toast.bothRulersCalibrated'));
+    notify.success(t('toast.bothRulersCalibrated'), 3000);
+  } else {
+    setCanvasStatus(t('toast.rulerTopCalibrated'));
+    notify.info(t('toast.rulerTopCalibrated'), 3000);
+  }
+}
+
+function _handleClearActiveRuler() {
+  const state = getState();
+  if (!state.image || state.busy) return;
+  clearTransientPreviews();
+  setState({
+    mode: null,
+    rectification: {
+      currentLine: null,
+      tempPolyline: [],
+      calibRef1Idx: null,
+      calibRef2Idx: null,
+    },
+  });
+  setCanvasStatus(t('toast.rulerCleared'));
+}
+
+async function _handleExecuteRectification() {
+  const state = getState();
+  if (!state.image || state.busy) return;
+  const lines = state.rectification.lines || [];
+  if (lines.length < 2) return;
+
+  if (state.opencvStatus !== 'ready') {
+    notify.warn(t('error.opencvNotReady'));
+    return;
+  }
+
+  const lineA = lines[0];
+  const lineB = lines[1];
+  if ((lineA.points?.length ?? 0) < 2 || (lineB.points?.length ?? 0) < 2) {
+    notify.error(t('error.rectNeedTwoRulers'));
+    return;
+  }
+
+  const cmA = lineA.cmCoords || [];
+  const cmB = lineB.cmCoords || [];
+  const maxCm = Math.min(cmA[cmA.length - 1], cmB[cmB.length - 1]);
+  const minCm = Math.max(cmA[0], cmB[0]);
+  if (!(maxCm - minCm > 0)) {
+    notify.error(t('error.rectInvalidRange'));
+    return;
+  }
+
+  const srcImageData = state.imageData || extractImageData(state.image);
+  setState({ busy: true, progress: { stage: 'rectify', percent: 50, messageKey: 'status.rectifying' } });
+  setStatusIndicator('working', t('status.rectifying'));
+  setCanvasStatus(t('status.rectifying'));
+
+  try {
+    const res = await rectifyImageInWorker(srcImageData, lineA, lineB);
+    const newImageData = new ImageData(new Uint8ClampedArray(res.rgbaBuffer), res.width, res.height);
+
+    await _applyTransformedWorkingImage(newImageData, {
+      busy: false,
+      pxPerCm: res.pxPerCm,
+      rectification: {
+        lines: [],
+        currentLine: null,
+        tempPolyline: [],
+        calibRef1Idx: null,
+        calibRef2Idx: null,
+        locked: true,
+      },
+      crop: {
+        undoImageData: null,
+      },
+    });
+
+    setStatusIndicator('ok', t('status.loaded'));
+    const msg = t('toast.rectified', {
+      w: res.width,
+      h: res.height,
+      scale: res.pxPerCm.toFixed(2),
+    });
+    setCanvasStatus(msg);
+    notify.success(msg, 3500);
+  } catch (err) {
+    console.error('[BarkAnalyzer] Rectification error:', err);
+    setState({ busy: false });
+    setStatusIndicator('error', t('status.error'));
+    notify.error(err?.message || 'Rectification failed.');
+  }
+}
+
+function _handleEnableInteractiveCrop() {
+  const state = getState();
+  if (!state.image || state.busy) return;
+  clearTransientPreviews();
+  setState({ mode: 'CROP_START' });
+  setActiveStep('cropping');
+  setCanvasStatus(t('canvas.cropPrompt'));
+}
+
+async function _handleInteractiveCropComplete(startPt, endPt) {
+  const state = getState();
+  if (!state.image || state.busy) return;
+
+  const src = state.imageData || extractImageData(state.image);
+  const rect = computeInteractiveCropRect(startPt, endPt, src.width, src.height);
+  if (!rect.valid) {
+    setState({ mode: null });
+    render();
+    notify.warn(t('error.cropTooSmall'), 2500);
+    return;
+  }
+
+  const cropped = cropRgbaBuffer(src.data, src.width, src.height, rect.xMin, rect.yMin, rect.xMax, rect.yMax);
+  const newImgData = new ImageData(cropped.data, cropped.width, cropped.height);
+
+  try {
+    await _applyTransformedWorkingImage(newImgData, {
+      crop: { undoImageData: src },
+    });
+    const msg = t('toast.croppedInteractive', { w: cropped.width, h: cropped.height });
+    setCanvasStatus(msg);
+    notify.success(msg, 2500);
+  } catch (err) {
+    console.error('[BarkAnalyzer] Interactive crop error:', err);
+    setState({ mode: null });
+    notify.error(err?.message || 'Crop failed.');
+  }
+}
+
+async function _handleCropMargins(topRaw, botRaw) {
+  const state = getState();
+  if (!state.image || state.busy) return;
+
+  const src = state.imageData || extractImageData(state.image);
+  const topMm = parseFloat(topRaw);
+  const botMm = parseFloat(botRaw);
+  const res = computeMarginCropRows(topMm, botMm, state.pxPerCm, src.height);
+
+  if (!res.valid) {
+    if (res.reason === 'no-scale') notify.error(t('error.cropNeedScale'));
+    else if (res.reason === 'invalid-number') notify.error(t('error.cropInvalidMargins'));
+    else if (res.reason === 'exceeds-height') notify.error(t('error.cropExceedsHeight'));
+    return;
+  }
+
+  const cropped = cropRgbaBuffer(src.data, src.width, src.height, 0, res.topPx, src.width, src.height - res.botPx);
+  const newImgData = new ImageData(cropped.data, cropped.width, cropped.height);
+
+  try {
+    await _applyTransformedWorkingImage(newImgData, {
+      crop: { undoImageData: src },
+    });
+    const msg = t('toast.croppedMargins', { w: cropped.width, h: cropped.height });
+    setCanvasStatus(msg);
+    notify.success(msg, 2500);
+  } catch (err) {
+    console.error('[BarkAnalyzer] Margin crop error:', err);
+    notify.error(err?.message || 'Margin crop failed.');
+  }
+}
+
+async function _handleUndoCrop() {
+  const state = getState();
+  const undoData = state.crop?.undoImageData;
+  if (!state.image || !undoData || state.busy) return;
+
+  try {
+    await _applyTransformedWorkingImage(undoData, {
+      crop: { undoImageData: null },
+    });
+    const msg = t('toast.cropUndone', { w: undoData.width, h: undoData.height });
+    setCanvasStatus(msg);
+    notify.info(msg, 2500);
+  } catch (err) {
+    console.error('[BarkAnalyzer] Undo crop error:', err);
+    notify.error(err?.message || 'Undo crop failed.');
+  }
+}
+
+function _handleToggleBoxZoom() {
+  const state = getState();
+  if (!state.image) return;
+  const next = !state.view.zoomBoxActive;
+  clearTransientPreviews();
+  setState({ view: { zoomBoxActive: next } });
+  setCanvasStatus(next ? t('canvas.zoomBoxPrompt') : t('canvas.zoomBoxDisabled'));
 }
 
 // ── Session ────────────────────────────────────────────────

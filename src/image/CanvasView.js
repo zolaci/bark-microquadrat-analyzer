@@ -21,6 +21,8 @@
 
 import { getState, setState } from '../state/AppState.js';
 import { maskToOverlayCanvas } from './imageUtils.js';
+import { projectPointOnPolyline } from '../algorithms/geometry.js';
+import { computeBoxZoomView } from './cropUtils.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -55,9 +57,24 @@ let _rightDownX = 0;
 let _rightDownY = 0;
 
 /** Callback fired when cursor position changes (for status bar). */
-let _onCursorMove = null;
-let _onLeftClick  = null;
-let _onRightClick = null;
+let _onCursorMove   = null;
+let _onLeftClick    = null;
+let _onRightClick   = null;
+let _onCropComplete = null;
+
+/** Transient drag & hover preview state (kept out of AppState to avoid 60fps DOM updates). */
+let _isDraggingBoxZoom = false;
+let _zoomBoxStart = null;
+let _zoomBoxEnd   = null;
+
+let _isDraggingCrop = false;
+let _cropStartPt    = null;
+let _cropEndPt      = null;
+
+let _previewPolylinePt = null;
+let _previewTickPt     = null;
+let _previewTickNormal = null;
+let _windowMouseUpAttached = false;
 
 /** Cached offscreen overlay canvases to keep pan/zoom fast. */
 let _cachedMaskRef = null;
@@ -106,9 +123,10 @@ const RIDGE_SPINE_COLOR = [255, 165, 0, 255];   // #ffa500 / #ff9800 (matches Py
 export function initCanvasView(canvasEl, opts = {}) {
   _canvas = canvasEl;
   _ctx    = canvasEl.getContext('2d', { willReadFrequently: false });
-  _onCursorMove = opts.onCursorMove ?? null;
-  _onLeftClick  = opts.onLeftClick ?? null;
-  _onRightClick = opts.onRightClick ?? null;
+  _onCursorMove   = opts.onCursorMove ?? null;
+  _onLeftClick    = opts.onLeftClick ?? null;
+  _onRightClick   = opts.onRightClick ?? null;
+  _onCropComplete = opts.onCropComplete ?? null;
 
   _attachEventListeners();
   _startResizeObserver();
@@ -134,9 +152,26 @@ export function setImage(imageEl) {
 export function clearImage() {
   _image = null;
   _clearOverlayCaches();
+  clearTransientPreviews();
   if (_ctx) {
     _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
   }
+}
+
+export function clearTransientPreviews() {
+  _isDraggingBoxZoom = false;
+  _zoomBoxStart = null;
+  _zoomBoxEnd = null;
+  _isDraggingCrop = false;
+  _cropStartPt = null;
+  _cropEndPt = null;
+  _previewPolylinePt = null;
+  _previewTickPt = null;
+  _previewTickNormal = null;
+}
+
+export function getPreviewTickPoint() {
+  return _previewTickPt;
 }
 
 export function clearOverlayCache() {
@@ -209,11 +244,23 @@ export function render() {
 
   _syncCanvasSize();
 
-  const { view, overlays, analysis, selectedFissureId, hoverDepthId, mode } = getState();
-  const { scale, panX, panY } = view;
+  const { view, overlays, analysis, selectedFissureId, hoverDepthId, mode, rectification } = getState();
+  const { scale, panX, panY, zoomBoxActive } = view;
   const dpr = window.devicePixelRatio || 1;
 
-  _canvas.style.cursor = mode === 'ADD_DEPTH' ? 'crosshair' : '';
+  if (mode !== 'DRAW_POLYLINE') _previewPolylinePt = null;
+  if (mode !== 'EDIT_POINTS') {
+    _previewTickPt = null;
+    _previewTickNormal = null;
+  }
+
+  if (zoomBoxActive) {
+    _canvas.style.cursor = 'zoom-in';
+  } else if (mode) {
+    _canvas.style.cursor = 'crosshair';
+  } else {
+    _canvas.style.cursor = '';
+  }
 
   _ctx.setTransform(1, 0, 0, 1, 0, 0);
   _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
@@ -319,6 +366,45 @@ export function render() {
 
   // 5. Calibration scale frame if calibrated (Python: draw_scale_frame)
   _drawScaleFrame(iw, ih, scale, panX, panY);
+
+  // 6. Rectification ruler polylines & tick points (Python: draw_line_data)
+  if (rectification?.lines?.length) {
+    for (const line of rectification.lines) {
+      _drawLineData(line, '#00e5ff', false, null, null, scale, panX, panY);
+    }
+  }
+  if (rectification?.currentLine) {
+    _drawLineData(
+      rectification.currentLine,
+      '#ffcc00',
+      true,
+      rectification.calibRef1Idx,
+      rectification.calibRef2Idx,
+      scale,
+      panX,
+      panY,
+    );
+  }
+
+  // 7. Temporary polyline & rubber-band preview during DRAW_POLYLINE
+  if (mode === 'DRAW_POLYLINE' && rectification?.tempPolyline?.length > 0) {
+    _drawTempPolyline(rectification.tempPolyline, _previewPolylinePt, scale, panX, panY);
+  }
+
+  // 8. Interactive crop rectangle preview during CROP_DRAG
+  if (mode === 'CROP_DRAG' && _cropStartPt && _cropEndPt) {
+    _drawCropPreview(_cropStartPt, _cropEndPt, scale, panX, panY);
+  }
+
+  // 9. Tick mark normal preview during EDIT_POINTS
+  if (mode === 'EDIT_POINTS' && _previewTickPt && _previewTickNormal) {
+    _drawTickPreview(_previewTickPt, _previewTickNormal, scale, panX, panY);
+  }
+
+  // 10. Box Zoom selection rectangle (canvas coordinates)
+  if (zoomBoxActive && _zoomBoxStart && _zoomBoxEnd) {
+    _drawZoomBox(_zoomBoxStart, _zoomBoxEnd);
+  }
 }
 
 function _getMaskOverlayCanvas(analysis, maskLayer) {
@@ -489,13 +575,152 @@ function _drawDepthSubsegments(records, hoverDepthId, scale, panX, panY) {
   ctx.restore();
 }
 
+function _drawLineData(line, color, isActive, ref1Idx, ref2Idx, scale, panX, panY) {
+  const ctx = _ctx;
+  ctx.save();
+
+  if (line.polyline && line.polyline.length >= 2) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.moveTo(panX + line.polyline[0][0] * scale, panY + line.polyline[0][1] * scale);
+    for (let i = 1; i < line.polyline.length; i++) {
+      ctx.lineTo(panX + line.polyline[i][0] * scale, panY + line.polyline[i][1] * scale);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  const pts = line.points || [];
+  for (let j = 0; j < pts.length; j++) {
+    const qx = panX + pts[j][0] * scale;
+    const qy = panY + pts[j][1] * scale;
+    let ptColor = color;
+    let r = 4;
+    if (isActive) {
+      if (j === ref1Idx) {
+        ptColor = '#76ff03';
+        r = 7;
+      } else if (j === ref2Idx) {
+        ptColor = '#ff3d00';
+        r = 7;
+      }
+    }
+
+    ctx.beginPath();
+    ctx.arc(qx, qy, r, 0, Math.PI * 2);
+    ctx.fillStyle = ptColor;
+    ctx.fill();
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = ptColor;
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(j + 1), qx + 9, qy - 9);
+  }
+
+  ctx.restore();
+}
+
+function _drawTempPolyline(tempPolyline, previewPt, scale, panX, panY) {
+  const ctx = _ctx;
+  ctx.save();
+  ctx.strokeStyle = '#ff4081';
+  ctx.fillStyle = '#ff4081';
+  ctx.lineWidth = 2;
+
+  if (tempPolyline.length >= 2) {
+    ctx.beginPath();
+    ctx.moveTo(panX + tempPolyline[0][0] * scale, panY + tempPolyline[0][1] * scale);
+    for (let i = 1; i < tempPolyline.length; i++) {
+      ctx.lineTo(panX + tempPolyline[i][0] * scale, panY + tempPolyline[i][1] * scale);
+    }
+    ctx.stroke();
+  }
+
+  for (const pt of tempPolyline) {
+    ctx.beginPath();
+    ctx.arc(panX + pt[0] * scale, panY + pt[1] * scale, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (previewPt) {
+    const last = tempPolyline[tempPolyline.length - 1];
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(panX + last[0] * scale, panY + last[1] * scale);
+    ctx.lineTo(panX + previewPt[0] * scale, panY + previewPt[1] * scale);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.restore();
+}
+
+function _drawCropPreview(startPt, endPt, scale, panX, panY) {
+  const ctx = _ctx;
+  const x1 = panX + startPt[0] * scale;
+  const y1 = panY + startPt[1] * scale;
+  const x2 = panX + endPt[0] * scale;
+  const y2 = panY + endPt[1] * scale;
+
+  ctx.save();
+  ctx.strokeStyle = '#ff1744';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([5, 5]);
+  ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+  ctx.restore();
+}
+
+function _drawTickPreview(tickPt, tickNormal, scale, panX, panY) {
+  const ctx = _ctx;
+  const tcx = panX + tickPt[0] * scale;
+  const tcy = panY + tickPt[1] * scale;
+  const tnx = tickNormal[0];
+  const tny = tickNormal[1];
+  const tlen = 10;
+
+  ctx.save();
+  ctx.strokeStyle = '#80deea';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(tcx - tnx * tlen, tcy - tny * tlen);
+  ctx.lineTo(tcx + tnx * tlen, tcy + tny * tlen);
+  ctx.stroke();
+
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 2]);
+  ctx.beginPath();
+  ctx.arc(tcx, tcy, 5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function _drawZoomBox(startPt, endPt) {
+  const ctx = _ctx;
+  const [x1, y1] = startPt;
+  const [x2, y2] = endPt;
+
+  ctx.save();
+  ctx.strokeStyle = '#00e5ff';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+  ctx.restore();
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Coordinate conversion (Python: c2i, i2c)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Convert canvas (display) coordinates to image pixel coordinates.
- * Python: c2i(cx, cy)
  *
  * @param {number} cx - Canvas x
  * @param {number} cy - Canvas y
@@ -506,6 +731,27 @@ export function canvasToImage(cx, cy) {
   return {
     x: (cx - view.panX) / view.scale,
     y: (cy - view.panY) / view.scale,
+  };
+}
+
+/**
+ * Convert canvas (display) coordinates to clamped image pixel coordinates [0, w-1] x [0, h-1].
+ * Exact port of Python `c2i(cx, cy)` (lines 1195–1199).
+ *
+ * @param {number} cx - Canvas x
+ * @param {number} cy - Canvas y
+ * @returns {{ x: number, y: number }} Clamped image pixel coords
+ */
+export function canvasToImageClamped(cx, cy) {
+  const { view } = getState();
+  const ix = (cx - view.panX) / view.scale;
+  const iy = (cy - view.panY) / view.scale;
+  if (!_image) return { x: ix, y: iy };
+  const maxX = Math.max(0, _image.naturalWidth - 1);
+  const maxY = Math.max(0, _image.naturalHeight - 1);
+  return {
+    x: Math.min(Math.max(ix, 0), maxX),
+    y: Math.min(Math.max(iy, 0), maxY),
   };
 }
 
@@ -653,18 +899,128 @@ function _onWheel(e) {
 
 // ── Mouse pan (right button or middle button) ──────────────
 
+function _attachWindowLeftDragListeners() {
+  if (_windowMouseUpAttached) return;
+  _windowMouseUpAttached = true;
+  window.addEventListener('mousemove', _onWindowDragMove);
+  window.addEventListener('mouseup', _onWindowDragUp);
+}
+
+function _detachWindowLeftDragListeners() {
+  if (!_windowMouseUpAttached) return;
+  _windowMouseUpAttached = false;
+  window.removeEventListener('mousemove', _onWindowDragMove);
+  window.removeEventListener('mouseup', _onWindowDragUp);
+}
+
+function _onWindowDragMove(e) {
+  if (!_image || (!_isDraggingBoxZoom && !_isDraggingCrop)) return;
+  const rect = _canvas.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+
+  if (_isDraggingBoxZoom && _zoomBoxStart) {
+    _zoomBoxEnd = [cx, cy];
+    render();
+    return;
+  }
+  if (_isDraggingCrop && getState().mode === 'CROP_DRAG') {
+    const p = canvasToImageClamped(cx, cy);
+    _cropEndPt = [p.x, p.y];
+    render();
+  }
+}
+
+function _onWindowDragUp(e) {
+  if (e.button !== 0) return;
+  _finishLeftDrag();
+}
+
+function _finishLeftDrag() {
+  _detachWindowLeftDragListeners();
+
+  if (_isDraggingBoxZoom && _zoomBoxStart && _zoomBoxEnd) {
+    const [x1, y1] = _zoomBoxStart;
+    const [x2, y2] = _zoomBoxEnd;
+    _isDraggingBoxZoom = false;
+    _zoomBoxStart = null;
+    _zoomBoxEnd = null;
+
+    if (_image && _canvas) {
+      const cw = _canvas.clientWidth || _canvas.width;
+      const ch = _canvas.clientHeight || _canvas.height;
+      const { view } = getState();
+      const res = computeBoxZoomView(
+        x1, y1, x2, y2, cw, ch, view,
+        _image.naturalWidth, _image.naturalHeight,
+      );
+      if (res.applied) {
+        setState({ view: { scale: res.scale, panX: res.panX, panY: res.panY } });
+      }
+    }
+    render();
+    return true;
+  }
+
+  if (_isDraggingCrop && getState().mode === 'CROP_DRAG') {
+    const startPt = _cropStartPt;
+    const endPt = _cropEndPt;
+    _isDraggingCrop = false;
+    _cropStartPt = null;
+    _cropEndPt = null;
+
+    if (startPt && endPt && _onCropComplete) {
+      _onCropComplete(startPt, endPt);
+    } else {
+      setState({ mode: null });
+      render();
+    }
+    return true;
+  }
+
+  return false;
+}
+
 function _onMouseDown(e) {
   if (!_image) return;
 
   // Left-click (button 0)
-  if (e.button === 0 && _onLeftClick) {
+  if (e.button === 0) {
     const rect = _canvas.getBoundingClientRect();
-    const img = canvasToImage(e.clientX - rect.left, e.clientY - rect.top);
-    _onLeftClick(img.x, img.y);
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+    const { view, mode } = getState();
+
+    // Box Zoom takes precedence over active modes (matching Python line 1486)
+    if (view.zoomBoxActive) {
+      _isDraggingBoxZoom = true;
+      _zoomBoxStart = [cx, cy];
+      _zoomBoxEnd = [cx, cy];
+      _attachWindowLeftDragListeners();
+      e.preventDefault();
+      return;
+    }
+
+    if (mode === 'CROP_START') {
+      const p = canvasToImageClamped(cx, cy);
+      _isDraggingCrop = true;
+      _cropStartPt = [p.x, p.y];
+      _cropEndPt = [p.x, p.y];
+      setState({ mode: 'CROP_DRAG' });
+      _attachWindowLeftDragListeners();
+      render();
+      e.preventDefault();
+      return;
+    }
+
+    if (_onLeftClick) {
+      const p = canvasToImageClamped(cx, cy);
+      _onLeftClick(p.x, p.y, { previewTickPt: _previewTickPt });
+    }
     return;
   }
 
-  // Right-click (button 2) or middle-click (button 1 on some mice via button 1 = 4)
+  // Right-click (button 2) or middle-click (button 1)
   if (e.button === 2 || e.button === 1) {
     _isPanning = true;
     _panMoved = false;
@@ -704,8 +1060,47 @@ function _onMouseMove(e) {
     return;
   }
 
+  // Active left drags are handled by window mousemove when attached; skip duplicate work
+  if (_isDraggingBoxZoom || _isDraggingCrop) {
+    return;
+  }
+
+  const { mode, rectification, overlays, analysis, view, hoverDepthId } = getState();
+
+  // Rubber-band polyline preview during DRAW_POLYLINE
+  if (mode === 'DRAW_POLYLINE' && rectification?.tempPolyline?.length > 0) {
+    const clamped = canvasToImageClamped(cx, cy);
+    _previewPolylinePt = [clamped.x, clamped.y];
+    render();
+  } else {
+    _previewPolylinePt = null;
+  }
+
+  // Orthogonal projection preview onto ruler polyline during EDIT_POINTS (Python lines 1613–1625)
+  if (mode === 'EDIT_POINTS' && rectification?.currentLine?.polyline?.length >= 2) {
+    const clamped = canvasToImageClamped(cx, cy);
+    const { projPt, dist, normal } = projectPointOnPolyline(
+      rectification.currentLine.polyline,
+      [clamped.x, clamped.y],
+    );
+    const oldPt = _previewTickPt;
+    if (projPt && (dist * view.scale) < 35) {
+      _previewTickPt = projPt;
+      _previewTickNormal = normal;
+    } else {
+      _previewTickPt = null;
+      _previewTickNormal = null;
+    }
+    if (oldPt?.[0] !== _previewTickPt?.[0] || oldPt?.[1] !== _previewTickPt?.[1]) {
+      render();
+    }
+  } else if (_previewTickPt !== null) {
+    _previewTickPt = null;
+    _previewTickNormal = null;
+    render();
+  }
+
   // Hover detection for depth-measured spine sub-segments (Python lines 1627–1642)
-  const { overlays, analysis, view, hoverDepthId } = getState();
   const records = analysis?.fissureDepthRecords;
   if (overlays.spines && records && records.length > 0) {
     let bestId = null;
@@ -730,13 +1125,18 @@ function _onMouseMove(e) {
 }
 
 function _onMouseUp(e) {
+  if (e.button === 0 && (_isDraggingBoxZoom || _isDraggingCrop)) {
+    _finishLeftDrag();
+    return;
+  }
+
   if (e.button === 2 || e.button === 1) {
     const wasRightClickNoDrag = e.button === 2 && !_panMoved;
     _isPanning = false;
     _canvas.classList.remove('panning');
     if (wasRightClickNoDrag && _onRightClick && _image) {
       const rect = _canvas.getBoundingClientRect();
-      const img = canvasToImage(e.clientX - rect.left, e.clientY - rect.top);
+      const img = canvasToImageClamped(e.clientX - rect.left, e.clientY - rect.top);
       _onRightClick(img.x, img.y, e.clientX, e.clientY);
     }
   }

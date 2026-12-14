@@ -32,11 +32,44 @@ let _callbacks = {};
 export function initPanels(callbacks = {}) {
   _callbacks = callbacks;
   _initCollapsibles();
+  _initWorkflowNav();
   _initOverlayToggles();
+  _initRectificationControls();
+  _initCroppingControls();
   _initAnalysisControls();
   _subscribeToState();
   onLanguageChange(() => {
     _syncFromState(getState());
+  });
+}
+
+function _initWorkflowNav() {
+  const stepToSection = {
+    import: 'image-info',
+    rectification: 'rectification',
+    cropping: 'cropping',
+    analysis: 'analysis',
+    export: 'export',
+  };
+
+  document.querySelectorAll('.nav-step').forEach((el) => {
+    el.addEventListener('click', () => {
+      if (el.classList.contains('disabled')) return;
+      const step = el.dataset.step;
+      if (!step) return;
+      setActiveStep(step);
+      const secKey = stepToSection[step];
+      if (!secKey) return;
+      const section = document.querySelector(`.collapsible-section[data-section="${secKey}"]`);
+      if (!section) return;
+      const header = section.querySelector('.section-header');
+      const body = section.querySelector('.section-body');
+      const arrow = header?.querySelector('.section-arrow');
+      if (header && body) {
+        _setExpanded(header, body, arrow, true);
+      }
+      section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   });
 }
 
@@ -107,6 +140,63 @@ function _initOverlayToggles() {
         },
       });
     });
+
+  document.getElementById('btn-zoom-box-panel')
+    ?.addEventListener('click', () => _callbacks.onToggleBoxZoom?.());
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Rectification & Cropping controls
+// ─────────────────────────────────────────────────────────────────────────────
+
+function _initRectificationControls() {
+  document.getElementById('btn-rect-draw-line')
+    ?.addEventListener('click', () => _callbacks.onStartPolyline?.());
+
+  document.getElementById('slider-tick-sensitivity')
+    ?.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      setState({ rectification: { sensitivity: Number.isFinite(val) ? val : 70 } });
+    });
+
+  document.getElementById('btn-rect-edit-points')
+    ?.addEventListener('click', () => _callbacks.onToggleEditPoints?.());
+
+  document.getElementById('btn-rect-calibrate')
+    ?.addEventListener('click', () => _callbacks.onStartCalibration?.());
+
+  document.getElementById('btn-rect-clear-ruler')
+    ?.addEventListener('click', () => _callbacks.onClearActiveRuler?.());
+
+  document.getElementById('btn-rect-execute')
+    ?.addEventListener('click', () => _callbacks.onExecuteRectification?.());
+}
+
+function _initCroppingControls() {
+  document.getElementById('btn-crop-interactive')
+    ?.addEventListener('click', () => _callbacks.onEnableInteractiveCrop?.());
+
+  document.getElementById('input-crop-top')
+    ?.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      setState({ crop: { topMarginMm: Number.isFinite(val) ? val : 0.0 } });
+    });
+
+  document.getElementById('input-crop-bottom')
+    ?.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      setState({ crop: { botMarginMm: Number.isFinite(val) ? val : 0.0 } });
+    });
+
+  document.getElementById('btn-crop-margins')
+    ?.addEventListener('click', () => {
+      const topRaw = document.getElementById('input-crop-top')?.value ?? '0';
+      const botRaw = document.getElementById('input-crop-bottom')?.value ?? '0';
+      _callbacks.onCropMargins?.(topRaw, botRaw);
+    });
+
+  document.getElementById('btn-crop-undo')
+    ?.addEventListener('click', () => _callbacks.onUndoCrop?.());
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -575,9 +665,147 @@ function _syncFromState(state) {
   updateScaleStatus(state.pxPerCm);
   updateImageInfo(state.imageInfo);
 
+  // Rectification UI state machine (Python: update_rectification_ui_state + update_calstatus)
+  _syncRectificationUI(state);
+
+  // Cropping & Box Zoom UI state
+  _syncCroppingAndZoomUI(state);
+
   // Statistics & Patch Inspector
   updateStatsPanel(_formatStatsText(state));
   _updatePatchInspector(state);
+}
+
+function _syncRectificationUI(state) {
+  const hasImage = Boolean(state.image);
+  const rectState = state.rectification || {};
+  const lines = rectState.lines || [];
+  const currentLine = rectState.currentLine || null;
+  const sensitivity = rectState.sensitivity ?? 70;
+  const locked = Boolean(rectState.locked);
+  const busy = Boolean(state.busy);
+
+  const sensSlider = document.getElementById('slider-tick-sensitivity');
+  if (sensSlider) sensSlider.value = String(sensitivity);
+  _setText('val-tick-sensitivity', `${sensitivity}%`);
+
+  const lineBtn = document.getElementById('btn-rect-draw-line');
+  const editPtsBtn = document.getElementById('btn-rect-edit-points');
+  const calibBtn = document.getElementById('btn-rect-calibrate');
+  const clearBtn = document.getElementById('btn-rect-clear-ruler');
+  const rectBtn = document.getElementById('btn-rect-execute');
+
+  if (lineBtn && editPtsBtn && calibBtn && clearBtn && rectBtn) {
+    if (!hasImage) {
+      lineBtn.disabled = true;
+      lineBtn.textContent = t('rect.drawTop');
+      editPtsBtn.disabled = true;
+      editPtsBtn.textContent = t('rect.editPoints');
+      editPtsBtn.classList.remove('active');
+      calibBtn.disabled = true;
+      clearBtn.disabled = true;
+      rectBtn.disabled = true;
+    } else if (locked) {
+      lineBtn.disabled = true;
+      lineBtn.textContent = t('rect.drawIdle');
+      editPtsBtn.disabled = true;
+      editPtsBtn.textContent = t('rect.editPoints');
+      editPtsBtn.classList.remove('active');
+      calibBtn.disabled = true;
+      clearBtn.disabled = true;
+      rectBtn.disabled = true;
+    } else if (currentLine !== null) {
+      lineBtn.disabled = true;
+      clearBtn.disabled = busy;
+      const ptsCount = (currentLine.points || []).length;
+      if (state.mode === 'EDIT_POINTS') {
+        editPtsBtn.disabled = busy;
+        editPtsBtn.textContent = t('rect.finishEditPoints');
+        editPtsBtn.classList.add('active');
+      } else {
+        editPtsBtn.disabled = busy;
+        editPtsBtn.textContent = t('rect.editPoints');
+        editPtsBtn.classList.remove('active');
+      }
+      calibBtn.disabled = busy || !(ptsCount >= 2 && state.mode !== 'DRAW_POLYLINE');
+      calibBtn.classList.toggle('active', state.mode === 'CALIB_P1' || state.mode === 'CALIB_P2');
+      rectBtn.disabled = true;
+    } else {
+      editPtsBtn.disabled = true;
+      editPtsBtn.textContent = t('rect.editPoints');
+      editPtsBtn.classList.remove('active');
+      calibBtn.disabled = true;
+      calibBtn.classList.remove('active');
+      clearBtn.disabled = true;
+
+      if (lines.length === 0) {
+        lineBtn.disabled = busy;
+        lineBtn.textContent = t('rect.drawTop');
+        rectBtn.disabled = true;
+      } else if (lines.length === 1) {
+        lineBtn.disabled = busy;
+        lineBtn.textContent = t('rect.drawBottom');
+        rectBtn.disabled = true;
+      } else {
+        lineBtn.disabled = true;
+        lineBtn.textContent = t('rect.drawDone');
+        rectBtn.disabled = busy || state.opencvStatus !== 'ready';
+      }
+    }
+    lineBtn.classList.toggle('active', state.mode === 'DRAW_POLYLINE');
+  }
+
+  // Calibration status & active points summary (Python: update_calstatus)
+  const calStatusEl = document.getElementById('rect-cal-status');
+  if (calStatusEl) {
+    if (state.pxPerCm) {
+      calStatusEl.textContent = t('rect.calStatusCalibrated', { value: state.pxPerCm.toFixed(2) });
+    } else {
+      calStatusEl.textContent = t('rect.calStatusCount', { count: lines.length });
+    }
+  }
+
+  const ptListEl = document.getElementById('rect-pt-list');
+  if (ptListEl) {
+    const pts = currentLine?.points;
+    if (pts && pts.length > 0) {
+      const preview = pts
+        .slice(0, 6)
+        .map((p, i) => `P${i + 1}:(${Math.trunc(p[0])},${Math.trunc(p[1])})`)
+        .join(', ');
+      const suffix = pts.length > 6 ? t('rect.pointsMore', { extra: pts.length - 6 }) : '';
+      ptListEl.textContent = t('rect.pointsSummary', { count: pts.length, list: `${preview}${suffix}` });
+    } else {
+      ptListEl.textContent = t('rect.pointsNone');
+    }
+  }
+}
+
+function _syncCroppingAndZoomUI(state) {
+  const hasImage = Boolean(state.image);
+  const busy = Boolean(state.busy);
+  const hasUndo = Boolean(state.crop?.undoImageData);
+
+  const cropInterBtn = document.getElementById('btn-crop-interactive');
+  if (cropInterBtn) {
+    cropInterBtn.disabled = !hasImage || busy;
+    cropInterBtn.classList.toggle('active', state.mode === 'CROP_START' || state.mode === 'CROP_DRAG');
+  }
+
+  const cropMarginsBtn = document.getElementById('btn-crop-margins');
+  if (cropMarginsBtn) cropMarginsBtn.disabled = !hasImage || busy;
+
+  const cropUndoBtn = document.getElementById('btn-crop-undo');
+  if (cropUndoBtn) cropUndoBtn.disabled = !hasImage || !hasUndo || busy;
+
+  const zoomActive = Boolean(state.view?.zoomBoxActive);
+  for (const id of ['btn-zoom-box', 'btn-zoom-box-panel']) {
+    const btn = document.getElementById(id);
+    if (!btn) continue;
+    btn.disabled = !hasImage;
+    btn.classList.toggle('active', zoomActive);
+    btn.textContent = zoomActive ? t('btn.zoomActive') : t('btn.zoom');
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

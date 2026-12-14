@@ -153,7 +153,7 @@ export function setCursorDisplay(imgX, imgY) {
  * @param {boolean} enabled
  */
 export function setZoomControlsEnabled(enabled) {
-  ['btn-zoom-in', 'btn-zoom-out', 'btn-zoom-reset'].forEach((id) => {
+  ['btn-zoom-in', 'btn-zoom-out', 'btn-zoom-reset', 'btn-zoom-box'].forEach((id) => {
     const btn = document.getElementById(id);
     if (btn) btn.disabled = !enabled;
   });

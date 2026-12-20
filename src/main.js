@@ -656,6 +656,10 @@ async function _handleRunAnalysis() {
       },
     });
 
+    const hasAnalysis = (result.fissureMetrics?.length ?? 0) > 0;
+    setTopBarButtonStates({ saveSession: true, exportCsv: hasAnalysis });
+    _setRightPanelButtonState('btn-export-csv-panel', hasAnalysis);
+
     setStatusIndicator('ok', t('status.complete'));
     setCanvasStatus(
       t('toast.analysisDone', {
@@ -683,6 +687,8 @@ function _handleClearAnalysis() {
   clearOverlayCache();
   resetAnalysisState();
   render();
+  setTopBarButtonStates({ exportCsv: false });
+  _setRightPanelButtonState('btn-export-csv-panel', false);
   setStatusIndicator('ok', t('status.loaded'));
   setCanvasStatus(t('toast.analysisCleared'));
   notify.info(t('toast.analysisCleared'), 2000);

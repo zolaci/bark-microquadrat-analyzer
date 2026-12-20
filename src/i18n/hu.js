@@ -15,6 +15,8 @@ const hu = {
   'btn.exportCsv':        'CSV exportálása…',
   'btn.exportCanvas':     'Vászon mentése PNG-ként…',
   'btn.mergeCsv':         'CSV összefűzés…',
+  'btn.help':             'Súgó',
+  'btn.about':            'Névjegy',
   'btn.clearImage':       'Kép törlése',
   'btn.resetView':        'Visszaállítás',
   'btn.zoom':             'Nagyító keret',
@@ -97,8 +99,8 @@ const hu = {
 
   // ── Drop zone ─────────────────────────────────────────────
   'dropzone.title':    'Töltsön be egy képet a kezdéshez',
-  'dropzone.hint':     'Kattintson a „Kép betöltése…" gombra, vagy húzzon ide egy PNG / JPEG fájlt',
-  'dropzone.formats':  'Támogatott: PNG, JPEG',
+  'dropzone.hint':     'Kattintson a „Kép betöltése…" gombra, vagy húzzon ide egy PNG / JPEG / TIFF / BMP fájlt',
+  'dropzone.formats':  'Támogatott: PNG, JPEG, TIFF, BMP',
   'dropzone.dragActive': 'Engedje el a kép betöltéséhez',
 
   // ── Overlay toggles ───────────────────────────────────────
@@ -253,6 +255,28 @@ const hu = {
   'modal.save':                  'Mentés',
   'modal.ok':                    'OK',
   'modal.cancel':                'Mégse',
+  'modal.help.title':            'Felhasználói kézikönyv',
+  'modal.help.body':
+    'KÉREG MIKROKVADRÁT KVANTITATÍV ELEMZŐ v37.0\n' +
+    '===========================================\n\n' +
+    '1. REKTIFIKÁCIÓ ÉS VÁGÁS:\n' +
+    '   - Töltsön be képet (PNG, JPEG, TIFF, BMP), rajzolja meg a felső és alsó vonalzó útvonalát.\n' +
+    '   - Az osztásvonalak sorszámozva jelennek meg a vásznon.\n' +
+    '   - Kalibrálja a léptéket 2 ponttal (cm), majd futtassa a perspektíva-rektifikációt.\n' +
+    '   - Interaktív és margóalapú vágás (mm) 1 lépéses visszavonással.\n\n' +
+    '2. ELŐRE REKTIFIKÁLT KÉP ELEMZÉSE:\n' +
+    '   - Kattintson a „Rektifikált kép betöltése…" gombra, és adja meg a képszélességet cm-ben.\n\n' +
+    '3. KVANTITATÍV SZEGMENTÁLÁS (GERINC ÉS OLDAL):\n' +
+    '   - Futtassa az elemzést a repedések (piros) és gerincvonalak (kék) kinyeréséhez.\n' +
+    '   - Kiszámítja a V-indexet és X-indexet.\n' +
+    '   - Ha az „Oldalak elemzése” aktív: 6-mutatós együttes és K-közép segítségével elkülöníti a Gerinc (zöld) és Oldal (magenta) régiókat.\n\n' +
+    '4. REPEDÉSMÉLYSÉG ÉS 3D OLDALFELÜLET:\n' +
+    '   - Kattintson a „+ Repedésmélység (kattintás)” gombra, majd válasszon egy kék repedés-gerincvonalat.\n' +
+    '   - Adja meg a mért mélységet mm-ben (<= 2 cm szakaszokon 3D oldalgeometria, RI és D/W számítás).\n\n' +
+    '5. MUNKAMENET, EXPORT ÉS CSV ÖSSZEFŰZÉS:\n' +
+    '   - .bark ZIP munkamenet mentése/betöltése, 34 oszlopos UTF-8 CSV export, több CSV összefűzése, vászon PNG mentése.',
+  'modal.about.title':           'Névjegy',
+  'modal.about.author':          'Készítő: László Zoltán\nEötvös Loránd Tudományegyetem\nNövényrendszertani, Ökológiai és Elméleti Biológiai Tanszék.',
   'context.cancelDepth':         'Mélységmérés törlése #{id} ({depthMm} mm)',
 
   // ── Toast messages ────────────────────────────────────────
@@ -260,8 +284,10 @@ const hu = {
   'toast.sessionLoaded':     'Munkamenet betöltve.',
   'toast.sessionSaved':      'Munkamenet mentve.',
   'toast.csvExported':       'CSV sikeresen exportálva.',
+  'toast.csvMerged':         '{files} CSV fájl összefűzve ({rows} sor).',
+  'toast.csvMergedMismatch': '{files} CSV fájl összefűzve ({rows} sor). Eltérő fejléc: {mismatched}',
   'toast.canvasExported':    'Vászon exportálva PNG-ként.',
-  'toast.formatUnsupported': 'Nem támogatott fájlformátum. Kérjük, PNG vagy JPEG fájlt használjon.',
+  'toast.formatUnsupported': 'Nem támogatott fájlformátum. Kérjük, PNG, JPEG, TIFF vagy BMP fájlt használjon.',
   'toast.loadError':         'A kép betöltése sikertelen.',
   'toast.analysisDone':      'Elemzés kész: {count} repedés észlelve (V-index: {vIndex}).',
   'toast.analysisCleared':   'Rétegek és maszkok törölve.',

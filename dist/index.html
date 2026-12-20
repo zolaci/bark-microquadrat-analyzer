@@ -6,7 +6,7 @@
   <meta name="description" content="Bark Microquadrat Quantitative Analyzer – browser-based scientific image analysis tool." />
   <title>Bark Microquadrat Analyzer v37.0</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <script type="module" crossorigin src="./assets/main-B6epeT-Z.js"></script>
+  <script type="module" crossorigin src="./assets/main-BOaQZyYR.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-BG1f6H7R.css">
 </head>
 <body>
@@ -33,6 +33,8 @@
         <span id="status-dot" class="dot dot-idle"></span>
         <span id="status-text" data-i18n="status.idle">Ready</span>
       </div>
+      <button id="btn-help"  class="top-btn secondary" data-i18n="btn.help">Help</button>
+      <button id="btn-about" class="top-btn secondary" data-i18n="btn.about">About</button>
       <div id="lang-selector" aria-label="Language selector">
         <button class="lang-btn active" data-lang="en">EN</button>
         <button class="lang-btn"        data-lang="hu">HU</button>
@@ -392,8 +394,9 @@
   </main>
 
   <!-- Hidden file input (triggered programmatically) -->
-  <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.PNG,.JPG,.JPEG" style="display:none" />
+  <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.tif,.tiff,.bmp,.PNG,.JPG,.JPEG,.TIF,.TIFF,.BMP" style="display:none" />
   <input type="file" id="file-input-session" accept=".bark" style="display:none" />
+  <input type="file" id="file-input-csv-merge" accept=".csv,.CSV" multiple style="display:none" />
 
 </body>
 </html>

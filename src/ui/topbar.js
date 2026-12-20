@@ -75,6 +75,8 @@ function _initButtons(cb) {
   _bind('btn-load-session',   cb.onLoadSession);
   _bind('btn-save-session',   cb.onSaveSession);
   _bind('btn-export-csv',     cb.onExportCsv);
+  _bind('btn-help',           cb.onHelp);
+  _bind('btn-about',          cb.onAbout);
 }
 
 function _bind(id, handler) {

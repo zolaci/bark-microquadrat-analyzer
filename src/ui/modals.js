@@ -276,6 +276,79 @@ export function openMetadataDialog(currentMetadata) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Help / User Manual & About dialogs (Python lines 753–795)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Show the User Manual modal dialog.
+ *
+ * @returns {Promise<void>}
+ */
+export function showHelpModal() {
+  return _showModal((overlay) => {
+    return new Promise((resolve) => {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.style.maxWidth = '640px';
+      modal.innerHTML = `
+        <div class="modal-header">${t('modal.help.title')}</div>
+        <div class="modal-body">
+          <pre style="white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.5;max-height:55vh;overflow-y:auto;margin:0;">${t('modal.help.body')}</pre>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn primary" id="help-close">${t('modal.ok')}</button>
+        </div>
+      `;
+      overlay.appendChild(modal);
+
+      const closeBtn = modal.querySelector('#help-close');
+      const close = () => resolve();
+      closeBtn.addEventListener('click', close);
+      modal.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'Enter') close();
+      });
+      requestAnimationFrame(() => closeBtn.focus());
+    });
+  });
+}
+
+/**
+ * Show the About modal dialog.
+ *
+ * @returns {Promise<void>}
+ */
+export function showAboutModal() {
+  return _showModal((overlay) => {
+    return new Promise((resolve) => {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <div class="modal-header">${t('modal.about.title')}</div>
+        <div class="modal-body" style="text-align:center;line-height:1.6;">
+          <p style="font-weight:700;font-size:14px;margin:0 0 8px 0;">Bark Microquadrat Quantitative Analyzer v37.0</p>
+          <p style="margin:0 0 8px 0;white-space:pre-line;">${t('modal.about.author')}</p>
+          <p style="margin:0;">
+            <a href="mailto:laszlo.zoltan@ttk.elte.hu" style="color:var(--color-accent-cyan);">laszlo.zoltan@ttk.elte.hu</a>
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn primary" id="about-close">${t('modal.ok')}</button>
+        </div>
+      `;
+      overlay.appendChild(modal);
+
+      const closeBtn = modal.querySelector('#about-close');
+      const close = () => resolve();
+      closeBtn.addEventListener('click', close);
+      modal.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'Enter') close();
+      });
+      requestAnimationFrame(() => closeBtn.focus());
+    });
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Ruler 2-point calibration distance dialog
 // Python equivalent: simpledialog.askfloat("Scale Calibration", ..., initialvalue=float(num_intervals), minvalue=0.1)
 // ─────────────────────────────────────────────────────────────────────────────

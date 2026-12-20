@@ -28,6 +28,8 @@ const en = {
   'btn.exportCsv':        'Export CSV…',
   'btn.exportCanvas':     'Save canvas as PNG…',
   'btn.mergeCsv':         'CSV merger…',
+  'btn.help':             'Help',
+  'btn.about':            'About',
   'btn.clearImage':       'Clear image',
   'btn.resetView':        'Reset',
   'btn.zoom':             'Zoom',
@@ -110,8 +112,8 @@ const en = {
 
   // ── Drop zone ─────────────────────────────────────────────
   'dropzone.title':   'Load an image to begin',
-  'dropzone.hint':    'Click "Load image…" or drag a PNG / JPEG file here',
-  'dropzone.formats': 'Supported: PNG, JPEG',
+  'dropzone.hint':    'Click "Load image…" or drag a PNG / JPEG / TIFF / BMP file here',
+  'dropzone.formats': 'Supported: PNG, JPEG, TIFF, BMP',
   'dropzone.dragActive': 'Drop to load image',
 
   // ── Overlay toggles ───────────────────────────────────────
@@ -266,6 +268,28 @@ const en = {
   'modal.save':                  'Save',
   'modal.ok':                    'OK',
   'modal.cancel':                'Cancel',
+  'modal.help.title':            'User manual',
+  'modal.help.body':
+    'BARK MICROQUADRAT QUANTITATIVE ANALYZER v37.0\n' +
+    '=============================================\n\n' +
+    '1. RECTIFICATION & CROPPING:\n' +
+    '   - Load field image (PNG, JPEG, TIFF, BMP), draw ruler paths on top and bottom rulers.\n' +
+    '   - Point index numbers (1, 2, 3...) appear next to points.\n' +
+    '   - Calibrate scale using 2 points (cm) and execute perspective rectification.\n' +
+    '   - Interactive and margin crop tools (mm) are available with 1-level Undo.\n\n' +
+    '2. DIRECT PRE-RECTIFIED ANALYSIS:\n' +
+    '   - Click "Load pre-rectified…" and enter image width in cm.\n\n' +
+    '3. QUANTITATIVE SEGMENTATION (RIDGE & SIDE):\n' +
+    '   - Run pipeline to extract fissures (Red) and central spines (Blue).\n' +
+    '   - Analyzes fissure branching (V-index) and ridge crossings (X-index).\n' +
+    '   - If "Analyze sides" is ON: Uses 6-score ensemble + K-means to distinguish Ridge (Green) and Side (Magenta).\n\n' +
+    '4. INTERACTIVE FISSURE DEPTH & 3D SIDE AREA:\n' +
+    '   - Click "+ Add fissure depth (click)" and select any blue fissure spine.\n' +
+    '   - Enter measured depth in mm. Computes hypotenuse geometry over <= 2 cm sub-segments for 3D Side area, RI, and D/W.\n\n' +
+    '5. SESSIONS, EXPORT & CSV MERGER:\n' +
+    '   - Save/load .bark ZIP sessions, export 34-column UTF-8 CSV, merge multiple CSVs, or save canvas PNG.',
+  'modal.about.title':           'About',
+  'modal.about.author':          'Author: László Zoltán\nEötvös Loránd University\nDepartment of Plant Systematics, Ecology and Theoretical Biology.',
   'context.cancelDepth':         'Cancel depth measurement #{id} ({depthMm} mm)',
 
   // ── Toast messages ────────────────────────────────────────
@@ -273,8 +297,10 @@ const en = {
   'toast.sessionLoaded':   'Session loaded.',
   'toast.sessionSaved':    'Session saved.',
   'toast.csvExported':     'CSV exported successfully.',
+  'toast.csvMerged':       '{files} CSV file(s) merged ({rows} rows).',
+  'toast.csvMergedMismatch': '{files} CSV file(s) merged ({rows} rows). Header mismatch in: {mismatched}',
   'toast.canvasExported':  'Canvas exported as PNG.',
-  'toast.formatUnsupported': 'Unsupported file format. Please use PNG or JPEG.',
+  'toast.formatUnsupported': 'Unsupported file format. Please use PNG, JPEG, TIFF, or BMP.',
   'toast.loadError':       'Failed to load image.',
   'toast.analysisDone':    'Analysis complete: {count} fissures detected (V-index: {vIndex}).',
   'toast.analysisCleared': 'Overlays and masks cleared.',

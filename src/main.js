@@ -37,9 +37,12 @@ import { initTopBar, setStatusIndicator,
          setCanvasStatus }                             from './ui/topbar.js';
 import { askImageWidthCm, askFissureDepthMm,
          askCalibrationDistanceCm,
-         openMetadataDialog }                          from './ui/modals.js';
+         openMetadataDialog, showHelpModal,
+         showAboutModal }                              from './ui/modals.js';
 import { notify }                                      from './ui/toast.js';
 import { resetAnalysisState, getInitialAnalysisState } from './state/AppState.js';
+import { saveBarkSession, loadBarkSession }            from './io/session.js';
+import { exportCsv, mergeCsvFiles }                    from './io/csv.js';
 import { openFilePicker }                              from './utils/index.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -85,6 +88,8 @@ function _initUI() {
     onExportCsv:     _handleExportCsv,
     onExportCanvas:  _handleExportCanvas,
     onMergeCsv:      _handleMergeCsv,
+    onHelp:          () => showHelpModal(),
+    onAbout:         () => showAboutModal(),
   });
 
   // Panels (left & right)
@@ -187,6 +192,7 @@ function _initFileInputs() {
   // Raw image file input
   const rawInput  = document.getElementById('file-input');
   const sessInput = document.getElementById('file-input-session');
+  const csvMergeInput = document.getElementById('file-input-csv-merge');
 
   rawInput?.addEventListener('change', () => {
     const file = rawInput.files?.[0];
@@ -196,6 +202,12 @@ function _initFileInputs() {
   sessInput?.addEventListener('change', () => {
     const file = sessInput.files?.[0];
     if (file) _handleLoadSessionFile(file);
+  });
+
+  csvMergeInput?.addEventListener('change', () => {
+    if (csvMergeInput.files?.length) {
+      _handleMergeCsvFiles(csvMergeInput.files);
+    }
   });
 }
 
@@ -329,7 +341,7 @@ function _handleRetryOpenCV() {
 async function _handleLoadRaw() {
   const rawInput = document.getElementById('file-input');
   if (!rawInput) return;
-  rawInput.accept = '.png,.jpg,.jpeg,.PNG,.JPG,.JPEG';
+  rawInput.accept = '.png,.jpg,.jpeg,.tif,.tiff,.bmp,.PNG,.JPG,.JPEG,.TIF,.TIFF,.BMP';
   rawInput.value  = '';
   rawInput.click();
   // Actual loading is handled in the 'change' event listener above
@@ -341,7 +353,7 @@ async function _handleLoadRectified() {
   const rawInput = document.getElementById('file-input');
   if (!rawInput) return;
 
-  rawInput.accept = '.png,.jpg,.jpeg,.PNG,.JPG,.JPEG';
+  rawInput.accept = '.png,.jpg,.jpeg,.tif,.tiff,.bmp,.PNG,.JPG,.JPEG,.TIF,.TIFF,.BMP';
   rawInput.value  = '';
 
   // We need to know the width before proceeding, so listen for file selection:
@@ -390,7 +402,7 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
     if (prevUrl) URL.revokeObjectURL(prevUrl);
 
     const loaded = await loadImageFile(file);
-    const imageData = extractImageData(loaded.element);
+    const imageData = loaded.imageData || extractImageData(loaded.element);
 
     // Compute pxPerCm if loading a pre-rectified image
     let pxPerCm = null;
@@ -1375,26 +1387,105 @@ function _handleLoadSession() {
 }
 
 async function _handleLoadSessionFile(file) {
-  notify.warn('.bark session loading is not yet implemented.', 4000);
-  console.info('[BarkAnalyzer] Session load requested:', file.name);
+  setStatusIndicator('working', t('status.loading'));
+  setCanvasStatus(t('status.loading'));
+
+  try {
+    const restored = await loadBarkSession(file);
+    const prevUrl = getState().imageObjectUrl;
+    if (prevUrl) URL.revokeObjectURL(prevUrl);
+
+    clearOverlayCache();
+    clearTransientPreviews();
+
+    const hasAnalysis = (restored.analysis?.fissureMetrics?.length ?? 0) > 0;
+
+    setState({
+      image: restored.image,
+      imageInfo: restored.imageInfo,
+      imageObjectUrl: restored.imageObjectUrl,
+      imageData: restored.imageData,
+      pxPerCm: restored.pxPerCm,
+      fissureTone: restored.fissureTone,
+      params: restored.params,
+      overlays: restored.overlays,
+      metadata: restored.metadata,
+      analysis: restored.analysis,
+      selectedFissureId: null,
+      hoverDepthId: null,
+      mode: null,
+      view: { zoomBoxActive: false },
+      crop: { undoImageData: null },
+      rectification: {
+        lines: [],
+        currentLine: null,
+        tempPolyline: [],
+        calibRef1Idx: null,
+        calibRef2Idx: null,
+        locked: false,
+      },
+    });
+
+    setImage(restored.image);
+    _showCanvas();
+    _updateZoomDisplay();
+    render();
+
+    setZoomControlsEnabled(true);
+    setTopBarButtonStates({ saveSession: true, exportCsv: hasAnalysis });
+    _setRightPanelButtonState('btn-export-session', true);
+    _setRightPanelButtonState('btn-export-canvas', true);
+    _setRightPanelButtonState('btn-export-csv-panel', hasAnalysis);
+
+    setEnabledSteps(['import', 'rectification', 'cropping', 'analysis', 'export']);
+    setActiveStep(hasAnalysis ? 'analysis' : 'import');
+
+    setStatusIndicator('ok', t('status.loaded'));
+    const scaleInfo = restored.pxPerCm ? ` | ${restored.pxPerCm.toFixed(2)} px/cm` : '';
+    setCanvasStatus(`${t('toast.sessionLoaded')} (${restored.imageInfo.width}×${restored.imageInfo.height} px${scaleInfo})`);
+    notify.success(t('toast.sessionLoaded'), 3000);
+  } catch (err) {
+    console.error('[BarkAnalyzer] Session load error:', err);
+    setStatusIndicator('error', t('status.error'));
+    setCanvasStatus(err?.message || t('error.loadFailed'));
+    notify.error(err?.message || t('error.loadFailed'), 5000);
+  }
 }
 
-function _handleSaveSession() {
-  if (!getState().image) {
+async function _handleSaveSession() {
+  const state = getState();
+  if (!state.image) {
     notify.warn(t('error.noImage'));
     return;
   }
-  notify.warn('.bark session saving is not yet implemented.', 4000);
+  try {
+    const imageData = state.imageData || extractImageData(state.image);
+    if (!state.imageData) setState({ imageData });
+    const filename = await saveBarkSession({ ...getState(), imageData });
+    setCanvasStatus(`${t('toast.sessionSaved')} (${filename})`);
+    notify.success(`${t('toast.sessionSaved')} (${filename})`, 3000);
+  } catch (err) {
+    console.error('[BarkAnalyzer] Session save error:', err);
+    notify.error(err?.message || 'Failed to save .bark session.', 5000);
+  }
 }
 
 // ── Export ─────────────────────────────────────────────────
 
-function _handleExportCsv() {
-  if (!getState().analysis.fissureMetrics.length) {
+async function _handleExportCsv() {
+  const state = getState();
+  if (!state.analysis.fissureMetrics.length) {
     notify.warn(t('error.noAnalysis'));
     return;
   }
-  notify.warn('CSV export is not yet implemented.', 4000);
+  try {
+    const filename = await exportCsv(state);
+    setCanvasStatus(`${t('toast.csvExported')} (${filename})`);
+    notify.success(`${t('toast.csvExported')} (${filename})`, 3000);
+  } catch (err) {
+    console.error('[BarkAnalyzer] CSV export error:', err);
+    notify.error(err?.message || 'Failed to export CSV.', 5000);
+  }
 }
 
 function _handleExportCanvas() {
@@ -1406,7 +1497,32 @@ function _handleExportCanvas() {
 }
 
 function _handleMergeCsv() {
-  notify.warn('CSV merger is not yet implemented.', 4000);
+  const csvMergeInput = document.getElementById('file-input-csv-merge');
+  if (!csvMergeInput) return;
+  csvMergeInput.value = '';
+  csvMergeInput.click();
+}
+
+async function _handleMergeCsvFiles(fileList) {
+  try {
+    const res = await mergeCsvFiles(fileList);
+    if (res.headerMismatchFiles.length > 0) {
+      notify.warn(
+        t('toast.csvMergedMismatch', {
+          files: res.fileCount,
+          rows: res.rowCount,
+          mismatched: res.headerMismatchFiles.join(', '),
+        }),
+        5000,
+      );
+    } else {
+      notify.success(t('toast.csvMerged', { files: res.fileCount, rows: res.rowCount }), 3500);
+    }
+    setCanvasStatus(t('toast.csvMerged', { files: res.fileCount, rows: res.rowCount }));
+  } catch (err) {
+    console.error('[BarkAnalyzer] CSV merge error:', err);
+    notify.error(err?.message || 'Failed to merge CSV files.', 5000);
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1418,14 +1534,35 @@ function _exportCanvasAsPng() {
   if (!canvas) return;
 
   try {
-    const dataUrl = canvas.toDataURL('image/png');
-    const a = document.createElement('a');
-    const { imageInfo } = getState();
-    const basename = (imageInfo?.filename ?? 'bark_analysis').replace(/\.[^.]+$/, '');
-    a.href     = dataUrl;
-    a.download = `${basename}_canvas.png`;
-    a.click();
-    notify.success(t('toast.canvasExported'));
+    // Composite over #111820 background matching Python export_canvas_image
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const ctx = out.getContext('2d');
+    if (!ctx) throw new Error('Failed to create 2D context for PNG export.');
+    ctx.fillStyle = '#111820';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(canvas, 0, 0);
+
+    out.toBlob((blob) => {
+      if (!blob) {
+        notify.error('Failed to encode canvas PNG.');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const { imageInfo } = getState();
+      const basename = (imageInfo?.filename ?? 'bark_analysis').replace(/\.[^.]+$/, '');
+      a.href = url;
+      a.download = `${basename}_canvas.png`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(url);
+      }, 100);
+      notify.success(t('toast.canvasExported'));
+    }, 'image/png');
   } catch (err) {
     console.error('[BarkAnalyzer] Canvas export error:', err);
     notify.error('Failed to export canvas: ' + err.message);

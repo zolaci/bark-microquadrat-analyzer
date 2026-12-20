@@ -1,57 +1,595 @@
 /**
- * io/session.js — .bark session import/export
+ * io/session.js — .bark session import/export (Python v32/v37 compatible)
  *
- * The .bark format is a ZIP archive containing:
- *   image.png           — the processed image
- *   fissure_mask.png    — fissure mask (optional)
- *   ridge_mask.png      — ridge mask (optional)
- *   side_mask.png       — side mask (optional)
- *   skeleton.png        — fissure skeleton (optional)
- *   session.json        — all scalar state values and metrics
+ * The .bark format is a DEFLATE-compressed ZIP archive containing:
+ *   image.png           — the working image (always present)
+ *   fissure_mask.png    — fissure mask (optional, 0/255 grayscale)
+ *   ridge_mask.png      — ridge mask (optional, 0/255 grayscale)
+ *   side_mask.png       — side mask (optional, 0/255 grayscale)
+ *   skeleton.png        — fissure skeleton (optional, 0/255 grayscale)
+ *   session.json        — all scalar state values, metrics, spines, metadata
  *
- * This format is identical to the Python application's .bark format
- * and must remain compatible.
- *
- * =================================================================
- * IMPLEMENTATION STATUS
- * =================================================================
- *  Session SAVE:  NOT YET IMPLEMENTED (requires JSZip or native
- *                 CompressionStream + ZIP construction).
- *  Session LOAD:  NOT YET IMPLEMENTED (requires ZIP reading).
- *
- *  Planned library: JSZip (https://stuk.github.io/jszip/)
- *  → Must be installed as a local npm dependency (not CDN).
- *  → Run: npm install jszip
- *
- * =================================================================
+ * Authoritative Python v37 reference:
+ *   `save_bark_session` (lines 3503–3583)
+ *   `load_bark_session` (lines 3584–3716)
  *
  * @module io/session
  */
 
+import JSZip from 'jszip';
+import { countNonZeroUint8, roundTo } from '../algorithms/cvUtils.js';
+
 /**
- * Save the current analysis session as a .bark file.
- * NOT YET IMPLEMENTED.
+ * Convert AppState lowercase metadata keys to Python's `extra_metadata` keys.
  *
- * @param {object} state - Application state snapshot.
- * @returns {Promise<never>}
+ * @param {object} meta
+ * @returns {Record<string, string>}
  */
-export async function saveBarkSession(state) {  // eslint-disable-line
-  throw new Error(
-    '.bark session export is not yet implemented. ' +
-    'Planned for Phase 2 (requires JSZip npm package).'
-  );
+export function toPythonMetadata(meta = {}) {
+  return {
+    ID: meta.id ?? '',
+    Species: meta.species ?? '',
+    Circumference_cm: meta.circumference_cm ?? '',
+    DBH_cm: meta.dbh_cm ?? '',
+    Bark_thickness_mm: meta.bark_thickness_mm ?? '',
+    Orientation: meta.orientation ?? 'North',
+    Comment: meta.comment ?? '',
+  };
 }
 
 /**
- * Load a .bark session file.
- * NOT YET IMPLEMENTED.
+ * Convert Python's `extra_metadata` keys to AppState lowercase metadata keys.
  *
- * @param {File} file
- * @returns {Promise<never>}
+ * @param {object} pyMeta
+ * @returns {Record<string, string>}
  */
-export async function loadBarkSession(file) {  // eslint-disable-line
-  throw new Error(
-    '.bark session import is not yet implemented. ' +
-    'Planned for Phase 2 (requires JSZip npm package).'
+export function fromPythonMetadata(pyMeta = {}) {
+  const m = pyMeta || {};
+  return {
+    id: String(m.ID ?? m.id ?? ''),
+    species: String(m.Species ?? m.species ?? ''),
+    circumference_cm: String(m.Circumference_cm ?? m.circumference_cm ?? ''),
+    dbh_cm: String(m.DBH_cm ?? m.dbh_cm ?? ''),
+    bark_thickness_mm: String(m.Bark_thickness_mm ?? m.bark_thickness_mm ?? ''),
+    orientation: String(m.Orientation ?? m.orientation ?? 'North'),
+    comment: String(m.Comment ?? m.comment ?? ''),
+  };
+}
+
+/**
+ * Build the exact Python v37 `session.json` payload (version "32.0", 27 fields).
+ *
+ * @param {object} state - Application state snapshot
+ * @param {number} imgWidth
+ * @param {number} imgHeight
+ * @returns {object}
+ */
+export function buildSessionJson(state, imgWidth, imgHeight) {
+  const analysis = state.analysis || {};
+  const params = state.params || {};
+  const overlays = state.overlays || {};
+  const fissureMetrics = analysis.fissureMetrics || [];
+
+  const pxcm = state.pxPerCm ? state.pxPerCm : 1.0;
+  const imgAreaCm2 = (imgWidth > 0 && imgHeight > 0) ? (imgHeight * imgWidth) / (pxcm * pxcm) : 0.0;
+  const imgAreaM2 = imgAreaCm2 / 10000.0;
+
+  const fissureCount = fissureMetrics.length;
+  let totalFissureLengthCm = 0.0;
+  for (const m of fissureMetrics) {
+    totalFissureLengthCm += m.length_cm || 0.0;
+  }
+  const meanFissureLengthCm = fissureCount > 0 ? totalFissureLengthCm / fissureCount : 0.0;
+
+  const vIndex = Math.trunc(analysis.vIndex ?? 0);
+  const xIndex = Math.trunc(analysis.xIndex ?? 0);
+
+  const fissureDepthsOut = {};
+  for (const [k, v] of Object.entries(analysis.fissureDepths || {})) {
+    fissureDepthsOut[String(k)] = v;
+  }
+
+  const fissureSpinePtsOut = {};
+  for (const [k, v] of Object.entries(analysis.fissureSpinePts || {})) {
+    fissureSpinePtsOut[String(k)] = v;
+  }
+
+  const ridgeSpinePtsOut = (analysis.ridgeSpinePtsList || []).map((seg) =>
+    seg.map((pt) => [Number(pt[0]), Number(pt[1])]),
   );
+
+  return {
+    version: '32.0',
+    current_pxcm: state.pxPerCm ?? null,
+    original_path: state.imageInfo?.filename || '',
+    fissure_tone: state.fissureTone || '',
+    fissure_metrics: fissureMetrics,
+    fissure_depths: fissureDepthsOut,
+    fissure_depth_records: analysis.fissureDepthRecords || [],
+    x_index: xIndex,
+    v_index: vIndex,
+    fissure_count_per_m2: roundTo(imgAreaM2 > 0 ? fissureCount / imgAreaM2 : 0.0, 4),
+    v_index_per_m2: roundTo(imgAreaM2 > 0 ? vIndex / imgAreaM2 : 0.0, 4),
+    x_index_per_m2: roundTo(imgAreaM2 > 0 ? xIndex / imgAreaM2 : 0.0, 4),
+    mean_fissure_length_cm: roundTo(meanFissureLengthCm, 4),
+    estimated_3d_side_area_cm2: analysis.estimatedSideArea3dCm2 ?? null,
+    analyze_sides: Boolean(params.analyzeSides),
+    slider_kernel: Number(params.kernelCm ?? 0.05),
+    slider_area: Number(params.minAreaCm2 ?? 0.15),
+    slider_width: Number(params.minSpineLengthCm ?? 0.05),
+    show_mask: Boolean(overlays.fissures ?? true),
+    show_ridge: Boolean(overlays.ridge ?? true),
+    show_side: Boolean(overlays.side ?? true),
+    show_spine: Boolean(overlays.spines ?? true),
+    extra_metadata: toPythonMetadata(state.metadata),
+    fissure_spine_pts: fissureSpinePtsOut,
+    reddish_brown_detected: Boolean(analysis.reddishBrownDetected),
+    rugosity_index: analysis.rugosityIndex ?? null,
+    fissure_orientation_vector: analysis.fissureOrientationVector ?? null,
+    depth_to_width_ratio: analysis.depthToWidthRatio ?? null,
+    ridge_spine_pts: ridgeSpinePtsOut,
+  };
+}
+
+/**
+ * Recompute summary statistics object from restored session state (matches fissurePipeline summary).
+ *
+ * @param {{
+ *   imgWidth: number,
+ *   imgHeight: number,
+ *   pxPerCm: number|null,
+ *   fissureMetrics: Array<object>,
+ *   ridgeMaskData: Uint8Array|null,
+ *   sideMaskData: Uint8Array|null,
+ *   vIndex: number,
+ *   xIndex: number,
+ * }} args
+ * @returns {object|null}
+ */
+export function buildSummaryFromRestored({
+  imgWidth,
+  imgHeight,
+  pxPerCm,
+  fissureMetrics,
+  ridgeMaskData,
+  sideMaskData,
+  vIndex,
+  xIndex,
+}) {
+  if (!fissureMetrics || fissureMetrics.length === 0) {
+    return null;
+  }
+
+  const pxcm = pxPerCm ? pxPerCm : 1.0;
+  const imgAreaCm2 = (imgHeight * imgWidth) / (pxcm * pxcm);
+  const imgAreaM2 = imgAreaCm2 / 10000.0;
+  const totalFissures = fissureMetrics.length;
+
+  let totalFissureAreaCm2 = 0.0;
+  let totalFissureLengthCm = 0.0;
+  let sumMeanWidth = 0.0;
+  let vertCount = 0;
+
+  for (const m of fissureMetrics) {
+    totalFissureAreaCm2 += m.area_cm2 || 0.0;
+    totalFissureLengthCm += m.length_cm || 0.0;
+    sumMeanWidth += m.mean_width_cm || 0.0;
+    if (m.orientation_deg >= 45.0 && m.orientation_deg <= 135.0) {
+      vertCount++;
+    }
+  }
+
+  const meanFissureLengthCm = totalFissures > 0 ? totalFissureLengthCm / totalFissures : 0.0;
+  const fissureCoveragePct = imgAreaCm2 > 0 ? (totalFissureAreaCm2 / imgAreaCm2) * 100.0 : 0.0;
+  const meanFissureWidthCm = totalFissures > 0 ? sumMeanWidth / totalFissures : 0.0;
+  const verticalOrientationRatioPct = totalFissures > 0 ? (vertCount / totalFissures) * 100.0 : 0.0;
+  const fissureCountPerM2 = imgAreaM2 > 0 ? totalFissures / imgAreaM2 : 0.0;
+  const vIndexPerM2 = imgAreaM2 > 0 ? vIndex / imgAreaM2 : 0.0;
+
+  const ridgeAreaCm2 = ridgeMaskData ? countNonZeroUint8(ridgeMaskData) / (pxcm * pxcm) : 0.0;
+  const ridgeCoveragePct = imgAreaCm2 > 0 ? (ridgeAreaCm2 / imgAreaCm2) * 100.0 : 0.0;
+  const sideAreaCm2 = sideMaskData ? countNonZeroUint8(sideMaskData) / (pxcm * pxcm) : 0.0;
+  const sideCoveragePct = imgAreaCm2 > 0 ? (sideAreaCm2 / imgAreaCm2) * 100.0 : 0.0;
+  const xIndexPerM2 = imgAreaM2 > 0 ? xIndex / imgAreaM2 : 0.0;
+
+  return {
+    imgAreaCm2,
+    imgAreaM2,
+    totalFissures,
+    fissureCountPerM2,
+    totalFissureAreaCm2,
+    meanFissureLengthCm,
+    fissureCoveragePct,
+    meanFissureWidthCm,
+    verticalOrientationRatioPct,
+    vIndex,
+    vIndexPerM2,
+    ridgeAreaCm2,
+    ridgeCoveragePct,
+    sideAreaCm2,
+    sideCoveragePct,
+    xIndex,
+    xIndexPerM2,
+  };
+}
+
+/**
+ * Re-rasterise `ridge_skeleton` from `ridgeSpinePtsList` (Python lines 3641–3648).
+ * Works in pure JS (no OpenCV or DOM required) using thick disc-stamped segments.
+ *
+ * @param {Array<Array<[number, number]>>} ridgeSpinePtsList
+ * @param {number} width
+ * @param {number} height
+ * @param {number|null} pxPerCm
+ * @returns {Uint8Array|null}
+ */
+export function rasterizeRidgeSkeleton(ridgeSpinePtsList, width, height, pxPerCm) {
+  if (!ridgeSpinePtsList || ridgeSpinePtsList.length === 0 || !width || !height) {
+    return null;
+  }
+  const lineThickPx = pxPerCm ? Math.max(2, Math.round(pxPerCm * 0.07)) : 2;
+  const radius = Math.max(0, Math.floor(lineThickPx / 2));
+  const out = new Uint8Array(width * height);
+
+  const stamp = (cx, cy) => {
+    const r2 = radius * radius;
+    const y0 = Math.max(0, cy - radius);
+    const y1 = Math.min(height - 1, cy + radius);
+    const x0 = Math.max(0, cx - radius);
+    const x1 = Math.min(width - 1, cx + radius);
+    for (let y = y0; y <= y1; y++) {
+      const dy = y - cy;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - cx;
+        if (dx * dx + dy * dy <= r2 + 0.5) {
+          out[y * width + x] = 255;
+        }
+      }
+    }
+  };
+
+  for (const seg of ridgeSpinePtsList) {
+    if (!seg || seg.length < 2) continue;
+    for (let i = 0; i < seg.length - 1; i++) {
+      const x0 = Math.trunc(seg[i][0]);
+      const y0 = Math.trunc(seg[i][1]);
+      const x1 = Math.trunc(seg[i + 1][0]);
+      const y1 = Math.trunc(seg[i + 1][1]);
+      const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        stamp(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t));
+      }
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Encode an RGBA ImageData to PNG bytes using an offscreen HTMLCanvasElement.
+ *
+ * @param {ImageData} imageData
+ * @returns {Promise<Uint8Array>}
+ */
+async function _encodeImageDataToPng(imageData) {
+  const canvas = document.createElement('canvas');
+  canvas.width = imageData.width;
+  canvas.height = imageData.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Failed to create 2D context for PNG encoding.');
+  ctx.putImageData(imageData, 0, 0);
+
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG encoding failed.'))), 'image/png');
+  });
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/**
+ * Encode a 1-channel binary/grayscale mask (Uint8Array) to PNG bytes.
+ * Writes [v, v, v, 255] so Python `cv2.imdecode(..., cv2.IMREAD_GRAYSCALE)` reads exact `v`.
+ *
+ * @param {{ data: Uint8Array, width: number, height: number }} maskObj
+ * @returns {Promise<Uint8Array>}
+ */
+async function _encodeMaskToPng(maskObj) {
+  const { data, width, height } = maskObj;
+  const rgba = new Uint8ClampedArray(width * height * 4);
+  for (let p = 0; p < data.length; p++) {
+    const v = data[p];
+    const idx = p * 4;
+    rgba[idx] = v;
+    rgba[idx + 1] = v;
+    rgba[idx + 2] = v;
+    rgba[idx + 3] = 255;
+  }
+  return _encodeImageDataToPng(new ImageData(rgba, width, height));
+}
+
+/**
+ * Decode PNG bytes in browser to `{ element, objectUrl, imageData }`.
+ *
+ * @param {Uint8Array} pngBytes
+ * @returns {Promise<{ element: HTMLImageElement, objectUrl: string, imageData: ImageData }>}
+ */
+async function _decodePngInBrowser(pngBytes) {
+  const blob = new Blob([pngBytes], { type: 'image/png' });
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const element = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Failed to decode PNG image from .bark archive.'));
+      img.src = objectUrl;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = element.naturalWidth;
+    canvas.height = element.naturalHeight;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) throw new Error('Failed to create 2D context for PNG decoding.');
+    ctx.drawImage(element, 0, 0);
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    return { element, objectUrl, imageData };
+  } catch (err) {
+    URL.revokeObjectURL(objectUrl);
+    throw err;
+  }
+}
+
+/**
+ * Decode a grayscale mask PNG into `{ data: Uint8Array, width, height }`.
+ *
+ * @param {Uint8Array} pngBytes
+ * @returns {Promise<{ data: Uint8Array, width: number, height: number }>}
+ */
+async function _decodeMaskPngInBrowser(pngBytes) {
+  const { objectUrl, imageData } = await _decodePngInBrowser(pngBytes);
+  URL.revokeObjectURL(objectUrl);
+  const { width, height, data: rgba } = imageData;
+  const out = new Uint8Array(width * height);
+  for (let p = 0; p < out.length; p++) {
+    const idx = p * 4;
+    const r = rgba[idx];
+    const g = rgba[idx + 1];
+    const b = rgba[idx + 2];
+    out[p] = (r === g && g === b) ? r : Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+  }
+  return { data: out, width, height };
+}
+
+/**
+ * Build a `.bark` ZIP archive Blob from the current application state.
+ *
+ * @param {object} state - Application state snapshot
+ * @param {{ encodeImage?: Function, encodeMask?: Function }} [codecs]
+ * @returns {Promise<Blob|Uint8Array>}
+ */
+export async function createBarkArchive(state, codecs = {}) {
+  const imageData = state.imageData;
+  if (!imageData) {
+    throw new Error('No image loaded to save.');
+  }
+
+  const encodeImage = codecs.encodeImage || _encodeImageDataToPng;
+  const encodeMask = codecs.encodeMask || _encodeMaskToPng;
+
+  const zip = new JSZip();
+  zip.file('image.png', await encodeImage(imageData));
+
+  const analysis = state.analysis || {};
+  const maskEntries = [
+    ['fissure_mask.png', analysis.fissureMask],
+    ['ridge_mask.png', analysis.ridgeMask],
+    ['side_mask.png', analysis.sideMask],
+    ['skeleton.png', analysis.fissureSkeleton],
+  ];
+  for (const [fname, maskObj] of maskEntries) {
+    if (maskObj && maskObj.data && maskObj.width && maskObj.height) {
+      zip.file(fname, await encodeMask(maskObj));
+    }
+  }
+
+  const sessionObj = buildSessionJson(state, imageData.width, imageData.height);
+  zip.file('session.json', JSON.stringify(sessionObj, null, 2));
+
+  return zip.generateAsync({
+    type: codecs.outputType || 'blob',
+    compression: 'DEFLATE',
+  });
+}
+
+/**
+ * Trigger browser download of a `.bark` session archive.
+ *
+ * @param {object} state
+ * @returns {Promise<string>} Downloaded filename
+ */
+export async function saveBarkSession(state) {
+  if (!state?.image && !state?.imageData) {
+    throw new Error('No image loaded to save.');
+  }
+
+  const blob = await createBarkArchive(state);
+  const baseName = (state.imageInfo?.filename || 'bark_analysis').replace(/\.[^.]+$/, '');
+  const filename = `${baseName}_session.bark`;
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 100);
+
+  return filename;
+}
+
+/**
+ * Parse and restore a `.bark` ZIP archive (from File, ArrayBuffer, or Uint8Array).
+ *
+ * @param {File|ArrayBuffer|Uint8Array} fileOrBuffer
+ * @param {{ decodeImage?: Function, decodeMask?: Function }} [codecs]
+ * @returns {Promise<object>} Restored session payload ready for AppState
+ */
+export async function loadBarkSession(fileOrBuffer, codecs = {}) {
+  const decodeImage = codecs.decodeImage || _decodePngInBrowser;
+  const decodeMask = codecs.decodeMask || _decodeMaskPngInBrowser;
+
+  let zip;
+  try {
+    zip = await JSZip.loadAsync(fileOrBuffer);
+  } catch (err) {
+    throw new Error(`Invalid or corrupted .bark archive: ${err.message}`);
+  }
+
+  const imageEntry = zip.file('image.png');
+  const sessionEntry = zip.file('session.json');
+  if (!imageEntry) {
+    throw new Error('Invalid .bark archive: missing image.png.');
+  }
+  if (!sessionEntry) {
+    throw new Error('Invalid .bark archive: missing session.json.');
+  }
+
+  let session;
+  try {
+    const jsonText = await sessionEntry.async('string');
+    session = JSON.parse(jsonText);
+  } catch (err) {
+    throw new Error(`Invalid session.json in .bark archive: ${err.message}`);
+  }
+
+  const imgBytes = await imageEntry.async('uint8array');
+  const decodedImg = await decodeImage(imgBytes);
+
+  const loadOptionalMask = async (fname) => {
+    const entry = zip.file(fname);
+    if (!entry) return null;
+    const bytes = await entry.async('uint8array');
+    return decodeMask(bytes);
+  };
+
+  const fissureMask = await loadOptionalMask('fissure_mask.png');
+  const ridgeMask = await loadOptionalMask('ridge_mask.png');
+  const sideMask = await loadOptionalMask('side_mask.png');
+  const fissureSkeleton = await loadOptionalMask('skeleton.png');
+
+  const imgW = decodedImg.imageData.width;
+  const imgH = decodedImg.imageData.height;
+  const pxPerCm = session.current_pxcm ?? null;
+  const fissureMetrics = Array.isArray(session.fissure_metrics) ? session.fissure_metrics : [];
+
+  const fissureDepths = {};
+  for (const [k, v] of Object.entries(session.fissure_depths || {})) {
+    const nk = Number.parseInt(k, 10);
+    fissureDepths[Number.isFinite(nk) ? nk : k] = v;
+  }
+
+  const fissureDepthRecords = Array.isArray(session.fissure_depth_records)
+    ? session.fissure_depth_records
+    : [];
+
+  const fissureSpinePts = {};
+  for (const [k, segs] of Object.entries(session.fissure_spine_pts || {})) {
+    const nk = Number.parseInt(k, 10);
+    fissureSpinePts[Number.isFinite(nk) ? nk : k] = (segs || []).map((seg) =>
+      (seg || []).map((pt) => [Number(pt[0]), Number(pt[1])]),
+    );
+  }
+
+  const ridgeSpinePtsList = Array.isArray(session.ridge_spine_pts)
+    ? session.ridge_spine_pts.map((seg) =>
+        (seg || []).map((pt) => [Number(pt[0]), Number(pt[1])]),
+      )
+    : [];
+
+  const ridgeSkeletonData = rasterizeRidgeSkeleton(ridgeSpinePtsList, imgW, imgH, pxPerCm);
+  const ridgeSkeleton = ridgeSkeletonData
+    ? { data: ridgeSkeletonData, width: imgW, height: imgH }
+    : null;
+
+  const eco = session.ecological_indices && typeof session.ecological_indices === 'object'
+    ? session.ecological_indices
+    : {};
+
+  const vIndex = Number(session.v_index ?? 0);
+  const xIndex = Number(session.x_index ?? 0);
+
+  const summary = buildSummaryFromRestored({
+    imgWidth: imgW,
+    imgHeight: imgH,
+    pxPerCm,
+    fissureMetrics,
+    ridgeMaskData: ridgeMask?.data || null,
+    sideMaskData: sideMask?.data || null,
+    vIndex,
+    xIndex,
+  });
+
+  const rawPath = session.original_path || (fileOrBuffer?.name || 'session.bark');
+  const displayFilename = rawPath.split(/[/\\]/).pop() || 'session.png';
+
+  return {
+    image: decodedImg.element || null,
+    imageObjectUrl: decodedImg.objectUrl || null,
+    imageData: decodedImg.imageData,
+    imageInfo: {
+      filename: displayFilename,
+      width: imgW,
+      height: imgH,
+      format: 'PNG',
+      filesize: fileOrBuffer?.size ?? imgBytes.length,
+    },
+    pxPerCm,
+    fissureTone: session.fissure_tone ?? '',
+    params: {
+      kernelCm: Number(session.slider_kernel ?? 0.05),
+      minAreaCm2: Number(session.slider_area ?? 0.15),
+      minSpineLengthCm: Number(session.slider_width ?? 0.05),
+      analyzeSides: Boolean(session.analyze_sides ?? false),
+    },
+    overlays: {
+      fissures: Boolean(session.show_mask ?? true),
+      ridge: Boolean(session.show_ridge ?? true),
+      side: Boolean(session.show_side ?? true),
+      spines: Boolean(session.show_spine ?? true),
+      ridgeSpines: true,
+      maskLayer: 'final',
+    },
+    metadata: fromPythonMetadata(session.extra_metadata),
+    analysis: {
+      fissureMask,
+      ridgeMask,
+      sideMask,
+      fissureSkeleton,
+      ridgeSkeleton,
+      ridgeSpinePtsList,
+      intermediateMasks: null,
+      fissureSpinePts,
+      fissureMetrics,
+      fissureDepths,
+      fissureDepthRecords,
+      estimatedSideArea3dCm2: session.estimated_3d_side_area_cm2 ?? null,
+      xIndex,
+      vIndex,
+      reddishBrownDetected: Boolean(session.reddish_brown_detected ?? false),
+      rugosityIndex: session.rugosity_index ?? eco.rugosity_index ?? null,
+      fissureOrientationVector: session.fissure_orientation_vector ?? eco.fissure_orientation_vector ?? null,
+      depthToWidthRatio: session.depth_to_width_ratio ?? eco.depth_to_width_ratio ?? null,
+      summary,
+      paramsUsed: {
+        pxPerCm,
+        fissureTone: session.fissure_tone ?? '',
+        kernelCm: Number(session.slider_kernel ?? 0.05),
+        minAreaCm2: Number(session.slider_area ?? 0.15),
+        minSpineLengthCm: Number(session.slider_width ?? 0.05),
+        analyzeSides: Boolean(session.analyze_sides ?? false),
+      },
+      timingMs: null,
+    },
+  };
 }

@@ -246,9 +246,14 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
     assert.equal(result.fissureMetrics.length, 2, 'Should detect 2 dark fissure patches');
     assert.ok(result.vIndex >= 1, `Y-branch should produce V-index >= 1, got ${result.vIndex}`);
     assert.ok(result.intermediateMasks.dark instanceof Uint8Array);
-    assert.ok(result.intermediateMasks.reddishBrown instanceof Uint8Array);
-    assert.ok(result.intermediateMasks.light instanceof Uint8Array);
-    assert.ok(result.intermediateMasks.fused instanceof Uint8Array);
+    if (result.analysisVersion === 'v50-web') {
+      assert.equal(result.intermediateMasks.reddishBrown, null);
+      assert.equal(result.intermediateMasks.light, null);
+    } else {
+      assert.ok(result.intermediateMasks.reddishBrown instanceof Uint8Array);
+      assert.ok(result.intermediateMasks.light instanceof Uint8Array);
+      assert.ok(result.intermediateMasks.fused instanceof Uint8Array);
+    }
     assert.ok(result.summary.totalFissureAreaCm2 > 0);
     assert.ok(result.summary.meanFissureLengthCm > 0);
     assert.ok(result.summary.meanFissureWidthCm > 0);

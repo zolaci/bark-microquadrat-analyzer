@@ -422,6 +422,7 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
       pxPerCm:        pxPerCm,
       selectedFissureId: null,
       hoverDepthId:   null,
+      hoverVx:        null,
       mode:           null,
       view: {
         zoomBoxActive: false,
@@ -618,6 +619,7 @@ async function _handleRunAnalysis() {
       busy: false,
       selectedFissureId: null,
       hoverDepthId: null,
+      hoverVx: null,
       overlays: {
         fissures: true,
         spines: true,
@@ -646,6 +648,13 @@ async function _handleRunAnalysis() {
         estimatedSideArea3dCm2,
         vIndex:               result.vIndex,
         xIndex:               result.xIndex ?? 0,
+        vIndexFissure:        result.vIndexFissure ?? 0,
+        xIndexFissure:        result.xIndexFissure ?? 0,
+        vIndexRidge:          result.vIndexRidge ?? 0,
+        xIndexRidge:          result.xIndexRidge ?? 0,
+        vxRecords:            result.vxRecords || [],
+        analysisVersion:      result.analysisVersion ?? null,
+        spineSettings:        result.spineSettings ?? null,
         reddishBrownDetected: result.reddishBrownDetected,
         rugosityIndex:            eco.rugosityIndex,
         fissureOrientationVector: eco.fissureOrientationVector,
@@ -1051,7 +1060,10 @@ function _applyDepthUpdate(nextRecords, nextDepths, clearHover = false) {
       depthToWidthRatio: eco.depthToWidthRatio,
     },
   };
-  if (clearHover) patch.hoverDepthId = null;
+  if (clearHover) {
+    patch.hoverDepthId = null;
+    patch.hoverVx = null;
+  }
   setState(patch);
 }
 
@@ -1086,6 +1098,7 @@ async function _applyTransformedWorkingImage(newImageData, extraState = {}) {
       : { filename: 'transformed.png', width: newImageData.width, height: newImageData.height, format: 'PNG', filesize: 0 },
     selectedFissureId: null,
     hoverDepthId: null,
+    hoverVx: null,
     mode: null,
     analysis: getInitialAnalysisState(),
     ...extraState,
@@ -1419,6 +1432,7 @@ async function _handleLoadSessionFile(file) {
       analysis: restored.analysis,
       selectedFissureId: null,
       hoverDepthId: null,
+      hoverVx: null,
       mode: null,
       view: { zoomBoxActive: false },
       crop: { undoImageData: null },

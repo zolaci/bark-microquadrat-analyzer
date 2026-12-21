@@ -384,28 +384,36 @@ function _formatStatsText(state) {
     lines.push(`${t('stats.countM2Label')}: ${s.fissureCountPerM2.toFixed(1)}`);
   }
 
+  const vFis = s.vIndexFissure ?? analysis.vIndexFissure ?? s.vIndex ?? 0;
+  const xFis = s.xIndexFissure ?? analysis.xIndexFissure ?? 0;
   lines.push(
     `${t('stats.totalAreaLabel')}: ${s.totalFissureAreaCm2.toFixed(2)} cm²`,
     `${t('stats.meanLengthLabel')}: ${s.meanFissureLengthCm.toFixed(3)} cm`,
     `${t('stats.coverageLabel')}: ${s.fissureCoveragePct.toFixed(2)}%`,
     `${t('stats.meanWidthLabel')}: ${s.meanFissureWidthCm.toFixed(3)} cm`,
     `${t('stats.vertRatioLabel')}: ${s.verticalOrientationRatioPct.toFixed(1)}%`,
-    `${t('stats.vIndexLabel')}: ${s.vIndex}`,
+    `${t('stats.vIndexLabel')}: ${vFis}`,
+    `${t('stats.xIndexLabel')}: ${xFis}`,
   );
 
   if (s.imgAreaM2 > 0) {
-    lines.push(`${t('stats.vIndexM2Label')}: ${s.vIndexPerM2.toFixed(2)}`);
+    lines.push(`${t('stats.vIndexM2Label')}: ${(vFis / s.imgAreaM2).toFixed(2)}`);
+    lines.push(`${t('stats.xIndexM2Label')}: ${(xFis / s.imgAreaM2).toFixed(2)}`);
   }
 
+  const vRid = s.vIndexRidge ?? analysis.vIndexRidge ?? 0;
+  const xRid = s.xIndexRidge ?? analysis.xIndexRidge ?? s.xIndex ?? analysis.xIndex ?? 0;
   lines.push(
     '',
     t('stats.ridgeHeader'),
     `${t('stats.ridgeAreaLabel')}: ${(s.ridgeAreaCm2 ?? 0).toFixed(2)} cm²`,
     `${t('stats.ridgeCoverageLabel')}: ${(s.ridgeCoveragePct ?? 0).toFixed(2)}%`,
-    `${t('stats.xIndexLabel')}: ${s.xIndex ?? analysis.xIndex ?? 0}`,
+    `${t('stats.vIndexLabel')}: ${vRid}`,
+    `${t('stats.xIndexLabel')}: ${xRid}`,
   );
   if (s.imgAreaM2 > 0) {
-    lines.push(`${t('stats.xIndexM2Label')}: ${(s.xIndexPerM2 ?? 0).toFixed(2)}`);
+    lines.push(`${t('stats.vIndexM2Label')}: ${(vRid / s.imgAreaM2).toFixed(2)}`);
+    lines.push(`${t('stats.xIndexM2Label')}: ${(xRid / s.imgAreaM2).toFixed(2)}`);
   }
 
   const sideArea2d = s.sideAreaCm2 ?? 0;

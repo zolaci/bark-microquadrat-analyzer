@@ -79,11 +79,11 @@ function makeDummyState(overrides = {}) {
 }
 
 describe('Phase 5: .bark Session Save/Load & CSV Export/Merge', () => {
-  it('CSV_HEADERS has exactly 34 columns and buildCsvRow matches Python v37 formatting & Sample_ID quirk', () => {
-    assert.equal(CSV_HEADERS.length, 34);
+  it('CSV_HEADERS has exactly 38 columns and buildCsvRow matches Python v50 formatting & Sample_ID quirk', () => {
+    assert.equal(CSV_HEADERS.length, 38);
     const state = makeDummyState();
     const row = buildCsvRow(state);
-    assert.equal(row.length, 34);
+    assert.equal(row.length, 38);
     assert.equal(row[0], 'Q-01');
     assert.equal(row[1], 'Quercus robur');
     assert.equal(row[5], '11.0000'); // 22.5 - 1.15 * 10 = 11.0000
@@ -93,9 +93,9 @@ describe('Phase 5: .bark Session Save/Load & CSV Export/Merge', () => {
     assert.equal(row[11], 20); // 100*80 / 400 = 20 cm2
     assert.equal(row[18], 2);
     assert.equal(row[19], 1);
-    assert.equal(row[31], 1.0125);
-    assert.equal(row[32], 0);
-    assert.equal(row[33], 2.3);
+    assert.equal(row[35], 1.0125);
+    assert.equal(row[36], 0);
+    assert.equal(row[37], 2.3);
 
     // Sample_ID empty-string quirk preserved
     const emptyIdState = makeDummyState({ metadata: { ...state.metadata, id: '' } });
@@ -122,7 +122,7 @@ describe('Phase 5: .bark Session Save/Load & CSV Export/Merge', () => {
 
     const parsed = parseCsv(merged.csvString);
     assert.equal(parsed.length, 4); // 1 header + 3 rows
-    assert.equal(parsed[0].length, 34);
+    assert.equal(parsed[0].length, 38);
     assert.equal(parsed[1][7], 'Árvíztűrő tükörfúrógép');
     assert.equal(parsed[2][8], 'beech_02');
     assert.deepEqual(parsed[3], ['1', '2']);

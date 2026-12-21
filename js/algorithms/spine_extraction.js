@@ -1,5 +1,5 @@
 /**
- * js/algorithms/spine_extraction.js — W3 v50 Patch Spine Extraction (without W4 exits / W5 branches)
+ * js/algorithms/spine_extraction.js — W3+W4+W5 v50 Patch Spine Extraction
  *
  * Exact port of `_extract_patch_spine` (lines 3105–3382) and `_is_line_in_mask` (lines 3091–3103)
  * from `microquadrat_analyzer_-_ridge_detection_v50.py`.
@@ -8,8 +8,13 @@
  */
 
 import {
+  SPINE_BRANCH_ELONGATION,
+  SPINE_BRANCH_SEARCH_PIXELS,
   SPINE_CENTER_POWER,
+  SPINE_FRAME_EXIT_MIN_CM,
   SPINE_FRAME_TOL_PX,
+  SPINE_MAX_BRANCHES,
+  SPINE_MAX_FRAME_ARMS,
 } from '../config/spine_settings.js';
 import {
   spineDijkstra,
@@ -161,8 +166,69 @@ function _approxPolyDP(cv, pts, epsilon) {
 }
 
 /**
- * Extract centred spine for one binary patch crop (W3: main path only,
- * without W4 frame exits or W5 side branches).
+ * Python 3 banker's rounding (`int(round(x))`).
+ *
+ * @param {number} x
+ * @returns {number}
+ */
+function _pyRound(x) {
+  const n = Math.floor(x);
+  const diff = x - n;
+  if (diff > 0.5) return n + 1;
+  if (diff < 0.5) return n;
+  return (n % 2 === 0) ? n : n + 1;
+}
+
+/**
+ * Median of a non-empty Float64Array (matches `np.median`).
+ *
+ * @param {Float64Array} arr
+ * @returns {number}
+ */
+function _medianFloat64(arr) {
+  const sorted = Float64Array.from(arr).sort();
+  const n = sorted.length;
+  const mid = n >> 1;
+  if (n % 2 === 1) return sorted[mid];
+  return 0.5 * (sorted[mid - 1] + sorted[mid]);
+}
+
+/**
+ * Downsample a 0/1 mask to (wc, hc) using OpenCV `INTER_AREA` on 0/255 values
+ * and threshold at >= 96, matching Python:
+ * `(cv2.resize(mask * 255, (wc, hc), interpolation=cv2.INTER_AREA) >= 96).astype(np.uint8)`.
+ *
+ * @param {any} cv
+ * @param {Uint8Array} mask
+ * @param {number} w
+ * @param {number} h
+ * @param {number} wc
+ * @param {number} hc
+ * @returns {Uint8Array}
+ */
+function _resizeMaskArea(cv, mask, w, h, wc, hc) {
+  const scaled = new Uint8Array(w * h);
+  for (let i = 0; i < scaled.length; i++) {
+    scaled[i] = mask[i] > 0 ? 255 : 0;
+  }
+  const srcMat = cv.matFromArray(h, w, cv.CV_8UC1, scaled);
+  const dstMat = new cv.Mat();
+  try {
+    cv.resize(srcMat, dstMat, new cv.Size(wc, hc), 0, 0, cv.INTER_AREA);
+    const data = dstMat.data;
+    const out = new Uint8Array(wc * hc);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = data[i] >= 96 ? 1 : 0;
+    }
+    return out;
+  } finally {
+    srcMat.delete();
+    dstMat.delete();
+  }
+}
+
+/**
+ * Extract centred spine for one binary patch crop (W3 + W4 frame exits + W5 side branches).
  *
  * @param {any} cv - Initialized OpenCV.js instance
  * @param {Uint8Array} compCrop - Row-major w*h binary mask (>0 is patch)
@@ -170,9 +236,19 @@ function _approxPolyDP(cv, pts, epsilon) {
  * @param {number} h
  * @param {number} minLenPx
  * @param {[number, number, number, number]|null} [frameInfo=null] - [x0, y0, imageWidth, imageHeight]
+ * @param {number} [pxcm=0] - Pixels per cm (self.current_pxcm in Python)
+ * @param {object|null} [settings=null] - Optional override for spine_settings constants
  * @returns {{ segments: Array<Array<[number, number]>>, angleDeg: number, aspectRatio: number }}
  */
-export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null) {
+export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null, pxcm = 0, settings = null) {
+  const maxBranches = settings?.SPINE_MAX_BRANCHES ?? SPINE_MAX_BRANCHES;
+  const branchElongation = settings?.SPINE_BRANCH_ELONGATION ?? SPINE_BRANCH_ELONGATION;
+  const branchSearchPixels = settings?.SPINE_BRANCH_SEARCH_PIXELS ?? SPINE_BRANCH_SEARCH_PIXELS;
+  const centerPower = settings?.SPINE_CENTER_POWER ?? SPINE_CENTER_POWER;
+  const frameTolPx = settings?.SPINE_FRAME_TOL_PX ?? SPINE_FRAME_TOL_PX;
+  const frameExitMinCm = settings?.SPINE_FRAME_EXIT_MIN_CM ?? SPINE_FRAME_EXIT_MIN_CM;
+  const maxFrameArms = settings?.SPINE_MAX_FRAME_ARMS ?? SPINE_MAX_FRAME_ARMS;
+
   const total = w * h;
   const mask = new Uint8Array(total);
   let fgCount = 0;
@@ -204,7 +280,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
 
   const { angleDeg, aspectRatio } = _computePcaAngleAndAspect(xs, ys, fgCount);
 
-  const tol = Math.trunc(SPINE_FRAME_TOL_PX);
+  const tol = Math.trunc(frameTolPx);
   /** @type {[boolean, boolean, boolean, boolean]} */
   const flags = frameInfo !== null
     ? [
@@ -231,7 +307,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
   const centreCost = new Float64Array(total);
   let maxRaw = 0.0;
   for (let p = 0; p < total; p++) {
-    const rc = 1.0 / Math.pow(dt[p] + 0.5, SPINE_CENTER_POWER);
+    const rc = 1.0 / Math.pow(dt[p] + 0.5, centerPower);
     centreCost[p] = rc;
     if (rc > maxRaw) maxRaw = rc;
   }
@@ -255,27 +331,361 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
   // 2) Frame snapping of the two tips
   let endA = tipA;
   let endB = tipB;
+  /** @type {Array<any>} */
+  let usedRuns = [];
   const runA = spineSnapToFrame(tipA, runs, w, h, tol);
   const runB = spineSnapToFrame(tipB, runs, w, h, tol);
   if (!(runA !== null && runB !== null && runA === runB)) {
-    if (runA !== null) endA = runA.center;
-    if (runB !== null) endB = runB.center;
+    if (runA !== null) {
+      endA = runA.center;
+      usedRuns.push(runA);
+    }
+    if (runB !== null) {
+      endB = runB.center;
+      usedRuns.push(runB);
+    }
     const rawSep = Math.hypot(tipA[0] - tipB[0], tipA[1] - tipB[1]);
     const newSep = Math.hypot(endA[0] - endB[0], endA[1] - endB[1]);
     if (newSep < Math.max(minLenPx, 0.5 * rawSep)) {
       endA = tipA;
       endB = tipB;
+      usedRuns = [];
     }
   }
 
   // 3) Centred path between the two ends
   const { parent } = spineDijkstra(mask, w, h, centreCost, [endA], endB, true);
   const mainPath = spineTrace(parent, w, endB);
+  const spineMask = new Uint8Array(total);
+  for (let i = 0; i < mainPath.length; i++) {
+    const pt = mainPath[i];
+    spineMask[pt[1] * w + pt[0]] = 1;
+  }
   const rawPaths = [mainPath];
+  /** @type {Array<[number, number]>} */
+  const extraSources = [];
+  for (const r of usedRuns) {
+    for (let i = 0; i < r.pixels.length; i++) {
+      extraSources.push(r.pixels[i]);
+    }
+  }
 
-  // TODO W4: frame exits (block 3b)
+  // 3b) v48: exits through the picture frame
+  if (maxBranches > 0 && frameExitMinCm > 0 && runs.length > 0) {
+    const pxcmVal = Number(pxcm) || 0;
+    const exitMin = pxcmVal > 0
+      ? Math.max(6.0, frameExitMinCm * pxcmVal)
+      : Math.max(6.0, 0.5 * minLenPx);
+    const todo = runs.filter((r) => (r.b - r.a + 1) >= exitMin);
+    todo.sort((r1, r2) => (r2.b - r2.a) - (r1.b - r1.a));
 
-  // TODO W5: side branches (block 4)
+    const maxArms = Math.trunc(maxFrameArms);
+    let nArms = 0;
+    for (const r of todo) {
+      if (nArms >= maxArms) break;
+      let alreadyTouches = false;
+      for (let i = 0; i < r.pixels.length; i++) {
+        const [px, py] = r.pixels[i];
+        if (spineMask[py * w + px] > 0) {
+          alreadyTouches = true;
+          break;
+        }
+      }
+      if (alreadyTouches) continue;
+
+      /** @type {[number, number]} */
+      const endF = [Math.trunc(r.center[0]), Math.trunc(r.center[1])];
+      /** @type {Array<[number, number]>} */
+      const fullSrc = [];
+      for (let y = 0; y < h; y++) {
+        const rowOff = y * w;
+        for (let x = 0; x < w; x++) {
+          if (spineMask[rowOff + x] > 0) {
+            fullSrc.push([x, y]);
+          }
+        }
+      }
+      const { parent: parF } = spineDijkstra(mask, w, h, centreCost, fullSrc, endF, true);
+      let pNew = spineTrace(parF, w, endF);
+      if (pNew.length < 2) continue;
+
+      // Is the start a free end of an existing line (not an end that already sits on the frame)?
+      let extIdx = -1;
+      let extFirst = false;
+      let bestD = 1e18;
+      for (let i = 0; i < rawPaths.length; i++) {
+        const rp = rawPaths[i];
+        const ends = [
+          [true, rp[0]],
+          [false, rp[rp.length - 1]],
+        ];
+        for (let ei = 0; ei < 2; ei++) {
+          const isFirst = /** @type {boolean} */ (ends[ei][0]);
+          const pt = /** @type {[number, number]} */ (ends[ei][1]);
+          if (spineSnapToFrame([Math.trunc(pt[0]), Math.trunc(pt[1])], runsAll, w, h, tol) !== null) {
+            continue;
+          }
+          const d = Math.hypot(pt[0] - pNew[0][0], pt[1] - pNew[0][1]);
+          if (d < bestD) {
+            bestD = d;
+            extIdx = i;
+            extFirst = isFirst;
+          }
+        }
+      }
+
+      if (extIdx !== -1 && bestD <= 4.0) {
+        const rp = rawPaths[extIdx];
+        const e = extFirst ? rp[0] : rp[rp.length - 1];
+        if (bestD > 0.0) {
+          const { parent: parE } = spineDijkstra(
+            mask,
+            w,
+            h,
+            centreCost,
+            [[Math.trunc(e[0]), Math.trunc(e[1])]],
+            endF,
+            true,
+          );
+          pNew = spineTrace(parE, w, endF);
+        }
+        if (pNew.length >= 2) {
+          if (extFirst) {
+            rawPaths[extIdx] = pNew.slice(1).reverse().concat(rp);
+          } else {
+            rawPaths[extIdx] = rp.concat(pNew.slice(1));
+          }
+        } else {
+          continue;
+        }
+      } else {
+        rawPaths.push(pNew.slice().reverse());
+      }
+
+      for (let i = 0; i < pNew.length; i++) {
+        const [px, py] = pNew[i];
+        spineMask[py * w + px] = 1;
+      }
+      for (let i = 0; i < r.pixels.length; i++) {
+        extraSources.push(r.pixels[i]);
+      }
+      usedRuns.push(r);
+      nArms++;
+    }
+  }
+
+  // 4) Side branches: only where the patch really splits into arms
+  const maxBranchesInt = Math.trunc(maxBranches);
+  if (maxBranchesInt > 0) {
+    const minBranch = Math.max(minLenPx * 0.5, 8.0);
+    const fs = Math.max(1, Math.ceil(Math.sqrt(fgCount / Number(branchSearchPixels))));
+
+    let wc, hc, maskC, dtC, costC, runsC, tolC;
+    if (fs === 1) {
+      wc = w;
+      hc = h;
+      maskC = mask;
+      dtC = dt;
+      costC = centreCost;
+      runsC = runs;
+      tolC = tol;
+    } else {
+      wc = Math.max(2, _pyRound(w / fs));
+      hc = Math.max(2, _pyRound(h / fs));
+      maskC = _resizeMaskArea(cv, mask, w, h, wc, hc);
+      tolC = Math.max(1, _pyRound(tol / fs));
+      runsC = spineFrameRuns(maskC, wc, hc, flags, tolC).filter((r) => !r.hug);
+      dtC = spineDt(cv, maskC, wc, hc, openFlags);
+      const totalC = wc * hc;
+      costC = new Float64Array(totalC);
+      let maxRawC = 0.0;
+      for (let p = 0; p < totalC; p++) {
+        const rc = 1.0 / Math.pow(dtC[p] + 0.5, centerPower);
+        costC[p] = rc;
+        if (rc > maxRawC) maxRawC = rc;
+      }
+      const denomC = Math.max(1e-9, maxRawC);
+      for (let p = 0; p < totalC; p++) {
+        costC[p] = 0.02 + costC[p] / denomC;
+      }
+    }
+
+    const sx = w / wc;
+    const sy = h / hc;
+    const scale = 0.5 * (sx + sy);
+
+    /**
+     * @param {[number, number]} p
+     * @returns {[number, number]}
+     */
+    const toC = (p) => [
+      Math.min(wc - 1, Math.trunc(p[0] / sx)),
+      Math.min(hc - 1, Math.trunc(p[1] / sy)),
+    ];
+
+    /** @type {number[]} */
+    const xsC = [];
+    /** @type {number[]} */
+    const ysC = [];
+    for (let y = 0; y < hc; y++) {
+      const rowOff = y * wc;
+      for (let x = 0; x < wc; x++) {
+        if (maskC[rowOff + x] > 0) {
+          xsC.push(x);
+          ysC.push(y);
+        }
+      }
+    }
+
+    const spineC = new Uint8Array(wc * hc);
+    for (const pth of rawPaths) {
+      for (let i = 0; i < pth.length; i++) {
+        const [cx, cy] = toC(pth[i]);
+        spineC[cy * wc + cx] = 1;
+      }
+    }
+
+    /** @type {Array<[number, number]>} */
+    const extraC = [];
+    const extraSeen = new Set();
+    for (let i = 0; i < extraSources.length; i++) {
+      const pt = toC(extraSources[i]);
+      const key = pt[1] * wc + pt[0];
+      if (!extraSeen.has(key)) {
+        extraSeen.add(key);
+        extraC.push(pt);
+      }
+    }
+
+    let nBranches = 0;
+    for (let attempt = 0; attempt < maxBranchesInt * 2; attempt++) {
+      if (nBranches >= maxBranchesInt) break;
+
+      /** @type {Array<[number, number]>} */
+      const srcC = [];
+      for (let y = 0; y < hc; y++) {
+        const rowOff = y * wc;
+        for (let x = 0; x < wc; x++) {
+          if (spineC[rowOff + x] > 0) {
+            srcC.push([x, y]);
+          }
+        }
+      }
+
+      const dS = spineSweep(maskC, wc, hc, srcC.concat(extraC));
+      const { point: tipC, dist: dmaxC } = spineFarthest(dS, wc);
+      if (dmaxC * scale < minBranch) break;
+
+      const runT = spineSnapToFrame(tipC, runsC, wc, hc, tolC);
+      const endC = runT !== null ? runT.center : tipC;
+      const { parent: parB } = spineDijkstra(maskC, wc, hc, costC, srcC, endC, true);
+      const bpathC = spineTrace(parB, wc, endC).reverse(); // tip -> spine
+
+      let isBranch = false;
+      if (bpathC.length >= 2) {
+        const prof = new Float64Array(bpathC.length);
+        for (let i = 0; i < bpathC.length; i++) {
+          const [px, py] = bpathC[i];
+          prof[i] = dtC[py * wc + px] * scale;
+        }
+        let armLen = 0.0;
+        for (let i = 1; i < bpathC.length; i++) {
+          armLen += Math.hypot(bpathC[i][0] - bpathC[i - 1][0], bpathC[i][1] - bpathC[i - 1][1]);
+        }
+        armLen *= scale;
+        const armWidth = 2.0 * _medianFloat64(prof);
+        const protrusion = armLen - prof[prof.length - 1];
+        isBranch = protrusion >= Math.max(minBranch, branchElongation * armWidth);
+      }
+
+      if (!isBranch) {
+        const rad = Math.max(dmaxC * 0.6, 2.0);
+        const radSq = rad * rad;
+        for (let i = 0; i < xsC.length; i++) {
+          const dx = xsC[i] - tipC[0];
+          const dy = ysC[i] - tipC[1];
+          if (dx * dx + dy * dy <= radSq) {
+            extraC.push([xsC[i], ysC[i]]);
+          }
+        }
+        extraC.push([Math.trunc(tipC[0]), Math.trunc(tipC[1])]);
+        continue;
+      }
+
+      /** @type {Array<[number, number]>} */
+      let bpath;
+      if (fs === 1) {
+        bpath = bpathC;
+      } else {
+        /** @type {[number, number]} */
+        const tipF = [
+          Math.min(w - 1, Math.trunc((tipC[0] + 0.5) * sx)),
+          Math.min(h - 1, Math.trunc((tipC[1] + 0.5) * sy)),
+        ];
+        let runF = null;
+        if (runT !== null) {
+          runF = spineSnapToFrame(tipF, runs, w, h, tol + Math.ceil(scale));
+        }
+        /** @type {[number, number]|null} */
+        let endF = null;
+        if (runF !== null) {
+          endF = runF.center;
+        } else {
+          const r = Math.ceil(scale) + 1;
+          const y0_ = Math.max(0, tipF[1] - r);
+          const y1_ = Math.min(h, tipF[1] + r + 1);
+          const x0_ = Math.max(0, tipF[0] - r);
+          const x1_ = Math.min(w, tipF[0] + r + 1);
+          let bestD2 = Infinity;
+          for (let yy = y0_; yy < y1_; yy++) {
+            const rowOff = yy * w;
+            for (let xx = x0_; xx < x1_; xx++) {
+              if (mask[rowOff + xx] > 0) {
+                const d2 = (yy - tipF[1]) * (yy - tipF[1]) + (xx - tipF[0]) * (xx - tipF[0]);
+                if (d2 < bestD2) {
+                  bestD2 = d2;
+                  endF = [xx, yy];
+                }
+              }
+            }
+          }
+        }
+        bpath = [];
+        if (endF !== null) {
+          /** @type {Array<[number, number]>} */
+          const fullSrc = [];
+          for (let y = 0; y < h; y++) {
+            const rowOff = y * w;
+            for (let x = 0; x < w; x++) {
+              if (spineMask[rowOff + x] > 0) {
+                fullSrc.push([x, y]);
+              }
+            }
+          }
+          const { parent: parF } = spineDijkstra(mask, w, h, centreCost, fullSrc, endF, true);
+          bpath = spineTrace(parF, w, endF).reverse();
+        }
+      }
+
+      if (bpath.length >= 2) {
+        rawPaths.push(bpath);
+        for (let i = 0; i < bpath.length; i++) {
+          const [px, py] = bpath[i];
+          spineMask[py * w + px] = 1;
+        }
+      }
+      for (let i = 0; i < bpathC.length; i++) {
+        const [px, py] = bpathC[i];
+        spineC[py * wc + px] = 1;
+      }
+      if (runT !== null) {
+        for (let i = 0; i < runT.pixels.length; i++) {
+          extraC.push(runT.pixels[i]);
+        }
+      }
+      nBranches++;
+    }
+  }
 
   // 5) Smooth (never leaving the patch) and simplify
   /** @type {Array<Array<[number, number]>>} */

@@ -34,6 +34,8 @@ import { FISSURE_TONES, runToneSegmentation } from './segmentation.js';
 import { extractPatchSpine } from './spineExtraction.js';
 import { thinningZhangSuen } from './thinning.js';
 import { classifyRidgeAndSide, extractRidgeSpinesAndXIndex } from './ridgeSideClassify.js';
+import { USE_V50_PIPELINE } from '../../js/config/spine_settings.js';
+import { runFissurePipelineV50 } from '../../js/pipeline/analysis_v50.js';
 
 const VALID_TONES = new Set(Object.values(FISSURE_TONES));
 
@@ -188,6 +190,11 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
   const pxPerCm = Number(params?.pxPerCm);
   if (!Number.isFinite(pxPerCm) || pxPerCm <= 0) {
     throw new Error('Calibrated scale (px/cm > 0) is required for quantitative analysis.');
+  }
+
+  const useV50 = params?.useV50 ?? USE_V50_PIPELINE;
+  if (useV50) {
+    return runFissurePipelineV50(cv, imageInput, params, onProgress);
   }
 
   const fissureTone = params?.fissureTone;

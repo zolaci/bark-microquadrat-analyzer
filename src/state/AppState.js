@@ -64,6 +64,7 @@ const _initialState = {
     side: true,
     spines: true,
     ridgeSpines: true,
+    vxSegments: false,
     /** Which fissure mask layer to inspect: 'final' | 'fused' | 'dark' | 'reddishBrown' | 'light' */
     maskLayer: 'final',
   },
@@ -100,6 +101,13 @@ const _initialState = {
     estimatedSideArea3dCm2: null,
     xIndex: 0,
     vIndex: 0,
+    vIndexFissure: 0,
+    xIndexFissure: 0,
+    vIndexRidge: 0,
+    xIndexRidge: 0,
+    vxRecords: [],
+    analysisVersion: null,
+    spineSettings: null,
     reddishBrownDetected: false,
     summary: null,
     paramsUsed: null,
@@ -114,6 +122,9 @@ const _initialState = {
 
   /** Currently hovered depth record ID on canvas (null = none) */
   hoverDepthId: null,
+
+  /** Currently hovered V/X record index on canvas (null = none) */
+  hoverVx: null,
 
   // ── Extra metadata (matches Python self.extra_metadata) ────
   metadata: {

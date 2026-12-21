@@ -17,7 +17,8 @@
  */
 
 import JSZip from 'jszip';
-import { countNonZeroUint8, roundTo } from '../algorithms/cvUtils.js';
+import { countNonZeroUint8 } from '../algorithms/cvUtils.js';
+import { pyRound, resolveSpineSettings } from '../../js/pipeline/analysis_v50.js';
 
 /**
  * Convert AppState lowercase metadata keys to Python's `extra_metadata` keys.
@@ -83,6 +84,10 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
 
   const vIndex = Math.trunc(analysis.vIndex ?? 0);
   const xIndex = Math.trunc(analysis.xIndex ?? 0);
+  const vIndexFissure = Math.trunc(analysis.vIndexFissure ?? 0);
+  const xIndexFissure = Math.trunc(analysis.xIndexFissure ?? 0);
+  const vIndexRidge = Math.trunc(analysis.vIndexRidge ?? 0);
+  const xIndexRidge = Math.trunc(analysis.xIndexRidge ?? 0);
 
   const fissureDepthsOut = {};
   for (const [k, v] of Object.entries(analysis.fissureDepths || {})) {
@@ -98,6 +103,15 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     seg.map((pt) => [Number(pt[0]), Number(pt[1])]),
   );
 
+  const vxRecordsOut = (analysis.vxRecords || []).map((r) => ({
+    id: Math.trunc(r.id ?? 0),
+    cls: String(r.cls ?? ''),
+    kind: String(r.kind ?? ''),
+    label: String(r.label ?? ''),
+    points: (r.points || []).map((pt) => [Number(pt[0]), Number(pt[1])]),
+    arms: (r.arms || []).map((arm) => arm.map((pt) => [Number(pt[0]), Number(pt[1])])),
+  }));
+
   return {
     version: '32.0',
     current_pxcm: state.pxPerCm ?? null,
@@ -108,10 +122,14 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     fissure_depth_records: analysis.fissureDepthRecords || [],
     x_index: xIndex,
     v_index: vIndex,
-    fissure_count_per_m2: roundTo(imgAreaM2 > 0 ? fissureCount / imgAreaM2 : 0.0, 4),
-    v_index_per_m2: roundTo(imgAreaM2 > 0 ? vIndex / imgAreaM2 : 0.0, 4),
-    x_index_per_m2: roundTo(imgAreaM2 > 0 ? xIndex / imgAreaM2 : 0.0, 4),
-    mean_fissure_length_cm: roundTo(meanFissureLengthCm, 4),
+    v_index_fissure: vIndexFissure,
+    x_index_fissure: xIndexFissure,
+    v_index_ridge: vIndexRidge,
+    x_index_ridge: xIndexRidge,
+    fissure_count_per_m2: pyRound(imgAreaM2 > 0 ? fissureCount / imgAreaM2 : 0.0, 4),
+    v_index_per_m2: pyRound(imgAreaM2 > 0 ? vIndex / imgAreaM2 : 0.0, 4),
+    x_index_per_m2: pyRound(imgAreaM2 > 0 ? xIndex / imgAreaM2 : 0.0, 4),
+    mean_fissure_length_cm: pyRound(meanFissureLengthCm, 4),
     estimated_3d_side_area_cm2: analysis.estimatedSideArea3dCm2 ?? null,
     analyze_sides: Boolean(params.analyzeSides),
     slider_kernel: Number(params.kernelCm ?? 0.05),
@@ -128,6 +146,9 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     fissure_orientation_vector: analysis.fissureOrientationVector ?? null,
     depth_to_width_ratio: analysis.depthToWidthRatio ?? null,
     ridge_spine_pts: ridgeSpinePtsOut,
+    vx_records: vxRecordsOut,
+    analysis_version: analysis.analysisVersion || 'v50-web',
+    spine_settings: analysis.spineSettings || resolveSpineSettings(),
   };
 }
 
@@ -155,6 +176,10 @@ export function buildSummaryFromRestored({
   sideMaskData,
   vIndex,
   xIndex,
+  vIndexFissure = 0,
+  xIndexFissure = 0,
+  vIndexRidge = 0,
+  xIndexRidge = 0,
 }) {
   if (!fissureMetrics || fissureMetrics.length === 0) {
     return null;
@@ -204,6 +229,14 @@ export function buildSummaryFromRestored({
     verticalOrientationRatioPct,
     vIndex,
     vIndexPerM2,
+    vIndexFissure,
+    xIndexFissure,
+    vIndexRidge,
+    xIndexRidge,
+    vIndexFissurePerM2: imgAreaM2 > 0 ? vIndexFissure / imgAreaM2 : 0.0,
+    xIndexFissurePerM2: imgAreaM2 > 0 ? xIndexFissure / imgAreaM2 : 0.0,
+    vIndexRidgePerM2: imgAreaM2 > 0 ? vIndexRidge / imgAreaM2 : 0.0,
+    xIndexRidgePerM2: imgAreaM2 > 0 ? xIndexRidge / imgAreaM2 : 0.0,
     ridgeAreaCm2,
     ridgeCoveragePct,
     sideAreaCm2,
@@ -518,6 +551,11 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
 
   const vIndex = Number(session.v_index ?? 0);
   const xIndex = Number(session.x_index ?? 0);
+  const vIndexFissure = Number(session.v_index_fissure ?? 0);
+  const xIndexFissure = Number(session.x_index_fissure ?? 0);
+  const vIndexRidge = Number(session.v_index_ridge ?? 0);
+  const xIndexRidge = Number(session.x_index_ridge ?? 0);
+  const vxRecords = Array.isArray(session.vx_records) ? session.vx_records : [];
 
   const summary = buildSummaryFromRestored({
     imgWidth: imgW,
@@ -528,6 +566,10 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
     sideMaskData: sideMask?.data || null,
     vIndex,
     xIndex,
+    vIndexFissure,
+    xIndexFissure,
+    vIndexRidge,
+    xIndexRidge,
   });
 
   const rawPath = session.original_path || (fileOrBuffer?.name || 'session.bark');
@@ -558,6 +600,7 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
       side: Boolean(session.show_side ?? true),
       spines: Boolean(session.show_spine ?? true),
       ridgeSpines: true,
+      vxSegments: false,
       maskLayer: 'final',
     },
     metadata: fromPythonMetadata(session.extra_metadata),
@@ -576,6 +619,13 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
       estimatedSideArea3dCm2: session.estimated_3d_side_area_cm2 ?? null,
       xIndex,
       vIndex,
+      vIndexFissure,
+      xIndexFissure,
+      vIndexRidge,
+      xIndexRidge,
+      vxRecords,
+      analysisVersion: session.analysis_version ?? null,
+      spineSettings: session.spine_settings ?? null,
       reddishBrownDetected: Boolean(session.reddish_brown_detected ?? false),
       rugosityIndex: session.rugosity_index ?? eco.rugosity_index ?? null,
       fissureOrientationVector: session.fissure_orientation_vector ?? eco.fissure_orientation_vector ?? null,

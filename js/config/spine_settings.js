@@ -22,3 +22,5 @@ export const SPINE_JUNCTION_MERGE_CM = 0.1;
 export const SPINE_VX_SHOW_RADIUS_CM = 0.5;
 
 export const BORDER_SMOOTHING_CM = 0.15;
+
+export const USE_V50_PIPELINE = true;

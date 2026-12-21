@@ -23,7 +23,8 @@
  * @module io/csv
  */
 
-import { countNonZeroUint8, roundTo } from '../algorithms/cvUtils.js';
+import { countNonZeroUint8 } from '../algorithms/cvUtils.js';
+import { pyRound } from '../../js/pipeline/analysis_v50.js';
 
 export const CSV_HEADERS = [
   'Sample_ID', 'Species', 'Circumference_cm', 'DBH_cm',
@@ -33,6 +34,7 @@ export const CSV_HEADERS = [
   'Fissure_Coverage_pct', 'Mean_Fissure_Width_cm', 'Vertical_Orientation_Ratio_pct',
   'X_Index', 'V_Index',
   'Fissure_Count_per_m2', 'V_Index_per_m2', 'X_Index_per_m2',
+  'V_Index_Fissure', 'X_Index_Fissure', 'V_Index_Ridge', 'X_Index_Ridge',
   'Ridge_Area_cm2', 'Ridge_Coverage_pct',
   'Side_Area_cm2', 'Side_Coverage_pct',
   'Measured_Depths_Count', 'Mean_Fissure_Depth_cm',
@@ -87,6 +89,10 @@ export function buildCsvRow(state) {
 
   const xIndex = analysis.xIndex ?? 0;
   const vIndex = analysis.vIndex ?? 0;
+  const vIndexFissure = analysis.vIndexFissure ?? 0;
+  const xIndexFissure = analysis.xIndexFissure ?? 0;
+  const vIndexRidge = analysis.vIndexRidge ?? 0;
+  const xIndexRidge = analysis.xIndexRidge ?? 0;
 
   const ridgeAreaCm2 = analysis.ridgeMask?.data
     ? countNonZeroUint8(analysis.ridgeMask.data) / (pxcm * pxcm)
@@ -132,27 +138,31 @@ export function buildCsvRow(state) {
     meta.comment ?? '',
     imgName,
     fname,
-    roundTo(pxcm, 4),
-    roundTo(imgAreaCm2, 4),
+    pyRound(pxcm, 4),
+    pyRound(imgAreaCm2, 4),
     totalFissures,
-    roundTo(meanFissureLengthCm, 4),
-    roundTo(totalFissureAreaCm2, 4),
-    roundTo(fissureCoveragePct, 4),
-    roundTo(meanFissureWidthCm, 4),
-    roundTo(vertRatioPct, 4),
+    pyRound(meanFissureLengthCm, 4),
+    pyRound(totalFissureAreaCm2, 4),
+    pyRound(fissureCoveragePct, 4),
+    pyRound(meanFissureWidthCm, 4),
+    pyRound(vertRatioPct, 4),
     xIndex,
     vIndex,
-    roundTo(imgAreaM2 > 0 ? totalFissures / imgAreaM2 : 0.0, 4),
-    roundTo(imgAreaM2 > 0 ? vIndex / imgAreaM2 : 0.0, 4),
-    roundTo(imgAreaM2 > 0 ? xIndex / imgAreaM2 : 0.0, 4),
-    roundTo(ridgeAreaCm2, 4),
-    roundTo(ridgeCoveragePct, 4),
-    roundTo(sideAreaCm2, 4),
-    roundTo(sideCoveragePct, 4),
+    pyRound(imgAreaM2 > 0 ? totalFissures / imgAreaM2 : 0.0, 4),
+    pyRound(imgAreaM2 > 0 ? vIndex / imgAreaM2 : 0.0, 4),
+    pyRound(imgAreaM2 > 0 ? xIndex / imgAreaM2 : 0.0, 4),
+    vIndexFissure,
+    xIndexFissure,
+    vIndexRidge,
+    xIndexRidge,
+    pyRound(ridgeAreaCm2, 4),
+    pyRound(ridgeCoveragePct, 4),
+    pyRound(sideAreaCm2, 4),
+    pyRound(sideCoveragePct, 4),
     measuredDepthsCount,
-    roundTo(meanFissureDepthCm, 4),
-    roundTo(est3dSideAreaCm2, 4),
-    roundTo(ratio3dVs2d, 6),
+    pyRound(meanFissureDepthCm, 4),
+    pyRound(est3dSideAreaCm2, 4),
+    pyRound(ratio3dVs2d, 6),
     (analysis.rugosityIndex !== null && analysis.rugosityIndex !== undefined) ? analysis.rugosityIndex : '',
     (analysis.fissureOrientationVector !== null && analysis.fissureOrientationVector !== undefined) ? analysis.fissureOrientationVector : '',
     (analysis.depthToWidthRatio !== null && analysis.depthToWidthRatio !== undefined) ? analysis.depthToWidthRatio : '',

@@ -118,7 +118,7 @@ describe('v50 Stage 1 (W1 + W2 + W3) Golden Reference Tests', () => {
       });
 
       it('W3: extractPatchSpine segments, angle, and aspect ratio match Python reference', () => {
-        const res = extractPatchSpine(cv, mask, g.w, g.h, g.min_len_px, g.frame_info);
+        const res = extractPatchSpine(cv, mask, g.w, g.h, g.min_len_px, g.frame_info, 0, { SPINE_MAX_BRANCHES: 0 });
         assert.equal(res.segments.length, g.w3.segments.length, 'segment count must match');
 
         // Angle within 0.1 deg (accounting for 0/180 wraparound)

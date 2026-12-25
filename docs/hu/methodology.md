@@ -1,69 +1,189 @@
-# Bark Microquadrat Analyzer · A v53 műszaki és módszertani leírása
+# Bark Microquadrat Analyzer · Módszerek és értelmezés · v53-web
 
-Az útmutató az alkalmazott méréseket, ökológiai értelmezésüket és a szoftver megvalósítását ismerteti. A mintavételi egység a kalibrált, kivágott fénykép. A területek a képsíkra vetített területek, kivéve a külön jelölt 3D-becsléseket.
+A törzs felszínének mekkora részét borítják repedések, milyen az elrendeződésük, és mit árulnak el alakjukról a terepi mélységmérések? Az útmutató meghatározza a böngészős eljárást, feltételezéseit és korlátait. A számpéldák szemléltetnek. Belőlük sem biológiai hatás, sem a módszer pontossága nem állapítható meg.
 
-## 1. Mintavétel és ökológiai értelmezés
+## 1. Mintavételi egység és vizsgálati terv
 
-Rögzítse a fa azonosítóját, faját, kerületét vagy mellmagassági átmérőjét, a kéregvastagságot, az égtájat, a mintavételi magasságot és az időpontot. Külön mező hiányában használja a megjegyzést. A törzs tengelye álljon függőlegesen. A csoportokban legyen összehasonlítható a látómező, a felbontás, a nedvesség, a megvilágítás és a feldolgozás. Az árnyék, a nedves kéreg, a zuzmó vagy a vonalzó repedésnek látszhat. Őrizze meg az eredeti képeket is.
+Egy megfigyelés a rektifikálás és vágás után kapott téglalap alakú munkakép. Minden képpont repedéshez, gerinchez vagy oldalhoz tartozik. A repedés optikai kontraszt és geometria alapján kijelölt árok. A gerinc kiemelkedő kérget jelöl. Az oldal a gerinc és az árok közötti feltételezett lejtő, ha az elkülönítése be van kapcsolva. A szín önmagában nem igazolja a magasságkülönbséget.
 
-A repedésborítás a repedések vetületi részarányát mutatja. A szegélysűrűség a repedések és környezetük érintkezési határát jellemzi. Az elágazások és a körülzárt gerincek sűrűsége a hálózat tagoltságát jelzi. A mélység és az oldalfelület alapján becsülhető a védett terek mérete és a többletfelület. Ezekkel a jellemzőkkel a búvóhelyekre, a vízvisszatartásra vagy a megtelepedésre vonatkozó hipotézisek fogalmazhatók meg. Vizsgálatukhoz önálló biológiai vagy mikroklíma-adatok is kellenek.
+A fényképezés előtt rögzítse a fák kiválasztását, a kvadrátok helyét és a kizárási feltételeket. A törzs tengelye legyen függőleges. Egységesítse a mintavételi magasságot, kitettséget, megvilágítást, élességet, tárgytávolságot és nedvességi állapotot. Rögzítse a fa és a kvadrát azonosítóját, a fajt, kerületet, mellmagassági átmérőt (DBH), kéregvastagságot és dátumot. A metaadat tájolása a kitettség. A képen mért szögek a képtengelyekhez viszonyítanak, így a kép forgatása megváltoztatja az értelmezésüket.
 
-A kivágás ágakat csonkolhat és zárt gerincfoltot nyithat meg. Használjon hasonló méretű mintaterületeket. Az ugyanarról a fáról készült képeket egymásba ágyazott mintákként kezelje. Közölje a fák számát, a mintavételi tervet, a kizárásokat, a megmért hossz arányát és a beállítások hatását. Összehasonlítás előtt ellenőrizze a maszkokat függetlenül megjelölt mintaképeken.
+Több termőhelyen több fát mintázzon. Az egy fán elhelyezett kvadrátok fejlődéstörténete és környezete közös. Alkalmazzon hierarchikus elemzést, vagy összesítsen a független mintavételi egységek szintjén. Az egy négyzetméterre vetített sűrűség is a megfigyelt kvadrátot jellemzi. Kis ablakokban hosszú vonalak csonkolódnak, zárt foltok megnyílhatnak. Hasonló ablakméreteket használjon.
 
-## 2. Kalibrálás és mértékegységek
+## 2. Térbeli referencia és osztásjelek
 
-W cm széles, Nₓ oszlopból álló képnél a lépték p = Nₓ / W pixel/cm. A kép területe A = NₓNᵧ / p² cm². Egy n pixeles osztály területe n / p² cm², borítása 100n / (NₓNᵧ) százalék. C darab objektum sűrűsége 10 000C / A darab/m². A hossz a léptékkel, a terület annak négyzetével fordítottan arányos.
+A bal felső saroktól x jobbra, y lefelé nő. W és H a munkakép szélessége és magassága képpontban. Ha a rektifikált kép teljes szélessége B cm, a lépték p = W/B képpont/cm. Egy képpont vetületi területe 1/p² cm². A kvadrát területe A = WH/p². A módszer a javított síkban négyzetes képpontokat feltételez. A képernyő nagyítása és képpontsűrűsége nem módosítja p értékét.
 
-Nyers képen a src/algorithms/rectification.js mintavételezi a rajzolt vonalzókat, simítja a jelet és megkeresi a csúcsokat. Kalibrálás előtt pótolja a hiányzó osztásjeleket. Az i és j sorszámú jelek d cm távolságánál az osztásköz d / |j − i|. A program mindkét vonalzón közös vízszintes centiméterértékekhez interpolálja a képpontokat. A kimeneti sorokat a két vonalzó közötti interpoláció adja. Az OpenCV köbös interpolációval mintavételezi újra a képet. A takart felszínek így sem állíthatók helyre.
+A felső és alsó vonalzót azonos irányban rajzolja be. A törtvonal mentén megközelítőleg képpontonként, bilineáris interpolációval veszünk szürkeárnyalatmintát. A g szürkeségi értékre u = 255 − g. A simítás zᵢ = 0,25uᵢ₋₁ + 0,50uᵢ + 0,25uᵢ₊₁, a széleken nullával kiegészítve. A sötét nyomtatott jel csúcsot ad.
 
-## 3. Szegmentálás és maszkok
+Az s érzékenységnél (alapérték 70) a küszöb min(z) + 0,85(1 − s/100) max(1, max(z) − min(z)). A belső csúcs legyen nagyobb a küszöbnél és a bal szomszédnál, a jobb szomszédnál pedig legalább akkora. A max(2, floor(n/450)) mintánál közelebbi csúcsok közül az erősebb marad, ahol n a profil hossza. Nagyobb érzékenységnél gyengébb jelek és több háttérrészlet is bekerül.
 
-A js/v53/analysis.js ellenőrzi a bemenetet, majd v53 módban hívja a js/pipeline/analysis_v50.js eljárásait. A src/algorithms/segmentation.js Lab színtérbe alakítja a képet. Sötét tónusnál kétoldali szűrés és négycsoportos k-közép osztályozás után a legsötétebb csoportot választja ki, és korrigálja az oldalsó megvilágítás hatását. Az elliptikus zárást nyitás követi. A kernel mérete a Kernel_cm × p értékből származó páratlan szám, legalább három pixel.
+## 3. Kalibrálás, rektifikálás és vágás
 
-A vörösesbarna és a világos mód színfeltételeket használ. A js/v53/colour.js közel 0,15 cm-es léptékben kapcsolja össze a jelölteket vízszintesen, függőlegesen és mindkét átló mentén. A vegyes mód a sötét és vörösesbarna találatokat egyesíti. A nyolcszomszédos összefüggő foltokat a minimális terület és középvonalhossz szűri. A kernel alapértéke 0,05 cm, a területé 0,15 cm², a hosszé 0,05 cm. Kis felbontásnál a pixelre kerekítés elfedheti a finom beállítások hatását.
+Ellenőrizze a jelek sorrendjét. Törölje a többszörös jeleket, a hiányzókat a vonalra vetítve pótolja. A két vonalzón azonos fizikai kezdőpont és egységes osztásköz kell. A számozás 0-tól indul. Ha az i és j sorszámú jelek d cm-t fognak közre, az osztásköz Δ = d/abs(j − i), a k jel helye kΔ. Hiányzó jel esetén az utána következő koordináták eltolódnak. Ne keverje egy vonalon a centiméteres és milliméteres osztásokat.
 
-Az oldalak elemzésekor a src/algorithms/ridgeSideClassify.js a világosságot, a helyi kontrasztjavítás utáni világosságot, a szűrt szürkeárnyalatot, a repedéstől mért távolságot, a nagyobb léptékű világosságot és a helyi simaságot egyesíti. A távolság súlya 1,5. Két csoport alapján választja el a gerinceket az oldalaktól. A szigetek átsorolása és a határok simítása során megmaradnak a középvonalak magjai. Oldalelemzés nélkül a repedéseken kívüli terület gerinc lesz. A végleges maszkok minden pixelt pontosan egy osztályba sorolnak.
+A bemutatóban a 4 és 5 cm-es jel 1 cm-t fog közre. A középső részen általában kisebb az objektív széltorzítása. Rövid alapszakaszon viszont a kijelölési hiba relatív hatása nagyobb lehet. A kiválasztott pár a fizikai lépésközt adja meg. A térbeli leképezést az összes megtartott jel alakítja, ezért a hibás szélső pontot a középső pár nem javítja ki. A program nem becsül objektívmodellt.
 
-## 4. Középvonalak, szélesség és foltazonosítás
+Mindkét vonalzón az egymás utáni jelek képpontban mért távolságainak összegét elosztjuk a centiméterben mért terjedelemmel. A két lépték átlaga p. A közös vízszintes tartomány és p szorzatának kerekített értéke a kimenet szélessége. A magasság a két vonalzó kezdőpontjai, illetve végpontjai között mért egyenes távolságok átlagának kerekített értéke.
 
-A js/algorithms eljárásai a folton belüli útvonalakat, elágazásokat és a képszélhez kifutó ágakat keresik. A beállítások a js/config/spine_settings.js fájlban találhatók. Az L vonalhossz a szakaszok euklideszi hosszának összege osztva p-vel. A js/v53/network.js minden vonalat legfeljebb 0,025 cm-es egyenlő közökre bont. A középpontokban interpolálja a 2D / p szélességtérképet. D a végső repedésmaszk L2 távolságtranszformáltja 5-ös maszkmérettel.
+Minden közös c helyen a két szomszédos jel között interpoláljuk a felső T(c) és alsó B(c) pont koordinátáit. A 0 és 1 közötti v relatív sormagasságban a forráskép (1 − v)T(c) + vB(c) pontjából köbös interpolációval mintázunk. Ez kiegyenesíti a két mérce közötti sávot. A takart részek és a helyi domborzat nem nyerhetők vissza. Az m mm-es margó kerekítés előtt mp/10 képpont. Vágáskor p megmarad, A változik. Osztályozás előtt távolítsa el a keretet.
 
-Az átlagos szélesség Σℓᵢwᵢ / Σℓᵢ az érvényes pozitív szélességekre. A populációs szórás ugyanezeket a hosszsúlyokat használja. A CSV kvantilisei a halmozott súlyok középpontjai között interpolálnak. A repedésszegély becslése a függőleges és vízszintes átmenetek számából észlelt sarkonként (1 − 1/√2) értéket von le, majd p-vel oszt. A külső képkeret kimarad. A szegélysűrűség a szegélyhossz és A hányadosa cm/cm² egységben.
+## 4. A repedések tónus szerinti osztályozása
 
-A Folt-vizsgáló osztályonként címkézi a végső nyolcszomszédos foltokat. A repedések megtartják mérési azonosítójukat. Simításkor összeolvadó foltoknál a megfelelő középvonal jelöli ki a mérést. A gerinchosszba a vonalak folton belüli része számít. A gerinc szélessége a belső vonalpontokban vett kétszeres távolságtranszformált átlaga osztva p-vel. Az oldalak méreteit a pixelközéppontokat befoglaló legkisebb területű téglalap hosszabb és rövidebb oldala adja. Egyetlen pixelsor rövid mérete nulla is lehet. Körülzárt az a gerincfolt, amely sehol sem érinti a képkeretet.
+A böngésző színes képpontokra bontja a fotót. Az OpenCV a BGR képet 8 bites Lab térbe alakítja. Az L világosság 0–255 közötti, az a és b színcsatorna semleges értéke közel 128. Az alábbi állandók e kódolt értékekre és a 8 bites vörös, zöld, kék R, G és B csatornákra vonatkoznak. Átskálázás nélkül nem alkalmazhatók közvetlenül a CIE L*a*b* értékeire.
 
-## 5. Irányultság és elágazások
+Sötét. Kilenc képpont átmérőjű bilaterális szűrő simítja a Lab képet, 75-ös szín- és térbeli szigmával. Az erős éleknél kevésbé keveri a két oldalt. A négycsoportos k-közép eljárás minden x képpontvektort a négyzetes euklideszi távolság szerinti legközelebbi μ középponthoz rendel. A célfüggvény Σᵢ ‖xᵢ − μ(osztályᵢ)‖². Az OpenCV k-means++ inicializálással tíz kísérletet végez, legfeljebb tíz iterációval vagy 1-es középpont-elmozdulási tűréssel. A legkisebb átlagos L értékű csoport szolgáltatja a jelölteket.
 
-A vízszintestől mért helyi θ érintőszögeket 0,10 cm-es ablakban határozzuk meg. Hosszsúlyozással Zₖ = Σℓᵢ exp(ikθᵢ) / Σℓᵢ, Rₖ = |Zₖ| és αₖ = arg(Zₖ) / k. A vonal megfordítása a páros harmonikusokat változatlanul hagyja. A σ irányultsági mutató a szögszórás fokban, (180/π)√(−2 ln R₂) / 2. R₂ ≤ 10⁻¹² esetén nincs meghatározva. A függőleges arány az érvényes hossz azon százaléka, amely legfeljebb 45°-kal tér el a függőlegestől.
+Vörösesbarna. A kezdőpont kijelöléséhez négy feltételnek egyszerre kell teljesülnie. R > 1,10G, G > B, R > 50 és a > 132. Ezek a relatív vörösséget, a meleg színeket és a minimális világosságot vizsgálják. Vörös zuzmó, elszíneződés és színhiba is megfelelhet.
 
-A hosszanti mintázat feltétele R₂ ≥ 0,55 és |α₂| ≥ 60°. A mozaikos mintázaté R₂ < 0,55, R₄ ≥ 0,45 és |α₄| ≤ 22,5°. A többi értékelhető mintázat szabálytalan. A besorolás függ a kép tájolásától.
+Vegyes. A feldolgozott sötét és vörösesbarna maszk képpontonkénti unióját képezzük. Az átfedő képpont egyszer számít. Egy színes összeköttetés két sötét foltot egyesíthet, ezért a borítás növekedése mellett az önálló repedések száma csökkenhet. A bemutató mindkét árnyalatot tartalmazó kérgén ezt a beállítást használjuk.
 
-A js/algorithms/vx_counting.js összevonja a közeli csatlakozásokat, majd a legkisebb távolságtól indulva párosítja az ágegységeket alapértelmezésben 0,5 cm-en belül. Egy pár egy X, a páratlanul maradt egység V. Az elágazási intenzitás pozitív L esetén osztályonként (V + 2X) / L. Ha a mentett beállítás szerint V a párokat is tartalmazza, a képlet V / L. Az összesített érték a repedések és gerincek adatait egyesíti.
+Világos. Az egyidejű feltételek L > 110, b > 130, 128 ≤ a ≤ 148 és R ≥ G > B. Ez meleg, világos színeket keres. Fényfolt vagy világos, szabaddá vált faanyag is téves találat lehet. A csoportok összehasonlítása előtt jellemző fák ismert árkain válasszon tónust.
 
-## 6. Mélység, térfogat és érdesség
+## 5. Szélső árnyékolás és irányított összekötés
 
-A js/v53/depth.js a milliméterben mért mélységet centiméterre váltja és a mérési helyet az ágra vetíti. A figyelembe vett szakasz mindkét irányban legfeljebb 1 cm, az ág végéig. Az érvénytelen mélység, az eltérő mentett szakasz és a pozitív helyi szélesség hiánya kizárást eredményez. A D/W az egyedi mélység és helyi szélesség hányadosainak mediánja. A megmért hányadhoz áganként az intervallumok uniója számít.
+A sötét csatorna számításakor W ≥ 16 esetén a világosság körülbelül negyed felbontású képén becsüljük az árnyékolást. A Gauss-simítás szórása vízszintesen 0,4 cm, függőlegesen 0,6 cm, a kicsinyített rácson legalább 0,5 képpont. A középső fél simított hátterének mediánja M, nyers értékeinek 70. percentilise I. Nem pozitív referencia esetén nincs korrekció.
 
-Egy ℓ hosszú szakaszon az átfedő mérések d mélységének, w szélességének és az egyes oldalak b szélességének számtani átlagát használjuk. Háromszög keresztmetszetet feltételezve a térfogat az ℓwd / 2 tagok összege cm³-ben. A térfogatsűrűség ennek és A-nak a hányadosa. Oldalanként a többletfelület ℓ(√(b² + d²) − b). A b értékét merőleges metszet adja. Sikertelen metszéskor a vetületi oldalterületből képzett S / (2L) pótlóérték használható. A program számolja a pótlásokat.
+Soronként mindkét szélső nyolcad 70. percentilisét függőlegesen simítjuk. A q a kapott érték I-vel osztott hányadosa és a szélső háttér M-mel osztott hányadosa közül a nagyobb. Az erősség aₛ = clamp((0,9 − q)/0,1, 0, 1). A clamp a megadott határok közé szorít. A t súly a szélső 15%-on 1, majd a széltől mért 30%-ig lineárisan nullára csökken. A b₀ helyi háttérre az erősítés g = 1 + aₛt[clamp(0,9M/max(1,b₀),1,2,6) − 1], ahol a felső korlát 2,6. Az erősítést az eredeti képméretre interpoláljuk.
 
-Az összesített E többlettel a becsült oldalfelület S + E, az oldalfelületek aránya (S + E) / S, az érdességi index RI = 1 + E / A. Érvényes mélységadat és pozitív oldalterület szükséges. Csak a megmért szakaszok adnak többletet. A ritka mintavétel csökkentheti a becslést, ezért eltérő lefedettségnél óvatosan hasonlítsa össze a mintákat.
+Ahol g > 1, a sötét jelölt kiesik, ha a szűrt L és g szorzata meghaladja a 0,55M és a két legsötétebb L középpont átlagának nagyobbikát. A cél a szélső árnyékok csökkentése. Valódi széles, sötét árok is elveszhet a szélen. Ellenőrizze az eredeti képet.
 
-## 7. Adatok és minőség-ellenőrzés
+A vörösesbarna és világos kezdőpontok hézagait vízszintes, függőleges és két átlós vonalelemmel zárjuk. A zárás tágítás, majd erózió. A négy egymástól független zárás eredményét egyesítjük a kezdőpontokkal. A tengelyirányú méret 0,15p, az átlós rácsméret 0,15p/√2, egészre kerekítve és szükség esetén a következő páratlan számra növelve, legalább három. A széleken a legközelebbi képpont ismétlődik.
 
-Az ok állapot értékelhető hálózatot jelez. A zero_detected esetén nincs repedés, a teljes terület gerinc. A low_contrast három pixelnél kisebb képméretet jelez valamelyik tengelyen, vagy mindhárom RGB-csatornában hatnál kisebb értéktartományt. A mask_saturated teljesen kitöltött repedésmaszkot, az incomplete hiányos vagy ellentmondásos geometriát jelent. Ezeket külön ellenőrizze. A hiányzó eredmény a CSV-ben üres, a statisztikában N/A.
+Legyen h = max(5, 0,30p) képpont. Az összekötött, nyolcszomszédos komponenshez legalább max(10, floor(h/2)) pont kell. Megfelel, ha a tengelyirányú befoglaló téglalap hosszabb oldala eléri a √2h értéket. Ellenkező esetben az átlónak el kell érnie h-t, és a legkisebb területű forgatott téglalap hosszabb oldala egy képponttal növelve legalább h legyen. Ez a felhasználói területszűrés előtt eltávolítja az apró színfoltokat.
 
-A js/v53/result.js állítja össze a közös eredménysort. A 70 oszlopos CSV a Kernel_cm, Min_Area_cm2 és Min_Spine_cm mezőket tartalmazza. A .bark ZIP-archívum tartalma image.png, esetleges maszkok és vázképek PNG formátumban, valamint session.json. A három érték az összesítésben és külön is szerepel a slider_kernel, slider_area és a minimális hosszra használt korábbi slider_width néven. Az ismételhetőséghez őrizze meg a source_version, analysis_version, method és spine_settings mezőket, valamint a program Git-verzióját.
+## 6. Térbeli szűrés és felbontás
 
-## 8. Fejlesztés és ellenőrzés
+A dilatáció az alakzatot a strukturáló elem által lefedett szomszédságra terjeszti ki. Az erózió azokat a helyeket tartja meg, amelyek teljes szomszédsága az alakzatba esik. A zárás keskeny hézagokat hidal át. A nyitás (erózió, majd dilatáció) keskeny nyúlványokat távolít el. A sötét maszk zárását nyitás követi. Az elliptikus elem átmérője a Kernel_cm × p szorzat kerekített értéke, amelyet legalább 3 pixelre és páratlan számra növelünk.
 
-Node 20 alatt az npm ci telepíti a függőségeket, az npm run dev indítja a fejlesztői kiszolgálót. Közzététel előtt futtassa az npm test és az npm run build parancsot. A Vite relatív útvonalakkal építi a GitHub Pages változatot. A src/main.js kapcsolja össze az AppState állapotát, a paneleket, az ablakokat és a CanvasView nézetet. A src/algorithms/analyzePicture.js rögzíti a futtatás beállításait. A kliens azonosítóval küldi a feladatokat az OpenCV.js-t futtató analysis.worker.js szálnak. Az OpenCV mátrixait finally blokkban kell felszabadítani. A vizsgálati kiemelést külön kell kezelni az elemzés eredményétől.
+Az összefüggő foltokhoz az átlósan érintkező pixelek is hozzátartoznak (nyolcszomszédság). Legyen a₀ = Min_Area_cm2 × p². A területi szűrés eltávolítja a kis foltokat, és kitölti a kicsi háttértartományokat. A határok simításakor a 0 és 255 értékű maszkot 0,15p alapján méretezett, legalább 3 pixeles, páratlan Gauss-kernellel szűrjük, majd a 127 feletti értékeket tartjuk meg. A foltban megfelelő hosszú gerincvonalnak is lennie kell. A minimális hossz pixelben m = max(6, kerekítés(Min_Spine_cm × p)).
 
-A src/image/ImageLoader.js a böngésző képdekódolóját, az UTIF könyvtárat, szükség esetén a BMP-olvasót és HEIC/HEIF esetén az igény szerint betöltött heic-to 1.6.7 csomagot használja. A libheif alapú dekódoló LGPL-3.0 licenccel érhető el a https://github.com/hoppergee/heic-to címen. A GitHub fájlválasztó a main ág fájlfáját és a kiválasztott fájlt kéri le. A helyi képfeldolgozás nem igényel feltöltést.
+A bemutató alapértékeivel (0,05 cm, 0,15 cm² és 0,05 cm) p = 100 esetén ezek rendre 5, 1500 és 6 pixelt jelentenek. A fizikai küszöb kisebb is lehet a pixelben előírt alsó korlátnál. Hasonló eredeti felbontású képeket hasonlítsunk össze. A kis kép felnagyítása nem tár fel finom barázdákat. A nagyobb kernel összekötheti a közeli repedéseket, de el is tüntetheti a keskenyeket, ezért a darabszám változása nem feltétlenül monoton.
 
-A GitHub fájlválasztó a test_images/ mappa és almappái _overlay végződésű képeit 10 cm széles, rektifikált mintaként kezeli a kiadáshoz mellékelt példányok esetén is. A kezdeti lépték a dekódolt kép képpontokban mért szélességének tizede (px/cm). A többi felvétel kalibrálást igényel. A helyi képek, a kötegelt feladatok és a munkamenetek saját léptékkezelése változatlan.
+## 7. A gerincek és az oldalak elkülönítése
 
-A src/ui/demo.js két bemutatója külön böngészőkeretben, saját feldolgozószállal nyitja meg a 35_2_CS_É (2) képpár mellékelt példányait. A rektifikációs bemutató felismeri az osztásjeleket, majd vonalzónként tizenegy ellenőrzött, egymástól 1 cm-re lévő pontot kínál fel. A pontok és a vágási margók az adott képhez tartoznak. Mintacsere előtt mindkettőt ellenőrizni kell. Az elemzési bemutató a megfelelő _overlay.png képen futtatja a szokásos eljárást.
+Alapbeállításban minden repedésen kívüli pixel gerinc. A nulla oldalterület ekkor azt jelzi, hogy az oldalak elkülönítése elmaradt. Bekapcsolt oldalelemzéskor a többi pixelt világosság, helyi kontraszt és távolság alapján választjuk szét. Egy x jellemzőre N(x) = (x − min x)/(max x − min x), állandó értéknél nulla. Ha van árnyékkorrekciós térkép, az L világosság és a simított G szürkeárnyalat szorzója 1 + 1,2(g − 1), a felső korlát 255.
 
-Kis képernyőn a src/ui/mobile.js úgy vált a három panel között, hogy a vászon mérete megmarad. A CanvasView az ujj felemelésekor rögzíti a koppintást. Kétujjas nagyításkor a nézethatárokon belül ugyanaz a képpont marad az ujjak középpontja alatt. A nézetváltás nem módosítja az elemzés koordinátáit és a kalibrációt.
+S = [N(L) + N(CLAHE(L)) + N(G) + 1,5N(D) + N(B) + 1 − N(σ)]/7,5. A CLAHE helyi hisztogramkiegyenlítés 8 × 8 mezős rácson, 2-es kontrasztkorláttal működik. G a fenti kétoldali szűrést használja. D a repedésektől mért közelítő euklideszi távolság (OpenCV L2, 5 pixeles maszk). B az L területi átlagolással negyedméretre kicsinyített, majd lineáris interpolációval felnagyított változata. A helyi σ = √max(0, átlag(L²) − átlag(L)²) ablaka a 0,12p egészrésze alapján képzett, legalább 5 pixeles páratlan ablak.
 
-A tests/v53 rögzített geometriája és CSV mintái a mértékegységek, hiányzó adatok, átfedések és korábbi munkamenetek ellenőrzésére szolgálnak. Új szegmentálási eljárást függetlenül jelölt, eltérő tónusú képekkel is ellenőrizzen. A maszkegyezést és a kalibrálás hatását a referenciaprogrammal való egyezéstől külön értékelje.
+A világos, sima és repedésektől távoli pixelek többnyire nagy értéket kapnak. A program 7,5-tel oszt, bár a súlyok összege 6,5. Ez a klaszterezéshez használt skálázás. Az értékből nem olvasható ki osztálytagsági valószínűség. Két k-közép centrumot illesztünk a korábbi iterációs beállításokkal. A középpontjukat elérő vagy meghaladó érték gerincet jelöl. Ha a gerincek átlagos L értéke kisebb az oldalakénál, a címkéket felcseréljük.
+
+A gerincmaszk tisztítási küszöbe 2a₀. A zárás és nyitás 0,30p alapján méretezett páratlan elliptikus elemmel történik. A gerinceknél legalább max(⌊3a₀⌋, 50), az oldalaknál max(⌊2a₀⌋, 30) pixel maradási feltétel. A kimaradó pixelek a legközelebbi osztályba kerülnek, egyezéskor a gerinchez. A repedések 3 × 3-as elliptikus peremén a szomszédos gerincpixelek oldallá válnak. A vékony oldalsáv így a határszabály következménye is lehet.
+
+## 8. Határkijelölés és területmegőrzés
+
+Az elszigetelt oldalfoltok határérintkezéseit megvizsgáljuk. Ha az egyik szomszédos osztály legalább négy, a másik négynél kevesebb érintkezési pixellel van jelen, a folt beolvadhat az elsőbe. Az árnyékos széleken külön feltétel korlátozza a repedéshez sorolást. A megváltozott repedések gerincvonalát újra kellhet számítani.
+
+A simítás léptéke σ = 0,15p pixel. Azonos súllyal átlagoljuk a σ és max(0,5, σ/4) szórású Gauss-szűrés eredményeit. Ha σ < 0,5, a lépés kimarad. A gerincvonalak körül védett magot képezünk. Az elliptikus sugár max(1, kerekítés(t/2) + 1), ahol a vonalvastagság t = max(2, kerekítés(0,07p)). Először a magot foglaljuk le, majd csökkenő szűrt érték szerint veszünk fel pixeleket az előző osztályterület eléréséig.
+
+Elsőként a repedések, majd az azokon kívüli gerincek, végül az oldalak kapnak pixeleket. A célterületnél nagyobb védett mag növelheti a területet. A végleges maszkok átfedés nélkül lefedik a képet. A simítás változatlan terület mellett is módosíthatja az élhosszt, a szélességet, az összefüggőséget és a körülzártságot.
+
+## 9. A gerincvonal-hálózat felépítése
+
+A gerincvonal a folt lefutását leíró belső töröttvonal. A max(12, m) pixelnél kisebb jelölteket elvetjük. A pixellista közepe tájáról indulva megkeressük a folton belül legtávolabbi elérhető pixelt, majd onnan megismételjük a keresést. A két bejárás a folton belüli legrövidebb utak közül a leghosszabbat, a geodetikus átmérőt közelíti. Az m-nél rövidebb kiterjedés nem megfelelő.
+
+A háttértől mért r pixeltávolságra u = (r + 0,5)⁻² és c = 0,02 + u/max(u). A lépés költsége a végponti költségek átlaga, tengelyirányban 1-gyel, átlósan √2-vel szorozva. Dijkstra algoritmusa a maszkon belüli összköltséget minimalizálja. A határtól távol olcsóbb a haladás, ezért az út a közép felé húz. Ez a súlyozott közelítés kanyarokban és tág elágazásokban eltérhet a geometriai középvonaltól.
+
+A kép szélétől 4 pixelen belül az érintkezési szakasz lehet kilépés vagy a kerettel párhuzamos lefutás. A befelé mért mélység mediánjának legalább 2,5-szeresét elérő kiterjedés keretkövetésre utal. Az elkülönülő kilépések megfelelő távolság esetén végpontokat rögzíthetnek. A kilépési beállítások között 0,30 cm-es minimum és legfeljebb 12 keretág szerepel. A keretnél az út megfigyelése megszakad, a repedés a mintán kívül folytatódhat.
+
+Egy körülbelül 10 000 pixelt célzó ritkított keresés legfeljebb három további ágat azonosít. A kiállás az ághossz és a csatlakozási sugár különbsége. Legalább max(m/2, 8, 2 × ágszélesség) pixel szükséges. A szélesség az ág mentén mért háttértávolság mediánjának kétszerese. Ez kiszűri a széles foltok rövid kitüremkedéseit.
+
+A koordinátákat három menetben, legfeljebb hét ponton simítjuk, a végpontokat megőrizve, a maszkot ellenőrizve. A Douglas–Peucker egyszerűsítés tűrése az úthossz 1,5%-a, legalább 1 és legfeljebb 3 pixel. A max(3, m/5) pixelnél hosszabb szakaszok maradnak meg. Az egyszerűsítés kissé módosítja az ívhosszt és az elágazások mért helyét.
+
+## 10. Terület, darabszám, hossz és foltvizsgálat
+
+Az nⱼ pixeles j osztály területe Aⱼ = nⱼ/p² cm², borítása 100 nⱼ/(WH) százalék. Kerekítés előtt a területek összege A, a százalékoké 100. Rögzített maszkon p megduplázása felezi a hosszakat és negyedeli a területeket. Új szegmentáláskor a megváltozott p magát a maszkot is módosíthatja.
+
+Az F repedésszám a különböző mért repedésazonosítók száma. A határok módosítása után egy összefüggő folt több mért utat is tartalmazhat. A zárt gerinc nyolcszomszédság szerint összefüggő gerincfolt, amely egyetlen pixellel sem érinti a keretet. Mindkét N darabszámra a négyzetméterenkénti sűrűség 10 000 N/A. Például 100 cm²-en három zárt gerinc 300 darab/m² értéket ad. Az átszámítás nem pótolja a kereten kívüli szomszédokat.
+
+Az egyes tárolt szakaszok egymást követő pontpárjaira összegezzük a √(Δx² + Δy²)/p távolságokat, külön a repedésekre (L) és a gerincekre (Lᵣ). Az egyik ág végét nem kötjük össze a másik elejével. Ha F > 0, az átlagos repedéshossz L/F. Egy elágazó repedés teljes hossza kis végponttávolság mellett is nagy lehet.
+
+A foltvizsgáló a mutató alatti nyolcszomszédos komponenst emeli ki. Összeolvadt repedésnél a legközelebbi megfelelő gerincvonal alapján keresi a mérési rekordot, szükség esetén a súlypontot használja. Gerincnél a vonalak folton belüli részeit és a belső csúcspontokon mért kétszeres háttértávolság átlagát veszi, p-vel osztva. Oldalnál a pixelközéppontokat befoglaló legkisebb területű téglalap hosszabb és rövidebb oldalát méri. Egyetlen pixel vagy egyenes folt esetén a szélesség nulla is lehet. A helyi szélesség jelentése tehát osztályonként eltér.
+
+## 11. Szélességeloszlás és repedésszegély-sűrűség
+
+Minden l cm pozitív hosszúságú repedésvonalat ⌈l/0,025⌉ egyenlő szakaszra osztunk. A felezőpontokban bilineárisan mintavételezzük a végleges repedésmaszk D távolságtranszformáltját. A wᵢ = 2D/p cm szélesség a helyi beírt kör átmérőjét közelíti. A súly a képviselt ℓᵢ hossz cm-ben. Csak véges pozitív szélességek számítanak. A középtől eltérő út alulbecslést, egy kereszteződés túlbecslést okozhat.
+
+Legyen T = Σℓᵢ. Az átlag μ = Σℓᵢwᵢ/T, a sokasági szórás √[Σℓᵢ(wᵢ − μ)²/T]. A maximum a legnagyobb érvényes minta. A szélességeket sorba rendezzük. A halmozott hely qᵢ = (Σⱼ≤ᵢ ℓⱼ − ℓᵢ/2)/T. A szomszédos (qᵢ, wᵢ) pontok között interpolálunk, kívül a szélső szélességet vesszük. A medián Q(0,5), a P90 értéke Q(0,9), az interkvartilis terjedelem IQR = Q(0,75) − Q(0,25). A hosszú repedések súlya nagyobb a rövidekénél.
+
+A kerülethez U a repedés és a többi pixel közötti vízszintes és függőleges váltások száma a képen belül. Minden 2 × 2-es blokkban egyet adunk C-hez, ha csak az egyik sorban van váltás, sakktáblamintánál kettőt, egyébként nullát. A korrigált élhossz P = [U − (1 − 1/√2)C]/p cm. A P/A élsűrűség a vetületi területre jutó határhossz. A külső keret nem számít. Egy kanyargós, keskeny repedés kis borítás mellett is nagy élsűrűséget adhat.
+
+## 12. Irányeloszlás és mintázati osztályozás
+
+Minden s mintavételi felezőpontnál az azonos vonalon lévő s − 0,05 és s + 0,05 cm helyek között húrt képezünk, a vonal végén levágva. Az elhanyagolható hosszú húrok kimaradnak. Legyen θᵢ = atan2(Δy, Δx) a kép vízszintesétől mérve. A bejárás megfordítása a tengelyt nem változtatja meg. A Vertical_Orientation_Ratio_pct a függőlegestől legfeljebb 45°-ra eső érvényes hossz százaléka, 180°-onként ismétlődő irányokkal.
+
+A k = 2 és 4 értékekre az érvényes irányokból Cₖ = Σℓᵢ cos(kθᵢ)/Σℓᵢ és Sₖ = Σℓᵢ sin(kθᵢ)/Σℓᵢ. Az Rₖ = √(Cₖ² + Sₖ²) értéke nulla és egy közé esik. A tengely φₖ = atan2(Sₖ, Cₖ)/k. A szögkétszerezés az ellentétes, a négyszerezés az egymásra merőleges irányokat is egyesíti. R₂ az egyetlen tengely körüli tömörülést, R₄ az ismétlődő derékszögű szerkezetet méri.
+
+A Fissure_Orientation_Vector_deg mező történeti neve ellenére a szögszórást adja fokban, σθ = (180/π)√(−2 ln R₂)/2. A kis érték párhuzamosságot jelez. R₂ ≤ 10⁻¹² esetén nem értelmezett, 1 − R₂ < 10⁻¹⁴ esetén nulla. Gyenge irányítottság esetén meghaladhatja a 90°-ot. Az uralkodó tengely irányát nem adja meg.
+
+Hosszanti (Longitudinal) a mintázat, ha R₂ ≥ 0,55 és abs(φ₂) ≥ 60°. Mozaikos (Tessellated), ha R₂ < 0,55, R₄ ≥ 0,45 és abs(φ₄) ≤ 22,5°. A többi érvényes eset szabálytalan (Irregular). Érvényes irány hiányában a mezők üresek. Egyforma vízszintes és függőleges hossz mellett R₂ ≈ 0, R₄ = 1, a függőleges arány 50%, a mintázat mozaikos. A párhuzamos vízszintes repedések a szögfeltétel miatt szabálytalannak számítanak. A geometriai szabályok a kép tengelyeihez igazodnak, fajonkénti tanítás nélkül.
+
+## 13. V- és X-index és elágazási intenzitás
+
+Minden foltot és osztályt külön vizsgálunk. A szakaszvégpont legközelebbi vetületét keressük egy másik vonalon, a = max(5, 0,08p) pixelen belül. A vetület egyenes vonalú távolsága a fogadó vonal mindkét végétől legyen nagyobb a-nál. Ez különíti el a vonal belsejéhez csatlakozó ágat az egyszerű végponti folytatástól.
+
+A max(a, 0,10p) pixelen belüli kapcsolatokat láncszerűen csoportosítjuk. A csoportot a súlypont képviseli. Minden különböző, sorrendtől független vonalpár egy egység. Legfeljebb 0,50p pixelre eső, akár egybeeső egységeket párosítunk. A jelölteket távolság, majd azonosító szerint rendezzük. Sorban elfogadjuk azokat a párokat, amelyek mindkét tagja szabad. Egy elfogadott pár egy X-et, a fennmaradó egységek alapbeállításban egy-egy V-t adnak.
+
+Legyen Lⱼ az osztály teljes gerincvonalhossza. Ha Lⱼ > 0, az elágazási intenzitás (V + 2X)/Lⱼ egység/cm. Kikapcsolt SPINE_V_EXCLUDES_X esetén V a párosított egységeket is tartalmazza, ezért V/Lⱼ az eredmény. Az összesített indexek a gerincek és repedések darabszámainak összegei. A négyzetméterenkénti érték darabszám × 10 000/A. Hat centiméteren három egységből egy párral V = 1, X = 1, az intenzitás 0,5 egység/cm. X párosított csatlakozást jelöl, tényleges kereszteződés nélkül is létrejöhet.
+
+## 14. Terepi mélység, átfedés és repedéstérfogat
+
+A mélységet külön meg kell mérni. A megfelelő helyet a repedés gerincvonalától 35 képernyőpixelen belül jelöljük ki. Nagyítással pontosíthatunk. A legközelebbi szakaszra merőlegesen vetítünk, szükség esetén a végpontra korlátozva a vetületet. A beírt milliméterértéket tízzel osztva kapjuk a d mélységet cm-ben. Az s vetületi ívhossz körül [s − 1, s + 1] cm tartományt rendelünk hozzá, az ág végén levágva. A mérés hatóköre nem lép át másik ágra.
+
+Hiányzó szakasz, hibás mélység, nem pozitív helyi szélesség vagy az újraszámított végpontoktól egy pixelnél jobban eltérő mentett tartomány a rekord kizárásához vezethet. A kizárások száma az Excluded_Depths_Count. Az n elfogadott mérés átlaga Σdᵢ/n. Legalább két mérés esetén a sokasági szórás √[Σ(dᵢ − átlag)²/n]. Minden mérés súlya azonos, az ismételt helyeken is.
+
+A Depth_Width_Ratio az egyes dᵢ/wᵢ hányadosok mediánja, a vetületnél mért szélességgel. Legalább két mérés esetén Depth_Width_IQR = Q(0,75) − Q(0,25). A rendezett értékek között a nullától számozott (n − 1)q indexnél lineárisan interpolálunk. Nagyon kis szélességeknél szélsőséges arányok keletkezhetnek. Ellenőrizzük a mérési pontot és a léptéket.
+
+Az integráláshoz repedésazonosító és szakasz szerint csoportosítunk. A rendezett intervallumhatároknál felosztjuk a vonalat, ahol az aktív mérések halmaza változik. Minden lefedett ℓ hosszú részen külön átlagoljuk az aktív mélységeket, szélességeket és a két oldal szélességét. Az M mért hossz a lefedett részek összege, az átfedést egyszer számítva. Ha L > 0, a lefedettség 100M/L. Az 1–3 és 2–4 cm közötti tartományok például 3 cm-t fednek le. Csak a középső centiméteren szerepel mindkét mérés.
+
+A keresztmetszetet w szélességű és d mélységű háromszögnek véve a térfogat V = ½Σℓwd cm³. A V/A térfogatsűrűség egysége cm³/cm². A szorzat az intervallumátlagokat használja. A méretlen hosszra nem becsülünk térfogatot. Érvényes mélység nélkül M = 0, a térfogat nem adható meg. Két kvadrát eltérése pusztán az eltérő mérési lefedettségből is származhat.
+
+## 15. Oldalfelszín és érdesség
+
+Legyen S a teljes vetületi oldalterület. Minden vetületből mindkét normális mentén félpixeles lépésekkel haladunk. A repedésből kilépve összefüggő oldalsávon át gerincig jutunk. A síkbeli b szélességet cm-ben fejezzük ki. Ha ilyen sáv nem mérhető, S/(2L) a helyettesítő érték, a kétoldali modell átlagos szélessége. A Side_Width_Fallback_Count a helyettesített irányok száma. Egy mélységhez akár két helyettesítés is tartozhat.
+
+Ha egy egyenes lejtő b vízszintes távolságon d-t süllyed, hossza √(b² + d²). A vetülethez képest a többlet √(b² + d²) − b. Mindkét oldalra és az összes lefedett részre összegezve E = Σℓ[√(b₁² + d²) − b₁ + √(b₂² + d²) − b₂] cm². A becsült oldalfelszín S + E. Az oldalak aránya Ratio_3D_vs_2D = (S + E)/S. A teljes kvadrát érdességi indexe RI = 1 + E/A. Mindkét arányhoz érvényes mélység és pozitív oldalterület szükséges.
+
+Példa. Legyen A = 100 cm², S = 20 cm² és L = 20 cm. Egy 4 mm-es mérés 2 cm hosszt képvisel, w = 0,2 cm, b₁ = b₂ = 0,3 cm. Ekkor d = 0,4 cm, d/w = 2, a lefedettség 10%, V = 0,08 cm³, V/A = 0,0008 cm³/cm². Mindkét lejtő 0,5 cm hosszú. E = 2 × (0,2 + 0,2) = 0,8 cm². A becsült oldalfelszín 20,8 cm², az oldalak aránya 1,04 és RI = 1,008.
+
+A méretlen felszín a becslésben sík marad. Az ívelt lejtők, aláhajlások, finom érdesség, vízvisszatartás és a belső üregek tényleges geometriája nem állapítható meg. Az RI és a térfogat mellett közöljük a lefedettséget és a helyettesítések számát. A geometriai feltevések ellenőrzéséhez térbeli szkennelés vagy független profilmérés szükséges.
+
+## 16. Az eredmények és minőségi jelzések értelmezése
+
+Az Analysis_Status mezőben az ok mérhető hálózatot jelez. A zero_detected értékelhető eredmény megmaradt repedés nélkül. A teljes ablak gerinc, a repedésszám és a repedéshossz nulla, a repedést igénylő mennyiségek, például az átlagos szélesség vagy az irány üresek. Biológiai hiány megállapítása előtt ellenőrizzük a tónusválasztást, az élességet és a szűrés hatását.
+
+A low_contrast jelzés oka három pixelnél kisebb képméret valamelyik irányban, vagy mindhárom RGB-csatornán hat intenzitásfokozatnál kisebb terjedelem. A mask_saturated teljesen repedésként azonosított képet jelez. Az incomplete hiányos vagy ellentmondásos geometriát, a not_run befejezett mérés hiányát jelöli. Érvénytelen állapotnál őrizzük meg az azonosítókat és a beállításokat, hagyjuk ki a mérési mezőket, és ismétlés előtt keressük meg az okot. A hiányzó értékeket a statisztikai feldolgozásban is őrizzük meg.
+
+A 70 oszlopos CSV elején a metaadatok, a forrásnév, a lépték, a terület, az állapot, az elemzési és szegmentálási verzió, a tónus, az oldalelemzés és a három fizikai küszöb szerepel. Ha a Sample_ID hiányzik, az alapfájlnév kerül a helyére. Az ID a kiterjesztés nélküli név. Az Image_Name a kiterjesztést is megőrzi. Mappák között is egyedi azonosítókat használjunk. A többi mezőt a 10–15. fejezet határozza meg. A mértékegységet az utótag jelzi. Az export legfeljebb 12 értékes jegyet őriz meg. A kijelzés kerekítése nem határozza meg a mérés pontosságát.
+
+## 17. Ökológiai következtetés és validálási terv
+
+A borítás a vetületi területfoglalást, az élsűrűség a határhosszt, az elágazási intenzitás az úthosszra jutó csatlakozásokat méri. Eltérő élőhelyi kérdésekre adnak választ. Az epifitonok előfordulásával való összefüggés vizsgálatára például hasonló borítás mellett hasonlítsuk össze a kis és nagy élsűrűségű mintákat. Az élőlényeket függetlenül mérjük fel. Egyetlen indexből sem következik önmagában az élőhely minősége, a biodiverzitás, a nedvesség vagy a kéreg kora.
+
+A hangolás előtt különítsük el a beállításhoz és az ellenőrzéshez használt fákat. Független megfigyelők írott módszer szerint rajzolják körbe a referenciaterületeket. Osztályonként számoljuk meg a helyes pozitív (TP), téves pozitív (FP) és téves negatív (FN) pixeleket. A metszet és unió hányadosa TP/(TP + FP + FN). A Dice-együttható 2TP/(2TP + FP + FN). A nulla nevezőket külön jelöljük. Közöljük az osztálytévesztéseket, határeltéréseket, hossz- és elágazási hibákat. Az azonos terület elfedheti az eltolódott hálózatot.
+
+Több megfigyelővel ismételjük meg a vonalzók kijelölését és a szegmentálást. A választott eljárás körül külön változtassuk a léptéket és az egyes fizikai küszöböket, majd ellenőrizzük a kombinációkat. Táblázatban közöljük a mérőszámok és a mintázati osztály változását. A bizonytalanságot fánként értékeljük, például a fák valamennyi kvadrátjának együttes újramintázásával. Az összefüggő pixelek és a szabályos távolságonként vett szélességminták nem független biológiai ismétlések.
+
+## 18. Szoftverfelépítés és reprodukálhatóság
+
+A betöltést és a felhasználói műveleteket a src/main.js irányítja. A src/state/AppState.js tárolja az aktuális munkaképet, nézetet és elemzést. A src/image/ImageLoader.js a böngésző dekódolását, TIFF- és BMP-segédprogramokat, HEIC/HEIF esetén igény szerint betöltött heic-to dekódert használ. Ellenőrizzük a tájolást, színt és léptéket. A tároló fájlválasztója a test_images mappa _overlay végű képeit rektifikált, 10 cm széles mintának tekinti. A nyers felvételekhez vonalzó szükséges. A bemutató az eredeti munkamenettől elkülönítve fut.
+
+Az OpenCV.js külön Web Worker szálon fut. A js/v53/analysis.js ellenőrzi a léptéket és a geometriát, majd v53 módban meghívja a js/pipeline/analysis_v50.js kódját. A pixelosztályozás a src/algorithms/segmentation.js és ridgeSideClassify.js fájlokban, a gerincvonalak és csomópontok kezelése a js/algorithms könyvtárban található. A hossz szerint súlyozott méréseket a js/v53/network.js, a terepi adatokat a js/v53/depth.js kezeli. A js/v53/result.js az elemzéskori állapotból állítja össze a közös eredménysort. A csúszka utólagos módosítása nem írja át a kész eredményhez használt beállítást.
+
+A src/io/session.js a session.json, image.png, valamint az elérhető maszkok és geometria felhasználásával .bark ZIP-fájlt készít. Régebbi, kompatibilis munkamenet megnyitásakor a tárolt geometriát a jelenlegi definíciók szerint újramérheti. Az eredeti fotót és archívumot külön őrizzük meg, és mindkét verziót jegyezzük fel. A PNG a rétegbeállításokat szemlélteti. A CSV önmagában nem elegendő a szegmentálás visszaállításához. A böngésző helyben dolgozik. A hibajelentés levéltervezete tartalmazza a munkamenetet a képpel és a metaadatokkal együtt. Ezek csak felhasználói megosztással jutnak el másokhoz.
+
+A megismételhető építéshez Node 20, npm ci és npm run dev szükséges. Futtassuk az npm test és az npm run build parancsot. A statikus oldalt a Vite készíti. Rögzítsük a Git-verziót, a függőségek zárolási fájlját, a böngészőt, a bemeneti képméretet és az átírt gerincvonal-beállításokat. Algoritmusmódosítás előtt hasonlítsuk össze a tests/v53 rögzített geometriáit és CSV-mintáit. Ellenőrizzük a maszkok felosztását, az egységeket, a hiányzó értékeket, az átfedő mélységeket, a kilépéseket és a visszatöltést. A regressziós tesztek a tesztmintákon ellenőrzik a következetességet. A terepi pontosság megítéléséhez független megfigyelések szükségesek.
+
+## 19. Közlés és módszertani források
+
+A programra az idézés gombbal elérhető formában hivatkozzunk. Közöljük a kódverziót, a felvételi eljárást, a léptéket, a kivágást, a tónust, a küszöböket, az oldalelemzést, a kizárásokat, a független fák számát és a mélységmérések lefedettségét. Jelezzük az alapértékektől való eltérést. Az alábbi források a módszertani alapokat ismertetik. Az alkalmazás saját küszöbeit és döntési szabályait a szoftver határozza meg.
+
+CIE (2018). Colorimetry, 4th edition. CIE 015:2018.
+
+Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. Numerische Mathematik 1, 269–271. doi:10.1007/BF01386390.
+
+Douglas, D. H. & Peucker, T. K. (1973). Algorithms for the reduction of the number of points required to represent a digitized line or its caricature. The Canadian Cartographer 10, 112–122. doi:10.3138/FM57-6770-U75U-7727.
+
+Fisher, N. I. (1993). Statistical Analysis of Circular Data. Cambridge University Press.
+
+OpenCV 4.x. Image processing and core array operations. https://docs.opencv.org/4.x/

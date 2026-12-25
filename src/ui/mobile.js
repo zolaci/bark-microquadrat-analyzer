@@ -28,6 +28,14 @@ export function mobileHint(state, removing = false) {
   return state.pxPerCm ? 'phone.analyze' : 'phone.rectify';
 }
 
+// Horizontal gestures move across the tabs in their visual order. A zoomed
+// image, range slider, active measurement or pinch keeps its own gestures.
+export function swipeDestination(page, dx, dy) {
+  const pages = ['image', 'workflow', 'results'];
+  if (Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.6) return null;
+  return pages[pages.indexOf(page) - Math.sign(dx)] ?? null;
+}
+
 let removing = false;
 export const removeTickActive = () => removing;
 
@@ -40,9 +48,65 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
   const tabs = [...nav.querySelectorAll('button')];
   const control = (key) => document.getElementById('touch-' + key);
   let previous = getState();
+  const swipeHint = document.getElementById('swipe-hint');
+  let swipe;
+  const cancelSwipe = () => {
+    swipe = null;
+  };
+  document.addEventListener(
+    'touchstart',
+    (event) => {
+      cancelSwipe();
+      const state = getState();
+      if (
+        !compact.matches ||
+        !event.target.closest('#app-layout,#phone-nav') ||
+        event.touches.length !== 1 ||
+        nav.inert ||
+        root.classList.contains('demo-running') ||
+        state.mode ||
+        state.view.zoomBoxActive ||
+        event.target.closest('input,select,textarea,.modal-overlay,dialog')
+      )
+        return;
+      const canvas = event.target.id === 'main-canvas';
+      if (
+        canvas &&
+        (!state.imageInfo ||
+          state.view.scale * state.imageInfo.width > event.target.clientWidth ||
+          state.view.scale * state.imageInfo.height > event.target.clientHeight)
+      )
+        return;
+      const { clientX, clientY } = event.touches[0];
+      swipe = { x: clientX, y: clientY, canvas, page: root.dataset.page };
+    },
+    { capture: true, passive: true },
+  );
+  document.addEventListener('touchcancel', cancelSwipe);
+  document.addEventListener(
+    'touchend',
+    (event) => {
+      if (!swipe || event.touches.length) return;
+      const { page, x, y, canvas } = swipe;
+      cancelSwipe();
+      const touch = event.changedTouches[0];
+      const dest = swipeDestination(page, touch.clientX - x, touch.clientY - y);
+      if (!dest || page !== root.dataset.page || nav.inert) return;
+      if (event.cancelable) event.preventDefault();
+      if (canvas) resetView();
+      select(dest);
+      if (dest === 'workflow' && getState().pxPerCm) {
+        const section = document.querySelector('[data-section="analysis"]');
+        section.querySelector('[aria-expanded=false]')?.click();
+        section.scrollIntoView({ block: 'start' });
+      }
+    },
+    { passive: false },
+  );
 
   function select(page) {
     root.dataset.page = page;
+    if (page !== 'image') swipeHint.hidden = true;
     for (const tab of tabs) {
       const current = tab.dataset.page === page;
       tab.setAttribute('aria-pressed', String(current));
@@ -88,6 +152,8 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
       select('workflow');
     }
     const active = state.mode || state.view.zoomBoxActive;
+    if (active || state.busy || state.batch || !state.image) swipeHint.hidden = true;
+    else if (state.image !== prev.image) swipeHint.hidden = false;
     control('fit').hidden = !state.image || !!state.busy;
     control('zoom').hidden = !state.image || !!active || !!state.busy || state.hoverDepthId != null;
     control('finish').hidden = state.mode !== 'DRAW_POLYLINE' || state.busy;

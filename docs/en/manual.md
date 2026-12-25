@@ -4,11 +4,13 @@ A microquadrat is a small, measured area of bark. Use a photograph to map cracks
 
 ## 1. Try an example
 
+On opening, read the privacy and citation notice. Agree opens the workspace. Cancel goes back. Use Cite to copy the software reference when using the data.
+
 Choose the play icon in the header. Each demo opens a separate practice photo. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
 
-Rectification starts with a field photo. Follow the glowing circles from left to right on each ruler. Finish the path, compare the detected marks with the printed scale and apply the checked marks. Calibrate between 0 and 10 cm. Straighten the image and apply the suggested crop to remove the ruler strips.
+Rectification starts with a field photo. Follow the glowing circles from left to right on each ruler. Finish the path, then choose Edit tick marks. Keep one mark per centimetre from 0 to 10. Click to add, right-click to remove. On a phone, turn on Remove ticks to delete and turn it off to add. Load cm marks gives you an editable starting set. Check the marks against the printed ruler and finish editing. Calibrate from 4 to 5 cm and confirm 1 cm. The central interval reduces the influence of lens distortion at the edges. Straighten the image and apply the suggested crop to remove the rulers.
 
-Analysis starts with the straightened 10 cm sample. Choose the dark tone, include sides and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare its measurements with the whole sample in Statistics.
+Analysis starts with a rectified 10 cm sample. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders, leave the defaults and side analysis off, then run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics. Each demo ends with the export tools and a link to free samples in test_images on GitHub.
 
 To explore a saved result at your own pace, use the GitHub examples.
 
@@ -28,7 +30,7 @@ PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC and HEIF are supported. Use a 
 
 ## 3. Find your way around
 
-On a phone, use Workflow for loading, settings, measurements and analysis. Image shows the photograph. Results contains processing details, layers, exports and statistics. Tap the tabs along the bottom to switch views. You can turn the phone sideways for a wider view.
+On a phone, use Workflow for loading, settings, measurements and analysis. Image shows the photograph. Results contains processing details, layers, exports and statistics. Swipe left from the fitted image for parameters, then left again for Results. Swipe right to return. Use the bottom tabs while zoomed or using a tool. You can turn the phone sideways for a wider view.
 
 Pinch with two fingers to zoom. Drag with one finger to move the picture. When cropping or using Box zoom, drag to draw the rectangle instead. Choose Fit to see the whole picture again. Tap a point to see its coordinates, a junction to see its label or a marked depth to read it. Tap elsewhere to hide the reading or choose Remove reading to delete it. In Patch inspector, tap a strip to highlight it and see its measurements.
 
@@ -42,7 +44,7 @@ Drag with the left button when no tool is active, or use the middle button. Drag
 
 Open Rectification. Choose Draw ruler path (TOP). Click along the top ruler in order, following any bend, then right-click to finish. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Clear active ruler lets you start that ruler again.
 
-Choose Edit tick marks. Left-click to add a missing mark and right-click near a wrong one to remove it. Finish editing. Choose Calibrate scale and click two distinct marks with a known separation. Enter the distance in centimetres. For marks at 2 and 8 cm, enter 6. Repeat for the bottom ruler, following the same direction. Once both are calibrated, execute rectification. Check the green frame against the photograph.
+Choose Edit tick marks. Left-click to add a missing mark and right-click near a wrong one to remove it. Finish editing. Choose Calibrate scale and click two distinct marks with a known separation. Enter the distance in centimetres. Start numbering at 0. For the central 4 and 5 cm marks, enter 1. Repeat for the bottom ruler, following the same direction. Once both are calibrated, execute rectification. Check the green frame against the photograph.
 
 Set image width is also available for an already straight picture. Changing the scale after analysis clears results when confirmed. Save a session first.
 
@@ -86,4 +88,6 @@ With folder access, the app writes a .bark and CSV beside each image. Review the
 
 ## 11. Language, help and contact
 
-EN and HU switch languages. Help opens this manual. The book opens Technical details. Both have a section menu. The play icon starts a guided demo. The envelope opens your mail app. Info shows the version, author and contact. Cite lets you copy a provisional reference. Verify publication details before using it. Close a reading window with Close, Esc or a click outside.
+A Hungarian browser opens the Hungarian interface. Switch languages with EN and HU. Help opens this manual. The book opens Technical details. Both have a section menu. The play icon starts a demo. Info shows the version, author and contact. Cite copies the software reference. Close a reading window with Close, Esc or a click outside.
+
+Choose the bug icon to report a problem. Describe what you did and what went wrong. With a photo open, prepare and download the email draft (.eml). Open it in your mail app. The attached session.bark includes the working image, measurements and notes. Check these before sending. You can also use file sharing where available or attach the downloaded session manually in webmail. Without a photo, open an email with no attachment.

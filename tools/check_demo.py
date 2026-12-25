@@ -13,6 +13,7 @@ from playwright.sync_api import sync_playwright
 def exercise(browser, url, mobile):
     page = browser.new_page(
         viewport={"width": 390, "height": 844} if mobile else {"width": 1440, "height": 940},
+        locale="hu-HU" if mobile else "en-US",
         has_touch=mobile,
         is_mobile=mobile,
     )
@@ -20,7 +21,12 @@ def exercise(browser, url, mobile):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(20000)
     page.goto(url)
-    page.wait_for_function("document.querySelector('#opencv-status-text').textContent === 'Ready'")
+    assert page.inner_text("#welcome-agree") == ("Elfogadom" if mobile else "Agree")
+    page.click("#welcome-agree")
+    page.wait_for_function(
+        "label => document.querySelector('#opencv-status-text').textContent === label",
+        arg="Kész" if mobile else "Ready",
+    )
     session = Path(__file__).resolve().parents[1] / "tests/v53/geometry.bark"
     page.set_input_files("#file-input-session", session)
     page.wait_for_function("!document.querySelector('#tool-inspect').disabled")
@@ -33,7 +39,7 @@ def exercise(browser, url, mobile):
             control.click(timeout=90000)
 
     if mobile:
-        activate('[data-lang="hu"]')
+        assert page.is_visible("#swipe-hint")
     original = page.locator("#stats-content").text_content()
 
     def start(kind):
@@ -47,6 +53,13 @@ def exercise(browser, url, mobile):
         assert page.locator("#stats-content").text_content() == original
         assert page.locator("#tool-inspect").is_enabled()
 
+    def exports(frame, analyzed):
+        frame.locator("#export-controls.demo-target").wait_for()
+        assert frame.locator("#btn-export-csv-panel").is_enabled() == analyzed
+        for button in ("#btn-export-session", "#btn-export-canvas"):
+            assert frame.locator(button).is_enabled()
+        assert page.get_attribute(".demo-coach a", "href").endswith("/main/test_images")
+
     frame = start("rectification")
     activate("#demo-next")
     for ruler in ("top", "bottom"):
@@ -56,11 +69,23 @@ def exercise(browser, url, mobile):
         for cm in [0, 5, 10]:
             activate(f'#demo-pin[value="{cm}"]', frame)
         activate("#demo-next")  # Finish ruler
-        activate("#demo-next")  # Use checked marks
+        activate("#btn-rect-edit-points", frame)
+        activate("#demo-checked", frame)
+        # The tour centres the view at 5 cm. Remove and replace this mark.
+        if mobile:
+            activate("#demo-remove", frame)
+            activate("#main-canvas", frame)
+            activate("#demo-remove", frame)
+        else:
+            frame.locator("#main-canvas").click(button="right")
+        assert frame.locator("#demo-edited").is_disabled()
+        activate("#main-canvas", frame)
+        assert frame.locator("#demo-edited").is_enabled()
+        activate("#demo-edited", frame)
         activate("#btn-rect-calibrate", frame)
-        for cm in [0, 10]:
+        for cm in [4, 5]:
             activate(f'#demo-pin[value="{cm}"]', frame)
-        assert frame.locator("#modal-calib-input").input_value() == "10"
+        assert frame.locator("#modal-calib-input").input_value() == "1"
         activate("#modal-calib-ok", frame)
     activate("#btn-rect-execute", frame)
     activate("#demo-next")
@@ -69,13 +94,19 @@ def exercise(browser, url, mobile):
     page.locator("#demo-next").wait_for()
     assert frame.locator("#btn-crop-undo").is_enabled()
     activate("#demo-next")
+    exports(frame, False)
+    activate("#demo-next")
     restored()
 
     for interrupt in [True, False]:
         frame = start("analysis")
         activate("#demo-next")
-        frame.locator("#select-fissure-tone").select_option("Dark")
-        activate("#check-analyze-sides", frame)
+        frame.locator("#select-fissure-tone").select_option("Mixed (Dark & Reddish-brown)")
+        sliders = frame.locator("#default-parameters.demo-target input")
+        sliders.first.wait_for()
+        assert sliders.evaluate_all("els => els.map(el => Number(el.value))") == [0.05, 0.15, 0.05]
+        assert not frame.locator("#check-analyze-sides").is_checked()
+        activate("#demo-next")
         activate("#btn-run-analysis", frame)
         if interrupt:
             activate("#demo-exit")
@@ -88,6 +119,8 @@ def exercise(browser, url, mobile):
             assert "cm²" in page.locator(".demo-coach").inner_text()
             activate("#demo-next")
             assert "_overlay.png" in frame.locator("#stats-content").text_content()
+            activate("#demo-next")
+            exports(frame, True)
             activate("#demo-next")
         restored()
     assert not errors, errors

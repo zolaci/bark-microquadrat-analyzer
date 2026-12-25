@@ -32,7 +32,7 @@ test('UI dictionaries and referenced labels, including icon tooltips, match in b
     for (const [, key] of read(file).matchAll(/(?:\bt\(|data-i18n=)["']([\w.]+)["'](?!\s*\+)/g))
       assert.ok(en[key], file + ' ' + key);
   }
-  for (const name of ['zoomIn', 'zoomOut', 'inspect', 'demo', 'help', 'methods', 'email', 'about', 'cite'])
+  for (const name of ['zoomIn', 'zoomOut', 'inspect', 'demo', 'help', 'methods', 'bug', 'about', 'cite'])
     assert.ok(en['tool.' + name]);
   for (const text of Object.values(citation)) assert.ok(text.includes(APP_VERSION));
 });
@@ -305,10 +305,10 @@ test('standalone manuals and technical guides are available in both languages', 
     const manual = read('docs/' + lang + '/manual.md');
     const technical = read('docs/' + lang + '/methodology.md');
     assert.equal(manual.match(/^## /gm).length, 11);
-    assert.equal(technical.match(/^## /gm).length, 8);
+    assert.ok(technical.match(/^## /gm).length >= 16);
     for (const word of ['test_images', 'geometry.bark', 'HEIC', 'Esc', 'CSV', 'ZIP'])
       assert.ok(manual.includes(word));
-    for (const word of ['Kernel_cm', 'Min_Spine_cm', 'RI =', 'R₂', 'npm test'])
+    for (const word of ['Kernel_cm', 'Min_Spine_cm', 'RI =', 'R₂', 'CLAHE', 'Depth_Width_Ratio', 'Dice', 'npm test'])
       assert.ok(technical.includes(word));
   }
 });

@@ -129,7 +129,7 @@ function guide(frame) {
     coach.querySelector('p').textContent = text;
   };
   const kind = frame.dataset.kind;
-  const total = kind === 'analysis' ? 9 : 10;
+  const total = kind === 'analysis' ? 10 : 13;
   let active;
   function show(step, key, id, vars) {
     next.hidden = true;
@@ -162,8 +162,15 @@ function guide(frame) {
     show(step, key, id);
     await clicked(byId(id));
   }
-  async function complete(step, key, id) {
-    show(step, key, id);
+  async function complete() {
+    byId('btn-merge-csv').hidden = true;
+    show(total, kind === 'analysis' ? 'demo.exportAnalysis' : 'demo.exportRect', 'export-controls');
+    const link = document.createElement('a');
+    link.href = 'https://github.com/zolaci/bark-microquadrat-analyzer/tree/main/test_images';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = t('demo.samples');
+    coach.querySelector('p').append(' ', link);
     await advance('demo.finish');
     dialog.close();
   }
@@ -201,10 +208,49 @@ const rulers = [
   ],
 ];
 
+// The operator edits the detected points with the normal canvas tools.
+// The checked set is optional and can itself be edited before continuing.
+async function editTicks(reference) {
+  const toolbar = document.createElement('div');
+  toolbar.className = 'demo-ticks';
+  toolbar.innerHTML = `<button id="demo-checked">${t('demo.checked')}</button>
+    <button id="demo-remove" aria-pressed="false">${t('phone.remove')}</button>
+    <button id="demo-edited"></button>`;
+  byId('canvas-wrapper').append(toolbar);
+  const done = byId('demo-edited'),
+    remove = byId('demo-remove');
+  remove.hidden = !document.documentElement.classList.contains('compact');
+  remove.onclick = () => {
+    byId('touch-ticks').click();
+    remove.setAttribute('aria-pressed', byId('touch-ticks').getAttribute('aria-pressed'));
+  };
+  byId('demo-checked').onclick = () => {
+    const currentLine = getState().rectification.currentLine;
+    setState({ rectification: { currentLine: { ...currentLine, points: reference } } });
+    render();
+  };
+  const sync = ({ rectification }) => {
+    const points = rectification.currentLine.points;
+    // Do not silently calibrate the wrong pair after adding or deleting a mark.
+    const ready =
+      points.length === reference.length &&
+      points.every(([x, y], i) => Math.hypot(x - reference[i][0], y - reference[i][1]) < 48);
+    done.disabled = !ready;
+    done.textContent = ready ? t('demo.tickReady') : t('demo.tickCount', { count: points.length });
+  };
+  sync(getState());
+  const stop = subscribe(sync);
+  await clicked(done);
+  stop();
+  toolbar.remove();
+  return getState().rectification.currentLine.points;
+}
+
 async function trace(index, ui, tools) {
-  const start = index ? 5 : 2;
+  const start = index ? 6 : 2;
   const ruler = t(index ? 'demo.bottom' : 'demo.top');
-  const points = rulers[index].map((pair) => pair.map((value) => value * 4));
+  const reference = rulers[index].map((pair) => pair.map((value) => value * 4));
+  let points = reference;
   const wrapper = byId('canvas-wrapper');
   await ui.action(start, index ? 'demo.drawBottom' : 'demo.drawTop', 'btn-rect-draw-line');
   const pin = document.createElement('button');
@@ -224,7 +270,7 @@ async function trace(index, ui, tools) {
   const resize = new ResizeObserver(fit);
   resize.observe(wrapper);
   async function mark(cm, key) {
-    ui.show(key === 'demo.path' ? start : start + 2, key, null, { ruler, cm });
+    ui.show(key === 'demo.path' ? start : start + 3, key, null, { ruler, cm });
     pin.value = cm;
     pin.setAttribute('aria-label', t(key, { ruler, cm }));
     pin.hidden = false;
@@ -241,18 +287,19 @@ async function trace(index, ui, tools) {
   await tools.finish();
   const line = getState().rectification.currentLine;
   if (!line) throw Error('Tick detection failed');
-  ui.show(start + 1, 'demo.review', null, { count: line.points.length });
-  await ui.advance('demo.checked');
-  setState({ rectification: { currentLine: { ...line, points } } });
+  ui.show(start + 1, 'demo.review', 'btn-rect-edit-points', { count: line.points.length });
+  await clicked(byId('btn-rect-edit-points'));
+  ui.show(start + 2, matchMedia('(pointer:coarse)').matches ? 'demo.editTouch' : 'demo.edit', 'main-canvas');
+  points = await editTicks(reference);
+  byId('btn-rect-edit-points').click();
   do {
-    await ui.action(start + 2, 'demo.calibrate', 'btn-rect-calibrate');
-    await mark(0, 'demo.endpoint');
-    // The existing calibration dialog computes the scale from these endpoints.
-    const calibration = mark(10, 'demo.endpoint');
+    await ui.action(start + 3, 'demo.calibrate', 'btn-rect-calibrate');
+    await mark(4, 'demo.endpoint');
+    const calibration = mark(5, 'demo.endpoint');
     await waitFor((s) => s.rectification.calibRef2Idx != null);
     const input = byId('modal-calib-input');
     input.readOnly = true;
-    ui.show(start + 2, 'demo.distance', 'modal-calib-ok');
+    ui.show(start + 3, 'demo.distance', 'modal-calib-ok');
     await calibration;
   } while (getState().rectification.lines.length <= index);
   resize.disconnect();
@@ -265,11 +312,11 @@ async function rectification(ui, tools) {
   await ui.advance();
   await trace(0, ui, tools);
   await trace(1, ui, tools);
-  await ui.action(8, 'demo.rectify', 'btn-rect-execute');
-  ui.show(8, 'status.rectifying');
+  await ui.action(10, 'demo.rectify', 'btn-rect-execute');
+  ui.show(10, 'status.rectifying');
   await waitFor((s) => !s.busy);
   if (!getState().pxPerCm) throw Error('Rectification failed');
-  ui.show(8, 'demo.straight');
+  ui.show(10, 'demo.straight');
   await ui.advance();
   for (const [edge, value] of [
     ['top', 29],
@@ -279,20 +326,24 @@ async function rectification(ui, tools) {
     field.value = value;
     field.dispatchEvent(new Event('input'));
   }
-  await ui.action(9, 'demo.crop', 'btn-crop-margins');
-  ui.show(9, 'demo.working');
+  await ui.action(11, 'demo.crop', 'btn-crop-margins');
+  ui.show(11, 'demo.working');
   await waitFor((s) => s.crop.undoImageData, 30000);
-  await ui.complete(10, 'demo.cropped');
+  ui.show(12, 'demo.cropped');
+  await ui.advance();
+  await ui.complete();
 }
 
 async function analysis(ui) {
   ui.show(1, 'demo.ready');
   await ui.advance();
-  for (const option of byId('select-fissure-tone').options) option.disabled = option.value !== 'Dark';
+  const mixed = 'Mixed (Dark & Reddish-brown)';
+  for (const option of byId('select-fissure-tone').options) option.disabled = option.value !== mixed;
   ui.show(2, 'demo.tone', 'select-fissure-tone');
-  await waitFor((s) => s.fissureTone === 'Dark');
-  ui.show(3, 'demo.sides', 'check-analyze-sides');
-  await waitFor((s) => s.params.analyzeSides);
+  await waitFor((s) => s.fissureTone === mixed);
+  for (const input of byId('default-parameters').querySelectorAll('input')) input.disabled = true;
+  ui.show(3, 'demo.parameters', 'default-parameters');
+  await ui.advance();
   await ui.action(4, 'demo.run', 'btn-run-analysis');
   ui.show(4, 'demo.working');
   const stopProgress = subscribe(({ busy, progress }) => {
@@ -320,7 +371,9 @@ async function analysis(ui) {
   const stopReport = subscribe(report);
   await ui.advance();
   stopReport();
-  await ui.complete(9, 'demo.stats', 'stats-panel');
+  ui.show(9, 'demo.stats', 'stats-panel');
+  await ui.advance();
+  await ui.complete();
 }
 
 export async function runDemo(tools) {

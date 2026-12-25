@@ -25,7 +25,7 @@ import {withDepths} from '../js/v53/depth.js';
 import {flagged} from '../js/v53/result.js';
 import { analyzePicture, runGuard } from './algorithms/analyzePicture.js';
 import { initBatch, leaveBatch } from './ui/batch.js';
-import { t, applyTranslationsToDOM, onLanguageChange } from './i18n/index.js';
+import { t, setLanguage, applyTranslationsToDOM, onLanguageChange } from './i18n/index.js';
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
 import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
 import { initCanvasView, setImage, clearImage, clearOverlayCache,
@@ -42,7 +42,7 @@ import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
 import { initPanels } from './ui/panels.js';
 import { initTopBar } from './ui/topbar.js';
 import { instruction, setCanvasStatus, setStatusIndicator } from './ui/guide.js';
-import { askImageWidthCm, askFissureDepthMm,
+import { welcome, askImageWidthCm, askFissureDepthMm,
          askCalibrationDistanceCm,
          openMetadataDialog, showHelpModal,
          showAboutModal }                              from './ui/modals.js';
@@ -56,11 +56,14 @@ import { openFilePicker }                              from './utils/index.js';
 // Bootstrap
 // ─────────────────────────────────────────────────────────────────────────────
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  const demo = window.frameElement?.id === 'demo-workspace';
+  document.documentElement.lang = demo ? window.frameElement.lang : /^hu(?:-|$)/i.test(navigator.language) ? 'hu' : 'en';
+  setLanguage(document.documentElement.lang);
   _initI18n();
+  if (!demo) await welcome();
   _initUI();
   _initOpenCVWorker();
-  const demo = window.frameElement?.id === 'demo-workspace';
   if (!demo) {
     _initDropZone();
     _initFileInputs();

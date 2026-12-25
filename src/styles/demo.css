@@ -250,3 +250,44 @@
 .demo-running #stats-panel {
   user-select: text;
 }
+.demo-coach a {
+  color: #91fff0;
+}
+.demo-running #btn-merge-csv[hidden] {
+  display: none;
+}
+.demo-ticks {
+  position: absolute;
+  bottom: 6px;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  z-index: 12;
+}
+.demo-ticks button {
+  min-height: 46px;
+  font-size: 14px;
+  padding: 7px;
+  border: 1px solid #6be4d0;
+  background: #18333c;
+  border-radius: 7px;
+  color: white;
+}
+.demo-ticks button[aria-pressed='true'],
+#demo-edited:enabled {
+  color: #10262d;
+  background: #77ebd6;
+}
+.demo-ticks button:disabled {
+  border-color: #75878f;
+  color: #d5e0e5;
+}
+@media (max-width: 500px) {
+  .demo-ticks button {
+    font-size: 13px;
+    padding: 4px;
+  }
+}

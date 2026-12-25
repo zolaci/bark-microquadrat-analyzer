@@ -5,19 +5,20 @@
 }
 #repo-width {
   color: var(--color-accent-cyan);
-  font-size: 13px;
+  font-size: 15px;
   margin-right: auto;
 }
 
 /* The three panes share one viewport. Preserve canvas geometry while other
    panes are shown so measuring and exporting work from any page. */
 .compact {
+  overscroll-behavior-x: none;
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --top-bar-height: calc(92px + var(--safe-top));
-  --nav-height: calc(58px + var(--safe-bottom));
+  --nav-height: calc(66px + var(--safe-bottom));
   -webkit-text-size-adjust: 100%;
 }
 .compact body {
@@ -55,9 +56,9 @@
 }
 .compact .lang-btn {
   min-width: 38px;
-  min-height: 34px;
+  min-height: 38px;
   padding: 4px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .compact #tools {
   grid-area: 2/1/3/3;
@@ -77,8 +78,8 @@
   touch-action: manipulation;
 }
 .compact #tools svg {
-  width: 22px;
-  height: 22px;
+  width: 25px;
+  height: 25px;
 }
 .compact #tools span:first-child::after {
   left: 0;
@@ -116,11 +117,12 @@
 .compact #left-panel-content,
 .compact #right-panel {
   overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
   scroll-padding: 10px;
 }
 .compact .section-header {
-  min-height: 44px;
-  font-size: 12px;
+  min-height: 50px;
+  font-size: 14px;
   padding: 10px 16px;
 }
 .compact .section-body {
@@ -133,9 +135,9 @@
 .compact .panel-btn,
 .compact .modal-btn,
 .compact .retry-btn {
-  min-height: 44px;
+  min-height: 50px;
   padding: 9px;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.3;
   white-space: normal;
   touch-action: manipulation;
@@ -144,14 +146,14 @@
 .compact .param-value,
 .compact .toggle-row,
 .compact .modal label {
-  font-size: 14px;
+  font-size: 16px;
 }
 .compact .panel-select,
 .compact input:not([type='checkbox']),
 .compact .modal select,
 .compact textarea {
   min-width: 0;
-  min-height: 44px;
+  min-height: 50px;
   font-size: 16px;
 }
 .compact .param-slider {
@@ -162,14 +164,14 @@
   height: 24px;
 }
 .compact .toggle-row {
-  min-height: 44px;
+  min-height: 50px;
   padding: 4px 0;
   gap: 5px;
 }
 .compact .toggle-row input[type='checkbox'],
 .compact .repository input {
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   flex: none;
 }
 .compact .overlay-toggles {
@@ -177,22 +179,22 @@
   gap: 4px 10px;
 }
 .compact .overlay-toggles .toggle-row {
-  font-size: 13px;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 .compact #right-panel [data-section='system-status'] .section-body,
 .compact #right-panel [data-section='system-status'] .engine-status-row,
 .compact .progress-label,
 .compact #cursor-coords {
-  font-size: 12px;
+  font-size: 14px;
 }
 .compact #stats-content {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
 }
 .compact #right-panel [data-section='export'] .panel-btn {
   min-height: 48px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .compact #phone-nav {
   background: #19242d;
@@ -207,7 +209,7 @@
   justify-content: center;
   flex-direction: column;
   gap: 3px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #bed1dc;
   border: 0;
@@ -219,8 +221,8 @@
   box-shadow: inset 0 3px #58d1c1;
 }
 #phone-nav svg {
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
@@ -248,7 +250,7 @@
 }
 .compact.has-picture #canvas-actions {
   display: grid;
-  grid-template-rows: 38px 18px 44px;
+  grid-template-rows: 44px 20px 52px;
   align-items: center;
   padding: 6px 10px 10px;
   gap: 4px;
@@ -257,14 +259,14 @@
   text-align: center;
 }
 #touch-guide {
-  font-size: 13px;
+  font-size: 15px;
   color: #e7f2f7;
   line-height: 1.4;
   max-height: 100%;
   overflow: auto;
 }
 #touch-coords {
-  font: 12px var(--font-mono);
+  font: 14px var(--font-mono);
   color: #a0bfcd;
   white-space: pre;
 }
@@ -278,9 +280,9 @@
   border-radius: 7px;
   background: #2c414b;
   color: #e2eef2;
-  min-height: 44px;
+  min-height: 50px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   flex: 1 1 0;
   max-width: 192px;
@@ -323,6 +325,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
   padding: 12px;
   overflow-wrap: anywhere;
 }
@@ -358,7 +361,7 @@
 }
 .compact .toast {
   pointer-events: none;
-  font-size: 13px;
+  font-size: 15px;
   width: 100%;
   overflow-wrap: anywhere;
 }
@@ -366,7 +369,7 @@
   display: none;
 }
 .compact .depth-context-item {
-  min-height: 44px;
+  min-height: 50px;
 }
 .compact .depth-context-menu {
   max-width: 95vw;
@@ -387,12 +390,12 @@
     width: min(48vw, 430px);
   }
   .compact #brand {
-    font-size: 14px;
+    font-size: 16px;
   }
   .compact #phone-nav button {
     flex-direction: row;
     gap: 8px;
-    font-size: 14px;
+    font-size: 16px;
   }
 }
 @media (orientation: landscape) and (max-height: 580px) {
@@ -451,5 +454,48 @@
   }
   .compact .modal-body {
     padding: 8px 12px;
+  }
+}
+
+.compact #canvas-actions {
+  position: relative;
+}
+#swipe-hint {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #90f6de;
+  background: #142c35f5;
+  border: 1px solid #47766f;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 7px 12px;
+  width: max-content;
+  max-width: 98%;
+  pointer-events: none;
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  .compact #swipe-hint {
+    position: static;
+    transform: none;
+    font-size: 13px;
+  }
+  .compact #touch-buttons button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .compact .overlay-toggles .toggle-row,
+  #touch-buttons button,
+  #swipe-hint {
+    font-size: 14px;
+  }
+  .compact #touch-buttons button {
+    padding: 4px;
+  }
+  .compact #touch-guide {
+    font-size: 13px;
   }
 }

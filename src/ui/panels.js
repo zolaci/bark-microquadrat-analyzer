@@ -545,7 +545,7 @@ function _syncRectificationUI(state) {
     if (pts && pts.length > 0) {
       const preview = pts
         .slice(0, 6)
-        .map((p, i) => `P${i + 1}:(${Math.trunc(p[0])},${Math.trunc(p[1])})`)
+        .map((p, i) => `P${i}:(${Math.trunc(p[0])},${Math.trunc(p[1])})`)
         .join(', ');
       const suffix = pts.length > 6 ? t('rect.pointsMore', { extra: pts.length - 6 }) : '';
       ptListEl.textContent = t('rect.pointsSummary', { count: pts.length, list: `${preview}${suffix}` });

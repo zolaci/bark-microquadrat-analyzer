@@ -1,6 +1,6 @@
 import { t, setLanguage, onLanguageChange } from '../i18n/index.js';
 import { getState, subscribe } from '../state/AppState.js';
-import { CONTACT } from '../../js/config/citation.js';
+import { bugReport } from './report.js';
 import { showDocument } from './modals.js';
 
 const glass = '<circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6M7 10h6"/>';
@@ -13,7 +13,7 @@ const icons = {
   demo: '<rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M10 8l6 4-6 4z"/>',
   help: ring + '<path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 17v.1"/>',
   methods: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
-  email: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>',
+  bug: '<rect x="6" y="7" width="12" height="14" rx="6"/><path d="M9 7a3 3 0 0 1 6 0M9 5 7 3m8 2 2-2M6 11 3 8m3 6H2m4 3-3 3m15-9 3-3m-3 6h4m-4 3 3 3m-9-7v8"/>',
   about: ring + '<path d="M12 7v.2M10.5 11H12v6M10 17h4"/>',
   cite: '<path d="M3 6h7v7q0 5-6 6l3-6H3ZM14 6h7v7q0 5-6 6l3-6h-4Z"/>',
 };
@@ -44,13 +44,13 @@ export function initTopBar(callbacks) {
   });
   for (const [name, svg] of Object.entries(icons)) {
     const wrap = document.createElement('span');
-    const el = document.createElement(name === 'email' ? 'a' : 'button');
+    const el = document.createElement('button');
     el.id = 'tool-' + name;
     el.innerHTML =
       '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
       svg +
       '</svg>';
-    if (name === 'email') el.href = 'mailto:' + CONTACT;
+    if (name === 'bug') el.onclick = bugReport;
     else el.onclick = callbacks[name] ?? (() => showDocument(name));
     el.addEventListener('click', () => {
       previousTool = wrap;

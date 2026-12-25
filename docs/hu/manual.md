@@ -4,11 +4,13 @@ A mikro­kvadrát a kéreg egy kisméretű, ismert méretű mintaterülete. A f�
 
 ## 1. Próbálja ki egy példán
 
+Induláskor olvassa el az adatkezelési és hivatkozási tájékoztatót. Az Elfogadom gombbal megnyílik a munkafelület, a Mégse gomb visszalép. Az adatok felhasználásakor idézze a szoftvert a hivatkozás gombbal elérhető formában.
+
 Válassza a felső sáv lejátszás ikonját. Mindkét bemutató külön mintaképpel indul. Kövesse a kiemelt vezérlőket és a felső sáv útmutatását. A × gombbal feldolgozás közben is bármikor visszatérhet a saját munkájához.
 
-A Rektifikáció terepi felvétellel indul. Kövesse a világító köröket mindkét vonalzón balról jobbra. Fejezze be a rajzolást, hasonlítsa össze a felismert jeleket a mércével, majd alkalmazza az ellenőrzött jeleket. Kalibráljon a 0 és 10 cm-es jel között. Egyenesítse ki a képet, majd a javasolt margók levágásával távolítsa el a vonalzókat.
+A Rektifikáció terepi felvétellel indul. Kövesse a világító köröket mindkét vonalzón balról jobbra. Fejezze be a rajzolást, majd szerkessze az osztásjeleket. 0 és 10 között centiméterenként egy jel maradjon. Bal kattintással hozzáadhat, jobb kattintással törölhet jelet. Telefonon törléshez kapcsolja be, hozzáadáshoz kapcsolja ki a Ponttörlést. A centiméteres jelek betöltése után is javíthatja a pontokat. Ellenőrizze őket a nyomtatott skálán, majd fejezze be a szerkesztést. A 4 és 5 cm-es jel között kalibráljon, és erősítse meg az 1 cm-t. Középen kisebb a széleken jelentkező objektívtorzítás hatása. Egyenesítse ki a képet, majd a javasolt margók levágásával távolítsa el a vonalzókat.
 
-Az Elemzés 10 cm széles, rektifikált mintával indul. Válassza a sötét tónust, kapcsolja be az oldalak elemzését és indítsa el a feldolgozást. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a méreteit a teljes minta statisztikájával.
+Az Elemzés 10 cm széles, rektifikált mintával indul. A sötét és vörösesbarna repedések miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, hagyja meg az alapértékeket és az oldalelemzést kikapcsolva, majd indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával. Mindkét bemutató végén láthatók az exportálási lehetőségek és az ingyenes mintaképek hivatkozása a GitHub test_images mappájához.
 
 A GitHub példái között egy mentett eredményt is kipróbálhat.
 
@@ -28,7 +30,7 @@ Használható formátumok a PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC é
 
 ## 3. Tájékozódás a képernyőn
 
-Telefonon a Lépések lapon töltheti be a képet, módosíthatja a beállításokat, indíthatja el a méréseket és az elemzést. A Kép lapon látható a fénykép, az Eredmények lapon pedig a feldolgozás állapota, a rétegek, az export és a statisztika. A lapok között az alsó gombokkal válthat. A szélesebb nézethez fordítsa el a telefont.
+Telefonon a Lépések lapon töltheti be a képet, módosíthatja a beállításokat, indíthatja el a méréseket és az elemzést. A Kép lapon látható a fénykép, az Eredmények lapon pedig a feldolgozás állapota, a rétegek, az export és a statisztika. A teljes képen balra lapozva a beállításokhoz, újabb balra lapozással az Eredmények lapra jut. Jobbra lapozva visszatérhet. Nagyítás vagy aktív eszköz mellett az alsó gombokkal váltson. A szélesebb nézethez fordítsa el a telefont.
 
 Két ujjal nagyíthat vagy kicsinyíthet, egy ujjal mozgathatja a képet. Vágáskor és a Terület nagyítása eszközzel húzással jelölje ki a téglalapot. A Teljes kép gombbal visszaállíthatja a nézetet. Koppintson egy pontra a koordináták, egy csomópontra a címke vagy egy mérésre a mélység megjelenítéséhez. Az adat elrejtéséhez koppintson máshová, törléséhez válassza a Mérés törlése gombot. A foltvizsgálóban koppintson egy foltra a kiemeléshez és a méretek megtekintéséhez.
 
@@ -42,7 +44,7 @@ Ha nincs kiválasztott eszköz, a bal egérgombbal húzhatja a képet. A közép
 
 A Rektifikáció részben kezdje a felső vonalzóval. A vonalzó mentén egymás után kattintva kövesse az ívét is. Jobb kattintással fejezze be. Ellenőrizze, hogy a számozott pontok az osztásjeleken vannak-e. Szükség esetén állítsa az érzékenységet, törölje az aktív vonalzót és rajzolja újra.
 
-Az osztásjelek szerkesztésekor bal kattintással pótolhatja a hiányzó pontot, jobb kattintással törölheti a hibásat. Fejezze be a szerkesztést. A kalibráláshoz kattintson két különböző osztásjelre, majd adja meg távolságukat centiméterben. A 2 és 8 cm-es jel között például 6 cm a távolság. Ugyanabban az irányban haladva ismételje meg az alsó vonalzón. Mindkét kalibrálás után futtassa a rektifikálást. Ellenőrizze a zöld keret beosztását.
+Az osztásjelek szerkesztésekor bal kattintással pótolhatja a hiányzó pontot, jobb kattintással törölheti a hibásat. Fejezze be a szerkesztést. A kalibráláshoz kattintson két különböző osztásjelre, majd adja meg távolságukat centiméterben. A számozás 0-tól indul. A középső 4 és 5 cm-es jel között 1 cm a távolság. Ugyanabban az irányban haladva ismételje meg az alsó vonalzón. Mindkét kalibrálás után futtassa a rektifikálást. Ellenőrizze a zöld keret beosztását.
 
 Már javított képen a képszélességet külön is megadhatja. A lépték utólagos módosítása jóváhagyás után törli az eredményeket. Előtte mentsen munkamenetet.
 
@@ -86,4 +88,6 @@ Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark é
 
 ## 11. Nyelv, súgó és kapcsolat
 
-Az EN és HU gombbal válthat nyelvet. A Súgó ezt a kézikönyvet, a könyv ikon a műszaki leírást nyitja meg. A menüből fejezetet választhat. A lejátszás ikon vezetett bemutatót indít. A boríték megnyitja a levelezőt. Az Információ alatt megtalálható a verzió, a szerző és az elérhetőség. A Hivatkozás ablakban ideiglenes hivatkozást másolhat. Közlés előtt ellenőrizze az adatokat. A dokumentumot a Bezárás gombbal, az Esc billentyűvel vagy az ablakon kívüli kattintással zárhatja be.
+Magyar nyelvű böngészőben az alkalmazás magyarul indul. Az EN és HU gombbal válthat nyelvet. A Súgó ezt a kézikönyvet, a könyv ikon a műszaki leírást nyitja meg. A menüből fejezetet választhat. A lejátszás ikon vezetett bemutatót indít. Az Információ a verziót, a szerzőt és az elérhetőséget mutatja. A hivatkozás gombbal kimásolhatja a szoftver adatait. Bezáráshoz használja a Bezárás gombot, az Esc billentyűt vagy kattintson az ablakon kívülre.
+
+A bogár ikonnal hibát jelezhet. Írja le, milyen lépések után mit tapasztalt. Ha van megnyitott kép, készítse el és töltse le a levélpiszkozatot (.eml), majd nyissa meg a levelezőben. A csatolt session.bark a munkaképet, a méréseket és a megjegyzéseket is tartalmazza. Küldés előtt ellenőrizze ezeket. Ha elérhető, használhatja a fájlmegosztást is, vagy webes levelezőben kézzel csatolhatja a letöltött munkamenetet. Kép nélkül melléklet nélküli levelet nyithat.

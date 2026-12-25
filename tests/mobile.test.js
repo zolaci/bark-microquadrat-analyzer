@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gestureView, touchCentre } from '../src/ui/viewport.js';
-import { mobileHint } from '../src/ui/mobile.js';
+import { mobileHint, swipeDestination } from '../src/ui/mobile.js';
 import en from '../src/i18n/en.js';
 import hu from '../src/i18n/hu.js';
 
@@ -55,4 +55,15 @@ test('mobile guidance follows ruler, inspection, and depth tools in both languag
     assert.equal(mobileHint({ ...ready, ...patch }, removing), key);
     assert.ok(en[key] && hu[key]);
   }
+});
+
+test('swipes follow tab order without wrapping or interfering with vertical scroll', () => {
+  assert.equal(swipeDestination('image', -80, 5), 'workflow');
+  assert.equal(swipeDestination('workflow', -80, -10), 'results');
+  assert.equal(swipeDestination('results', 80, 5), 'workflow');
+  assert.equal(swipeDestination('workflow', 80, 5), 'image');
+  assert.equal(swipeDestination('image', 110, 0), null);
+  assert.equal(swipeDestination('results', -110, 0), null);
+  assert.equal(swipeDestination('workflow', 30, 0), null);
+  assert.equal(swipeDestination('workflow', -100, 100), null);
 });

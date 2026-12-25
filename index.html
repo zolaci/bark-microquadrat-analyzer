@@ -135,30 +135,32 @@
               </select>
             </div>
 
-            <div class="param-row">
-              <div class="param-header">
-                <label for="slider-kernel" class="param-label" data-i18n="params.kernelCm">Structuring kernel (cm)</label>
-                <span id="val-kernel" class="param-value">0.05 cm</span>
+            <div id="default-parameters">
+              <div class="param-row">
+                <div class="param-header">
+                  <label for="slider-kernel" class="param-label" data-i18n="params.kernelCm">Structuring kernel (cm)</label>
+                  <span id="val-kernel" class="param-value">0.05 cm</span>
+                </div>
+                <input type="range" id="slider-kernel" class="param-slider" min="0.01" max="1.00" step="0.01" value="0.05" />
               </div>
-              <input type="range" id="slider-kernel" class="param-slider" min="0.01" max="1.00" step="0.01" value="0.05" />
-            </div>
 
-            <div class="param-row">
-              <div class="param-header">
-                <label for="slider-min-area" class="param-label" data-i18n="params.minAreaCm2">Minimum fissure area (cm²)</label>
-                <span id="val-min-area" class="param-value">0.15 cm²</span>
+              <div class="param-row">
+                <div class="param-header">
+                  <label for="slider-min-area" class="param-label" data-i18n="params.minAreaCm2">Minimum fissure area (cm²)</label>
+                  <span id="val-min-area" class="param-value">0.15 cm²</span>
+                </div>
+                <input type="range" id="slider-min-area" class="param-slider" min="0.01" max="5.00" step="0.01" value="0.15" />
               </div>
-              <input type="range" id="slider-min-area" class="param-slider" min="0.01" max="5.00" step="0.01" value="0.15" />
-            </div>
 
-            <div class="param-row">
-              <div class="param-header">
-                <label for="slider-min-spine" class="param-label" data-i18n="params.minSpineLengthCm">Minimum spine length (cm)</label>
-                <span id="val-min-spine" class="param-value">0.05 cm</span>
+              <div class="param-row">
+                <div class="param-header">
+                  <label for="slider-min-spine" class="param-label" data-i18n="params.minSpineLengthCm">Minimum spine length (cm)</label>
+                  <span id="val-min-spine" class="param-value">0.05 cm</span>
+                </div>
+                <input type="range" id="slider-min-spine" class="param-slider" min="0.01" max="2.00" step="0.01" value="0.05" />
               </div>
-              <input type="range" id="slider-min-spine" class="param-slider" min="0.01" max="2.00" step="0.01" value="0.05" />
-            </div>
 
+            </div>
             <div class="param-row">
               <label class="toggle-row">
                 <input type="checkbox" id="check-analyze-sides" />
@@ -204,6 +206,7 @@
       <div id="pan-x" class="pan-track" role="scrollbar" aria-controls="main-canvas" aria-orientation="horizontal" tabindex="0"><div></div></div>
       <div id="pan-y" class="pan-track" role="scrollbar" aria-controls="main-canvas" aria-orientation="vertical" tabindex="0"><div></div></div>
       <div id="canvas-actions">
+        <div id="swipe-hint" hidden data-i18n="phone.swipe"></div>
         <div id="touch-guide" role="status"></div>
         <output id="touch-coords" aria-live="off"></output>
         <div id="touch-buttons">
@@ -299,7 +302,7 @@
           <span data-i18n="section.export">Export options</span>
         </button>
         <div class="section-body">
-          <div class="btn-group vertical">
+          <div class="btn-group vertical" id="export-controls">
             <button id="btn-export-session" class="panel-btn accent" disabled data-i18n="btn.saveSession">Save .bark session…</button>
             <button id="btn-export-csv-panel" class="panel-btn success" disabled data-i18n="btn.exportCsv">Export CSV…</button>
             <button id="btn-export-canvas" class="panel-btn" disabled data-i18n="btn.exportCanvas">Save canvas as PNG…</button>
@@ -326,13 +329,13 @@
   </main>
 
   <nav id="phone-nav">
-    <button aria-controls="left-panel" data-page="workflow">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>
-      <span data-i18n="phone.workflow"></span>
-    </button>
     <button aria-controls="center-panel" data-page="image">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 4-4 3 3 5-6 6 7"/></svg>
       <span data-i18n="phone.image"></span>
+    </button>
+    <button aria-controls="left-panel" data-page="workflow">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>
+      <span data-i18n="phone.workflow"></span>
     </button>
     <button aria-controls="right-panel" data-page="results">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 16v-5m6 5V4m6 12V8"/></svg>

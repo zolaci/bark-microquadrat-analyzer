@@ -646,7 +646,7 @@ function _drawLineData(line, color, isActive, ref1Idx, ref2Idx, scale, panX, pan
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(j + 1), qx + 9, qy - 9);
+    ctx.fillText(String(j), qx + 9, qy - 9);
   }
 
   ctx.restore();

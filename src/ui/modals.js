@@ -333,7 +333,7 @@ export function showDocument(name) {
     close.onclick = () => resolve();
     if (name==='about') {
       body.innerHTML = `<strong>Bark Microquadrat Analyzer · ${APP_VERSION}</strong>
-        <p>László Zoltán<br>${t('modal.affiliation')}</p>
+        <p>${t('modal.author')}<br>${t('modal.affiliation')}</p>
         <a href="mailto:${CONTACT}">${CONTACT}</a>`;
     } else if (name==='cite') {
       const text = citation[getLanguage()];
@@ -450,4 +450,30 @@ export function askCalibrationDistanceCm(numIntervals) {
       });
     });
   });
+}
+
+
+// Agreement is per visit. There are no consent cookies or persistent identifiers.
+export function welcome() {
+  return showModal(overlay => new Promise(resolve => {
+    overlay.innerHTML = `<div class="modal welcome">
+      <div class="modal-header">Bark Microquadrat Analyzer</div>
+      <div class="modal-body">
+        <p>${t('intro.privacy')}</p><p>${t('intro.cite')}</p>
+        <blockquote></blockquote>
+        <p class="intro-demo">${t('intro.demo')}</p>
+      </div>
+      <div class="modal-footer">
+        <button id="welcome-cancel" class="modal-btn">${t('modal.cancel')}</button>
+        <button id="welcome-agree" class="modal-btn primary">${t('intro.agree')}</button>
+      </div></div>`;
+    overlay.querySelector('blockquote').textContent=citation[getLanguage()];
+    overlay.querySelector('#welcome-cancel').onclick=()=>{
+      if (history.length > 1) history.back();
+      else location.replace('about:blank');
+    };
+    const agree=overlay.querySelector('#welcome-agree');
+    agree.onclick=()=>resolve();
+    agree.focus();
+  }));
 }

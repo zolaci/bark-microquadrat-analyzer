@@ -214,7 +214,25 @@
 .repository .modal-footer button { width:auto; }
 .modal.reader { max-width:750px; max-height:94vh; }
 .reader select { width:calc(100% - 32px); margin:12px 16px 0; background:var(--color-bg-section); color:var(--color-text-primary); padding:7px; border:1px solid var(--color-border); }
-.reader .modal-body { display:block; max-height:68vh; white-space:normal; overflow-wrap:anywhere; }
+.reader .modal-body { font-size:15px; display:block; max-height:68vh; white-space:normal; overflow-wrap:anywhere; }
 .reader h3 { margin:20px 0 6px; color:var(--color-accent-cyan); font-size:16px; }
 .reader p { margin-bottom:10px; }
 .reader p:first-child { font-weight:700; }
+
+.welcome, .report { width:min(92vw,560px); max-width:560px; max-height:94dvh; }
+.welcome .modal-body, .report .modal-body { overflow:auto; line-height:1.55; font-size:15px; overflow-wrap:anywhere; }
+.welcome blockquote, .intro-demo, .report-warning {
+  background:#17252e; padding:12px; border-left:3px solid #6be4d0; user-select:text;
+}
+.welcome blockquote { font-size:14px; }
+.welcome .modal-header, .report .modal-header { font-size:18px; }
+.report-warning { border-color:#ffd180; }
+.report textarea { resize:vertical; background:#16232c; border:1px solid #57717d; padding:8px; color:white; }
+.report a { color:#89f4dd; display:block; font-weight:600; padding:8px 0; }
+.report-options p { margin:8px 0; }
+.report [hidden] { display:none; }
+.report [role=status]:empty { display:none; }
+#default-parameters { display:grid; gap:10px; min-width:0; }
+.welcome .modal-btn { min-height:46px; font-size:16px; }
+.welcome { min-width:0; }
+.welcome .modal-body > * { flex-shrink:0; }

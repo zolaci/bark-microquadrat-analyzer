@@ -4,11 +4,13 @@
 
 [User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md)
 
-Use the **play icon** in the header to try **Rectification** (rulers and cropping) or **Analysis** (classification, patch measurements and statistics). Follow the highlighted controls. Close with **×** at any time to return to your original workspace.
+Use the **play icon** in the header to try **Rectification** (rulers and cropping) or **Analysis** (classification, patch measurements and statistics). Edit the tick marks from 0 to 10 and calibrate between 4 and 5 cm (1 cm). For analysis choose Mixed and review the default parameters. Both tours end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
 
 Choose **Open from GitHub** to browse `test_images` on `main`. Photos ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Sessions keep their saved calibration. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
-On a phone, use **Workflow** to open and analyze pictures, **Image** to measure them and **Results** for layers, statistics and exports. Pinch to zoom, drag to pan and tap to inspect. Choose **Fit** to see the whole image.
+On a phone, use **Workflow** to open and analyze pictures, **Image** to measure them and **Results** for layers, statistics and exports. Swipe left from a fitted image to reach Workflow, then Results. Swipe right to return. Pinch to zoom, drag to pan and tap to inspect. Choose **Fit** to see the whole image.
+
+The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** prepares a local email draft (.eml) with the current .bark session attached, including the image and measurements. Check the contents before sending. Use the separate download for clients that cannot edit drafts.
 
 Local inputs include HEIC/HEIF, AVIF, WebP, GIF and JFIF alongside PNG, JPEG, BMP and TIFF. The optional [heic-to decoder](https://github.com/hoppergee/heic-to) loads on demand. See the [decoder license](public/licenses/heic-to.txt).
 

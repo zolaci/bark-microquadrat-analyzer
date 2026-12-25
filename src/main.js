@@ -14,7 +14,9 @@
  */
 
 // ── Modules ──────────────────────────────────────────────────────────────────
-import { analyzePicture } from './algorithms/analyzePicture.js';
+import {withDepths} from '../js/v53/depth.js';
+import {flagged} from '../js/v53/result.js';
+import { analyzePicture, runGuard } from './algorithms/analyzePicture.js';
 import { initBatch, leaveBatch } from './ui/batch.js';
 import { t, applyTranslationsToDOM, onLanguageChange } from './i18n/index.js';
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
@@ -42,7 +44,7 @@ import { askImageWidthCm, askFissureDepthMm,
          openMetadataDialog, showHelpModal,
          showAboutModal }                              from './ui/modals.js';
 import { notify }                                      from './ui/toast.js';
-import { resetAnalysisState, getInitialAnalysisState } from './state/AppState.js';
+import { resetAnalysisState, getInitialAnalysisState, getInitialMetadata } from './state/AppState.js';
 import { saveBarkSession, loadBarkSession }            from './io/session.js';
 import { exportCsv, mergeCsvFiles }                    from './io/csv.js';
 import { openFilePicker }                              from './utils/index.js';
@@ -61,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
   _initStateReactions();
   _initPanelButtons();
 
-  console.info('[BarkAnalyzer] Initialised. Version 50 (Browser Edition)');
+  console.info('[BarkAnalyzer] Initialised. Version 53 (Browser Edition)');
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -109,7 +111,7 @@ function _initUI() {
       },
       async analyze(input) {
         const analysis = await analyzePicture(input, runAnalysisPipeline);
-        if (!analysis.fissureMetrics.length) throw new Error(t('batch.empty'));
+        if (!analysis.status && !analysis.fissureMetrics.length) throw new Error(t('batch.empty'));
         return {...input, analysis};
       },
       release() {
@@ -417,6 +419,7 @@ async function _handleLoadRectified() {
  */
 async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
   if (batchTone === null && !leaveBatch()) return;
+  const request = ++imageRequest;
   if (!isSupportedFormat(file)) {
     notify.error(t('toast.formatUnsupported'));
     return;
@@ -426,11 +429,13 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
   setCanvasStatus(t('status.loading'));
 
   try {
-    // Revoke previous object URL if any
+    const loaded = await loadImageFile(file);
+    if (request!==imageRequest) {
+      if (loaded.objectUrl) URL.revokeObjectURL(loaded.objectUrl);
+      return;
+    }
     const prevUrl = getState().imageObjectUrl;
     if (prevUrl) URL.revokeObjectURL(prevUrl);
-
-    const loaded = await loadImageFile(file);
     const imageData = loaded.imageData || extractImageData(loaded.element);
 
     // Compute pxPerCm if loading a pre-rectified image
@@ -444,6 +449,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
 
     // Update state
     setState({
+      busy:false,
       image:          loaded.element,
       imageInfo:      loaded.info,
       imageObjectUrl: loaded.objectUrl,
@@ -473,6 +479,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
       overlays: {
         maskLayer: 'final',
       },
+      metadata: getInitialMetadata(),
       // Reset analysis state when new image loaded
       analysis: getInitialAnalysisState(),
       fissureTone: batchTone ?? '',
@@ -532,6 +539,7 @@ function _handleClearImage(internal = false) {
   const prevUrl = getState().imageObjectUrl;
   if (prevUrl) URL.revokeObjectURL(prevUrl);
 
+  imageRequest++;
   resetState();
   clearImage();
   _hideCanvas();
@@ -571,13 +579,23 @@ async function _handleSetScale() {
     return;
   }
 
+  if (getState().imageInfo !== imageInfo || getState().busy) return;
   const pxPerCm = imageInfo.width / widthCm;
+  if (getState().analysis.status !== 'not_run' && pxPerCm !== getState().pxPerCm) {
+    if (!confirm(t('v53.scaleReset'))) return;
+    _handleClearAnalysis(true);
+  }
   setState({ pxPerCm });
   setCanvasStatus(t('scale.calibrated', { value: pxPerCm.toFixed(2) }));
   notify.success(t('toast.scaleUpdated', { value: pxPerCm.toFixed(2) }), 2500);
 }
 
 // ── Phase 2 Quantitative Analysis ──────────────────────────
+
+const beginRun = runGuard();
+let imageRequest = 0;
+const canExport = a => a.status ? a.status !== 'not_run' : !!a.fissureMetrics.length;
+const hasDepths = a => a.fissureDepthRecords.length || a.excludedDepthRecords?.length;
 
 async function _handleRunAnalysis() {
   const state = getState();
@@ -600,11 +618,13 @@ async function _handleRunAnalysis() {
     return;
   }
 
+  if ((hasDepths(state.analysis) || state.analysis.snapshot) && !confirm(t('v53.rerun'))) return;
   const imageData = state.imageData || extractImageData(state.image);
   if (!state.imageData) {
     setState({ imageData });
   }
 
+  const current = beginRun(getState());
   setState({
     busy: true,
     progress: { stage: 'segmentation', percent: 5, messageKey: 'progress.segmentation' },
@@ -615,12 +635,14 @@ async function _handleRunAnalysis() {
 
   try {
     const result = await analyzePicture({...state,imageData}, runAnalysisPipeline, (progress) => {
+      if (!current(getState())) return;
       setState({ progress });
       setCanvasStatus(`${t(progress.messageKey)} (${progress.percent}%)`);
     });
+    if (!current(getState())) return;
     clearOverlayCache();
     setState({
-      busy: false,
+      mode:null, busy: false,
       selectedFissureId: null,
       hoverDepthId: null,
       hoverVx: null,
@@ -632,10 +654,17 @@ async function _handleRunAnalysis() {
       analysis: result,
     });
 
-    const hasAnalysis = (result.fissureMetrics?.length ?? 0) > 0;
+    const hasAnalysis = canExport(result);
     setTopBarButtonStates({ saveSession: true, exportCsv: hasAnalysis });
     _setRightPanelButtonState('btn-export-csv-panel', hasAnalysis);
 
+    if (result.status && result.status !== 'ok') {
+      const msg = t('v53.'+result.status);
+      setStatusIndicator(flagged(result.status) ? 'error' : 'ok', msg);
+      setCanvasStatus(msg);
+      notify.warn(msg);
+      return;
+    }
     setStatusIndicator('ok', t('status.complete'));
     setCanvasStatus(
       t('toast.analysisDone', {
@@ -651,6 +680,7 @@ async function _handleRunAnalysis() {
       3500,
     );
   } catch (err) {
+    if (!current(getState())) return;
     console.error('[BarkAnalyzer] Analysis error:', err);
     setState({ busy: false });
     setStatusIndicator('error', t('status.error'));
@@ -659,7 +689,8 @@ async function _handleRunAnalysis() {
   }
 }
 
-function _handleClearAnalysis() {
+function _handleClearAnalysis(confirmed = false) {
+  if (!confirmed && hasDepths(getState().analysis) && !confirm(t('v53.clear'))) return;
   clearOverlayCache();
   resetAnalysisState();
   render();
@@ -780,6 +811,22 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
   }
 
   const latest = getState();
+  if (latest.image !== state.image || latest.analysis !== state.analysis) return;
+  if (latest.analysis.network) {
+    const next = withDepths(latest.analysis,[...latest.analysis.fissureDepthRecords,
+      {fid:bestFid,seg_idx:bestSegIdx,depth_mm:depthMm,click_pt:[imgX,imgY]}]);
+    setState({analysis:next});
+    if (next.fissureDepthRecords.length===latest.analysis.fissureDepthRecords.length) {
+      notify.warn(t('v53.badWidth'));
+      return;
+    }
+    const reading = next.fissureDepthRecords.at(-1);
+    const msg = t('v53.reading',{id:reading.id,fid:bestFid,depth:depthMm.toFixed(2),
+      width:(10*reading.local_width_cm).toFixed(2),covered:next.measuredLength.toFixed(2)});
+    setCanvasStatus(msg);
+    notify.success(msg,3000);
+    return;
+  }
   const pxcm = latest.pxPerCm ? latest.pxPerCm : 100.0;
   const halfLenPx = 1.0 * pxcm;
   const targetSeg = latest.analysis.fissureSpinePts?.[bestFid]?.[bestSegIdx];
@@ -984,7 +1031,9 @@ function _cancelFissureDepth(recId) {
     nextDepths[r.id] = r.depth_cm;
   }
 
-  _applyDepthUpdate(nextRecords, nextDepths, true);
+  if (state.analysis.network) {
+    setState({analysis:withDepths(state.analysis,nextRecords),hoverDepthId:null,hoverVx:null});
+  } else _applyDepthUpdate(nextRecords, nextDepths, true);
 
   const msg = t('toast.depthRemoved', {
     id: recId,
@@ -1037,7 +1086,10 @@ function _applyDepthUpdate(nextRecords, nextDepths, clearHover = false) {
 async function _handleOpenMetadata() {
   try {
     const updated = await openMetadataDialog(getState().metadata);
-    setState({ metadata: updated });
+    const {snapshot} = getState().analysis;
+    const analysis = {verifyAspect:false};
+    if (snapshot) analysis.snapshot = {...snapshot,metadata:{...updated}};
+    setState({ metadata: updated, analysis });
     notify.success(t('toast.metadataSaved'), 2000);
   } catch {
     // User cancelled
@@ -1378,16 +1430,22 @@ async function _handleLoadSessionFile(file) {
   setCanvasStatus(t('status.loading'));
 
   try {
+    const request = ++imageRequest;
     const restored = await loadBarkSession(file);
+    if (request !== imageRequest) {
+      if (restored.imageObjectUrl) URL.revokeObjectURL(restored.imageObjectUrl);
+      return;
+    }
     const prevUrl = getState().imageObjectUrl;
     if (prevUrl) URL.revokeObjectURL(prevUrl);
 
     clearOverlayCache();
     clearTransientPreviews();
 
-    const hasAnalysis = (restored.analysis?.fissureMetrics?.length ?? 0) > 0;
+    const hasAnalysis = canExport(restored.analysis);
 
     setState({
+      busy:false,
       image: restored.image,
       imageInfo: restored.imageInfo,
       imageObjectUrl: restored.imageObjectUrl,
@@ -1462,7 +1520,7 @@ async function _handleSaveSession() {
 
 async function _handleExportCsv() {
   const state = getState();
-  if (!state.analysis.fissureMetrics.length) {
+  if (!canExport(state.analysis)) {
     notify.warn(t('error.noAnalysis'));
     return;
   }

@@ -8,6 +8,77 @@
 /** @type {Record<string, string>} */
 const hu = {
   // ── Top bar & buttons ────────────────────────────────────
+  'v53.quadrat': "KVADRÁT",
+  'v53.ok': "Az elemzés elkészült.",
+  'v53.zero_detected': "Nincs megfelelő repedés. Ellenőrizze a réteget, mielőtt simának tekinti a kérget.",
+  'v53.low_contrast': "Túl kicsi a színeltérés. Ellenőrizze a megvilágítást, az expozíciót és a kivágást.",
+  'v53.mask_saturated': "A repedésmaszk kitölti a képet. Ellenőrizze a színárnyalatot és a kivágást.",
+  'v53.incomplete': "Hiányos vagy hibás maszkok vagy gerincvonalak. Ismételje meg az elemzést.",
+  'v53.Sample_ID': "Azonosító",
+  'v53.Species': "Faj",
+  'v53.Circumference_cm': "Kerület (cm)",
+  'v53.DBH_cm': "Mellmagassági átmérő (cm)",
+  'v53.Bark_thickness_mm': "Kéregvastagság (mm)",
+  'v53.Orientation': "Kitettség",
+  'v53.Comment': "Megjegyzés",
+  'v53.tone': "Árnyalat",
+  'v53.scale': "Lépték",
+  'v53.area': "Terület",
+  'v53.source': "Mentett szegmentálás",
+  'v53.verify': "Ellenőrizze az örökölt északi kitettséget a metaadatoknál.",
+  'v53.eco': "ÖKOLÓGIAI MUTATÓK",
+  'v53.ri': "Érdességi index (RI)",
+  'v53.sigma': "Irányvektor (σ)",
+  'v53.dw': "Mélység/szélesség arány (D/W)",
+  'v53.pattern': "Repedésmintázat",
+  'v53.Longitudinal': "Hosszanti",
+  'v53.Tessellated': "Mozaikos",
+  'v53.Irregular': "Szabálytalan",
+  'v53.edge': "Repedésszegély-sűrűség",
+  'v53.fb': "Repedések elágazási intenzitása",
+  'v53.rb': "Gerincek elágazási intenzitása",
+  'v53.volume': "Repedéstérfogat-sűrűség",
+  'v53.enclosed': "Zárt gerincfoltok sűrűsége",
+  'v53.noAxis': "Kitüntetett tengely nélkül σ nem értelmezhető.",
+  'v53.noFissure': "Az RI-hez legalább egy repedés szükséges.",
+  'v53.noSides': "Az RI-hez kapcsolja be az oldalak elemzését, majd indítsa újra az elemzést.",
+  'v53.noArea': "Nincs azonosított oldalfelület, az RI nem számítható.",
+  'v53.noDepth': "Az RI-hez adjon meg repedésmélységet.",
+  'v53.fissures': "REPEDÉSEK",
+  'v53.count': "Darabszám",
+  'v53.density': "Sűrűség",
+  'v53.cover': "Borítás",
+  'v53.length': "Teljes hossz",
+  'v53.meanLength': "Átlagos hossz",
+  'v53.width': "Átlagos szélesség",
+  'v53.widthSd': "Szélesség szórása",
+  'v53.vertical': "Függőleges hossz aránya",
+  'v53.V': "V-index",
+  'v53.X': "X-index",
+  'v53.Vdensity': "V-index sűrűsége",
+  'v53.Xdensity': "X-index sűrűsége",
+  'v53.ridges': "GERINCEK",
+  'v53.patches': "Zárt foltok",
+  'v53.sidesOff': "Az oldalak elemzése kikapcsolva. A repedéseken kívül minden képpont gerincnek számít.",
+  'v53.depths': "MÉLYSÉGEK",
+  'v53.readings': "Mérések",
+  'v53.depth': "Átlagos mélység",
+  'v53.depthSd': "Mélység szórása",
+  'v53.unique': "Átfedés nélküli mintahossz",
+  'v53.sampled': "Mért hossz aránya",
+  'v53.excluded': "Kizárt mérések",
+  'v53.surface': "OLDAL ÉS FELSZÍN",
+  'v53.projected': "Oldalak vetületi területe",
+  'v53.sideCover': "Oldalak borítása",
+  'v53.estimated': "Becsült oldalfelület",
+  'v53.ratio': "Oldalfelület / vetület",
+  'v53.fallback': "Becsült oldalszélességek száma",
+  'v53.scaleReset': "A lépték módosításával törlődik az elemzés és a mélységadatok. Folytatja?",
+  'v53.rerun': "Lecseréli a szegmentálást és törli a mélységadatokat? A munkamenet mentéséhez válassza a Mégse lehetőséget.",
+  'v53.clear': "Törli az elemzést és a mélységadatokat?",
+  'v53.badWidth': "Itt nem mérhető a szélesség. Válasszon pontot a repedésen belül.",
+  'v53.reading': "Repedés #{fid}, mérés #{id} · Mélység {depth} mm · Szélesség {width} mm · Mért hossz {covered} cm",
+  'v53.review': "Ellenőrzésre mentve ({n})",
   'batch.open': "Mappa megnyitása kötegelt elemzéshez",
   'batch.ready': "Kötegelt elemzés indítása ({total} kép)",
   'batch.running': "Kötegelt elemzés leállítása ({done}/{total} kész)",
@@ -280,7 +351,7 @@ const hu = {
   'modal.cancel':                'Mégse',
   'modal.help.title':            'Felhasználói kézikönyv',
   'modal.help.body':
-    'KÉREG MIKROKVADRÁT KVANTITATÍV ELEMZŐ v50\n' +
+    'KÉREG MIKROKVADRÁT KVANTITATÍV ELEMZŐ v53\n' +
     '===========================================\n\n' +
     '1. REKTIFIKÁCIÓ ÉS VÁGÁS:\n' +
     '   - Töltsön be képet (PNG, JPEG, TIFF, BMP), rajzolja meg a felső és alsó vonalzó útvonalát.\n' +
@@ -297,12 +368,12 @@ const hu = {
     '   - Kattintson a „+ Repedésmélység (kattintás)” gombra, majd válasszon egy kék repedés-gerincvonalat.\n' +
     '   - Adja meg a mért mélységet mm-ben (<= 2 cm szakaszokon 3D oldalgeometria, RI és D/W számítás).\n\n' +
     '5. MUNKAMENET, EXPORT ÉS CSV ÖSSZEFŰZÉS:\n' +
-    '   - .bark ZIP munkamenet mentése/betöltése, 38 oszlopos UTF-8 CSV export, több CSV összefűzése, vászon PNG mentése.' +
+    '   - .bark ZIP munkamenet mentése/betöltése, 70 oszlopos UTF-8 CSV export, több CSV összefűzése, vászon PNG mentése.' +
     "\n" +
     "\n" +
     "6. V ÉS X PONTOK\n" +
     "A „V / X gerincvonalszakaszok” jelölőnégyzet sárgával mutatja a V, türkizzel az X pontokat. A PNG-re is rákerülnek. Kikapcsolt állapotban is megjelenik az adott pont címkéje, ha fölé viszi az egeret.\n" +
-    "A V_Index és az X_Index összesített érték. Az új oszlopok külön a repedésekre és a gerincekre adják meg a kétféle pont számát: V_Index_Fissure, X_Index_Fissure, V_Index_Ridge, X_Index_Ridge. A .bark fájl az elemzés verzióját (analysis_version) és a gerincvonalak beállításait (spine_settings) is tárolja.\n" +
+    "A V_Index és az X_Index összesített érték. Az osztályonkénti oszlopok külön a repedésekre és a gerincekre adják meg a kétféle pont számát: V_Index_Fissure, X_Index_Fissure, V_Index_Ridge, X_Index_Ridge. A .bark fájl az elemzés verzióját (analysis_version) és a gerincvonalak beállításait (spine_settings) is tárolja.\n" +
     "\n" +
     "7. KÖTEGELT ELEMZÉS\n" +
     "Nyissa meg az előre rektifikált képek mappáját, adja meg a közös szélességet cm-ben, válasszon színárnyalatot, majd indítsa el az elemzést. A leállítás az aktuális kép után lép érvénybe. Folytatáskor az új beállítások a hátralévő képekre vonatkoznak. A .bark és .csv fájlok a képek mellé kerülnek. Ha a böngésző nem támogatja a mappaválasztást, jelöljön ki több képet, és várja meg a ZIP letöltését.",

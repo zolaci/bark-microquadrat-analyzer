@@ -21,6 +21,77 @@
 /** @type {Record<string, string>} */
 const en = {
   // ── Top bar & buttons ────────────────────────────────────
+  'v53.quadrat': "QUADRAT",
+  'v53.ok': "Analysis complete.",
+  'v53.zero_detected': "No qualifying fissures. Check the overlay before treating this as smooth bark.",
+  'v53.low_contrast': "Too little colour variation. Check lighting, exposure and crop.",
+  'v53.mask_saturated': "The fissure mask fills the image. Check the tone and crop.",
+  'v53.incomplete': "Missing or inconsistent masks or spines. Run the analysis again.",
+  'v53.Sample_ID': "ID",
+  'v53.Species': "Species",
+  'v53.Circumference_cm': "Circumference (cm)",
+  'v53.DBH_cm': "DBH (cm)",
+  'v53.Bark_thickness_mm': "Bark thickness (mm)",
+  'v53.Orientation': "Aspect",
+  'v53.Comment': "Comment",
+  'v53.tone': "Tone",
+  'v53.scale': "Scale",
+  'v53.area': "Area",
+  'v53.source': "Saved segmentation",
+  'v53.verify': "Verify the inherited North aspect in Metadata.",
+  'v53.eco': "ECOLOGICAL INDICES",
+  'v53.ri': "Rugosity Index (RI)",
+  'v53.sigma': "Orientation vector (σ)",
+  'v53.dw': "Depth/Width ratio (D/W)",
+  'v53.pattern': "Fissure pattern",
+  'v53.Longitudinal': "Longitudinal",
+  'v53.Tessellated': "Tessellated",
+  'v53.Irregular': "Irregular",
+  'v53.edge': "Fissure edge density",
+  'v53.fb': "Fissure branching intensity",
+  'v53.rb': "Ridge branching intensity",
+  'v53.volume': "Fissure volume density",
+  'v53.enclosed': "Enclosed ridge patch density",
+  'v53.noAxis': "σ is undefined without a preferred axis.",
+  'v53.noFissure': "RI requires a detected fissure.",
+  'v53.noSides': "For RI, enable side analysis and rerun.",
+  'v53.noArea': "RI unavailable. No side area mapped.",
+  'v53.noDepth': "For RI, add a fissure depth.",
+  'v53.fissures': "FISSURES",
+  'v53.count': "Count",
+  'v53.density': "Density",
+  'v53.cover': "Cover",
+  'v53.length': "Total length",
+  'v53.meanLength': "Mean length",
+  'v53.width': "Mean width",
+  'v53.widthSd': "Width SD",
+  'v53.vertical': "Vertical length",
+  'v53.V': "V-index",
+  'v53.X': "X-index",
+  'v53.Vdensity': "V-index density",
+  'v53.Xdensity': "X-index density",
+  'v53.ridges': "RIDGES",
+  'v53.patches': "Enclosed patches",
+  'v53.sidesOff': "Sides off. Ridge includes all non-fissure pixels.",
+  'v53.depths': "DEPTHS",
+  'v53.readings': "Measurements",
+  'v53.depth': "Mean depth",
+  'v53.depthSd': "Depth SD",
+  'v53.unique': "Unique length sampled",
+  'v53.sampled': "Length sampled",
+  'v53.excluded': "Excluded readings",
+  'v53.surface': "SIDE AND SURFACE",
+  'v53.projected': "Projected side area",
+  'v53.sideCover': "Side cover",
+  'v53.estimated': "Estimated side surface",
+  'v53.ratio': "Side surface / projected",
+  'v53.fallback': "Fallback side widths",
+  'v53.scaleReset': "Changing calibration clears the saved analysis and depth readings. Continue?",
+  'v53.rerun': "Replace the segmentation and clear all depth readings? Cancel to save a session first.",
+  'v53.clear': "Clear analysis and depth readings?",
+  'v53.badWidth': "No usable width here. Choose a point inside the fissure.",
+  'v53.reading': "Fissure #{fid}, reading #{id} · {depth} mm deep · {width} mm wide · {covered} cm covered",
+  'v53.review': "Saved for review ({n})",
   'batch.open': "Open folder for batch analysis",
   'batch.ready': "Run batch analysis ({total} pictures)",
   'batch.running': "Stop batch analysis ({done} of {total} done)",
@@ -281,7 +352,7 @@ const en = {
   'modal.metadata.circumference':'Circumference (cm)',
   'modal.metadata.dbh':          'DBH (cm)',
   'modal.metadata.barkThickness':'Total bark thickness (mm)',
-  'modal.metadata.orientation':  'Orientation',
+  'modal.metadata.orientation':  'Aspect',
   'modal.metadata.north':        'North',
   'modal.metadata.south':        'South',
   'modal.metadata.comment':      'Comment',
@@ -293,7 +364,7 @@ const en = {
   'modal.cancel':                'Cancel',
   'modal.help.title':            'User manual',
   'modal.help.body':
-    'BARK MICROQUADRAT QUANTITATIVE ANALYZER v50\n' +
+    'BARK MICROQUADRAT QUANTITATIVE ANALYZER v53\n' +
     '=============================================\n\n' +
     '1. RECTIFICATION & CROPPING:\n' +
     '   - Load field image (PNG, JPEG, TIFF, BMP), draw ruler paths on top and bottom rulers.\n' +
@@ -310,12 +381,12 @@ const en = {
     '   - Click "+ Add fissure depth (click)" and select any blue fissure spine.\n' +
     '   - Enter measured depth in mm. Computes hypotenuse geometry over <= 2 cm sub-segments for 3D Side area, RI, and D/W.\n\n' +
     '5. SESSIONS, EXPORT & CSV MERGER:\n' +
-    '   - Save/load .bark ZIP sessions, export 38-column UTF-8 CSV, merge multiple CSVs, or save canvas PNG.' +
+    '   - Save/load .bark ZIP sessions, export 70-column UTF-8 CSV, merge multiple CSVs, or save canvas PNG.' +
     "\n" +
     "\n" +
     "6. V AND X POINTS\n" +
     "Tick V / X spine segments to show yellow V and cyan X labels on the canvas and in exported PNGs. Hover near a point to identify it even with the box off.\n" +
-    "V_Index and X_Index are totals. The four new CSV columns are V_Index_Fissure, X_Index_Fissure, V_Index_Ridge and X_Index_Ridge. A .bark file records the method (analysis_version) and spine parameters (spine_settings).\n" +
+    "V_Index and X_Index are totals. The class columns are V_Index_Fissure, X_Index_Fissure, V_Index_Ridge and X_Index_Ridge. A .bark file records the method (analysis_version) and spine parameters (spine_settings).\n" +
     "\n" +
     "7. BATCH ANALYSIS\n" +
     "Open a folder of pre-rectified pictures, enter their common width in cm, choose a tone and run. Stop finishes the current picture. Continue applies current settings to remaining pictures. Results (.bark and .csv) go beside each picture. If the browser offers file selection instead, choose multiple pictures and wait for one ZIP download.",

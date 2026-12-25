@@ -1,0 +1,2 @@
+# Keep Python csv.writer's original CRLF bytes on all platforms.
+*.csv -text whitespace=cr-at-eol

@@ -1,32 +1,45 @@
-/**
- * io/csv.js — CSV export and merge utilities (Python v37 compatible)
- *
- * Python equivalents:
- *   `export_csv_results` (lines 3350–3467)
- *   `merge_csv_files`    (lines 3469–3501)
- *
- * Exact 34-column schema (matches Python `headers` lines 3406–3420):
- *   Sample_ID, Species, Circumference_cm, DBH_cm,
- *   Bark_thickness_mm, Inner_bark_thickness_mm, Orientation, Comment,
- *   ID, Image_Name, Scale_px_per_cm, Image_Area_cm2,
- *   Total_Fissures, Mean_Fissure_Length_cm, Total_Fissure_Area_cm2,
- *   Fissure_Coverage_pct, Mean_Fissure_Width_cm, Vertical_Orientation_Ratio_pct,
- *   X_Index, V_Index,
- *   Fissure_Count_per_m2, V_Index_per_m2, X_Index_per_m2,
- *   Ridge_Area_cm2, Ridge_Coverage_pct,
- *   Side_Area_cm2, Side_Coverage_pct,
- *   Measured_Depths_Count, Mean_Fissure_Depth_cm,
- *   Estimated_Side_3D_Area_cm2, Ratio_3D_vs_2D,
- *   Rugosity_Index, Fissure_Orientation_Vector_deg,
- *   Depth_Width_Ratio
- *
- * @module io/csv
- */
-
+/** Python v53 export and merge. V50_HEADERS supports the legacy comparison tool. */
 import { countNonZeroUint8 } from '../algorithms/cvUtils.js';
 import { pyRound } from '../../js/pipeline/analysis_v50.js';
 
+import {resultRow,formatted} from '../../js/v53/result.js';
+
 export const CSV_HEADERS = [
+  'Sample_ID', 'Species', 'Circumference_cm',
+  'DBH_cm', 'Bark_thickness_mm', 'Orientation',
+  'Comment', 'ID', 'Image_Name',
+  'Scale_px_per_cm', 'Image_Area_cm2', 'Analysis_Status',
+  'Analyzer_Version', 'Segmentation_Version', 'Fissure_Tone',
+  'Side_Analysis', 'Kernel_cm', 'Min_Area_cm2',
+  'Min_Spine_cm', 'Total_Fissures', 'Fissure_Count_per_m2',
+  'Total_Fissure_Length_cm', 'Mean_Fissure_Length_cm', 'Total_Fissure_Area_cm2',
+  'Fissure_Coverage_pct', 'Mean_Fissure_Width_cm', 'Fissure_Width_SD_cm',
+  'Median_Fissure_Width_cm', 'Fissure_Width_IQR_cm', 'Fissure_Width_P90_cm',
+  'Fissure_Pattern', 'Vertical_Orientation_Ratio_pct', 'Fissure_Edge_Length_cm',
+  'Fissure_Edge_Density_cm_per_cm2', 'V_Index_Fissure', 'X_Index_Fissure',
+  'V_Index_Fissure_per_m2', 'X_Index_Fissure_per_m2', 'Branching_Intensity_Fissure_per_cm',
+  'Ridge_Area_cm2', 'Ridge_Coverage_pct', 'Total_Ridge_Length_cm',
+  'V_Index_Ridge', 'X_Index_Ridge', 'V_Index_Ridge_per_m2',
+  'X_Index_Ridge_per_m2', 'Branching_Intensity_Ridge_per_cm', 'Enclosed_Ridge_Count',
+  'Enclosed_Ridge_Density_per_m2', 'Side_Area_cm2', 'Side_Coverage_pct',
+  'Measured_Depths_Count', 'Mean_Fissure_Depth_cm', 'Fissure_Depth_SD_cm',
+  'Measured_Length_cm', 'Measured_Length_pct', 'Depth_Width_Ratio',
+  'Depth_Width_IQR', 'Fissure_Volume_cm3', 'Fissure_Volume_Density_cm3_per_cm2',
+  'Estimated_Side_3D_Area_cm2', 'Ratio_3D_vs_2D', 'Rugosity_Index',
+  'Fissure_Orientation_Vector_deg', 'Side_Width_Fallback_Count', 'Excluded_Depths_Count',
+  'V_Index', 'X_Index', 'V_Index_per_m2',
+  'X_Index_per_m2',
+];
+
+export function buildCsvRow(state) {
+  const a = state.analysis;
+  if (!a?.status) return buildV50Row(state);
+  if (a.status==='not_run') throw Error('No completed analysis');
+  const row = resultRow(a);
+  return CSV_HEADERS.map(key=>row[key]);
+}
+
+export const V50_HEADERS = [
   'Sample_ID', 'Species', 'Circumference_cm', 'DBH_cm',
   'Bark_thickness_mm', 'Inner_bark_thickness_mm', 'Orientation', 'Comment',
   'ID', 'Image_Name', 'Scale_px_per_cm', 'Image_Area_cm2',
@@ -44,12 +57,12 @@ export const CSV_HEADERS = [
 ];
 
 /**
- * Build the 34-column CSV row array matching Python v37 lines 3365–3457.
+ * Build the legacy v50 CSV row for archived comparison tools.
  *
  * @param {object} state
  * @returns {Array<string|number>}
  */
-export function buildCsvRow(state) {
+export function buildV50Row(state) {
   const analysis = state?.analysis || {};
   const fissureMetrics = analysis.fissureMetrics || [];
   if (fissureMetrics.length === 0) {
@@ -177,8 +190,8 @@ export function buildCsvRow(state) {
  */
 export function buildCsvString(state) {
   const row = buildCsvRow(state);
-  const headerLine = CSV_HEADERS.map(csvEscape).join(',');
-  const rowLine = row.map(csvEscape).join(',');
+  const headerLine = (state.analysis.status ? CSV_HEADERS : V50_HEADERS).map(csvEscape).join(',');
+  const rowLine = row.map(value=>csvEscape(state.analysis.status ? formatted(value) : value)).join(',');
   return `${headerLine}\r\n${rowLine}\r\n`;
 }
 
@@ -208,7 +221,7 @@ export function parseCsv(text) {
   const rows = [];
   let row = [];
   let field = '';
-  let inQuotes = false;
+  let inQuotes = false, closed = false;
 
   for (let i = 0; i < clean.length; i++) {
     const ch = clean[i];
@@ -219,32 +232,39 @@ export function parseCsv(text) {
           i++;
         } else {
           inQuotes = false;
+          closed = true;
         }
       } else {
         field += ch;
       }
     } else if (ch === '"') {
+      if (field || closed) throw Error('Unexpected quote in CSV field');
       inQuotes = true;
     } else if (ch === ',') {
       row.push(field);
       field = '';
+      closed = false;
     } else if (ch === '\r') {
       if (clean[i + 1] === '\n') i++;
       row.push(field);
       rows.push(row);
       row = [];
       field = '';
+      closed = false;
     } else if (ch === '\n') {
       row.push(field);
       rows.push(row);
       row = [];
       field = '';
+      closed = false;
     } else {
+      if (closed) throw Error('Unexpected text after quoted CSV field');
       field += ch;
     }
   }
 
-  if (field.length > 0 || row.length > 0) {
+  if (inQuotes) throw Error('Unclosed quoted CSV field');
+  if (closed || field.length > 0 || row.length > 0) {
     row.push(field);
     rows.push(row);
   }
@@ -252,51 +272,25 @@ export function parseCsv(text) {
   return rows;
 }
 
-/**
- * Merge multiple CSV text contents (matches Python `merge_csv_files` lines 3483–3497):
- * - Preserves the header from the first non-empty CSV file.
- * - Appends all data rows without duplicating headers.
- * - Reports any files whose header differs from the first header without discarding rows.
- *
- * @param {Array<{ name: string, text: string }>} files
- * @returns {{ csvString: string, fileCount: number, rowCount: number, headerMismatchFiles: string[] }}
- */
+// Validate the full input set before offering any merged download.
 export function mergeCsvTexts(files) {
-  let firstHeader = null;
-  const outRows = [];
-  const headerMismatchFiles = [];
-  let dataRowCount = 0;
-
+  const rows = [];
+  let header;
   for (const file of files) {
-    const parsed = parseCsv(file.text || '');
-    if (parsed.length === 0) continue;
-
-    const header = parsed[0];
-    if (!firstHeader) {
-      firstHeader = header;
-      outRows.push(header);
-    } else {
-      const sameHeader =
-        header.length === firstHeader.length &&
-        header.every((col, idx) => col === firstHeader[idx]);
-      if (!sameHeader) {
-        headerMismatchFiles.push(file.name);
-      }
-    }
-
-    for (let r = 1; r < parsed.length; r++) {
-      outRows.push(parsed[r]);
-      dataRowCount++;
+    const [names,...body] = parseCsv(file.text);
+    if (!names?.length || names.some(n=>!n.trim()) || new Set(names).size!==names.length)
+      throw Error('Invalid or duplicate CSV headers in '+file.name);
+    header ??= names;
+    const order = header.map(n=>names.indexOf(n));
+    if (names.length!==header.length || order.includes(-1)) throw Error('CSV fields differ in '+file.name);
+    for (const row of body) {
+      if (row.length!==header.length) throw Error('Malformed CSV row in '+file.name);
+      rows.push(order.map(i=>row[i]));
     }
   }
-
-  const csvString = outRows.map((r) => r.map(csvEscape).join(',')).join('\r\n') + (outRows.length > 0 ? '\r\n' : '');
-  return {
-    csvString,
-    fileCount: files.length,
-    rowCount: dataRowCount,
-    headerMismatchFiles,
-  };
+  if (!header) throw Error('No CSV files');
+  const csvString = [header,...rows].map(row=>row.map(csvEscape).join(',')).join('\r\n')+'\r\n';
+  return {csvString,fileCount:files.length,rowCount:rows.length,headerMismatchFiles:[]};
 }
 
 /**

@@ -7,7 +7,7 @@ import rawCv from '@techstark/opencv-js';
 import {waitForOpenCV} from '../src/algorithms/opencvLoader.js';
 import {runFissurePipelineV50} from '../js/pipeline/analysis_v50.js';
 import {analyzePicture} from '../src/algorithms/analyzePicture.js';
-import {CSV_HEADERS, buildCsvRow, parseCsv, csvEscape} from '../src/io/csv.js';
+import {V50_HEADERS as CSV_HEADERS, buildCsvRow, parseCsv, csvEscape} from '../src/io/csv.js';
 import {fromPythonMetadata} from '../src/io/session.js';
 import {inventory,stem} from '../src/io/batch.js';
 

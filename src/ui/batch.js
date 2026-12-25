@@ -45,6 +45,11 @@ async function download(batch) {
 
 function summary(job) {
   const lines = [t('batch.finished',job.progress)];
+  if (job.flagged.length) {
+    lines.push(t('v53.review',{n:job.flagged.length}));
+    for (const f of job.flagged.slice(0,15)) lines.push(f.name+' — '+t('v53.'+f.status));
+    if (job.flagged.length>15) lines.push(t('batch.more',{n:job.flagged.length-15}));
+  }
   if (job.failed.length) lines.push(t('batch.failed'));
   for (const f of job.failed.slice(0,15)) lines.push(f.name+' — '+f.reason);
   if (job.failed.length > 15) lines.push(t('batch.more',{n:job.failed.length-15}));

@@ -1,3 +1,4 @@
+import {flagged} from '../../js/v53/result.js';
 import JSZip from 'jszip';
 import { createBarkArchive } from './session.js';
 import { buildCsvString } from './csv.js';
@@ -58,6 +59,7 @@ export class Batch {
     this.phase = 'ready';
     this.done = 0;
     this.failed = [];
+    this.flagged = [];
     this.stopping = false;
   }
 
@@ -80,6 +82,7 @@ export class Batch {
         const input = await load(file, this.width, tone);
         const state = await analyze(input);
         await this.sink.save(stem(file.name), state);
+        if (flagged(state.analysis?.status)) this.flagged.push({name:file.name,status:state.analysis.status});
       } catch (error) {
         this.failed.push({name:file.name, reason:error.message || String(error)});
       } finally {

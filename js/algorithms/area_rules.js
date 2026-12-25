@@ -173,7 +173,7 @@ function _blurMask(cv, maskBin, w, h, sigma) {
  * @param {number} h
  * @param {number} [minContactPx=4]
  */
-export function reclassifySideIslands(cv, ridgeMask, fissureMask, sideMask, w, h, minContactPx = 4) {
+export function reclassifySideIslands(cv, ridgeMask, fissureMask, sideMask, w, h, minContactPx = 4, gain = null) {
   const total = w * h;
   const sideBin = new Uint8Array(total);
   for (let i = 0; i < total; i++) {
@@ -190,7 +190,7 @@ export function reclassifySideIslands(cv, ridgeMask, fissureMask, sideMask, w, h
     const n = cv.connectedComponentsWithStats(sideMat, labMat, statsMat, centMat, 8, cv.CV_32S);
     if (n <= 1) return;
 
-    const lab = labMat.data32S;
+    const lab = labMat.data32S.slice();
     const ridge0 = new Uint8Array(total);
     const fiss0 = new Uint8Array(total);
     for (let i = 0; i < total; i++) {
@@ -245,6 +245,14 @@ export function reclassifySideIslands(cv, ridgeMask, fissureMask, sideMask, w, h
         const fOk = touchF >= minContactPx;
         if (rOk === fOk) continue;
 
+        if (fOk && gain && (x === 0 || x+bw === w)) {
+          let shaded = false;
+          for (let row=y;row<y+bh;row++) {
+            const l = row*w, r = l+w-1;
+            if ((lab[l] === i && gain[l]>1) || (lab[r] === i && gain[r]>1)) shaded = true;
+          }
+          if (shaded) continue;
+        }
         const target = rOk ? ridgeMask : fissureMask;
         for (let yy = 0; yy < ch; yy++) {
           const srcRow = (y0 + yy) * w + x0;
@@ -279,7 +287,7 @@ export function reclassifySideIslands(cv, ridgeMask, fissureMask, sideMask, w, h
  * @param {Uint8Array|null} [valid=null]
  * @returns {Uint8Array} - 0/1 mask
  */
-export function topAreaMask(p, target, valid = null) {
+export function topAreaMask(p, target, valid = null, exact = false) {
   const nTotal = p.length;
   const out = new Uint8Array(nTotal);
 
@@ -315,6 +323,16 @@ export function topAreaMask(p, target, valid = null) {
   }
   vals.sort();
   const thr = vals[n - target];
+  if (exact) {
+    let remaining = target;
+    for (let i=0;i<nTotal;i++) {
+      if ((!valid || valid[i]) && p[i] > thr) { out[i]=1; remaining--; }
+    }
+    for (let i=0;i<nTotal && remaining>0;i++) {
+      if ((!valid || valid[i]) && p[i] === thr) { out[i]=1; remaining--; }
+    }
+    return out;
+  }
 
   if (valid === null) {
     for (let i = 0; i < nTotal; i++) {
@@ -326,6 +344,23 @@ export function topAreaMask(p, target, valid = null) {
     }
   }
   return out;
+}
+
+// Blend local and broad scores after reserving eligible spine pixels.
+function protectedBudget(cv, mask, core, total, w, h, sigma, free) {
+  const score = _blurMask(cv,mask,w,h,sigma);
+  const src = cv.matFromArray(h,w,cv.CV_32F,mask);
+  try {
+    cv.GaussianBlur(src,src,new cv.Size(0,0),Math.max(.5,sigma/4));
+    const valid = new Uint8Array(w*h), local = src.data32F;
+    for (let i=0;i<valid.length;i++) {
+      score[i] = (score[i]+local[i])/2;
+      if (free && !free[i]) core[i] = 0;
+      if (core[i]) total--;
+      else if (!free || free[i]) valid[i] = 1;
+    }
+    return topAreaMask(score,total,valid,true);
+  } finally { src.delete(); }
 }
 
 /**
@@ -352,6 +387,7 @@ export function fissureFootprint(
   lineThickPx,
   borderSmoothingCm = BORDER_SMOOTHING_CM,
   pxcm = 0,
+  v53 = false,
 ) {
   const sigma = Number(borderSmoothingCm) * Number(pxcm || 0);
   if (sigma < 0.5 || !fissureMask) return null;
@@ -369,8 +405,7 @@ export function fissureFootprint(
   const r = Math.max(1, _pyRound(lineThickPx / 2.0) + 1);
   const spF = _drawPolylinesMask(cv, w, h, _flattenPolylines(fissureSpinePts));
   const coreF = _dilateEllipse(cv, spF, w, h, 2 * r + 1, 2 * r + 1);
-  const p = _blurMask(cv, fis0, w, h, sigma);
-  const fis = nF > 0 ? topAreaMask(p, nF) : new Uint8Array(total);
+  const fis = v53 ? protectedBudget(cv,fis0,coreF,nF,w,h,sigma) : topAreaMask(_blurMask(cv,fis0,w,h,sigma),nF);
 
   const out = new Uint8Array(total);
   for (let i = 0; i < total; i++) {
@@ -445,7 +480,7 @@ export function smoothClassBorders(cv, params) {
 
   // 1) Fissure
   const fis = /** @type {Uint8Array} */ (
-    fissureFootprint(cv, fissureMask, w, h, fissureSpinePts, lineThickPx, borderSmoothingCm, pxcm)
+    fissureFootprint(cv, fissureMask, w, h, fissureSpinePts, lineThickPx, borderSmoothingCm, pxcm, params.v53)
   );
 
   // 2) Ridge
@@ -455,7 +490,7 @@ export function smoothClassBorders(cv, params) {
     for (let i = 0; i < total; i++) {
       free[i] = fis[i] === 0 ? 1 : 0;
     }
-    const ridTop = nR > 0 ? topAreaMask(_blurMask(cv, rid0, w, h, sigma), nR, free) : new Uint8Array(total);
+    const ridTop = params.v53 ? protectedBudget(cv,rid0,coreR,nR,w,h,sigma,free) : nR > 0 ? topAreaMask(_blurMask(cv, rid0, w, h, sigma), nR, free) : new Uint8Array(total);
     for (let i = 0; i < total; i++) {
       rid[i] = ((ridTop[i] > 0 || coreR[i] > 0) && free[i] > 0) ? 1 : 0;
     }

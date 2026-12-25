@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import UTIF from 'utif';
 
 import {
-  CSV_HEADERS,
+  V50_HEADERS as CSV_HEADERS,
   buildCsvRow,
   buildCsvString,
   parseCsv,
@@ -12,7 +12,7 @@ import {
 import {
   buildSessionJson,
   createBarkArchive,
-  loadBarkSession,
+  decodeBarkArchive,
   rasterizeRidgeSkeleton,
 } from '../src/io/session.js';
 import { decodeTiffBuffer, decodeBmpBuffer } from '../src/image/ImageLoader.js';
@@ -103,7 +103,7 @@ describe('Phase 5: .bark Session Save/Load & CSV Export/Merge', () => {
     assert.equal(rowEmpty[0], '');
   });
 
-  it('mergeCsvTexts merges multiple files, preserves UTF-8 non-ASCII, and flags header mismatches without discarding rows', () => {
+  it('mergeCsvTexts merges multiple files, preserves UTF-8 non-ASCII, and rejects incompatible files', () => {
     const csv1 = buildCsvString(makeDummyState());
     const csv2 = buildCsvString(makeDummyState({
       imageInfo: { filename: 'beech_02.png', width: 100, height: 80, format: 'PNG', filesize: 100 },
@@ -113,19 +113,17 @@ describe('Phase 5: .bark Session Save/Load & CSV Export/Merge', () => {
     const merged = mergeCsvTexts([
       { name: 'a.csv', text: '\uFEFF' + csv1 },
       { name: 'b.csv', text: csv2 },
-      { name: 'bad.csv', text: csvBad },
     ]);
 
-    assert.equal(merged.fileCount, 3);
-    assert.equal(merged.rowCount, 3);
-    assert.deepEqual(merged.headerMismatchFiles, ['bad.csv']);
+    assert.equal(merged.fileCount, 2);
+    assert.equal(merged.rowCount, 2);
+    assert.throws(()=>mergeCsvTexts([{text:csv1},{text:csvBad}]), /fields differ/);
 
     const parsed = parseCsv(merged.csvString);
-    assert.equal(parsed.length, 4); // 1 header + 3 rows
+    assert.equal(parsed.length, 3);
     assert.equal(parsed[0].length, 38);
     assert.equal(parsed[1][7], 'Árvíztűrő tükörfúrógép');
     assert.equal(parsed[2][8], 'beech_02');
-    assert.deepEqual(parsed[3], ['1', '2']);
   });
 
   it('.bark archive round-trip preserves session.json schema, masks, metadata, and re-rasterises ridge_skeleton', async () => {
@@ -165,7 +163,7 @@ describe('Phase 5: .bark Session Save/Load & CSV Export/Merge', () => {
       outputType: 'uint8array',
     });
 
-    const restored = await loadBarkSession(zipBytes, {
+    const restored = await decodeBarkArchive(zipBytes, {
       decodeImage: decodeImgRaw,
       decodeMask: decodeMaskRaw,
     });
@@ -182,7 +180,7 @@ describe('Phase 5: .bark Session Save/Load & CSV Export/Merge', () => {
     assert.ok(restored.analysis.ridgeSkeleton.data[60 + 40 * 100] === 255);
     assert.equal(restored.analysis.summary.totalFissures, 1);
 
-    await assert.rejects(() => loadBarkSession(new Uint8Array([1, 2, 3, 4])), /corrupted|Invalid/i);
+    await assert.rejects(() => decodeBarkArchive(new Uint8Array([1, 2, 3, 4])), /corrupted|Invalid/i);
   });
 
   it('rasterizeRidgeSkeleton produces non-empty binary mask', () => {

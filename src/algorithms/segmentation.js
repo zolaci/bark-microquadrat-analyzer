@@ -1,3 +1,4 @@
+import {linkColour,lateralGain} from '../../js/v53/colour.js';
 /**
  * algorithms/segmentation.js — Tone-specific fissure segmentation & mask fusion
  *
@@ -84,7 +85,7 @@ function _filterVerticallyElongatedComponents(cv, binaryMat, pxPerCm) {
  * @param {number} pxPerCm
  * @returns {any} CV_8UC1 mask Mat (caller must delete)
  */
-export function segmentReddishBrown(cv, bgrMat, labMat, pxPerCm) {
+export function segmentReddishBrown(cv, bgrMat, labMat, pxPerCm, round) {
   const rows = bgrMat.rows;
   const cols = bgrMat.cols;
   const total = rows * cols;
@@ -111,6 +112,7 @@ export function segmentReddishBrown(cv, bgrMat, labMat, pxPerCm) {
       }
     }
 
+    if (round) return linkColour(cv, seedMat, pxPerCm, round);
     let vertK = Math.max(9, Math.round(pxPerCm * 0.15));
     if (vertK % 2 === 0) vertK += 1;
     vertElem = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, vertK));
@@ -134,7 +136,7 @@ export function segmentReddishBrown(cv, bgrMat, labMat, pxPerCm) {
  * @param {number} [kernelCm=0.05]
  * @returns {any} CV_8UC1 mask Mat (caller must delete)
  */
-export function segmentDarkKMeans(cv, labMat, pxPerCm, kernelCm = 0.05) {
+export function segmentDarkKMeans(cv, labMat, pxPerCm, kernelCm = 0.05, gain, round = Math.round) {
   const rows = labMat.rows;
   const cols = labMat.cols;
   const total = rows * cols;
@@ -178,15 +180,19 @@ export function segmentDarkKMeans(cv, labMat, pxPerCm, kernelCm = 0.05) {
       }
     }
 
+    const levels = [0,3,6,9].map(i=>cData[i]).sort((a,b)=>a-b);
+    const cutoff = gain && Math.max(Math.fround((levels[0]+levels[1])/2), .55*gain.reference);
+    const filteredData = labFiltered.data;
     const lData = labels.data32S;
     const rawData = rawMask.data;
     for (let p = 0; p < total; p++) {
       if (lData[p] === darkestCluster) {
+        if (gain && gain.map[p] > 1 && Math.fround(filteredData[p * 3] * gain.map[p]) > cutoff) continue;
         rawData[p] = 255;
       }
     }
 
-    let kernelPx = Math.max(3, Math.round(kernelCm * pxPerCm));
+    let kernelPx = Math.max(3, round(kernelCm * pxPerCm));
     if (kernelPx % 2 === 0) kernelPx += 1;
 
     structElem = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(kernelPx, kernelPx));
@@ -215,7 +221,7 @@ export function segmentDarkKMeans(cv, labMat, pxPerCm, kernelCm = 0.05) {
  * @param {number} pxPerCm
  * @returns {any} CV_8UC1 mask Mat (caller must delete)
  */
-export function segmentLight(cv, bgrMat, labMat, pxPerCm) {
+export function segmentLight(cv, bgrMat, labMat, pxPerCm, round) {
   const rows = bgrMat.rows;
   const cols = bgrMat.cols;
   const total = rows * cols;
@@ -246,6 +252,7 @@ export function segmentLight(cv, bgrMat, labMat, pxPerCm) {
     }
 
     // Note: Python line 2895 uses int(self.current_pxcm * 0.15) (truncation)
+    if (round) return linkColour(cv, seedMat, pxPerCm, round);
     let vertKLight = Math.max(9, Math.trunc(pxPerCm * 0.15));
     if (vertKLight % 2 === 0) vertKLight += 1;
     vertElem = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, vertKLight));
@@ -342,9 +349,10 @@ export function runToneSegmentation(cv, bgrMat, params) {
     const needLight = includeIntermediateMasks
       || fissureTone === FISSURE_TONES.LIGHT;
 
-    if (needRb) rbMat = segmentReddishBrown(cv, bgrMat, labMat, pxPerCm);
-    if (needDark) darkMat = segmentDarkKMeans(cv, labMat, pxPerCm, kernelCm);
-    if (needLight) lightMat = segmentLight(cv, bgrMat, labMat, pxPerCm);
+    const gain = needDark && params.round ? lateralGain(cv, labMat, pxPerCm) : null;
+    if (needRb) rbMat = segmentReddishBrown(cv, bgrMat, labMat, pxPerCm, params.round);
+    if (needDark) darkMat = segmentDarkKMeans(cv, labMat, pxPerCm, kernelCm, gain, params.round);
+    if (needLight) lightMat = segmentLight(cv, bgrMat, labMat, pxPerCm, params.round);
 
     const fusedMat = fuseToneMasks(
       cv,
@@ -361,7 +369,7 @@ export function runToneSegmentation(cv, bgrMat, params) {
       fused: includeIntermediateMasks ? matToUint8Array(fusedMat) : null,
     };
 
-    return { fusedMat, labMat, intermediateMasks };
+    return { fusedMat, labMat, intermediateMasks, gain: gain?.map };
   } catch (err) {
     labMat.delete();
     throw err;

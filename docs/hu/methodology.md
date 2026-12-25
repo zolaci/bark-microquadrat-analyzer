@@ -60,7 +60,9 @@ Node 20 alatt az npm ci telepíti a függőségeket, az npm run dev indítja a f
 
 A src/image/ImageLoader.js a böngésző képdekódolóját, az UTIF könyvtárat, szükség esetén a BMP-olvasót és HEIC/HEIF esetén az igény szerint betöltött heic-to 1.6.7 csomagot használja. A libheif alapú dekódoló LGPL-3.0 licenccel érhető el a https://github.com/hoppergee/heic-to címen. A GitHub fájlválasztó a main ág fájlfáját és a kiválasztott fájlt kéri le. A helyi képfeldolgozás nem igényel feltöltést.
 
-A GitHub fájlválasztó a test_images/ mappa és almappái képeit 10 cm széles, rektifikált mintaként kezeli a kiadáshoz mellékelt példányok esetén is. A kezdeti lépték a dekódolt kép képpontokban mért szélességének tizede (px/cm). A szabály az útvonalhoz kötődik. A helyi képek, a kötegelt feladatok és a munkamenetek saját léptékkezelése változatlan.
+A GitHub fájlválasztó a test_images/ mappa és almappái _overlay végződésű képeit 10 cm széles, rektifikált mintaként kezeli a kiadáshoz mellékelt példányok esetén is. A kezdeti lépték a dekódolt kép képpontokban mért szélességének tizede (px/cm). A többi felvétel kalibrálást igényel. A helyi képek, a kötegelt feladatok és a munkamenetek saját léptékkezelése változatlan.
+
+A src/ui/demo.js két bemutatója külön böngészőkeretben, saját feldolgozószállal nyitja meg a 35_2_CS_É (2) képpár mellékelt példányait. A rektifikációs bemutató felismeri az osztásjeleket, majd vonalzónként tizenegy ellenőrzött, egymástól 1 cm-re lévő pontot kínál fel. A pontok és a vágási margók az adott képhez tartoznak. Mintacsere előtt mindkettőt ellenőrizni kell. Az elemzési bemutató a megfelelő _overlay.png képen futtatja a szokásos eljárást.
 
 Kis képernyőn a src/ui/mobile.js úgy vált a három panel között, hogy a vászon mérete megmarad. A CanvasView az ujj felemelésekor rögzíti a koppintást. Kétujjas nagyításkor a nézethatárokon belül ugyanaz a képpont marad az ujjak középpontja alatt. A nézetváltás nem módosítja az elemzés koordinátáit és a kalibrációt.
 

@@ -40,5 +40,7 @@ export function listing(paths, folder) {
 // This calibration belongs to the repository path, never to a local filename.
 export const sampleFolder = 'test_images';
 export function repositoryWidth(path) {
-  return path.startsWith(sampleFolder + '/') && imageFormat({ name: path }) ? 10 : null;
+  return path.startsWith(sampleFolder + '/') && /_overlay\.[^.]+$/i.test(path) && imageFormat({ name: path })
+    ? 10
+    : null;
 }

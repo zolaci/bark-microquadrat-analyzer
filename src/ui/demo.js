@@ -1,0 +1,363 @@
+import { t, getLanguage, setLanguage } from '../i18n/index.js';
+import { getState, setState, subscribe } from '../state/AppState.js';
+import { imageToCanvas, render, resetView } from '../image/CanvasView.js';
+import { patchNote } from '../image/annotations.js';
+import { demoSample } from './repository.js';
+
+// The practice workspace gets its own AppState, canvas and worker. Closing it
+// also cancels pending work without having to reconstruct the user's session.
+export function openDemo() {
+  const dialog = document.createElement('dialog');
+  dialog.id = 'demo-dialog';
+  dialog.setAttribute('aria-label', t('tool.demo'));
+  const close = document.createElement('button');
+  close.id = 'demo-exit';
+  close.setAttribute('aria-label', t('demo.exit'));
+  close.textContent = '×';
+  close.onclick = () => dialog.close();
+  dialog.append(close);
+  const menu = document.createElement('div');
+  menu.className = 'demo-menu';
+  menu.innerHTML = `<h2>${t('demo.choose')}</h2><p>${t('demo.intro')}</p>`;
+  for (const kind of ['rectification', 'analysis']) {
+    const button = document.createElement('button');
+    button.dataset.demo = kind;
+    const icon =
+      kind === 'analysis'
+        ? '<path d="M5 19v-5m7 5V5m7 14V9"/>'
+        : '<path d="M3 4l18 2-2 14-14-1zM8 5v4m4-4v3m4-2v4"/>';
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>
+      <strong>${t('demo.' + kind)}</strong>
+      <span>${t(kind === 'analysis' ? 'demo.analysisSummary' : 'demo.rectSummary')}</span>`;
+    button.onclick = () => {
+      menu.remove();
+      dialog.classList.add('playing');
+      const coach = document.createElement('div');
+      coach.className = 'demo-coach';
+      coach.innerHTML = `<div aria-live="polite" aria-atomic="true"><strong>${t('demo.' + kind)}</strong>
+        <p>${t('demo.loading')}</p></div><button id="demo-next" hidden></button>
+        <progress value="0" max="1"></progress>`;
+      const frame = document.createElement('iframe');
+      frame.id = 'demo-workspace';
+      frame.title = t('demo.' + kind);
+      frame.dataset.kind = kind;
+      frame.lang = getLanguage();
+      frame.src = location.pathname;
+      frame.onload = () => {
+        if (!frame.contentDocument?.documentElement.classList.contains('demo-running')) {
+          coach.querySelector('p').textContent = t('demo.error');
+        }
+      };
+      dialog.append(coach, frame);
+      close.focus();
+    };
+    menu.append(button);
+  }
+  dialog.append(menu);
+  dialog.onclose = () => {
+    dialog.remove();
+    document.getElementById('tool-demo').focus();
+  };
+  document.body.append(dialog);
+  dialog.showModal();
+  menu.querySelector('button').focus();
+}
+
+const byId = (id) => document.getElementById(id);
+const clicked = (element) =>
+  new Promise((resolve) => element.addEventListener('click', resolve, { once: true }));
+
+function waitFor(check, timeout) {
+  if (check(getState())) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const timer =
+      timeout &&
+      setTimeout(() => {
+        stop();
+        reject(Error('Demo step timed out'));
+      }, timeout);
+    const stop = subscribe((state) => {
+      if (check(state)) {
+        clearTimeout(timer);
+        stop();
+        resolve();
+      }
+    });
+  });
+}
+
+// Keep the actual target interactive, including its label and focus ring.
+// Blurring sibling subtrees avoids a screenshot or a duplicate button.
+function spotlight(target, page = 'image') {
+  document.querySelectorAll('.demo-fog').forEach((el) => {
+    el.inert = false;
+    el.classList.remove('demo-fog');
+  });
+  document.querySelector('.demo-target')?.classList.remove('demo-target');
+  if (target?.closest('#left-panel')) page = 'workflow';
+  if (target?.closest('#right-panel')) page = 'results';
+  const header = target?.closest('section')?.querySelector('.section-header');
+  if (header?.getAttribute('aria-expanded') === 'false') header.click();
+  document.querySelector('#phone-nav [data-page="' + page + '"]').click();
+  document.documentElement.classList.toggle('demo-tools', !!target?.closest('#top-bar'));
+  const focus = target?.closest('label') ?? target;
+  for (const id of ['left-panel', 'right-panel', 'top-bar']) {
+    const dim = (el) => {
+      if (el === focus) return;
+      if (focus && el.contains(focus)) {
+        for (const child of el.children) dim(child);
+      } else {
+        el.classList.add('demo-fog');
+        el.inert = true;
+      }
+    };
+    dim(byId(id));
+  }
+  byId('main-canvas').inert = target !== byId('main-canvas');
+  if (focus) {
+    focus.classList.add('demo-target');
+    focus.scrollIntoView({ block: focus.id === 'stats-panel' ? 'start' : 'center' });
+    target.focus({ preventScroll: true });
+  }
+}
+
+function guide(frame) {
+  const dialog = frame.closest('dialog');
+  const coach = dialog.querySelector('.demo-coach');
+  const next = coach.querySelector('button');
+  const message = (text) => {
+    coach.querySelector('p').textContent = text;
+  };
+  const kind = frame.dataset.kind;
+  const total = kind === 'analysis' ? 9 : 10;
+  let active;
+  function show(step, key, id, vars) {
+    next.hidden = true;
+    const name = t('demo.' + kind);
+    coach.querySelector('strong').textContent = t('demo.progress', { name, step, total });
+    message(t(key, vars));
+    coach.querySelector('progress').value = step / total;
+    active = id;
+    spotlight(byId(id));
+  }
+  // Mobile navigation changes automatically when activating an image tool.
+  // Restore the guided panel after a switch between desktop and phone layouts.
+  const layout = new MutationObserver(() => {
+    const compact = document.documentElement.classList.contains('compact');
+    if (compact !== wasCompact) {
+      wasCompact = compact;
+      spotlight(byId(active));
+    }
+  });
+  let wasCompact = document.documentElement.classList.contains('compact');
+  layout.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  async function advance(label = 'demo.next') {
+    next.textContent = t(label);
+    next.hidden = false;
+    next.focus({ preventScroll: true });
+    await clicked(next);
+    next.hidden = true;
+  }
+  async function action(step, key, id) {
+    show(step, key, id);
+    await clicked(byId(id));
+  }
+  async function complete(step, key, id) {
+    show(step, key, id);
+    await advance('demo.finish');
+    dialog.close();
+  }
+  return { show, advance, action, complete, message };
+}
+
+// Reviewed 0–10 cm ticks on 35_2_CS_É (2).jpg, measured on a 765 × 1020
+// preview. Use image coordinates, never viewport coordinates, for calibration.
+const rulers = [
+  [
+    [215, 280],
+    [246, 279],
+    [278, 279],
+    [311, 279],
+    [345, 279],
+    [379, 279],
+    [412, 279],
+    [445, 280],
+    [476, 281],
+    [508, 282],
+    [538, 283],
+  ],
+  [
+    [224, 716],
+    [254, 716],
+    [284, 716],
+    [314, 715],
+    [344, 714],
+    [375, 713],
+    [405, 712],
+    [434, 711],
+    [462, 709],
+    [489, 706],
+    [517, 703],
+  ],
+];
+
+async function trace(index, ui, tools) {
+  const start = index ? 5 : 2;
+  const ruler = t(index ? 'demo.bottom' : 'demo.top');
+  const points = rulers[index].map((pair) => pair.map((value) => value * 4));
+  const wrapper = byId('canvas-wrapper');
+  await ui.action(start, index ? 'demo.drawBottom' : 'demo.drawTop', 'btn-rect-draw-line');
+  const pin = document.createElement('button');
+  pin.id = 'demo-pin';
+  wrapper.append(pin);
+  function fit() {
+    const scale = Math.min(wrapper.clientWidth / 1650, wrapper.clientHeight / 560);
+    const [x, y] = points[5];
+    setState({
+      view: { scale, panX: wrapper.clientWidth / 2 - x * scale, panY: wrapper.clientHeight / 2 - y * scale },
+    });
+    render();
+    const center = imageToCanvas(...points[Number(pin.value)]);
+    pin.style.left = center.x + 'px';
+    pin.style.top = center.y + 'px';
+  }
+  const resize = new ResizeObserver(fit);
+  resize.observe(wrapper);
+  async function mark(cm, key) {
+    ui.show(key === 'demo.path' ? start : start + 2, key, null, { ruler, cm });
+    pin.value = cm;
+    pin.setAttribute('aria-label', t(key, { ruler, cm }));
+    pin.hidden = false;
+    fit();
+    pin.focus();
+    await clicked(pin);
+    pin.hidden = true;
+    return tools.place(...points[cm]);
+  }
+  for (const cm of [0, 5, 10]) await mark(cm, 'demo.path');
+  ui.show(start + 1, 'demo.trace');
+  await ui.advance('phone.finish');
+  ui.show(start + 1, 'demo.detect');
+  await tools.finish();
+  const line = getState().rectification.currentLine;
+  if (!line) throw Error('Tick detection failed');
+  ui.show(start + 1, 'demo.review', null, { count: line.points.length });
+  await ui.advance('demo.checked');
+  setState({ rectification: { currentLine: { ...line, points } } });
+  do {
+    await ui.action(start + 2, 'demo.calibrate', 'btn-rect-calibrate');
+    await mark(0, 'demo.endpoint');
+    // The existing calibration dialog computes the scale from these endpoints.
+    const calibration = mark(10, 'demo.endpoint');
+    await waitFor((s) => s.rectification.calibRef2Idx != null);
+    const input = byId('modal-calib-input');
+    input.readOnly = true;
+    ui.show(start + 2, 'demo.distance', 'modal-calib-ok');
+    await calibration;
+  } while (getState().rectification.lines.length <= index);
+  resize.disconnect();
+  pin.remove();
+  resetView();
+}
+
+async function rectification(ui, tools) {
+  ui.show(1, 'demo.raw');
+  await ui.advance();
+  await trace(0, ui, tools);
+  await trace(1, ui, tools);
+  await ui.action(8, 'demo.rectify', 'btn-rect-execute');
+  ui.show(8, 'status.rectifying');
+  await waitFor((s) => !s.busy);
+  if (!getState().pxPerCm) throw Error('Rectification failed');
+  ui.show(8, 'demo.straight');
+  await ui.advance();
+  for (const [edge, value] of [
+    ['top', 29],
+    ['bottom', 16],
+  ]) {
+    const field = byId('input-crop-' + edge);
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+  }
+  await ui.action(9, 'demo.crop', 'btn-crop-margins');
+  ui.show(9, 'demo.working');
+  await waitFor((s) => s.crop.undoImageData, 30000);
+  await ui.complete(10, 'demo.cropped');
+}
+
+async function analysis(ui) {
+  ui.show(1, 'demo.ready');
+  await ui.advance();
+  for (const option of byId('select-fissure-tone').options) option.disabled = option.value !== 'Dark';
+  ui.show(2, 'demo.tone', 'select-fissure-tone');
+  await waitFor((s) => s.fissureTone === 'Dark');
+  ui.show(3, 'demo.sides', 'check-analyze-sides');
+  await waitFor((s) => s.params.analyzeSides);
+  await ui.action(4, 'demo.run', 'btn-run-analysis');
+  ui.show(4, 'demo.working');
+  const stopProgress = subscribe(({ busy, progress }) => {
+    if (busy && progress.messageKey) ui.message(t(progress.messageKey) + ' · ' + progress.percent + '%');
+  });
+  await waitFor((s) => !s.busy);
+  stopProgress();
+  if (!getState().analysis.fissureMask) throw Error('Analysis failed');
+  ui.show(5, 'demo.layers');
+  await ui.advance();
+  ui.show(6, 'demo.vx', 'toggle-vx');
+  await waitFor((s) => s.overlays.vxSegments);
+  await ui.action(7, 'demo.inspect', 'tool-inspect');
+  ui.show(8, 'demo.patch', 'main-canvas');
+  await waitFor((s) => s.inspectedPatch && !s.inspectedPatch.preview);
+  // Keep the last reading visible even when the pointer leaves the image
+  // or a mobile resize clears the transient canvas label.
+  let reading;
+  const report = ({ inspectedPatch: patch }) => {
+    if (!patch || patch.preview || patch === reading) return;
+    reading = patch;
+    ui.message(t('demo.measured', { measurement: patchNote(patch).join(' · ') }));
+  };
+  report(getState());
+  const stopReport = subscribe(report);
+  await ui.advance();
+  stopReport();
+  await ui.complete(9, 'demo.stats', 'stats-panel');
+}
+
+export async function runDemo(tools) {
+  const frame = window.frameElement;
+  const dialog = frame.closest('dialog');
+  setLanguage(frame.lang);
+  document.documentElement.classList.add('demo-running');
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        dialog.close();
+      }
+    },
+    true,
+  );
+  const ui = guide(frame);
+  try {
+    const sample = await demoSample(frame.dataset.kind);
+    await tools.load(sample.file, sample.widthCm);
+    await waitFor((s) => ['ready', 'error'].includes(s.opencvStatus));
+    const state = getState();
+    if (!state.image || state.opencvStatus !== 'ready') throw Error('Demo unavailable');
+    if (
+      frame.dataset.kind === 'rectification' &&
+      (state.imageInfo.width !== 3060 || state.imageInfo.height !== 4080)
+    )
+      throw Error('Ruler reference photo has changed');
+    frame.classList.add('ready');
+    if (frame.dataset.kind === 'analysis') await analysis(ui);
+    else await rectification(ui, tools);
+  } catch (error) {
+    console.error(error);
+    ui.show(1, 'demo.error');
+    await ui.advance('demo.exit');
+    dialog.close();
+  }
+}

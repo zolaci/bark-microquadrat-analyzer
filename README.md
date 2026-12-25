@@ -4,7 +4,9 @@
 
 [User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md)
 
-Choose **Open from GitHub** to browse `test_images` on `main`. Pictures in that folder open as rectified, 10 cm wide. Sessions keep their saved calibration. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
+Use the **play icon** in the header to try **Rectification** (rulers and cropping) or **Analysis** (classification, patch measurements and statistics). Follow the highlighted controls. Close with **×** at any time to return to your original workspace.
+
+Choose **Open from GitHub** to browse `test_images` on `main`. Photos ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Sessions keep their saved calibration. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
 On a phone, use **Workflow** to open and analyze pictures, **Image** to measure them and **Results** for layers, statistics and exports. Pinch to zoom, drag to pan and tap to inspect. Choose **Fit** to see the whole image.
 

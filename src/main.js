@@ -1,3 +1,4 @@
+import { openDemo, runDemo } from './ui/demo.js';
 import { initMobile, removeTickActive } from './ui/mobile.js';
 import {nearestDepth} from './image/annotations.js';
 import {imageAccept} from './image/formats.js';
@@ -59,9 +60,12 @@ document.addEventListener('DOMContentLoaded', () => {
   _initI18n();
   _initUI();
   _initOpenCVWorker();
-  _initDropZone();
-  _initFileInputs();
-  _initKeyboardShortcuts();
+  const demo = window.frameElement?.id === 'demo-workspace';
+  if (!demo) {
+    _initDropZone();
+    _initFileInputs();
+    _initKeyboardShortcuts();
+  }
   _initStateReactions();
   _initPanelButtons();
   initMobile({
@@ -69,6 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
     finish: () => _handleCanvasRightClick(),
     removeDepth: () => _cancelFissureDepth(getState().hoverDepthId),
   });
+
+  if (demo) runDemo({load: _loadImage, place: _handleCanvasLeftClick, finish: _handleCanvasRightClick});
 
   console.info('[BarkAnalyzer] Initialised. Version 53 (Browser Edition)');
 });
@@ -92,7 +98,7 @@ function _initI18n() {
 
 function _initUI() {
   // Top bar
-  initTopBar({zoomIn, zoomOut, inspect:_toggleInspector,
+  initTopBar({zoomIn, zoomOut, inspect:_toggleInspector, demo:openDemo,
     help:showHelpModal, about:showAboutModal});
 
   // Panels (left & right)
@@ -245,7 +251,7 @@ function cancelTool() {
 
 function _initKeyboardShortcuts() {
   document.addEventListener('keydown', (e) => {
-    if (['running','stopping'].includes(getState().batch?.phase)) return;
+    if (document.querySelector('#demo-dialog') || ['running','stopping'].includes(getState().batch?.phase)) return;
     if (document.querySelector('.modal-overlay')) return;
     // Skip if focus is in an input/textarea
     if (e.key!=='Escape' && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;

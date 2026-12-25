@@ -4,15 +4,23 @@ A mikro­kvadrát a kéreg egy kisméretű, ismert méretű mintaterülete. A f�
 
 ## 1. Próbálja ki egy példán
 
+Válassza a felső sáv lejátszás ikonját. Mindkét bemutató külön mintaképpel indul. Kövesse a kiemelt vezérlőket és a felső sáv útmutatását. A × gombbal feldolgozás közben is bármikor visszatérhet a saját munkájához.
+
+A Rektifikáció terepi felvétellel indul. Kövesse a világító köröket mindkét vonalzón balról jobbra. Fejezze be a rajzolást, hasonlítsa össze a felismert jeleket a mércével, majd alkalmazza az ellenőrzött jeleket. Kalibráljon a 0 és 10 cm-es jel között. Egyenesítse ki a képet, majd a javasolt margók levágásával távolítsa el a vonalzókat.
+
+Az Elemzés 10 cm széles, rektifikált mintával indul. Válassza a sötét tónust, kapcsolja be az oldalak elemzését és indítsa el a feldolgozást. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a méreteit a teljes minta statisztikájával.
+
+A GitHub példái között egy mentett eredményt is kipróbálhat.
+
 A Kép betöltése részben válassza a Megnyitás a GitHubról gombot. A test_images mappából lépjen a szülőmappába, majd nyissa meg a tests / v53 / geometry.bark fájlt. A példában már van lépték, színes réteg és mélységadat. Válassza a szaggatott körvonalú folt ikonját. Mozgassa a mutatót a színes sávokon, majd kattintson az egyikre a méreteiért. Az Esc billentyűvel léphet ki.
 
-Saját elemzéséhez az eredeti felvételt használja. Az _overlay.png végű képeken már színes jelölések vannak, ezért ezeket csak szemléltetésre használja. Másik fájl megnyitása előtt mentse munkáját.
+Saját méréshez olyan fényképet használjon, amelyen nincsenek hozzáadott körvonalak vagy színes jelölések. Másik fájl megnyitása előtt mentse munkáját.
 
 ## 2. Kép vagy munkamenet megnyitása
 
 Két vonalzót tartalmazó terepi felvételhez kattintson a Kép betöltése gombra, vagy húzza a fájlt a vászonra. Ha a fénykép már rektifikált, vagyis a perspektivikus torzítást már javították, válassza a Rektifikált kép betöltése lehetőséget. Adja meg a teljes kép valós szélességét centiméterben. Ha a két széle között 10 cm a távolság, írjon be 10-et. A vonalzós lépés kimarad.
 
-A .bark munkamenet megnyitásakor visszakapja a munkaképet és a mentett eredményeket. A fájlt a vászonra is húzhatja. A GitHubról a main ág mappái érhetők el. A test_images mappában és almappáiban található összes kép rektifikált, 10 cm széles mintaként nyílik meg. Más mappában ismert szélességű, javított fénykép kiválasztása előtt jelölje be a rektifikált kép lehetőségét. A mentett munkamenet a saját léptékével nyílik meg.
+A .bark munkamenet megnyitásakor visszakapja a munkaképet és a mentett eredményeket. A fájlt a vászonra is húzhatja. A GitHubról a main ág mappái érhetők el. A test_images mappában és almappáiban a kiterjesztés előtt _overlay végződésű képek rektifikált, 10 cm széles mintaként nyílnak meg. A többi felvételen a keret is látszik, ezek lépték nélkül nyílnak meg. Más mappában ismert szélességű, javított fénykép kiválasztása előtt jelölje be a rektifikált kép lehetőségét. A mentett munkamenet a saját léptékével nyílik meg.
 
 A helyi képek a böngészőben maradnak. A GitHub megnyitásakor a program lekéri a fájllistát és letölti a kiválasztott fájlt. Ha a lista nem érhető el, a kiadáshoz mellékelt példák közül választhat.
 
@@ -78,4 +86,4 @@ Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark é
 
 ## 11. Nyelv, súgó és kapcsolat
 
-Az EN és HU gombbal válthat nyelvet. A Súgó ezt a kézikönyvet, a könyv ikon a műszaki leírást nyitja meg. A menüből fejezetet választhat. A lejátszás ikon egy későbbi bemutató helye. A boríték megnyitja a levelezőt. Az Információ alatt megtalálható a verzió, a szerző és az elérhetőség. A Hivatkozás ablakban ideiglenes hivatkozást másolhat. Közlés előtt ellenőrizze az adatokat. A dokumentumot a Bezárás gombbal, az Esc billentyűvel vagy az ablakon kívüli kattintással zárhatja be.
+Az EN és HU gombbal válthat nyelvet. A Súgó ezt a kézikönyvet, a könyv ikon a műszaki leírást nyitja meg. A menüből fejezetet választhat. A lejátszás ikon vezetett bemutatót indít. A boríték megnyitja a levelezőt. Az Információ alatt megtalálható a verzió, a szerző és az elérhetőség. A Hivatkozás ablakban ideiglenes hivatkozást másolhat. Közlés előtt ellenőrizze az adatokat. A dokumentumot a Bezárás gombbal, az Esc billentyűvel vagy az ablakon kívüli kattintással zárhatja be.

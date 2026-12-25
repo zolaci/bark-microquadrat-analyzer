@@ -16,6 +16,18 @@ const examples = import.meta.glob(
   },
 );
 
+// Use the checked-in pair so the guided ruler coordinates match the exact photo,
+// even when the GitHub API is unavailable or main has newer samples.
+export async function demoSample(kind) {
+  const name = '35_2_CS_É (2)' + (kind === 'analysis' ? '_overlay.png' : '.jpg');
+  const path = sampleFolder + '/' + name;
+  const url = examples['/' + path];
+  if (!url) throw Error(path);
+  const response = await fetch(url);
+  if (!response.ok) throw Error(response.status);
+  return { file: new File([await response.blob()], name), widthCm: repositoryWidth(path) };
+}
+
 export function chooseRepositoryFile() {
   return showModal(
     (overlay) =>

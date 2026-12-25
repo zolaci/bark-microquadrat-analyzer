@@ -37,9 +37,18 @@ test('repository navigation shows only relevant directories and escapes filename
   assert.ok(rawUrl(paths[0]).endsWith('/main/test_images/%C3%89%20%231.png'));
 });
 
-test('only repository sample pictures receive the fixed rectified width in cm', () => {
-  assert.equal(repositoryWidth('test_images/example.JPG'), 10);
-  assert.equal(repositoryWidth('test_images/nested/É #1.heic'), 10);
-  for (const path of ['test_images/a.bark', 'test_images/a.txt', 'test_images2/a.jpg', 'other/a.jpg', 'a.jpg'])
+test('only _overlay repository samples receive the fixed width in cm', () => {
+  assert.equal(repositoryWidth('test_images/example_overlay.JPG'), 10);
+  assert.equal(repositoryWidth('test_images/nested/É #1_overlay.heic'), 10);
+  for (const path of [
+    'test_images/35_2_CS_É (2).jpg',
+    'test_images/raw.png',
+    'other/a_overlay.png',
+    'test_images/a.bark',
+    'test_images/a.txt',
+    'test_images2/a.jpg',
+    'other/a.jpg',
+    'a.jpg',
+  ])
     assert.equal(repositoryWidth(path), null);
 });

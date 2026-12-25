@@ -60,7 +60,9 @@ Use Node 20, npm ci and npm run dev. Run npm test and npm run build before deplo
 
 src/image/ImageLoader.js uses browser image decoding, UTIF, BMP fallback and a lazy heic-to 1.6.7 decoder for HEIC/HEIF where needed. The decoder uses libheif and is distributed under LGPL-3.0 at https://github.com/hoppergee/heic-to. The optional GitHub picker reads the main tree and retrieves the selected blob. Local analysis requires no image upload.
 
-For images under test_images/ the GitHub picker supplies a rectified width of 10 cm, including when it uses a bundled copy. The initial scale is the decoded width in pixels divided by 10. This rule is specific to the repository path. Local files, batch jobs and saved sessions retain their own scale handling.
+The GitHub picker assigns a rectified width of 10 cm to pictures with the _overlay suffix in test_images/ and its subfolders, including bundled copies. The initial scale is the decoded width in pixels divided by 10. Photos without this suffix require calibration. Local files, batch jobs and saved sessions retain their own scale handling.
+
+The two tours in src/ui/demo.js load the bundled 35_2_CS_É (2) pair in an isolated frame with a separate worker. The rectification tour runs tick detection and offers eleven reviewed marks per ruler at 1 cm spacing. These coordinates and crop margins are specific to this photo. Recheck both before replacing the sample. The analysis tour runs the standard pipeline on the corresponding _overlay.png.
 
 On small screens src/ui/mobile.js switches between the three panels while preserving canvas dimensions. CanvasView commits a tap on release. Pinching keeps the same image point under the moving midpoint, subject to zoom and pan bounds. View changes leave the analysis coordinates and calibration unchanged.
 

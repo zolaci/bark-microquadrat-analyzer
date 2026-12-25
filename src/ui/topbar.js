@@ -21,7 +21,7 @@ const icons = {
 export function toolState({ image, analysis, mode }) {
   return {
     zoomIn: { enabled: !!image },
-    demo: { enabled: false },
+    demo: { enabled: true },
     zoomOut: { enabled: !!image },
     inspect: { enabled: !!(image && analysis.fissureMask), active: mode === 'INSPECT' },
   };
@@ -51,7 +51,7 @@ export function initTopBar(callbacks) {
       svg +
       '</svg>';
     if (name === 'email') el.href = 'mailto:' + CONTACT;
-    else if (name !== 'demo') el.onclick = callbacks[name] ?? (() => showDocument(name));
+    else el.onclick = callbacks[name] ?? (() => showDocument(name));
     el.addEventListener('click', () => {
       previousTool = wrap;
       wrap.classList.add('dismissed');

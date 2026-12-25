@@ -129,11 +129,11 @@ for (const [stage, messageKey] of [
 
 test('tool eligibility, mutual exclusion and patch reset', () => {
   const empty = toolState(getState());
-  assert.ok(!empty.zoomIn.enabled && !empty.zoomOut.enabled && !empty.inspect.enabled);
+  assert.ok(empty.demo.enabled && !empty.zoomIn.enabled && !empty.zoomOut.enabled && !empty.inspect.enabled);
   setState({ image: {}, view: { zoomBoxActive: true } });
   const loaded = toolState(getState());
   assert.ok(
-    loaded.zoomIn.enabled && !loaded.demo.enabled && loaded.zoomOut.enabled && !loaded.inspect.enabled,
+    loaded.zoomIn.enabled && loaded.demo.enabled && loaded.zoomOut.enabled && !loaded.inspect.enabled,
   );
   setState({ mode: 'INSPECT', analysis: { fissureMask: {} }, inspectedPatch: { id: 5 } });
   assert.ok(toolState(getState()).inspect.active && !getState().view.zoomBoxActive);

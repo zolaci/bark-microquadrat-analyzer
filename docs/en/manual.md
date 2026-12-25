@@ -4,15 +4,23 @@ A microquadrat is a small, measured area of bark. Use a photograph to map cracks
 
 ## 1. Try an example
 
+Choose the play icon in the header. Each demo opens a separate practice photo. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
+
+Rectification starts with a field photo. Follow the glowing circles from left to right on each ruler. Finish the path, compare the detected marks with the printed scale and apply the checked marks. Calibrate between 0 and 10 cm. Straighten the image and apply the suggested crop to remove the ruler strips.
+
+Analysis starts with the straightened 10 cm sample. Choose the dark tone, include sides and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare its measurements with the whole sample in Statistics.
+
+To explore a saved result at your own pace, use the GitHub examples.
+
 In Image loading, choose Open from GitHub. Start in test_images, go up one folder and open tests / v53 / geometry.bark. This practice session already has a scale, coloured layers and depth readings. Choose the dotted patch icon and move across the coloured strips. Click a strip for its measurements. Press Esc to finish.
 
-For your own work, use the original photograph. Files ending in _overlay.png already contain coloured markings. Use them for viewing only. Save your current work before opening another file.
+For your own measurements, use a photo without added outlines or coloured labels. Save your current work before opening another file.
 
 ## 2. Open a photo or resume work
 
 For a field photo with rulers, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load pre-rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the ruler step.
 
-Open .bark session restores the saved working picture and available results. You can also drop a .bark file. Open from GitHub browses the main branch. Choose a folder or go up to see other examples. Every picture in test_images and its subfolders opens as a straightened sample 10 cm wide. In other folders, tick the pre-rectified option before choosing a picture of known width. Sessions use their saved scale.
+Open .bark session restores the saved working picture and available results. You can also drop a .bark file. Open from GitHub browses the main branch. Choose a folder or go up to see other examples. In test_images and its subfolders, files ending in _overlay before the extension open as straightened samples 10 cm wide. Other photos include the frame and open without a scale. In other folders, tick the pre-rectified option before choosing a picture of known width. Sessions use their saved scale.
 
 Local images stay in your browser. The GitHub option requests a file listing and downloads the chosen file. If GitHub cannot list files, the app offers examples included with this release.
 
@@ -78,4 +86,4 @@ With folder access, the app writes a .bark and CSV beside each image. Review the
 
 ## 11. Language, help and contact
 
-EN and HU switch languages. Help opens this manual. The book opens Technical details. Both have a section menu. The play icon is reserved for a future demo. The envelope opens your mail app. Info shows the version, author and contact. Cite lets you copy a provisional reference. Verify publication details before using it. Close a reading window with Close, Esc or a click outside.
+EN and HU switch languages. Help opens this manual. The book opens Technical details. Both have a section menu. The play icon starts a guided demo. The envelope opens your mail app. Info shows the version, author and contact. Cite lets you copy a provisional reference. Verify publication details before using it. Close a reading window with Close, Esc or a click outside.

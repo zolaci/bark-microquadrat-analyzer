@@ -84,7 +84,9 @@ export function initBatch({load, analyze, release, single}) {
       unlock();
     }
     update();
-    document.querySelector('[data-step="analysis"]')?.click();
+    const section = document.querySelector('[data-section="analysis"]');
+    section.querySelector('[aria-expanded="false"]')?.click();
+    section.scrollIntoView({block:'nearest'});
   }
 
   document.getElementById('btn-open-batch').onclick = async () => {

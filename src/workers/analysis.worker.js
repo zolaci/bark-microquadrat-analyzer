@@ -1,3 +1,4 @@
+import { inspectPatch } from '../ui/patch.js';
 import {runV53} from '../../js/v53/analysis.js';
 /**
  * workers/analysis.worker.js — Dedicated Web Worker for OpenCV.js scientific processing
@@ -149,6 +150,17 @@ self.addEventListener('message', async (event) => {
         error: details.message,
         stack: details.stack,
       });
+    }
+    return;
+  }
+
+  if (msg.type === 'inspect-patch') {
+    const {id,payload}=msg;
+    try {
+      await ensureInitialized();
+      self.postMessage({type:'result',id,result:inspectPatch(cvInstance,payload)});
+    } catch (error) {
+      self.postMessage({type:'error',id,error:String(error)});
     }
     return;
   }

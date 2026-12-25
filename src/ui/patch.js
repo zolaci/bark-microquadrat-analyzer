@@ -1,0 +1,153 @@
+// Pick a final mask on the main thread. Only this mask is cloned for the worker.
+export function patchInput(a, click, scale) {
+  const [x, y] = click.map(Math.floor);
+  for (const kind of ['fissure', 'ridge', 'side']) {
+    const mask = a[kind + 'Mask'];
+    if (!mask || x < 0 || y < 0 || x >= mask.width || y >= mask.height || !mask.data[y * mask.width + x])
+      continue;
+    const input = { kind, mask, click, scale };
+    if (kind === 'fissure')
+      return { ...input, metrics: a.fissureMetrics ?? [], spines: a.fissureSpinePts ?? {} };
+    if (kind === 'ridge') return { ...input, spines: a.ridgeSpinePtsList ?? [] };
+    return input;
+  }
+  return null;
+}
+
+function fissure({ metrics, spines, click }, inside) {
+  // Smoothing can join two original IDs. Use the closest matching spine.
+  let nearest = Infinity,
+    match;
+  for (const m of metrics) {
+    for (const line of spines[m.id] ?? []) {
+      for (let j = 1; j < line.length; j++) {
+        const [x, y] = line[j - 1],
+          dx = line[j][0] - x,
+          dy = line[j][1] - y;
+        const u = click[0] - x,
+          v = click[1] - y;
+        const t = Math.max(0, Math.min(1, (dx * u + dy * v) / (dx * dx + dy * dy || 1)));
+        const d = Math.hypot(u - dx * t, v - dy * t);
+        if (d < nearest && (inside(x + t * dx, y + t * dy) || inside(x, y) || inside(...line[j]))) {
+          nearest = d;
+          match = m;
+        }
+      }
+    }
+  }
+  // Older sessions can retain measurements without a saved spine.
+  if (!match) match = metrics.find((m) => inside(m.cx_px, m.cy_px));
+  if (!match) return {};
+  return {
+    id: match.id,
+    area: match.area_cm2,
+    width: match.mean_width_cm,
+    length: match.length_cm,
+    lines: spines[match.id] ?? [],
+  };
+}
+
+// Split each segment at pixel boundaries so sparse polylines cannot bridge gaps.
+function ridge({ spines, scale, mask }, inside, dist) {
+  let total = 0,
+    width = 0,
+    count = 0;
+  const lines = [];
+  for (const line of spines) {
+    let run = null;
+    for (const [x, y] of line)
+      if (inside(x, y)) {
+        width += 2 * dist[Math.round(y) * mask.width + Math.round(x)];
+        count++;
+      }
+    for (let i = 1; i < line.length; i++) {
+      const [x, y] = line[i - 1],
+        dx = line[i][0] - x,
+        dy = line[i][1] - y;
+      const cuts = [0, 1];
+      for (const [a, d] of [
+        [x, dx],
+        [y, dy],
+      ]) {
+        const lo = Math.min(a, a + d),
+          hi = Math.max(a, a + d);
+        for (let b = Math.floor(lo + 0.5) + 0.5; b < hi; b++) cuts.push((b - a) / d);
+      }
+      cuts.sort((a, b) => a - b);
+      const at = (t) => [x + t * dx, y + t * dy];
+      for (let j = 1; j < cuts.length; j++) {
+        const a = cuts[j - 1],
+          b = cuts[j];
+        if (b <= a) continue;
+        if (!inside(...at((a + b) / 2))) {
+          run = null;
+          continue;
+        }
+        if (!run) {
+          run = [at(a)];
+          lines.push(run);
+        }
+        run.push(at(b));
+        total += (b - a) * Math.hypot(dx, dy);
+      }
+    }
+  }
+  return { lines, length: total / scale, width: count ? width / count / scale : null };
+}
+
+export function inspectPatch(cv, input) {
+  if (!input) return null;
+  const { kind, mask, scale, click } = input;
+  const { width: w, height: h, data } = mask;
+  const src = cv.matFromArray(h, w, cv.CV_8U, data);
+  const labels = new cv.Mat(),
+    stats = new cv.Mat(),
+    centers = new cv.Mat(),
+    dist = new cv.Mat();
+  let points;
+  try {
+    cv.connectedComponentsWithStats(src, labels, stats, centers, 8, cv.CV_32S);
+    const id = labels.data32S[Math.floor(click[1]) * w + Math.floor(click[0])];
+    if (!id) return null;
+    const [x, y, bw, bh, n] = stats.data32S.slice(5 * id, 5 * id + 5);
+    const patch = {
+      kind,
+      id,
+      click,
+      area: n / scale ** 2,
+      bbox: { x, y, w: bw, h: bh },
+      lines: [],
+      width: null,
+      length: null,
+    };
+    if (kind === 'side') {
+      points = new cv.Mat(n, 1, cv.CV_32SC2);
+      const xy = points.data32S,
+        ids = labels.data32S;
+      let k = 0;
+      for (let j = y; j < y + bh; j++)
+        for (let i = x; i < x + bw; i++)
+          if (ids[j * w + i] === id) {
+            xy[k++] = i;
+            xy[k++] = j;
+          }
+      const size = cv.minAreaRect(points).size;
+      return {
+        ...patch,
+        width: Math.min(size.width, size.height) / scale,
+        length: Math.max(size.width, size.height) / scale,
+      };
+    }
+    if (kind === 'ridge') cv.distanceTransform(src, dist, cv.DIST_L2, 5);
+    const ids = labels.data32S;
+    const inside = (u, v) => {
+      const i = Math.round(u),
+        j = Math.round(v);
+      return i >= x && i < x + bw && j >= y && j < y + bh && ids[j * w + i] === id;
+    };
+    return { ...patch, ...(kind === 'ridge' ? ridge(input, inside, dist.data32F) : fissure(input, inside)) };
+  } finally {
+    points?.delete();
+    for (const m of [src, labels, stats, centers, dist]) m.delete();
+  }
+}

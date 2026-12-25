@@ -351,3 +351,14 @@ export function detectTicksInWorker(imageData, polyline, sensitivity) {
 export function rectifyImageInWorker(imageData, lineA, lineB) {
   return _postWorkerImageJob('rectify-image', imageData, { lineA, lineB });
 }
+
+// Structured clone keeps the original mask available for rendering and saving.
+export function inspectInWorker(payload) {
+  const worker = _ensureWorker();
+  const id = _nextJobId++;
+  return new Promise((resolve,reject)=>{
+    _pendingJobs.set(id,{resolve,reject});
+    try { worker.postMessage({type:'inspect-patch',id,payload}); }
+    catch (error) { _pendingJobs.delete(id); reject(error); }
+  });
+}

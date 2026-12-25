@@ -3,7 +3,6 @@
  *
  * Keys follow a dot-notation namespace convention:
  *   btn.*       — button labels
- *   step.*      — workflow step labels
  *   section.*   — collapsible section titles
  *   info.*      — image info panel strings
  *   status.*    — application status bar
@@ -20,6 +19,84 @@
 
 /** @type {Record<string, string>} */
 const en = {
+  'rect.top': 'TOP',
+  'rect.bottom': 'BOTTOM',
+  'error.ticks': 'Tick detection failed.',
+  'error.rect': 'Rectification failed.',
+  'error.crop': 'Could not change the crop.',
+  'error.save': 'Could not save the session.',
+  'error.csv': 'Could not export the CSV.',
+  'error.merge': 'Check the CSV headers, row lengths and quotes.',
+  'error.opencvNotReady': 'Please wait for the image processor.',
+  'dropzone.hint': 'Drop a photograph here or click to browse',
+  'dropzone.formats': 'PNG  ·  JPEG  ·  TIFF  ·  BMP',
+  'section.imageInfo': "1. Image loading",
+  'section.export': "Export options",
+  'engine.loading': "Loading...",
+  'engine.ready': "Ready",
+  'engine.error': "Error",
+  'engine.working': "Working...",
+  'engine.uninitialized': "Loading...",
+  'engine.failure': "The image processor could not start. Try again.",
+  'tool.zoomIn': "Zoom in",
+  'tool.zoomOut': "Zoom out",
+  'tool.inspect': "Patch inspector",
+  'tool.help': "Help",
+  'tool.methods': "Technical details",
+  'tool.email': "E-mail",
+  'tool.about': "Info",
+  'tool.cite': "Cite",
+  'label.pan-x': "Pan horizontally",
+  'label.pan-y': "Pan vertically",
+  'label.tools': "Canvas tools and information",
+  'label.left-panel': "Workflow",
+  'label.right-panel': "Guidance and results",
+  'label.lang-selector': "Language",
+  'guide.next': "Next step",
+  'guide.load': "Load an image first: open a raw image or a pre-rectified image (section 1).",
+  'guide.top': "Draw the top ruler (section 2): click along the ruler, right-click to finish.",
+  'guide.draw': "Click to place points along the ruler, right-click to finish.",
+  'guide.check': "Check the detected tick marks, adjust them if needed and calibrate the top ruler before drawing the bottom one.",
+  'guide.bottom': "Draw the bottom ruler and check the tick marks.",
+  'guide.calibrate': "Calibrate the scale: click two tick marks and enter their distance.",
+  'guide.second': "Click the second tick mark and enter the distance in cm.",
+  'guide.rectify': "Run the rectification (section 2).",
+  'guide.tone': "Optional: crop the image (section 3). Then choose the fissure tone (section 4).",
+  'guide.run': "Click “Run analysis” (section 4).",
+  'guide.working': "Working... Classification in progress. This can take a few seconds.",
+  'guide.done': "Analysis complete. Inspect the overlays, use the Patch inspector in the top bar, add fissure depths if you want, then export the CSV or save the session (Export options).",
+  'guide.review': "Review the warning in Statistics. Check the image and tone before running again.",
+  'guide.zero': "Check the overlay for missed fissures. Export the result or adjust the tone and rerun.",
+  'guide.zoom': "Drag a rectangle to zoom in.",
+  'guide.depth': "Click near a blue fissure spine and enter the depth in mm.",
+  'guide.ticks': "Left-click adds a tick mark, right-click removes one.",
+  'guide.crop': "Drag a rectangle to crop.",
+  'guide.inspect': "Click a patch to inspect it. Esc to cancel.",
+  'guide.batch.ready': "Choose the fissure tone and start batch analysis in section 4.",
+  'guide.batch.running': "Processing pictures. Stop pauses after this picture.",
+  'guide.batch.stopping': "Finishing this picture before pausing.",
+  'guide.batch.paused': "Review the settings and click Continue to process the remaining pictures.",
+  'guide.batch.finished': "Batch finished. Review the saved results.",
+  'note.depth': "Depth: {value} mm",
+  'note.fissure': "Fissure",
+  'note.ridge': "Ridge",
+  'note.side': "Side",
+  'note.area': "Area",
+  'note.width': "Width",
+  'note.length': "Length",
+  'note.error': "Could not inspect this patch.",
+  'note.off': "Patch inspector closed.",
+  'note.loading': "Measuring patch...",
+  'modal.close': "Close",
+  'modal.copy': "Copy",
+  'modal.copied': "Copied",
+  'modal.placeholder': "Placeholder citation. Copy the text below and check the final publication details before use.",
+  'modal.manualCopy': "Select the text and copy it manually.",
+  'modal.affiliation': "Eötvös Loránd University, Dept. of Plant Systematics, Ecology & Theoretical Biology",
+  'modal.methods': "Draft, to be reviewed by the author\n\nTone and lighting\nThe selected tone determines which pixels are candidates for fissures. Dark and mixed tones compensate for broad shadows along the trunk edges. Colour detection links nearby marks in four directions.\n\nMasks and spines\nArea and length filters remove small features. With side analysis enabled, brightness, texture and distance from fissures help separate ridges from sides. The analyzer traces branching centerlines and protects their cores while smoothing class boundaries.\n\nNetwork measurements\nA junction counts as a V. By default, two paired junctions within 0.5 cm count as one X. Width comes from twice the distance to the boundary along the spine. Orientation dispersion measures axial spread in degrees.\n\nDepth and surface\nDepth readings support up to 1 cm on each side along a branch. Overlaps count once. Estimated volume assumes a triangular cross section. Rugosity compares estimated surface with projected area.",
+  'modal.navigation': "Drag to pan. Use the wheel to zoom, or choose Zoom in and draw a rectangle. R resets the view. Esc cancels the active tool. After analysis, select the Patch inspector and click a fissure, ridge or side. The dashed box marks the selected patch. Right-click a depth marker to remove a reading.",
+  'error.png': "Could not export the canvas image.",
+
   // ── Top bar & buttons ────────────────────────────────────
   'v53.quadrat': "QUADRAT",
   'v53.ok': "Analysis complete.",
@@ -124,10 +201,6 @@ const en = {
   'btn.about':            'About',
   'btn.clearImage':       'Clear image',
   'btn.resetView':        'Reset',
-  'btn.zoom':             'Zoom',
-  'btn.zoomActive':       'Zoom (Active)',
-  'btn.zoomIn':           'Zoom in',
-  'btn.zoomOut':          'Zoom out',
   'btn.toggleAllOverlays': 'Show / Hide all overlays',
   'btn.runAnalysis':       'Run analysis',
   'btn.addDepth':          '+ Add fissure depth (click)',
@@ -136,15 +209,8 @@ const en = {
   'btn.setScale':          'Set image width (cm)…',
   'btn.retryOpenCV':       'Retry',
 
-  // ── Workflow steps ────────────────────────────────────────
-  'step.import':         'Import',
-  'step.rectification':  'Rectification',
-  'step.cropping':       'Cropping',
-  'step.analysis':       'Analysis',
-  'step.export':         'Export',
 
   // ── Section titles ────────────────────────────────────────
-  'section.imageInfo':    'Image Info',
   'section.rectification':'2. Rectification',
   'section.cropping':     '3. Cropping',
   'section.analysis':     '4. Quantitative Analysis',
@@ -153,7 +219,6 @@ const en = {
   'section.parameters':   'Analysis Parameters',
   'section.scaleInfo':    'Scale & Calibration',
   'section.statistics':   'Statistics',
-  'section.export':       'Export',
 
   // ── Image info panel ──────────────────────────────────────
   'info.noImage':    'No image loaded.',
@@ -173,10 +238,6 @@ const en = {
   'status.error':    'Error',
 
   // ── OpenCV engine status ──────────────────────────────────
-  'engine.uninitialized': 'OpenCV.js: Idle',
-  'engine.loading':       'OpenCV.js: Loading…',
-  'engine.ready':         'OpenCV.js: Ready',
-  'engine.error':         'OpenCV.js: Error',
 
   // ── Progress stages ───────────────────────────────────────
   'progress.segmentation': 'Segmenting fissure tones…',
@@ -189,7 +250,6 @@ const en = {
   'progress.complete':     'Analysis complete.',
 
   // ── Canvas area ───────────────────────────────────────────
-  'canvas.ready':          'Ready. Load an image to begin.',
   'canvas.imageLoaded':    'Image loaded — use scroll to zoom, right-drag to pan.',
   'canvas.addDepthPrompt': 'ADD FISSURE DEPTH: Click on any blue fissure spine to enter its measured depth (mm). Press Esc to exit.',
   'canvas.drawPolylinePrompt': 'DRAWING {target} RULER (#{num}): Left-click to add points along ruler path. Right-click to finalize.',
@@ -204,8 +264,6 @@ const en = {
 
   // ── Drop zone ─────────────────────────────────────────────
   'dropzone.title':   'Load an image to begin',
-  'dropzone.hint':    'Click "Load image…" or drag a PNG / JPEG / TIFF / BMP file here',
-  'dropzone.formats': 'Supported: PNG, JPEG, TIFF, BMP',
   'dropzone.dragActive': 'Drop to load image',
 
   // ── Overlay toggles ───────────────────────────────────────
@@ -216,12 +274,6 @@ const en = {
   'overlay.ridgeSpines':    'Ridge spines',
   'overlay.vxFissure': 'Fissure',
   'overlay.vxSegments': 'V / X spine segments',
-  'overlay.maskLayerLabel': 'Mask layer',
-  'overlay.maskFinal':      'Final (smoothed)',
-  'overlay.maskFused':      'Fused raw',
-  'overlay.maskDark':       'Dark (K-means)',
-  'overlay.maskReddishBrown': 'Reddish-brown',
-  'overlay.maskLight':      'Light',
 
   // ── Analysis parameters ───────────────────────────────────
   'params.fissureTone':      'Fissure tone',
@@ -247,9 +299,6 @@ const en = {
 
   // ── Statistics ────────────────────────────────────────────
   'stats.noAnalysis':        'No analysis run yet.',
-  'stats.patchInspector':    'Patch inspector',
-  'stats.patchNone':         '-- Select a patch --',
-  'stats.patchOption':       '#{id}: {area} cm², len {len} cm, w {width} cm',
   'stats.fileInfoHeader':    '── FILE INFO ──────────────────────',
   'stats.imageHeader':       '── IMAGE ──────────────────────────',
   'stats.fissuresHeader':    '── FISSURES ───────────────────────',
@@ -295,14 +344,6 @@ const en = {
   'stats.ovLabel':           'Orientation vector (σ)',
   'stats.dwLabel':           'Depth/Width ratio (D/W)',
   'stats.runtimeLabel':      'Runtime',
-  'stats.patchCentroid':     'Centroid',
-  'stats.patchArea':         'Area',
-  'stats.patchLength':       'Spine length',
-  'stats.patchMeanWidth':    'Mean width',
-  'stats.patchMaxWidth':     'Max width',
-  'stats.patchOrientation':  'Orientation',
-  'stats.patchAspectRatio':  'Aspect ratio',
-  'stats.patchSegments':     'Spine segments',
 
   // ── Rectification & Cropping ──────────────────────────────
   'rect.drawTop':          '1. Draw ruler path (TOP)',
@@ -364,8 +405,6 @@ const en = {
   'modal.cancel':                'Cancel',
   'modal.help.title':            'User manual',
   'modal.help.body':
-    'BARK MICROQUADRAT QUANTITATIVE ANALYZER v53\n' +
-    '=============================================\n\n' +
     '1. RECTIFICATION & CROPPING:\n' +
     '   - Load field image (PNG, JPEG, TIFF, BMP), draw ruler paths on top and bottom rulers.\n' +
     '   - Point index numbers (1, 2, 3...) appear next to points.\n' +
@@ -424,7 +463,6 @@ const en = {
   'error.noImage':         'No image is loaded.',
   'error.noScale':         'Calibrated scale (px/cm) is required before running analysis.',
   'error.noTone':          'Please select a fissure tone first.',
-  'error.opencvNotReady':  'OpenCV.js is not ready yet.',
   'error.noAnalysis':      'Please run the analysis first.',
   'error.loadFailed':      'Failed to load the file.',
   'error.invalidWidth':    'Please enter a valid positive number.',

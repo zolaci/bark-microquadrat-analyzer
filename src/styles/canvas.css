@@ -1,65 +1,3 @@
-/* ==========================================================
-   CANVAS.CSS – Center panel: toolbar, canvas area, statusbar
-   ========================================================== */
-
-/* ── Canvas Toolbar ──────────────────────────────────────── */
-#canvas-toolbar {
-  height: var(--canvas-toolbar-h);
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: 0 var(--space-md);
-  background: var(--color-bg-panel);
-  border-bottom: 1px solid var(--color-border);
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.toolbar-group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.tool-btn {
-  padding: 2px 10px;
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  background: var(--color-bg-btn);
-  color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  min-width: 28px;
-  transition: background var(--transition-fast);
-}
-
-.tool-btn:hover:not(:disabled) {
-  background: var(--color-bg-btn-hover);
-}
-
-.tool-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.tool-btn.active {
-  background: #00b0ff;
-  color: #ffffff;
-  border-color: #00b0ff;
-}
-
-#zoom-level-display {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  font-family: var(--font-mono);
-  min-width: 48px;
-}
-
-#cursor-coords {
-  font-size: var(--font-size-sm);
-  font-family: var(--font-mono);
-}
-
 /* ── Canvas Wrapper ──────────────────────────────────────── */
 #canvas-wrapper {
   flex: 1 1 auto;
@@ -105,24 +43,24 @@
 #drop-icon {
   width: 72px;
   height: 72px;
-  color: #2a3d4a;
+  color: #82b8c5;
   margin-bottom: var(--space-sm);
 }
 
 .drop-title {
   font-size: var(--font-size-xl);
   font-weight: 600;
-  color: #3a5566;
+  color: #deedf2;
 }
 
 .drop-hint {
   font-size: var(--font-size-md);
-  color: #2a3d4a;
+  color: #82b8c5;
 }
 
 .drop-formats {
   font-size: var(--font-size-sm);
-  color: #1e2f3a;
+  color: #9fb3be;
   font-style: italic;
 }
 
@@ -137,7 +75,7 @@
   top: 0;
   left: 0;
   touch-action: none;
-  cursor: crosshair;
+  cursor: grab;
 }
 
 #main-canvas.visible {
@@ -148,21 +86,28 @@
   cursor: grabbing;
 }
 
-/* ── Canvas Statusbar ────────────────────────────────────── */
-#canvas-statusbar {
-  height: var(--canvas-statusbar-h);
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-md);
-  background: var(--color-bg-dark);
-  border-top: 1px solid var(--color-border);
-  flex-shrink: 0;
+#center-panel {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 14px;
+  grid-template-rows:minmax(0,1fr) 14px;
 }
-
-#canvas-status-text {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-dim);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+#canvas-wrapper { min-width:0; min-height:0; }
+.pan-track { position:relative; background:#17222b; touch-action:none; }
+.pan-track div { position:absolute; border:3px solid #17222b; border-radius:8px; background:#566c79; }
+.pan-track[aria-disabled=true] div { visibility:hidden; }
+.pan-track div:hover, .pan-track div:active { background:#8bafbd; }
+#pan-x { grid-column:1; grid-row:2; }
+#pan-y { grid-column:2; grid-row:1; }
+#pan-x div { height:100%; cursor:ew-resize; }
+#pan-y div { width:100%; cursor:ns-resize; }
+#drop-zone-inner {
+  pointer-events:auto;
+  width:min(84%,460px);
+  padding:clamp(16px,5vh,48px) 20px;
+  background:#16222b;
+  border:1px dashed #446370;
+  border-radius:14px;
 }
+#drop-zone-inner:hover, .drag-over #drop-zone-inner { border-color:#79dcd6; background:#192c35; }
+.drop-title { font-size:19px; }
+.drop-formats { font-style:normal; letter-spacing:.08em; font-size:11px; }

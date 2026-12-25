@@ -1,0 +1,268 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import rawCv from '@techstark/opencv-js';
+import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
+import { nextStep } from '../src/ui/guide.js';
+import { toolState } from '../src/ui/topbar.js';
+import { cursorCm, scrollAxis, panAt } from '../src/ui/viewport.js';
+import { patchInput, inspectPatch } from '../src/ui/patch.js';
+import { paintLayers, depthNote, patchNote } from '../src/image/annotations.js';
+import { getState, setState, resetAnalysisState } from '../src/state/AppState.js';
+import { setLanguage } from '../src/i18n/index.js';
+import en from '../src/i18n/en.js';
+import hu from '../src/i18n/hu.js';
+import { APP_VERSION, citation } from '../js/config/citation.js';
+
+const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const html = read('index.html');
+test('UI dictionaries and referenced labels, including icon tooltips, match in both languages', () => {
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(hu).sort());
+  for (const key of Object.keys(en)) {
+    assert.ok(hu[key].trim() && en[key].trim(), key);
+    const vars = (s) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
+    assert.deepEqual(vars(hu[key]), vars(en[key]), key);
+  }
+  for (const file of [
+    'index.html',
+    ...readdirSync(new URL('../src', import.meta.url), { recursive: true })
+      .filter((x) => x.endsWith('.js') && !x.startsWith('i18n'))
+      .map((x) => 'src/' + x),
+  ]) {
+    for (const [, key] of read(file).matchAll(/(?:\bt\(|data-i18n=)["']([\w.]+)["'](?!\s*\+)/g))
+      assert.ok(en[key], file + ' ' + key);
+  }
+  for (const name of ['zoomIn', 'zoomOut', 'inspect', 'help', 'methods', 'email', 'about', 'cite'])
+    assert.ok(en['tool.' + name]);
+  for (const text of Object.values(citation)) assert.ok(text.includes(APP_VERSION));
+});
+
+test('file action audit and right panel order', () => {
+  const main = read('src/main.js');
+  const handlers = {
+    'load-raw-panel': 'LoadRaw',
+    'load-rectified-panel': 'LoadRectified',
+    'load-session-panel': 'LoadSession',
+    'export-session': 'SaveSession',
+    'export-csv-panel': 'ExportCsv',
+    'export-canvas': 'ExportCanvas',
+    'merge-csv': 'MergeCsv',
+  };
+  for (const [id, fn] of Object.entries(handlers)) {
+    assert.equal(html.split('id="btn-' + id + '"').length, 2);
+    assert.ok(
+      main.split('\n').some((line) => line.includes('btn-' + id) && line.includes('_handle' + fn)),
+      id,
+    );
+  }
+  for (const id of [
+    'btn-open-batch',
+    'btn-set-scale',
+    'btn-clear-image',
+    'toggle-vx',
+    'btn-toggle-all-overlays',
+  ])
+    assert.ok(html.includes('id="' + id + '"'));
+  assert.doesNotMatch(
+    html,
+    /workflow-nav|canvas-toolbar|canvas-statusbar|select-mask-layer|select-patch-inspect/,
+  );
+  assert.deepEqual(
+    [...html.matchAll(/data-section="([\w-]+)"/g)].map((m) => m[1]),
+    [
+      'image-loading',
+      'rectification',
+      'cropping',
+      'analysis',
+      'system-status',
+      'view-overlays',
+      'export',
+      'statistics',
+    ],
+  );
+});
+
+const ready = { opencvStatus: 'ready', image: {}, view: {}, analysis: { status: 'not_run' } };
+const calibrated = { ...ready, pxPerCm: 10 };
+for (const [key, state] of [
+  [null, { opencvStatus: 'loading' }],
+  ['load', { ...ready, image: null }],
+  ['top', ready],
+  ['draw', { ...ready, mode: 'DRAW_POLYLINE' }],
+  ['check', { ...ready, rectification: { currentLine: {} } }],
+  ['bottom', { ...ready, rectification: { lines: [{}] } }],
+  ['calibrate', { ...ready, rectification: { lines: [{}], currentLine: {} } }],
+  ['calibrate', { ...ready, mode: 'CALIB_P1' }],
+  ['second', { ...ready, mode: 'CALIB_P2' }],
+  ['rectify', { ...ready, rectification: { lines: [{}, {}] } }],
+  ['tone', calibrated],
+  ['run', { ...calibrated, fissureTone: 'Dark' }],
+  ['working', { ...calibrated, busy: true }],
+  ['done', { ...calibrated, analysis: { status: 'ok', fissureMask: {} } }],
+  ['zero', { ...calibrated, analysis: { status: 'zero_detected', fissureMask: {} } }],
+  ['review', { ...calibrated, analysis: { status: 'incomplete' } }],
+  ['zoom', { ...calibrated, view: { zoomBoxActive: true } }],
+  ['depth', { ...calibrated, mode: 'ADD_DEPTH' }],
+  ['ticks', { ...ready, mode: 'EDIT_POINTS' }],
+  ['crop', { ...ready, mode: 'CROP_START' }],
+  ['crop', { ...ready, mode: 'CROP_DRAG' }],
+  ['inspect', { ...calibrated, mode: 'INSPECT' }],
+  ...['ready', 'running', 'stopping', 'paused', 'finished'].map((phase) => [
+    'batch.' + phase,
+    { ...ready, batch: { phase } },
+  ]),
+])
+  test('next step — ' + (key ?? 'loading') + ' ' + (state.mode ?? ''), () => {
+    assert.equal(nextStep(state), key ? 'guide.' + key : null);
+    if (key) assert.ok(hu[nextStep(state)]);
+  });
+
+for (const [stage, messageKey] of [
+  ['ticks', 'status.detectingTicks'],
+  ['rectify', 'status.rectifying'],
+]) {
+  test('next step during ' + stage, () => {
+    assert.equal(nextStep({ ...ready, busy: true, progress: { stage, messageKey } }), messageKey);
+    assert.ok(hu[messageKey]);
+  });
+}
+
+test('tool eligibility, mutual exclusion and patch reset', () => {
+  const empty = toolState(getState());
+  assert.ok(!empty.zoomIn.enabled && !empty.zoomOut.enabled && !empty.inspect.enabled);
+  setState({ image: {}, view: { zoomBoxActive: true } });
+  const loaded = toolState(getState());
+  assert.ok(loaded.zoomIn.active && loaded.zoomOut.enabled && !loaded.inspect.enabled);
+  setState({ mode: 'INSPECT', analysis: { fissureMask: {} }, inspectedPatch: { id: 5 } });
+  assert.ok(toolState(getState()).inspect.active && !getState().view.zoomBoxActive);
+  setState({ mode: 'ADD_DEPTH' });
+  assert.equal(getState().inspectedPatch, null);
+  resetAnalysisState();
+  assert.ok(!toolState(getState()).inspect.enabled);
+});
+
+test('screen coordinates apply pan, scale and calibration and exclude all four margins', () => {
+  const state = { imageInfo: { width: 50, height: 25 }, view: { panX: 10, panY: -5, scale: 2 }, pxPerCm: 10 };
+  assert.deepEqual(cursorCm(10, -5, state), [0, 0]);
+  assert.deepEqual(cursorCm(35, 25, state), [1.25, 1.5]);
+  for (const [x, y] of [
+    [9, 0],
+    [110, 0],
+    [15, -6],
+    [15, 45],
+    [null, null],
+  ])
+    assert.equal(cursorCm(x, y, state), null);
+  assert.equal(cursorCm(35, 25, { ...state, pxPerCm: null }), null);
+});
+
+for (const scale of [0.5, 3])
+  test('scrollbar inverse, centre and bounds at scale ' + scale, () => {
+    const view = 300,
+      image = 400;
+    const axis = scrollAxis(view, image, scale, (view - image * scale) / 2);
+    assert.equal(axis.size, view / (view + image * scale));
+    assert.equal(axis.fraction, 0.5);
+    for (const f of [0, 0.25, 0.5, 0.75, 1])
+      assert.equal(scrollAxis(view, image, scale, panAt(axis, f)).fraction, f);
+    assert.equal(panAt(axis, -1), 150);
+    assert.equal(panAt(axis, 2), 150 - image * scale);
+  });
+
+test('canvas and PNG share the final annotation pass, with depth only', () => {
+  const order = [];
+  paintLayers(new Proxy({}, { get: (_, key) => () => order.push(key) }));
+  assert.deepEqual(order, ['frameAndPreviews', 'junctions', 'depths', 'patch', 'tooltip']);
+  const rec = { depth_mm: 12.5, length_cm: 1.75 };
+  assert.equal(depthNote(rec), 'Depth: 12.5 mm');
+  setLanguage('hu');
+  assert.equal(depthNote(rec), 'Mélység: 12.5 mm');
+  setLanguage('en');
+  assert.equal(rec.length_cm, 1.75);
+});
+
+const { cv } = await waitForOpenCV(rawCv);
+function mask(...rows) {
+  return {
+    width: rows[0].length,
+    height: rows.length,
+    data: Uint8Array.from(rows.join(''), (x) => Number(x) * 255),
+  };
+}
+const inspect = (analysis, x, y, p = 2) => inspectPatch(cv, patchInput(analysis, [x, y], p));
+test('fissures retain measured ID, dimensions and spine after component relabelling', () => {
+  const a = {
+    fissureMask: mask('010', '010', '010'),
+    fissureSpinePts: {
+      9: [
+        [
+          [1, 0],
+          [1, 2],
+        ],
+      ],
+    },
+    fissureMetrics: [{ id: 9, area_cm2: 1.25, mean_width_cm: 0.12, length_cm: 3.4 }],
+  };
+  const patch = inspect(a, 1, 1);
+  assert.deepEqual(patch.lines, a.fissureSpinePts[9]);
+  assert.deepEqual(patchNote(patch), ['Fissure #9', 'Area: 1.25 cm²', 'Width: 0.12 cm', 'Length: 3.40 cm']);
+  for (const x of [-1, 0, 2, 3]) assert.equal(inspect(a, x, 1), null);
+});
+test('stored fissure centroids identify patches without saved spines', () => {
+  const metrics = [{ id: 7, cx_px: 1, cy_px: 1, area_cm2: 0.75, mean_width_cm: 0.5, length_cm: 1 }];
+  const a = { fissureMask: mask('010', '010', '010'), fissureMetrics: metrics };
+  assert.equal(inspect(a, 1, 1).id, 7);
+  assert.deepEqual(inspect(a, 1, 1).lines, []);
+});
+test('ridge width samples and length are restricted to the clicked component', () => {
+  const a = {
+    ridgeMask: mask('000000000', '011101110', '011101110', '011101110', '000000000'),
+    ridgeSpinePtsList: [
+      [
+        [1, 2],
+        [2, 2],
+        [3, 2],
+      ],
+      [
+        [5, 2],
+        [7, 2],
+      ],
+    ],
+  };
+  const r = inspect(a, 2, 2);
+  assert.equal(r.area, 2.25);
+  assert.equal(r.width, 4 / 3);
+  assert.equal(r.length, 1);
+  assert.equal(inspect(a, 6, 2).id, 2);
+  assert.equal(inspect(a, 2, 2).id, 1);
+  assert.equal(
+    inspect(
+      {
+        ...a,
+        ridgeSpinePtsList: [
+          [
+            [1, 2],
+            [7, 2],
+          ],
+        ],
+      },
+      2,
+      2,
+    ).length,
+    1.25,
+  );
+});
+test('corner contact is 8-connected and a frame patch retains its ID', () => {
+  const a = { sideMask: mask('10001', '01001', '00100') };
+  assert.equal(inspect(a, 2, 2).id, 1);
+  assert.equal(inspect(a, 0, 0).area, 0.75);
+  assert.equal(inspect(a, 4, 0).id, 2);
+  assert.deepEqual(inspect(a, 4, 1).bbox, { x: 4, y: 0, w: 1, h: 2 });
+});
+test('side dimensions follow a rotated minimum-area rectangle', () => {
+  const a = { sideMask: mask('01000', '11100', '01110', '00111', '00010') };
+  const side = inspect(a, 2, 2);
+  assert.ok(Math.abs(side.width - Math.SQRT2 / 2) < 1e-5);
+  assert.ok(Math.abs(side.length - (3 * Math.SQRT2) / 2) < 1e-5);
+  assert.deepEqual(side.lines, []);
+});

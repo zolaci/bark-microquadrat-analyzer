@@ -200,3 +200,8 @@
   background: rgba(255, 82, 82, 0.2);
   color: #ff8a80;
 }
+.document { max-width:620px; }
+.document .modal-body { white-space:pre-line; max-height:60vh; overflow:auto; line-height:1.6; font-size:14px; user-select:text; }
+.document a, .document strong { color:var(--color-accent-cyan); }
+.document blockquote { background:var(--color-bg-section); padding:14px; border-left:3px solid var(--color-accent-cyan); }
+.modal-btn.cancel-copy { background:var(--color-bg-btn); color:var(--color-text-primary); }

@@ -7,7 +7,8 @@
  * @module ui/modals
  */
 
-import { t } from '../i18n/index.js';
+import { APP_VERSION, CONTACT, citation } from '../../js/config/citation.js';
+import { getLanguage, t } from '../i18n/index.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Generic helpers
@@ -25,18 +26,27 @@ function _showModal(builder) {
   overlay.className = 'modal-overlay';
   document.body.appendChild(overlay);
 
-  const dismiss = () => {
-    overlay.remove();
-  };
-
-  // Close on overlay click (outside modal)
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) dismiss();
+  const opener = document.activeElement;
+  const dismiss = () => overlay.querySelector('.cancel, .close')?.click();
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) dismiss();
   });
-
-  return builder(overlay).finally(() => {
-    // Ensure cleanup if builder resolves/rejects
-    if (overlay.parentNode) overlay.remove();
+  const escape = event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    dismiss();
+  };
+  document.addEventListener('keydown', escape, true);
+  const task = builder(overlay);
+  const modal = overlay.querySelector('.modal');
+  modal.setAttribute('role','dialog');
+  modal.setAttribute('aria-modal','true');
+  modal.setAttribute('aria-label', modal.querySelector('.modal-header').textContent);
+  return task.finally(() => {
+    document.removeEventListener('keydown', escape, true);
+    overlay.remove();
+    opener?.focus({preventScroll:true});
   });
 }
 
@@ -286,68 +296,55 @@ export function openMetadataDialog(currentMetadata) {
  *
  * @returns {Promise<void>}
  */
-export function showHelpModal() {
-  return _showModal((overlay) => {
-    return new Promise((resolve) => {
-      const modal = document.createElement('div');
-      modal.className = 'modal';
-      modal.style.maxWidth = '640px';
-      modal.innerHTML = `
-        <div class="modal-header">${t('modal.help.title')}</div>
-        <div class="modal-body">
-          <pre style="white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.5;max-height:55vh;overflow-y:auto;margin:0;">${t('modal.help.body')}</pre>
-        </div>
+export const showHelpModal = () => showDocument('help');
+export const showAboutModal = () => showDocument('about');
+
+export function showDocument(name) {
+  const title = {help:'modal.help.title',about:'modal.about.title',methods:'tool.methods',cite:'tool.cite'}[name];
+  return _showModal(overlay => new Promise(resolve => {
+    overlay.innerHTML = `
+      <div class="modal document">
+        <div class="modal-header">${t(title)}</div>
+        <div class="modal-body"></div>
         <div class="modal-footer">
-          <button class="modal-btn primary" id="help-close">${t('modal.ok')}</button>
+          <button class="modal-btn close primary">${t('modal.close')}</button>
         </div>
-      `;
-      overlay.appendChild(modal);
-
-      const closeBtn = modal.querySelector('#help-close');
-      const close = () => resolve();
-      closeBtn.addEventListener('click', close);
-      modal.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' || e.key === 'Enter') close();
-      });
-      requestAnimationFrame(() => closeBtn.focus());
-    });
-  });
-}
-
-/**
- * Show the About modal dialog.
- *
- * @returns {Promise<void>}
- */
-export function showAboutModal() {
-  return _showModal((overlay) => {
-    return new Promise((resolve) => {
-      const modal = document.createElement('div');
-      modal.className = 'modal';
-      modal.innerHTML = `
-        <div class="modal-header">${t('modal.about.title')}</div>
-        <div class="modal-body" style="text-align:center;line-height:1.6;">
-          <p style="font-weight:700;font-size:14px;margin:0 0 8px 0;">Bark Microquadrat Quantitative Analyzer v53</p>
-          <p style="margin:0 0 8px 0;white-space:pre-line;">${t('modal.about.author')}</p>
-          <p style="margin:0;">
-            <a href="mailto:laszlo.zoltan@ttk.elte.hu" style="color:var(--color-accent-cyan);">laszlo.zoltan@ttk.elte.hu</a>
-          </p>
-        </div>
-        <div class="modal-footer">
-          <button class="modal-btn primary" id="about-close">${t('modal.ok')}</button>
-        </div>
-      `;
-      overlay.appendChild(modal);
-
-      const closeBtn = modal.querySelector('#about-close');
-      const close = () => resolve();
-      closeBtn.addEventListener('click', close);
-      modal.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' || e.key === 'Enter') close();
-      });
-      requestAnimationFrame(() => closeBtn.focus());
-    });
-  });
+      </div>`;
+    const body = overlay.querySelector('.modal-body');
+    const close = overlay.querySelector('.close');
+    close.onclick = () => resolve();
+    if (name==='about') {
+      body.innerHTML = `<strong>Bark Microquadrat Analyzer · ${APP_VERSION}</strong>
+        <p>László Zoltán<br>${t('modal.affiliation')}</p>
+        <a href="mailto:${CONTACT}">${CONTACT}</a>`;
+    } else if (name==='cite') {
+      const text = citation[getLanguage()];
+      body.innerHTML = `<p>${t('modal.placeholder')}</p><blockquote></blockquote>`;
+      const quote = body.querySelector('blockquote');
+      quote.textContent=text;
+      const copy=document.createElement('button');
+      copy.className='modal-btn cancel-copy';
+      copy.textContent=t('modal.copy');
+      close.before(copy);
+      copy.onclick=async()=>{
+        try {
+          await navigator.clipboard.writeText(text);
+          copy.textContent=t('modal.copied');
+        } catch {
+          window.getSelection().selectAllChildren(quote);
+          copy.textContent=t('modal.manualCopy');
+        }
+      };
+    } else {
+      const text=name==='methods' ? t('modal.methods') : t('modal.navigation')+'\n\n'+t('modal.help.body');
+      for (const paragraph of text.split('\n\n')) {
+        const part=document.createElement('p');
+        part.textContent=paragraph;
+        body.append(part);
+      }
+    }
+    close.focus();
+  }));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

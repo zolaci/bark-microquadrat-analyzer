@@ -1,3 +1,4 @@
+import {setCanvasStatus} from './guide.js';
 /**
  * ui/toast.js — Toast notification system
  *
@@ -27,6 +28,7 @@ function _getContainer() {
  * @param {number}  [durationMs=3500]
  */
 export function toast(message, kind = 'info', durationMs = 3500) {
+  if (kind==='error') setCanvasStatus(message);
   const container = _getContainer();
 
   const el = document.createElement('div');

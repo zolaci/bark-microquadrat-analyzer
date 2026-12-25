@@ -1,22 +1,7 @@
 import {formatStats53} from './stats53.js';
-/**
- * ui/panels.js — Left and right panel UI controllers
- *
- * Handles:
- *  - Collapsible section open/close behaviour.
- *  - Overlay toggle checkboxes & debug mask layer selector.
- *  - Analysis parameter controls (tone, kernel, min area, min spine length).
- *  - OpenCV.js status badge, progress bar, and run/clear controls.
- *  - Image info display & scale status / quick calibration button.
- *  - Workflow step navigation highlighting.
- *  - Statistics panel formatting & per-patch inspector.
- *
- * @module ui/panels
- */
-
+import { updateGuide } from './guide.js';
 import { getState, setState, subscribe } from '../state/AppState.js';
 import { t, onLanguageChange }          from '../i18n/index.js';
-import { formatFileSize }                from '../image/ImageLoader.js';
 
 /** @type {{ onRunAnalysis?: () => void, onClearAnalysis?: () => void, onSetScale?: () => void, onRetryOpenCV?: () => void }} */
 let _callbacks = {};
@@ -33,7 +18,6 @@ let _callbacks = {};
 export function initPanels(callbacks = {}) {
   _callbacks = callbacks;
   _initCollapsibles();
-  _initWorkflowNav();
   _initOverlayToggles();
   _initRectificationControls();
   _initCroppingControls();
@@ -43,40 +27,6 @@ export function initPanels(callbacks = {}) {
     _syncFromState(getState());
   });
 }
-
-function _initWorkflowNav() {
-  const stepToSection = {
-    import: 'image-info',
-    rectification: 'rectification',
-    cropping: 'cropping',
-    analysis: 'analysis',
-    export: 'export',
-  };
-
-  document.querySelectorAll('.nav-step').forEach((el) => {
-    el.addEventListener('click', () => {
-      if (el.classList.contains('disabled')) return;
-      const step = el.dataset.step;
-      if (!step) return;
-      setActiveStep(step);
-      const secKey = stepToSection[step];
-      if (!secKey) return;
-      const section = document.querySelector(`.collapsible-section[data-section="${secKey}"]`);
-      if (!section) return;
-      const header = section.querySelector('.section-header');
-      const body = section.querySelector('.section-body');
-      const arrow = header?.querySelector('.section-arrow');
-      if (header && body) {
-        _setExpanded(header, body, arrow, true);
-      }
-      section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
-  });
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Collapsible sections
-// ─────────────────────────────────────────────────────────────────────────────
 
 function _initCollapsibles() {
   document.querySelectorAll('.collapsible-section').forEach((section) => {
@@ -120,11 +70,6 @@ function _initOverlayToggles() {
     });
   }
 
-  document.getElementById('select-mask-layer')
-    ?.addEventListener('change', (e) => {
-      setState({ overlays: { maskLayer: e.target.value } });
-    });
-
   document.getElementById('btn-toggle-all-overlays')
     ?.addEventListener('click', () => {
       const { overlays } = getState();
@@ -143,8 +88,6 @@ function _initOverlayToggles() {
       });
     });
 
-  document.getElementById('btn-zoom-box-panel')
-    ?.addEventListener('click', () => _callbacks.onToggleBoxZoom?.());
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -202,7 +145,7 @@ function _initCroppingControls() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Analysis parameter controls & Patch inspector
+// Analysis parameter controls
 // ─────────────────────────────────────────────────────────────────────────────
 
 function _initAnalysisControls() {
@@ -252,71 +195,7 @@ function _initAnalysisControls() {
   document.getElementById('btn-retry-opencv')
     ?.addEventListener('click', () => _callbacks.onRetryOpenCV?.());
 
-  document.getElementById('select-patch-inspect')
-    ?.addEventListener('change', (e) => {
-      const raw = e.target.value;
-      const parsed = raw ? parseInt(raw, 10) : null;
-      setState({ selectedFissureId: Number.isFinite(parsed) ? parsed : null });
-    });
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Image info panel
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Update the image info block in the left panel.
- *
- * @param {import('../image/ImageLoader').ImageInfo|null} info
- */
-export function updateImageInfo(info) {
-  const empty = document.getElementById('image-info-empty');
-  const list  = document.getElementById('image-info-list');
-  const clearBtn = document.getElementById('btn-clear-image');
-
-  if (!info) {
-    empty?.classList.remove('hidden');
-    list?.classList.add('hidden');
-    clearBtn?.classList.add('hidden');
-    return;
-  }
-
-  empty?.classList.add('hidden');
-  list?.classList.remove('hidden');
-  clearBtn?.classList.remove('hidden');
-
-  _setText('info-filename',   info.filename);
-  _setText('info-dimensions', `${info.width} × ${info.height} px`);
-  _setText('info-format',     info.format);
-  _setText('info-filesize',   formatFileSize(info.filesize));
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Scale / calibration status
-// ─────────────────────────────────────────────────────────────────────────────
-
-export function updateScaleStatus(pxPerCm) {
-  const el = document.getElementById('scale-status-text');
-  if (!el) return;
-
-  if (pxPerCm === null) {
-    el.textContent = t('scale.uncalibrated');
-    el.className   = 'scale-uncal';
-  } else {
-    el.textContent = t('scale.calibrated', { value: pxPerCm.toFixed(2) });
-    el.className   = 'scale-cal';
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Statistics panel & Patch Inspector
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Update the statistics panel in the right panel.
- *
- * @param {string|null} statsText
- */
 export function updateStatsPanel(statsText) {
   const empty   = document.getElementById('stats-empty');
   const content = document.getElementById('stats-content');
@@ -329,7 +208,7 @@ export function updateStatsPanel(statsText) {
   } else {
     empty.classList.add('hidden');
     content.classList.remove('hidden');
-    content.textContent = statsText;
+    if (content.textContent !== statsText) content.textContent = statsText;
   }
 }
 
@@ -466,94 +345,15 @@ function _translateTone(tone) {
   return tone || '—';
 }
 
-function _updatePatchInspector(state) {
-  const wrap = document.getElementById('patch-inspector');
-  const select = document.getElementById('select-patch-inspect');
-  const detailBox = document.getElementById('patch-detail-box');
-  if (!wrap || !select || !detailBox) return;
-
-  const metrics = state.analysis?.fissureMetrics || [];
-  if (metrics.length === 0) {
-    wrap.classList.add('hidden');
-    select.innerHTML = '';
-    detailBox.classList.add('hidden');
-    detailBox.textContent = '';
-    return;
-  }
-
-  wrap.classList.remove('hidden');
-
-  // Rebuild options only when metrics array changes or language updates
-  const currentSignature = `${state.language}:${metrics.length}:${metrics[0]?.id ?? ''}:${metrics[metrics.length - 1]?.id ?? ''}`;
-  if (select.dataset.sig !== currentSignature) {
-    select.innerHTML = '';
-    const emptyOpt = document.createElement('option');
-    emptyOpt.value = '';
-    emptyOpt.textContent = t('stats.patchNone');
-    select.appendChild(emptyOpt);
-
-    for (const m of metrics) {
-      const opt = document.createElement('option');
-      opt.value = String(m.id);
-      opt.textContent = t('stats.patchOption', {
-        id: m.id,
-        area: (m.area_cm2?.toFixed(2) ?? 'N/A'),
-        len: (m.length_cm?.toFixed(2) ?? 'N/A'),
-        width: (m.mean_width_cm?.toFixed(2) ?? 'N/A'),
-      });
-      select.appendChild(opt);
-    }
-    select.dataset.sig = currentSignature;
-  }
-
-  const selId = state.selectedFissureId;
-  select.value = selId != null ? String(selId) : '';
-
-  const chosen = selId != null ? metrics.find((m) => m.id === selId) : null;
-  if (!chosen) {
-    detailBox.classList.add('hidden');
-    detailBox.textContent = '';
-    return;
-  }
-
-  const segs = state.analysis?.fissureSpinePts?.[chosen.id] || [];
-  detailBox.classList.remove('hidden');
-  detailBox.textContent = [
-    `${t('stats.patchCentroid')}: (${chosen.cx_px}, ${chosen.cy_px}) px`,
-    `${t('stats.patchArea')}: ${(chosen.area_cm2?.toFixed(2) ?? 'N/A')} cm²`,
-    `${t('stats.patchLength')}: ${(chosen.length_cm?.toFixed(2) ?? 'N/A')} cm`,
-    `${t('stats.patchMeanWidth')}: ${(chosen.mean_width_cm?.toFixed(2) ?? 'N/A')} cm`,
-    `${t('stats.patchMaxWidth')}: ${(chosen.max_width_cm?.toFixed(2) ?? 'N/A')} cm`,
-    `${t('stats.patchOrientation')}: ${(chosen.orientation_deg?.toFixed(1) ?? 'N/A')}°`,
-    `${t('stats.patchAspectRatio')}: ${(chosen.aspect_ratio?.toFixed(2) ?? 'N/A')}`,
-    `${t('stats.patchSegments')}: ${segs.length}`,
-  ].join('\n');
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Workflow navigation
-// ─────────────────────────────────────────────────────────────────────────────
-
-export function setActiveStep(stepKey) {
-  document.querySelectorAll('.nav-step').forEach((el) => {
-    const isActive = el.dataset.step === stepKey;
-    el.classList.toggle('active', isActive);
-  });
-}
-
-export function setEnabledSteps(enabled) {
-  document.querySelectorAll('.nav-step').forEach((el) => {
-    el.classList.toggle('disabled', !enabled.includes(el.dataset.step));
-  });
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// State subscription (react to state changes)
-// ─────────────────────────────────────────────────────────────────────────────
-
 function _subscribeToState() {
+  // Dragging and hovering only change the viewport. Keep panel text and focus intact.
+  let previous = getState();
+  const canvasOnly = new Set(['view', 'hoverVx', 'hoverDepthId', 'inspectedPatch']);
   subscribe((state) => {
-    _syncFromState(state);
+    const changed = state.view.zoomBoxActive !== previous.view.zoomBoxActive ||
+      Object.keys(state).some(key => !canvasOnly.has(key) && state[key] !== previous[key]);
+    previous = state;
+    if (changed) _syncFromState(state);
   });
 }
 
@@ -570,11 +370,6 @@ function _syncFromState(state) {
   for (const [id, key] of Object.entries(mapping)) {
     const el = document.getElementById(id);
     if (el) el.checked = state.overlays[key];
-  }
-
-  const maskSelect = document.getElementById('select-mask-layer');
-  if (maskSelect) {
-    maskSelect.value = state.overlays.maskLayer || 'final';
   }
 
   // Tone & sliders
@@ -596,34 +391,8 @@ function _syncFromState(state) {
   _setText('val-min-area', `${Number(state.params.minAreaCm2).toFixed(2)} cm²`);
   _setText('val-min-spine', `${Number(state.params.minSpineLengthCm).toFixed(2)} cm`);
 
-  // OpenCV status badge & retry / error detail
-  const cvDot = document.getElementById('opencv-status-dot');
-  const cvText = document.getElementById('opencv-status-text');
-  const cvRetryBtn = document.getElementById('btn-retry-opencv');
-  const cvErrDetail = document.getElementById('opencv-error-detail');
-  if (cvDot && cvText) {
-    const mapDot = {
-      uninitialized: 'dot-idle',
-      loading:       'dot-working',
-      ready:         'dot-ok',
-      error:         'dot-error',
-    };
-    cvDot.className = `dot ${mapDot[state.opencvStatus] || 'dot-idle'}`;
-    cvText.textContent = t(`engine.${state.opencvStatus || 'uninitialized'}`);
-  }
-  if (cvRetryBtn) {
-    cvRetryBtn.classList.toggle('hidden', state.opencvStatus !== 'error');
-  }
-  if (cvErrDetail) {
-    if (state.opencvStatus === 'error' && state.opencvError) {
-      cvErrDetail.textContent = state.opencvError;
-      cvErrDetail.classList.remove('hidden');
-    } else {
-      cvErrDetail.textContent = '';
-      cvErrDetail.classList.add('hidden');
-    }
-  }
-
+  updateGuide(state);
+  document.getElementById('btn-clear-image').classList.toggle('hidden', !state.image);
   // Progress bar
   const progWrap = document.getElementById('analysis-progress-wrap');
   const progBar  = document.getElementById('analysis-progress-bar');
@@ -671,28 +440,14 @@ function _syncFromState(state) {
   const setScaleBtn = document.getElementById('btn-set-scale');
   if (setScaleBtn) setScaleBtn.disabled = !hasImage || state.busy;
 
-  const hintEl = document.getElementById('analysis-requirements-hint');
-  if (hintEl) {
-    if (!hasImage && !job) hintEl.textContent = t('params.hintNeedImage');
-    else if (!hasScale && !job) hintEl.textContent = t('params.hintNeedScale');
-    else if (!hasTone) hintEl.textContent = t('params.hintNeedTone');
-    else if (!cvReady) hintEl.textContent = state.opencvError || t('params.hintNeedOpenCV');
-    else hintEl.textContent = t('params.hintReady');
-  }
-
-  // Scale & Image info
-  updateScaleStatus(state.pxPerCm);
-  updateImageInfo(state.imageInfo);
-
   // Rectification UI state machine (Python: update_rectification_ui_state + update_calstatus)
   _syncRectificationUI(state);
 
-  // Cropping & Box Zoom UI state
-  _syncCroppingAndZoomUI(state);
+  // Cropping UI state
+  _syncCroppingUI(state);
 
-  // Statistics & Patch Inspector
+  // Statistics
   updateStatsPanel(_formatStatsText(state));
-  _updatePatchInspector(state);
 }
 
 function _syncRectificationUI(state) {
@@ -800,7 +555,7 @@ function _syncRectificationUI(state) {
   }
 }
 
-function _syncCroppingAndZoomUI(state) {
+function _syncCroppingUI(state) {
   const hasImage = Boolean(state.image);
   const busy = Boolean(state.busy);
   const hasUndo = Boolean(state.crop?.undoImageData);
@@ -817,14 +572,6 @@ function _syncCroppingAndZoomUI(state) {
   const cropUndoBtn = document.getElementById('btn-crop-undo');
   if (cropUndoBtn) cropUndoBtn.disabled = !hasImage || !hasUndo || busy;
 
-  const zoomActive = Boolean(state.view?.zoomBoxActive);
-  for (const id of ['btn-zoom-box', 'btn-zoom-box-panel']) {
-    const btn = document.getElementById(id);
-    if (!btn) continue;
-    btn.disabled = !hasImage;
-    btn.classList.toggle('active', zoomActive);
-    btn.textContent = zoomActive ? t('btn.zoomActive') : t('btn.zoom');
-  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

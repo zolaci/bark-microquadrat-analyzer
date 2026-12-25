@@ -1,0 +1,78 @@
+import { t, onLanguageChange } from '../i18n/index.js';
+import { getState } from '../state/AppState.js';
+
+const modeGuide = {
+  DRAW_POLYLINE: 'draw',
+  EDIT_POINTS: 'ticks',
+  CALIB_P1: 'calibrate',
+  CALIB_P2: 'second',
+  CROP_START: 'crop',
+  CROP_DRAG: 'crop',
+  ADD_DEPTH: 'depth',
+  INSPECT: 'inspect',
+};
+
+export function nextStep(state) {
+  if (state.opencvStatus !== 'ready') return null;
+  if (state.batch) return 'guide.batch.' + state.batch.phase;
+  if (state.busy)
+    return state.progress?.stage === 'rectify' || state.progress?.stage === 'ticks'
+      ? state.progress.messageKey
+      : 'guide.working';
+  if (!state.image) return 'guide.load';
+  if (state.view?.zoomBoxActive) return 'guide.zoom';
+  if (modeGuide[state.mode]) return 'guide.' + modeGuide[state.mode];
+  const { lines = [], currentLine } = state.rectification ?? {};
+  if (!state.pxPerCm) {
+    if (lines.length >= 2) return 'guide.rectify';
+    if (currentLine) return lines.length ? 'guide.calibrate' : 'guide.check';
+    return lines.length ? 'guide.bottom' : 'guide.top';
+  }
+  if (state.analysis?.fissureMask)
+    return state.analysis.status === 'zero_detected' ? 'guide.zero' : 'guide.done';
+  if (state.analysis?.status && state.analysis.status !== 'not_run') return 'guide.review';
+  return state.fissureTone ? 'guide.run' : 'guide.tone';
+}
+
+let operation = 'idle';
+export function setStatusIndicator(status, message) {
+  operation = status;
+  if (message) setCanvasStatus(message);
+  updateGuide(getState());
+}
+
+let eventText = '';
+export function setCanvasStatus(text) {
+  eventText = text;
+  document.getElementById('last-event').textContent = typeof text === 'function' ? text() : text;
+}
+onLanguageChange(() => {
+  if (typeof eventText === 'function') setCanvasStatus(eventText);
+});
+
+export function updateGuide(state) {
+  const failure = state.opencvStatus === 'error';
+  const busy = state.busy || ['running', 'stopping'].includes(state.batch?.phase);
+  const status = failure
+    ? 'error'
+    : state.opencvStatus !== 'ready'
+      ? 'loading'
+      : busy
+        ? 'working'
+        : operation === 'error'
+          ? 'error'
+          : operation === 'working'
+            ? 'loading'
+            : 'ready';
+  document.getElementById('opencv-status-text').textContent = t('engine.' + status);
+  document.getElementById('opencv-status-dot').className =
+    'dot dot-' + ({ ready: 'ok', error: 'error' }[status] ?? 'working');
+  document.getElementById('btn-retry-opencv').classList.toggle('hidden', !failure);
+  const detail = document.getElementById('opencv-error-detail');
+  detail.classList.toggle('hidden', !failure);
+  detail.textContent = failure ? t('engine.failure') : '';
+  const key = nextStep(state);
+  const line = document.getElementById('next-step');
+  line.hidden = !key;
+  line.querySelector('span').textContent = key ? t(key, state.batch) : '';
+}

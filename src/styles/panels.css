@@ -1,66 +1,3 @@
-/* ==========================================================
-   PANELS.CSS – Left & right panel internals
-   ========================================================== */
-
-/* ── Workflow Navigation ─────────────────────────────────── */
-#workflow-nav {
-  display: flex;
-  flex-direction: row;
-  background: var(--color-bg-dark);
-  border-bottom: 1px solid var(--color-border);
-  overflow-x: auto;
-  flex-shrink: 0;
-}
-
-.nav-step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 6px 8px 4px;
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  transition: all var(--transition-normal);
-  white-space: nowrap;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-dim);
-  gap: 1px;
-  flex: 1 1 auto;
-}
-
-.nav-step:hover:not(.disabled) {
-  color: var(--color-text-secondary);
-  background: var(--color-bg-section);
-}
-
-.nav-step.active {
-  color: var(--color-accent-cyan);
-  border-bottom-color: var(--color-accent-cyan);
-}
-
-.nav-step.disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.step-num {
-  font-size: 10px;
-  font-weight: 700;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid currentColor;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.step-label {
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
 /* ── Left panel scrollable content ──────────────────────── */
 #left-panel-content {
   flex: 1 1 auto;
@@ -119,41 +56,6 @@
 
 #right-panel .section-header {
   background: #182028;
-}
-
-/* ── Info list (image metadata) ──────────────────────────── */
-.info-list {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 2px var(--space-md);
-  font-size: var(--font-size-sm);
-  padding: var(--space-sm) 0;
-}
-
-.info-list dt {
-  color: var(--color-text-dim);
-  font-weight: 600;
-}
-
-.info-list dd {
-  color: var(--color-text-primary);
-  word-break: break-all;
-  font-family: var(--font-mono);
-}
-
-.info-placeholder {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-dim);
-  font-style: italic;
-  line-height: 1.4;
-}
-
-.info-placeholder.not-implemented {
-  color: #546e7a;
-  background: #0d161c;
-  padding: var(--space-md);
-  border-radius: var(--radius-sm);
-  border-left: 2px solid #37474f;
 }
 
 /* ── Buttons ─────────────────────────────────────────────── */
@@ -286,19 +188,6 @@
   flex-shrink: 0;
 }
 
-/* ── Scale status ────────────────────────────────────────── */
-.scale-status-block {
-  padding: var(--space-xs) 0;
-}
-
-#scale-status-text {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-.scale-uncal { color: var(--color-status-warn); }
-.scale-cal   { color: var(--color-status-ok); }
-
 /* ── Statistics panel ────────────────────────────────────── */
 #stats-panel {
   flex: 1 1 auto;
@@ -315,20 +204,6 @@
   font-size: 11px;
   color: var(--color-text-primary);
   line-height: 1.6;
-}
-
-/* Make the statistics section grow in the right panel */
-#right-panel .collapsible-section.flex-grow {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-#right-panel .collapsible-section.flex-grow .section-body {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  min-height: 0;
 }
 
 /* ── Analysis Parameters & Engine Status ─────────────────── */
@@ -456,24 +331,31 @@
   color: var(--color-accent-cyan);
 }
 
-/* ── Patch Inspector ─────────────────────────────────────── */
-.patch-inspector {
-  margin-top: var(--space-md);
-  padding-top: var(--space-sm);
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.patch-detail-box {
-  background: var(--color-bg-dark);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-sm);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.5;
-  color: var(--color-text-primary);
-  white-space: pre-line;
-}
+#left-panel-content { padding:0; }
+.collapsible-section { flex-shrink:0; }
+.section-header { padding:10px 12px; letter-spacing:.07em; font-size:11px; }
+.section-arrow { color:#91b5bd; }
+.section-body { padding:12px; gap:9px; }
+.panel-btn { min-height:30px; border-radius:5px; }
+.panel-btn:disabled { opacity:.5; }
+#btn-clear-image { margin:12px; width:calc(100% - 24px); }
+#btn-clear-analysis, #btn-clear-image { color:#ffc0bd; background:transparent; }
+#btn-clear-image:hover, #btn-clear-analysis:enabled:hover { background:#653639; }
+#btn-load-raw-panel { background:#14796f; }
+#btn-run-analysis { background:#b62d65; }
+#btn-run-analysis:enabled:hover { background:#ca3975; }
+#right-panel .section-body { line-height:1.45; }
+#right-panel [data-section=system-status] .section-body { gap:6px; }
+#opencv-status-text { font-weight:650; color:#dfedf2; }
+#next-step { color:#e3edf2; }
+#next-step strong { color:#8ce5dc; margin-right:5px; }
+#last-event { color:#b6c8d1; overflow-wrap:anywhere; }
+#last-event:empty { display:none; }
+#cursor-coords { white-space:pre; font:12px var(--font-mono); color:#a0bfcd; }
+.overlay-toggles { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+.toggle-row { padding:2px 0; gap:6px; font-size:11px; }
+.toggle-row:last-child { grid-column:1/-1; }
+[data-section=export] .btn-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+[data-section=export] .panel-btn { padding:5px; font-size:11px; }
+#stats-content { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; line-height:1.65; }
+#right-panel [data-section=statistics] { flex-grow:1; }

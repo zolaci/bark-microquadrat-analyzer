@@ -1,3 +1,5 @@
+import { patchInput } from './ui/patch.js';
+import { inspectInWorker } from './workers/workerClient.js';
 /**
  * main.js — Application entry point
  *
@@ -23,8 +25,7 @@ import { getState, setState, resetState, subscribe }   from './state/AppState.js
 import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
 import { initCanvasView, setImage, clearImage, clearOverlayCache,
          clearTransientPreviews, getPreviewTickPoint,
-         resetView, zoomIn, zoomOut, render,
-         getZoomPercent }                              from './image/CanvasView.js';
+         resetView, zoomIn, zoomOut, render } from './image/CanvasView.js';
 import { extractImageData, imageDataToHtmlImage }      from './image/imageUtils.js';
 import { computeInteractiveCropRect, computeMarginCropRows,
          cropRgbaBuffer }                              from './image/cropUtils.js';
@@ -33,12 +34,9 @@ import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
          projectPointOnPolyline, extractSubsegment,
          sortPointsAlongPolyline, getNearestPointIndex, computeCalibratedCmCoords,
          recalculate3dSideGeometry, computeEcologicalIndices } from './algorithms/index.js';
-import { initPanels, updateImageInfo, setActiveStep,
-         setEnabledSteps }                             from './ui/panels.js';
-import { initTopBar, setStatusIndicator,
-         setZoomDisplay, setCursorDisplay,
-         setZoomControlsEnabled, setTopBarButtonStates,
-         setCanvasStatus }                             from './ui/topbar.js';
+import { initPanels } from './ui/panels.js';
+import { initTopBar } from './ui/topbar.js';
+import { setCanvasStatus, setStatusIndicator } from './ui/guide.js';
 import { askImageWidthCm, askFissureDepthMm,
          askCalibrationDistanceCm,
          openMetadataDialog, showHelpModal,
@@ -74,6 +72,7 @@ function _initI18n() {
   // Apply translations on language change
   onLanguageChange(() => {
     applyTranslationsToDOM();
+    render();
   });
   applyTranslationsToDOM();
 }
@@ -84,17 +83,8 @@ function _initI18n() {
 
 function _initUI() {
   // Top bar
-  initTopBar({
-    onLoadRaw:       _handleLoadRaw,
-    onLoadRectified: _handleLoadRectified,
-    onLoadSession:   _handleLoadSession,
-    onSaveSession:   _handleSaveSession,
-    onExportCsv:     _handleExportCsv,
-    onExportCanvas:  _handleExportCanvas,
-    onMergeCsv:      _handleMergeCsv,
-    onHelp:          () => showHelpModal(),
-    onAbout:         () => showAboutModal(),
-  });
+  initTopBar({zoomIn:_handleToggleBoxZoom, zoomOut, inspect:_toggleInspector,
+    help:showHelpModal, about:showAboutModal});
 
   // Panels (left & right)
   initPanels({
@@ -118,8 +108,6 @@ function _initUI() {
         const {params, fissureTone, metadata, batch, overlays} = getState();
         _handleClearImage(true);
         setState({params, fissureTone, metadata, batch, overlays});
-        setEnabledSteps(['import','analysis']);
-        setActiveStep('analysis');
       },
     }),
     onClearAnalysis:        _handleClearAnalysis,
@@ -135,31 +123,20 @@ function _initUI() {
     onEnableInteractiveCrop:_handleEnableInteractiveCrop,
     onCropMargins:          _handleCropMargins,
     onUndoCrop:             _handleUndoCrop,
-    onToggleBoxZoom:        _handleToggleBoxZoom,
+
   });
 
   // Canvas view
   const canvas = document.getElementById('main-canvas');
   initCanvasView(canvas, {
-    onCursorMove: (imgX, imgY) => {
-      setCursorDisplay(imgX, imgY);
-    },
     onLeftClick:    _handleCanvasLeftClick,
     onRightClick:   _handleCanvasRightClick,
     onCropComplete: _handleInteractiveCropComplete,
   });
 
-  // Zoom toolbar buttons
-  document.getElementById('btn-zoom-in')?.addEventListener('click',    () => { zoomIn();    _updateZoomDisplay(); });
-  document.getElementById('btn-zoom-out')?.addEventListener('click',   () => { zoomOut();   _updateZoomDisplay(); });
-  document.getElementById('btn-zoom-reset')?.addEventListener('click', () => { resetView(); _updateZoomDisplay(); });
-  document.getElementById('btn-zoom-box')?.addEventListener('click',   _handleToggleBoxZoom);
-
   // Initial state
   setStatusIndicator('idle', t('status.idle'));
-  setZoomControlsEnabled(false);
-  setCanvasStatus(t('canvas.ready'));
-  setEnabledSteps(['import']);
+  setCanvasStatus('');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -172,7 +149,8 @@ function _initDropZone() {
   if (!dropZone || !canvasWrap) return;
 
   // Allow drop target on the whole canvas wrapper (not just drop-zone, which hides after load)
-  for (const el of [dropZone, canvasWrap]) {
+  document.getElementById('drop-zone-inner').onclick = _handleLoadRaw;
+  for (const el of [canvasWrap]) {
     el.addEventListener('dragover', (e) => {
       e.preventDefault();
       e.dataTransfer.dropEffect = 'copy';
@@ -245,22 +223,20 @@ function _initFileInputs() {
 function _initKeyboardShortcuts() {
   document.addEventListener('keydown', (e) => {
     if (['running','stopping'].includes(getState().batch?.phase)) return;
+    if (document.querySelector('.modal-overlay')) return;
     // Skip if focus is in an input/textarea
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (e.key!=='Escape' && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
 
     if (e.key === 'r' || e.key === 'R') {
       resetView();
-      _updateZoomDisplay();
     }
 
     if (e.key === '+' || e.key === '=') {
       zoomIn();
-      _updateZoomDisplay();
     }
 
     if (e.key === '-') {
       zoomOut();
-      _updateZoomDisplay();
     }
 
     if (e.key === 'Escape') {
@@ -272,7 +248,7 @@ function _initKeyboardShortcuts() {
           view: { zoomBoxActive: false },
           rectification: { tempPolyline: [], calibRef1Idx: null, calibRef2Idx: null },
         });
-        setCanvasStatus(t('canvas.modeCanceled'));
+        setCanvasStatus(() => t('canvas.modeCanceled'));
       }
     }
   });
@@ -303,11 +279,8 @@ function _initStateReactions() {
   let prevRenderKey = null;
 
   subscribe((state) => {
-    if (state.image) {
-      setZoomDisplay(`${Math.round(state.view.scale * 100)}%`);
-    }
-
-    // Trigger canvas redraw whenever overlay toggles, mask layer, analysis masks,
+    if (state.mode!=='INSPECT') inspectionId++;
+    // Trigger canvas redraw whenever overlay toggles, analysis masks,
     // selected patch, calibration scale, rectification lines, or view mode changes.
     const renderKey = [
       state.imageInfo?.width ?? 0,
@@ -318,8 +291,8 @@ function _initStateReactions() {
       state.overlays.spines,
       state.overlays.ridgeSpines,
       state.overlays.vxSegments, state.hoverVx,
-      state.overlays.maskLayer,
-      state.selectedFissureId,
+
+      state.inspectedPatch?.id,
       state.hoverDepthId,
       state.mode,
       state.view.zoomBoxActive,
@@ -346,7 +319,7 @@ function _initOpenCVWorker() {
   onOpenCVStatusChange((status, error) => {
     setState({ opencvStatus: status, opencvError: error });
     if (status === 'error' && error) {
-      notify.error(`OpenCV.js: ${error}`);
+      notify.error(t('engine.failure'));
     }
   });
 
@@ -426,7 +399,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
   }
 
   setStatusIndicator('working', t('status.loading'));
-  setCanvasStatus(t('status.loading'));
+  setCanvasStatus(() => t('status.loading'));
 
   try {
     const loaded = await loadImageFile(file);
@@ -455,7 +428,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
       imageObjectUrl: loaded.objectUrl,
       imageData:      imageData,
       pxPerCm:        pxPerCm,
-      selectedFissureId: null,
+      inspectedPatch: null,
       hoverDepthId:   null,
       hoverVx:        null,
       mode:           null,
@@ -477,7 +450,6 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
         botMarginMm: 0.0,
       },
       overlays: {
-        maskLayer: 'final',
       },
       metadata: getInitialMetadata(),
       // Reset analysis state when new image loaded
@@ -493,38 +465,27 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
     // Update canvas
     setImage(loaded.element);
     _showCanvas();
-    _updateZoomDisplay();
-
-    // Update toolbar controls
-    setZoomControlsEnabled(true);
-    setTopBarButtonStates({ saveSession: true, exportCsv: false });
 
     // Update export buttons in right panel
     _setRightPanelButtonState('btn-export-session',  true);
     _setRightPanelButtonState('btn-export-canvas',   true);
     _setRightPanelButtonState('btn-export-csv-panel', false);
 
-    // Update workflow steps
-    setEnabledSteps(['import', 'rectification', 'cropping', 'analysis', 'export']);
-    setActiveStep('import');
-
     if (batchTone !== null) {
-      setActiveStep('analysis');
       setStatusIndicator('ok', t('status.loaded'));
       setCanvasStatus(file.name);
       return;
     }
     // Status feedback
-    const statusMsg = pxPerCm
-      ? `Pre-rectified image loaded (${loaded.info.width}×${loaded.info.height} px). Scale: ${pxPerCm.toFixed(2)} px/cm.`
-      : `Image loaded (${loaded.info.width}×${loaded.info.height} px).`;
+    const statusMsg = () => t('toast.imageLoaded',{filename:loaded.info.filename})+
+      (pxPerCm ? ' · '+t('scale.calibrated',{value:pxPerCm.toFixed(2)}) : '');
     setStatusIndicator('ok', t('status.loaded'));
     setCanvasStatus(statusMsg);
 
     notify.success(t('toast.imageLoaded', { filename: loaded.info.filename }), 2500);
 
   } catch (err) {
-    if (batchTone !== null) throw new Error(t('batch.read'));
+    if (batchTone !== null) { setStatusIndicator('idle'); throw new Error(t('batch.read')); }
     console.error('[BarkAnalyzer] Image load error:', err);
     setStatusIndicator('error', t('status.error'));
     setCanvasStatus(err.message || t('error.loadFailed'));
@@ -549,18 +510,11 @@ function _handleClearImage(internal = false) {
   if (topIn) topIn.value = '0.0';
   if (botIn) botIn.value = '0.0';
 
-  updateImageInfo(null);
-  setZoomControlsEnabled(false);
-  setTopBarButtonStates({ saveSession: false, exportCsv: false });
   _setRightPanelButtonState('btn-export-session',  false);
   _setRightPanelButtonState('btn-export-canvas',   false);
   _setRightPanelButtonState('btn-export-csv-panel', false);
-  setEnabledSteps(['import']);
-  setActiveStep('import');
   setStatusIndicator('idle', t('status.idle'));
-  setCanvasStatus(t('canvas.ready'));
-  setZoomDisplay('—');
-  setCursorDisplay(null, null);
+  setCanvasStatus('');
 }
 
 // ── Scale calibration (quick width in cm) ──────────────────
@@ -586,7 +540,7 @@ async function _handleSetScale() {
     _handleClearAnalysis(true);
   }
   setState({ pxPerCm });
-  setCanvasStatus(t('scale.calibrated', { value: pxPerCm.toFixed(2) }));
+  setCanvasStatus(() => t('scale.calibrated', { value: pxPerCm.toFixed(2) }));
   notify.success(t('toast.scaleUpdated', { value: pxPerCm.toFixed(2) }), 2500);
 }
 
@@ -626,47 +580,44 @@ async function _handleRunAnalysis() {
 
   const current = beginRun(getState());
   setState({
-    busy: true,
+    busy: true, mode:null, view:{zoomBoxActive:false},
     progress: { stage: 'segmentation', percent: 5, messageKey: 'progress.segmentation' },
   });
   setStatusIndicator('working', t('status.analyzing'));
-  setCanvasStatus(t('progress.segmentation'));
-  setActiveStep('analysis');
+  setCanvasStatus(() => t('progress.segmentation'));
 
   try {
     const result = await analyzePicture({...state,imageData}, runAnalysisPipeline, (progress) => {
       if (!current(getState())) return;
       setState({ progress });
-      setCanvasStatus(`${t(progress.messageKey)} (${progress.percent}%)`);
+      setCanvasStatus(() => `${t(progress.messageKey)} (${progress.percent}%)`);
     });
     if (!current(getState())) return;
     clearOverlayCache();
     setState({
       mode:null, busy: false,
-      selectedFissureId: null,
+      inspectedPatch: null,
       hoverDepthId: null,
       hoverVx: null,
       overlays: {
         fissures: true,
         spines: true,
-        maskLayer: 'final',
       },
       analysis: result,
     });
 
     const hasAnalysis = canExport(result);
-    setTopBarButtonStates({ saveSession: true, exportCsv: hasAnalysis });
     _setRightPanelButtonState('btn-export-csv-panel', hasAnalysis);
 
     if (result.status && result.status !== 'ok') {
-      const msg = t('v53.'+result.status);
-      setStatusIndicator(flagged(result.status) ? 'error' : 'ok', msg);
+      const msg = () => t('v53.'+result.status);
+      setStatusIndicator(flagged(result.status) ? 'error' : 'ok', msg());
       setCanvasStatus(msg);
-      notify.warn(msg);
+      notify.warn(msg());
       return;
     }
     setStatusIndicator('ok', t('status.complete'));
-    setCanvasStatus(
+    setCanvasStatus(() =>
       t('toast.analysisDone', {
         count: result.fissureMetrics.length,
         vIndex: result.vIndex,
@@ -685,7 +636,7 @@ async function _handleRunAnalysis() {
     setState({ busy: false });
     setStatusIndicator('error', t('status.error'));
     setCanvasStatus(err?.message || t('status.error'));
-    notify.error(t('toast.analysisError', { message: err?.message || 'Unknown error' }), 5000);
+    notify.error(t('toast.analysisError', { message: err?.message || t('status.error') }), 5000);
   }
 }
 
@@ -694,10 +645,9 @@ function _handleClearAnalysis(confirmed = false) {
   clearOverlayCache();
   resetAnalysisState();
   render();
-  setTopBarButtonStates({ exportCsv: false });
   _setRightPanelButtonState('btn-export-csv-panel', false);
   setStatusIndicator('ok', t('status.loaded'));
-  setCanvasStatus(t('toast.analysisCleared'));
+  setCanvasStatus(() => t('toast.analysisCleared'));
   notify.info(t('toast.analysisCleared'), 2000);
 }
 
@@ -712,9 +662,37 @@ function _handleEnableAddDepth() {
   const nextMode = state.mode === 'ADD_DEPTH' ? null : 'ADD_DEPTH';
   setState({ mode: nextMode });
   if (nextMode === 'ADD_DEPTH') {
-    setCanvasStatus(t('canvas.addDepthPrompt'));
+    setCanvasStatus(() => t('canvas.addDepthPrompt'));
   } else {
-    setCanvasStatus(t('canvas.ready'));
+    setCanvasStatus(() => t('canvas.modeCanceled'));
+  }
+}
+
+let inspectionId = 0;
+function _toggleInspector() {
+  const state=getState();
+  if (!state.analysis.fissureMask) return;
+  clearTransientPreviews();
+  const active=state.mode!=='INSPECT';
+  setState({mode:active?'INSPECT':null, inspectedPatch:null});
+  if (!active) setCanvasStatus(() => t('note.off'));
+}
+
+async function _inspect(state,point) {
+  const id=++inspectionId;
+  const input=patchInput(state.analysis,point,state.pxPerCm);
+  setState({inspectedPatch:null});
+  if (!input) { setCanvasStatus(''); return; }
+  const current=()=>id===inspectionId && getState().mode==='INSPECT' && getState().analysis===state.analysis;
+  setCanvasStatus(() => t('note.loading'));
+  try {
+    const patch=await inspectInWorker(input);
+    if (!current()) return;
+    setState({inspectedPatch:patch});
+    setCanvasStatus(() => patch ? t('note.'+patch.kind)+' #'+patch.id : '');
+  } catch (error) {
+    console.error(error);
+    if(current()) setCanvasStatus(() => t('note.error'));
   }
 }
 
@@ -723,6 +701,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
   if (!state.image || state.busy || !state.mode) return;
 
   const p = [imgX, imgY];
+  if (state.mode === 'INSPECT') return _inspect(state,p);
 
   if (state.mode === 'DRAW_POLYLINE') {
     const nextPoly = [...(state.rectification.tempPolyline || []), p];
@@ -755,7 +734,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
         mode: 'CALIB_P2',
         rectification: { calibRef1Idx: idx },
       });
-      setCanvasStatus(t('canvas.calibP2Prompt'));
+      setCanvasStatus(() => t('canvas.calibP2Prompt'));
     }
     return;
   }
@@ -821,10 +800,10 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
       return;
     }
     const reading = next.fissureDepthRecords.at(-1);
-    const msg = t('v53.reading',{id:reading.id,fid:bestFid,depth:depthMm.toFixed(2),
+    const msg = () => t('v53.reading',{id:reading.id,fid:bestFid,depth:depthMm.toFixed(2),
       width:(10*reading.local_width_cm).toFixed(2),covered:next.measuredLength.toFixed(2)});
     setCanvasStatus(msg);
-    notify.success(msg,3000);
+    notify.success(msg(),3000);
     return;
   }
   const pxcm = latest.pxPerCm ? latest.pxPerCm : 100.0;
@@ -854,14 +833,14 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
 
   _applyDepthUpdate(nextRecords, nextDepths);
 
-  const msg = t('toast.depthRecorded', {
+  const msg = () => t('toast.depthRecorded', {
     fid: bestFid,
     depthMm: depthMm.toFixed(2),
     lenCm: actualLenCm.toFixed(2),
     total: nextRecords.length,
   });
   setCanvasStatus(msg);
-  notify.success(msg, 2500);
+  notify.success(msg(), 2500);
 }
 
 async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
@@ -908,14 +887,14 @@ async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
         },
       });
       setStatusIndicator('ok', t('status.loaded'));
-      const msg = t('toast.ticksDetected', { count: points.length });
+      const msg = () => t('toast.ticksDetected', { count: points.length });
       setCanvasStatus(msg);
-      notify.success(msg, 3000);
+      notify.success(msg(), 3000);
     } catch (err) {
       console.error('[BarkAnalyzer] Tick detection error:', err);
       setState({ busy: false });
       setStatusIndicator('error', t('status.error'));
-      notify.error(err?.message || 'Tick detection failed.');
+      notify.error(t('error.ticks'));
     }
     return;
   }
@@ -1035,12 +1014,12 @@ function _cancelFissureDepth(recId) {
     setState({analysis:withDepths(state.analysis,nextRecords),hoverDepthId:null,hoverVx:null});
   } else _applyDepthUpdate(nextRecords, nextDepths, true);
 
-  const msg = t('toast.depthRemoved', {
+  const msg = () => t('toast.depthRemoved', {
     id: recId,
     remaining: nextRecords.length,
   });
   setCanvasStatus(msg);
-  notify.info(msg, 2000);
+  notify.info(msg(), 2000);
 }
 
 function _applyDepthUpdate(nextRecords, nextDepths, clearHover = false) {
@@ -1115,7 +1094,7 @@ async function _applyTransformedWorkingImage(newImageData, extraState = {}) {
     imageInfo: prevState.imageInfo
       ? { ...prevState.imageInfo, width: newImageData.width, height: newImageData.height }
       : { filename: 'transformed.png', width: newImageData.width, height: newImageData.height, format: 'PNG', filesize: 0 },
-    selectedFissureId: null,
+    inspectedPatch: null,
     hoverDepthId: null,
     hoverVx: null,
     mode: null,
@@ -1124,8 +1103,6 @@ async function _applyTransformedWorkingImage(newImageData, extraState = {}) {
   });
 
   setImage(element);
-  _updateZoomDisplay();
-  setTopBarButtonStates({ exportCsv: false });
   _setRightPanelButtonState('btn-export-csv-panel', false);
 }
 
@@ -1134,7 +1111,7 @@ function _handleStartPolyline() {
   if (!state.image || state.busy || state.rectification.locked) return;
 
   clearTransientPreviews();
-  const rulerTarget = state.rectification.lines.length === 0 ? 'TOP' : 'BOTTOM';
+  const rulerTarget = state.rectification.lines.length === 0 ? 'rect.top' : 'rect.bottom';
   const rulerNum = state.rectification.lines.length + 1;
 
   setState({
@@ -1146,8 +1123,7 @@ function _handleStartPolyline() {
       calibRef2Idx: null,
     },
   });
-  setActiveStep('rectification');
-  setCanvasStatus(t('canvas.drawPolylinePrompt', { target: rulerTarget, num: rulerNum }));
+  setCanvasStatus(() => t('canvas.drawPolylinePrompt', { target: t(rulerTarget), num: rulerNum }));
 }
 
 function _handleToggleEditPoints() {
@@ -1157,11 +1133,11 @@ function _handleToggleEditPoints() {
   if (state.mode === 'EDIT_POINTS') {
     clearTransientPreviews();
     setState({ mode: null });
-    setCanvasStatus(t('canvas.editPointsDone'));
+    setCanvasStatus(() => t('canvas.editPointsDone'));
   } else {
     clearTransientPreviews();
     setState({ mode: 'EDIT_POINTS' });
-    setCanvasStatus(t('canvas.editPointsPrompt'));
+    setCanvasStatus(() => t('canvas.editPointsPrompt'));
   }
 }
 
@@ -1179,7 +1155,7 @@ function _handleStartCalibration() {
     mode: 'CALIB_P1',
     rectification: { calibRef1Idx: null, calibRef2Idx: null },
   });
-  setCanvasStatus(t('canvas.calibP1Prompt'));
+  setCanvasStatus(() => t('canvas.calibP1Prompt'));
 }
 
 async function _executeCalibration(idx1, idx2) {
@@ -1225,10 +1201,10 @@ async function _executeCalibration(idx1, idx2) {
   });
 
   if (nextLines.length >= 2) {
-    setCanvasStatus(t('toast.bothRulersCalibrated'));
+    setCanvasStatus(() => t('toast.bothRulersCalibrated'));
     notify.success(t('toast.bothRulersCalibrated'), 3000);
   } else {
-    setCanvasStatus(t('toast.rulerTopCalibrated'));
+    setCanvasStatus(() => t('toast.rulerTopCalibrated'));
     notify.info(t('toast.rulerTopCalibrated'), 3000);
   }
 }
@@ -1246,7 +1222,7 @@ function _handleClearActiveRuler() {
       calibRef2Idx: null,
     },
   });
-  setCanvasStatus(t('toast.rulerCleared'));
+  setCanvasStatus(() => t('toast.rulerCleared'));
 }
 
 async function _handleExecuteRectification() {
@@ -1279,7 +1255,7 @@ async function _handleExecuteRectification() {
   const srcImageData = state.imageData || extractImageData(state.image);
   setState({ busy: true, progress: { stage: 'rectify', percent: 50, messageKey: 'status.rectifying' } });
   setStatusIndicator('working', t('status.rectifying'));
-  setCanvasStatus(t('status.rectifying'));
+  setCanvasStatus(() => t('status.rectifying'));
 
   try {
     const res = await rectifyImageInWorker(srcImageData, lineA, lineB);
@@ -1302,18 +1278,18 @@ async function _handleExecuteRectification() {
     });
 
     setStatusIndicator('ok', t('status.loaded'));
-    const msg = t('toast.rectified', {
+    const msg = () => t('toast.rectified', {
       w: res.width,
       h: res.height,
       scale: res.pxPerCm.toFixed(2),
     });
     setCanvasStatus(msg);
-    notify.success(msg, 3500);
+    notify.success(msg(), 3500);
   } catch (err) {
     console.error('[BarkAnalyzer] Rectification error:', err);
     setState({ busy: false });
     setStatusIndicator('error', t('status.error'));
-    notify.error(err?.message || 'Rectification failed.');
+    notify.error(t('error.rect'));
   }
 }
 
@@ -1322,8 +1298,7 @@ function _handleEnableInteractiveCrop() {
   if (!state.image || state.busy) return;
   clearTransientPreviews();
   setState({ mode: 'CROP_START' });
-  setActiveStep('cropping');
-  setCanvasStatus(t('canvas.cropPrompt'));
+  setCanvasStatus(() => t('canvas.cropPrompt'));
 }
 
 async function _handleInteractiveCropComplete(startPt, endPt) {
@@ -1346,13 +1321,13 @@ async function _handleInteractiveCropComplete(startPt, endPt) {
     await _applyTransformedWorkingImage(newImgData, {
       crop: { undoImageData: src },
     });
-    const msg = t('toast.croppedInteractive', { w: cropped.width, h: cropped.height });
+    const msg = () => t('toast.croppedInteractive', { w: cropped.width, h: cropped.height });
     setCanvasStatus(msg);
-    notify.success(msg, 2500);
+    notify.success(msg(), 2500);
   } catch (err) {
     console.error('[BarkAnalyzer] Interactive crop error:', err);
     setState({ mode: null });
-    notify.error(err?.message || 'Crop failed.');
+    notify.error(t('error.crop'));
   }
 }
 
@@ -1379,12 +1354,12 @@ async function _handleCropMargins(topRaw, botRaw) {
     await _applyTransformedWorkingImage(newImgData, {
       crop: { undoImageData: src },
     });
-    const msg = t('toast.croppedMargins', { w: cropped.width, h: cropped.height });
+    const msg = () => t('toast.croppedMargins', { w: cropped.width, h: cropped.height });
     setCanvasStatus(msg);
-    notify.success(msg, 2500);
+    notify.success(msg(), 2500);
   } catch (err) {
     console.error('[BarkAnalyzer] Margin crop error:', err);
-    notify.error(err?.message || 'Margin crop failed.');
+    notify.error(t('error.crop'));
   }
 }
 
@@ -1397,12 +1372,12 @@ async function _handleUndoCrop() {
     await _applyTransformedWorkingImage(undoData, {
       crop: { undoImageData: null },
     });
-    const msg = t('toast.cropUndone', { w: undoData.width, h: undoData.height });
+    const msg = () => t('toast.cropUndone', { w: undoData.width, h: undoData.height });
     setCanvasStatus(msg);
-    notify.info(msg, 2500);
+    notify.info(msg(), 2500);
   } catch (err) {
     console.error('[BarkAnalyzer] Undo crop error:', err);
-    notify.error(err?.message || 'Undo crop failed.');
+    notify.error(t('error.crop'));
   }
 }
 
@@ -1411,8 +1386,8 @@ function _handleToggleBoxZoom() {
   if (!state.image) return;
   const next = !state.view.zoomBoxActive;
   clearTransientPreviews();
-  setState({ view: { zoomBoxActive: next } });
-  setCanvasStatus(next ? t('canvas.zoomBoxPrompt') : t('canvas.zoomBoxDisabled'));
+  setState({ mode:null, view: { zoomBoxActive: next } });
+  setCanvasStatus(() => next ? t('canvas.zoomBoxPrompt') : t('canvas.zoomBoxDisabled'));
 }
 
 // ── Session ────────────────────────────────────────────────
@@ -1427,7 +1402,7 @@ function _handleLoadSession() {
 async function _handleLoadSessionFile(file) {
   if (!leaveBatch()) return;
   setStatusIndicator('working', t('status.loading'));
-  setCanvasStatus(t('status.loading'));
+  setCanvasStatus(() => t('status.loading'));
 
   try {
     const request = ++imageRequest;
@@ -1456,7 +1431,7 @@ async function _handleLoadSessionFile(file) {
       overlays: restored.overlays,
       metadata: restored.metadata,
       analysis: restored.analysis,
-      selectedFissureId: null,
+      inspectedPatch: null,
       hoverDepthId: null,
       hoverVx: null,
       mode: null,
@@ -1474,21 +1449,16 @@ async function _handleLoadSessionFile(file) {
 
     setImage(restored.image);
     _showCanvas();
-    _updateZoomDisplay();
     render();
 
-    setZoomControlsEnabled(true);
-    setTopBarButtonStates({ saveSession: true, exportCsv: hasAnalysis });
     _setRightPanelButtonState('btn-export-session', true);
     _setRightPanelButtonState('btn-export-canvas', true);
     _setRightPanelButtonState('btn-export-csv-panel', hasAnalysis);
 
-    setEnabledSteps(['import', 'rectification', 'cropping', 'analysis', 'export']);
-    setActiveStep(hasAnalysis ? 'analysis' : 'import');
 
     setStatusIndicator('ok', t('status.loaded'));
     const scaleInfo = restored.pxPerCm ? ` | ${restored.pxPerCm.toFixed(2)} px/cm` : '';
-    setCanvasStatus(`${t('toast.sessionLoaded')} (${restored.imageInfo.width}×${restored.imageInfo.height} px${scaleInfo})`);
+    setCanvasStatus(() => `${t('toast.sessionLoaded')} (${restored.imageInfo.width}×${restored.imageInfo.height} px${scaleInfo})`);
     notify.success(t('toast.sessionLoaded'), 3000);
   } catch (err) {
     console.error('[BarkAnalyzer] Session load error:', err);
@@ -1508,11 +1478,11 @@ async function _handleSaveSession() {
     const imageData = state.imageData || extractImageData(state.image);
     if (!state.imageData) setState({ imageData });
     const filename = await saveBarkSession({ ...getState(), imageData });
-    setCanvasStatus(`${t('toast.sessionSaved')} (${filename})`);
+    setCanvasStatus(() => `${t('toast.sessionSaved')} (${filename})`);
     notify.success(`${t('toast.sessionSaved')} (${filename})`, 3000);
   } catch (err) {
     console.error('[BarkAnalyzer] Session save error:', err);
-    notify.error(err?.message || 'Failed to save .bark session.', 5000);
+    notify.error(t('error.save'), 5000);
   }
 }
 
@@ -1526,11 +1496,11 @@ async function _handleExportCsv() {
   }
   try {
     const filename = await exportCsv(state);
-    setCanvasStatus(`${t('toast.csvExported')} (${filename})`);
+    setCanvasStatus(() => `${t('toast.csvExported')} (${filename})`);
     notify.success(`${t('toast.csvExported')} (${filename})`, 3000);
   } catch (err) {
     console.error('[BarkAnalyzer] CSV export error:', err);
-    notify.error(err?.message || 'Failed to export CSV.', 5000);
+    notify.error(t('error.csv'), 5000);
   }
 }
 
@@ -1564,10 +1534,10 @@ async function _handleMergeCsvFiles(fileList) {
     } else {
       notify.success(t('toast.csvMerged', { files: res.fileCount, rows: res.rowCount }), 3500);
     }
-    setCanvasStatus(t('toast.csvMerged', { files: res.fileCount, rows: res.rowCount }));
+    setCanvasStatus(() => t('toast.csvMerged', { files: res.fileCount, rows: res.rowCount }));
   } catch (err) {
     console.error('[BarkAnalyzer] CSV merge error:', err);
-    notify.error(err?.message || 'Failed to merge CSV files.', 5000);
+    notify.error(t('error.merge'), 5000);
   }
 }
 
@@ -1592,7 +1562,7 @@ function _exportCanvasAsPng() {
 
     out.toBlob((blob) => {
       if (!blob) {
-        notify.error('Failed to encode canvas PNG.');
+        notify.error(t('error.png'));
         return;
       }
       const url = URL.createObjectURL(blob);
@@ -1611,7 +1581,7 @@ function _exportCanvasAsPng() {
     }, 'image/png');
   } catch (err) {
     console.error('[BarkAnalyzer] Canvas export error:', err);
-    notify.error('Failed to export canvas: ' + err.message);
+    notify.error(t('error.png'));
   }
 }
 
@@ -1636,10 +1606,6 @@ function _hideCanvas() {
 // ─────────────────────────────────────────────────────────────────────────────
 // UI helpers
 // ─────────────────────────────────────────────────────────────────────────────
-
-function _updateZoomDisplay() {
-  setZoomDisplay(getZoomPercent());
-}
 
 function _setRightPanelButtonState(id, enabled) {
   const el = document.getElementById(id);

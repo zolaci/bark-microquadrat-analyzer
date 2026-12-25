@@ -7,6 +7,84 @@
 
 /** @type {Record<string, string>} */
 const hu = {
+  'rect.top': 'FELSŐ',
+  'rect.bottom': 'ALSÓ',
+  'error.ticks': 'Az osztásjelek felismerése sikertelen.',
+  'error.rect': 'A képkorrekció sikertelen.',
+  'error.crop': 'A kivágás módosítása sikertelen.',
+  'error.save': 'A munkamenet mentése sikertelen.',
+  'error.csv': 'A CSV exportálása sikertelen.',
+  'error.merge': 'Ellenőrizze a CSV-fejléceket, a sorok hosszát és az idézőjeleket.',
+  'error.opencvNotReady': 'Kérjük, várja meg a képfeldolgozó betöltését.',
+  'dropzone.hint': 'Húzzon ide egy fényképet, vagy kattintson a tallózáshoz',
+  'dropzone.formats': 'PNG  ·  JPEG  ·  TIFF  ·  BMP',
+  'section.imageInfo': "1. Kép betöltése",
+  'section.export': "Exportálási lehetőségek",
+  'engine.loading': "Betöltés...",
+  'engine.ready': "Kész",
+  'engine.error': "Hiba",
+  'engine.working': "Feldolgozás...",
+  'engine.uninitialized': "Betöltés...",
+  'engine.failure': "A képfeldolgozó nem indult el. Próbálja újra.",
+  'tool.zoomIn': "Nagyítás",
+  'tool.zoomOut': "Kicsinyítés",
+  'tool.inspect': "Folt-vizsgáló",
+  'tool.help': "Súgó",
+  'tool.methods': "Műszaki részletek",
+  'tool.email': "E-mail",
+  'tool.about': "Információ",
+  'tool.cite': "Hivatkozás",
+  'label.pan-x': "Kép mozgatása vízszintesen",
+  'label.pan-y': "Kép mozgatása függőlegesen",
+  'label.tools': "Képeszközök és információk",
+  'label.left-panel': "Munkafolyamat",
+  'label.right-panel': "Útmutatás és eredmények",
+  'label.lang-selector': "Nyelv",
+  'guide.next': "Következő lépés",
+  'guide.load': "Először töltsön be egy nyers vagy már korrigált képet (1. rész).",
+  'guide.top': "Rajzolja be a felső vonalzót (2. rész). Kattintson a vonalzó mentén, majd jobb kattintással fejezze be.",
+  'guide.draw': "Kattintással helyezzen el pontokat a vonalzó mentén, majd jobb kattintással fejezze be.",
+  'guide.check': "Ellenőrizze és szükség esetén javítsa az osztásjeleket. Az alsó vonalzó berajzolása előtt kalibrálja a felsőt.",
+  'guide.bottom': "Rajzolja be az alsó vonalzót és ellenőrizze az osztásjeleket.",
+  'guide.calibrate': "A kalibráláshoz kattintson két osztásjelre, majd adja meg a távolságukat.",
+  'guide.second': "Kattintson a második osztásjelre, majd adja meg a távolságot cm-ben.",
+  'guide.rectify': "Végezze el a képkorrekciót (2. rész).",
+  'guide.tone': "Ha szükséges, vágja körül a képet (3. rész). Válassza ki a repedések színét (4. rész).",
+  'guide.run': "Indítsa el az elemzést a 4. részben.",
+  'guide.working': "Folyamatban van az osztályozás. Ez néhány másodpercig tarthat.",
+  'guide.done': "Az elemzés elkészült. Nézze át a rétegeket, vizsgálja meg a foltokat a felső eszköztárban, és igény szerint adja meg a repedések mélységét. Az exportálási lehetőségeknél mentheti a CSV-t vagy a munkamenetet.",
+  'guide.review': "Olvassa el a figyelmeztetést a statisztikáknál. Új elemzés előtt ellenőrizze a képet és a színbeállítást.",
+  'guide.zero': "Ellenőrizze a rétegen, hogy nem maradt-e ki repedés. Mentse az eredményt, vagy módosítsa a színt és ismételje meg az elemzést.",
+  'guide.zoom': "Húzzon téglalapot a nagyítandó terület köré.",
+  'guide.depth': "Kattintson egy kék repedésvonal közelébe, majd adja meg a mélységet mm-ben.",
+  'guide.ticks': "Bal kattintással hozzáadhat, jobb kattintással törölhet egy osztásjelet.",
+  'guide.crop': "Jelölje ki téglalappal a megtartandó területet.",
+  'guide.inspect': "Kattintson a vizsgálandó foltra. Kilépés az Esc billentyűvel.",
+  'guide.batch.ready': "Válassza ki a repedések színét, és indítsa el a kötegelt elemzést a 4. részben.",
+  'guide.batch.running': "A képek feldolgozása folyamatban van. A leállítás az aktuális kép után lép életbe.",
+  'guide.batch.stopping': "A feldolgozás az aktuális kép után szünetel.",
+  'guide.batch.paused': "Ellenőrizze a beállításokat, majd kattintson a Folytatás gombra a többi kép feldolgozásához.",
+  'guide.batch.finished': "A kötegelt elemzés véget ért. Ellenőrizze a mentett eredményeket.",
+  'note.depth': "Mélység: {value} mm",
+  'note.fissure': "Repedés",
+  'note.ridge': "Gerinc",
+  'note.side': "Oldal",
+  'note.area': "Terület",
+  'note.width': "Szélesség",
+  'note.length': "Hossz",
+  'note.error': "A folt vizsgálata nem sikerült.",
+  'note.off': "A foltvizsgálat befejeződött.",
+  'note.loading': "A folt mérése...",
+  'modal.close': "Bezárás",
+  'modal.copy': "Másolás",
+  'modal.copied': "Másolva",
+  'modal.placeholder': "Ideiglenes hivatkozás. Másolja ki az alábbi szöveget, és felhasználás előtt ellenőrizze a végleges adatokat.",
+  'modal.manualCopy': "Jelölje ki és másolja ki a szöveget.",
+  'modal.affiliation': "Eötvös Loránd Tudományegyetem, Növényrendszertani, Ökológiai és Elméleti Biológiai Tanszék",
+  'modal.methods': "Tervezet, szerzői ellenőrzésre vár\n\nSzín és megvilágítás\nA választott szín határozza meg, mely képpontok jelölhetnek repedést. Sötét és vegyes színnél a program figyelembe veszi a törzs szélein jelentkező árnyékokat. A színfelismerés négy irányban kapcsolja össze a közeli foltokat.\n\nMaszkok és középvonalak\nA program terület és hossz alapján kiszűri az apró foltokat. Az oldalak elemzésekor a világosság, a mintázat és a repedésektől mért távolság segít az oldalak és a gerincek elkülönítésében. A program megkeresi az elágazó középvonalakat, majd azokat megőrizve simítja a határokat.\n\nHálózati mutatók\nEgy elágazás egy V-nek számít. Alapesetben két, egymástól legfeljebb 0,5 cm-re lévő párosított elágazás egy X-nek számít. A szélesség a középvonal és a határ távolságának kétszerese. A szögszórás a tengelyirányok változatosságát mutatja fokban.\n\nMélység és felszín\nA mérési helytől az ág mentén mindkét irányban legfeljebb 1 cm-t veszünk figyelembe. Az átfedések csak egyszer számítanak. A térfogat becslése háromszög keresztmetszetet feltételez. Az érdességi index a becsült felszínt a vetületi területtel veti össze.",
+  'modal.navigation': "Húzással mozgathatja a képet. Nagyításhoz használja a görgőt, vagy a Nagyítás eszközzel rajzoljon téglalapot. Az R visszaállítja a nézetet, az Esc kikapcsolja az aktív eszközt. Elemzés után válassza a Folt-vizsgálót, majd kattintson egy repedésre, gerincre vagy oldalra. A kijelölt foltot szaggatott keret jelzi. A mélységmérés törléséhez kattintson jobb gombbal a mérésre.",
+  'error.png': "A kép exportálása nem sikerült.",
+
   // ── Top bar & buttons ────────────────────────────────────
   'v53.quadrat': "KVADRÁT",
   'v53.ok': "Az elemzés elkészült.",
@@ -111,10 +189,6 @@ const hu = {
   'btn.about':            'Névjegy',
   'btn.clearImage':       'Kép törlése',
   'btn.resetView':        'Visszaállítás',
-  'btn.zoom':             'Nagyító keret',
-  'btn.zoomActive':       'Nagyító keret (Aktív)',
-  'btn.zoomIn':           'Nagyítás',
-  'btn.zoomOut':          'Kicsinyítés',
   'btn.toggleAllOverlays': 'Összes réteg megjelenítése / elrejtése',
   'btn.runAnalysis':       'Elemzés indítása',
   'btn.addDepth':          '+ Repedésmélység (kattintás)',
@@ -123,15 +197,8 @@ const hu = {
   'btn.setScale':          'Képszélesség megadása (cm)…',
   'btn.retryOpenCV':       'Újrapróbálás',
 
-  // ── Workflow steps ────────────────────────────────────────
-  'step.import':         'Importálás',
-  'step.rectification':  'Rektifikáció',
-  'step.cropping':       'Vágás',
-  'step.analysis':       'Elemzés',
-  'step.export':         'Export',
 
   // ── Section titles ────────────────────────────────────────
-  'section.imageInfo':    'Képinformáció',
   'section.rectification':'2. Rektifikáció',
   'section.cropping':     '3. Vágás',
   'section.analysis':     '4. Kvantitatív elemzés',
@@ -140,7 +207,6 @@ const hu = {
   'section.parameters':   'Elemzési paraméterek',
   'section.scaleInfo':    'Lépték és kalibrálás',
   'section.statistics':   'Statisztikák',
-  'section.export':       'Export',
 
   // ── Image info panel ──────────────────────────────────────
   'info.noImage':    'Nincs betöltött kép.',
@@ -160,10 +226,6 @@ const hu = {
   'status.error':    'Hiba',
 
   // ── OpenCV engine status ──────────────────────────────────
-  'engine.uninitialized': 'OpenCV.js: Készenlét',
-  'engine.loading':       'OpenCV.js: Betöltés…',
-  'engine.ready':         'OpenCV.js: Kész',
-  'engine.error':         'OpenCV.js: Hiba',
 
   // ── Progress stages ───────────────────────────────────────
   'progress.segmentation': 'Repedéstónusok szegmentálása…',
@@ -176,7 +238,6 @@ const hu = {
   'progress.complete':     'Elemzés befejezve.',
 
   // ── Canvas area ───────────────────────────────────────────
-  'canvas.ready':          'Készen áll. Töltsön be egy képet a kezdéshez.',
   'canvas.imageLoaded':    'Kép betöltve – görgővel nagyíthat, jobb egérgombbal pásztázhat.',
   'canvas.addDepthPrompt': 'REPEDÉSMÉLYSÉG: Kattintson egy kék repedés-gerincvonalra a mélység (mm) megadásához. Kilépés: Esc.',
   'canvas.drawPolylinePrompt': '{target} VONALZÓ RAJZOLÁSA (#{num}): Bal kattintás: pontok hozzáadása • Jobb kattintás: befejezés.',
@@ -191,8 +252,6 @@ const hu = {
 
   // ── Drop zone ─────────────────────────────────────────────
   'dropzone.title':    'Töltsön be egy képet a kezdéshez',
-  'dropzone.hint':     'Kattintson a „Kép betöltése…" gombra, vagy húzzon ide egy PNG / JPEG / TIFF / BMP fájlt',
-  'dropzone.formats':  'Támogatott: PNG, JPEG, TIFF, BMP',
   'dropzone.dragActive': 'Engedje el a kép betöltéséhez',
 
   // ── Overlay toggles ───────────────────────────────────────
@@ -203,12 +262,6 @@ const hu = {
   'overlay.ridgeSpines':      'Gerinc-gerincvonalak',
   'overlay.vxFissure': 'Repedés',
   'overlay.vxSegments': 'V / X gerincvonalszakaszok',
-  'overlay.maskLayerLabel':   'Maszkréteg',
-  'overlay.maskFinal':        'Végső (simított)',
-  'overlay.maskFused':        'Összevont nyers',
-  'overlay.maskDark':         'Sötét (K-közép)',
-  'overlay.maskReddishBrown': 'Vörösesbarna',
-  'overlay.maskLight':        'Világos',
 
   // ── Analysis parameters ───────────────────────────────────
   'params.fissureTone':      'Repedés tónusa',
@@ -234,9 +287,6 @@ const hu = {
 
   // ── Statistics ────────────────────────────────────────────
   'stats.noAnalysis':        'Még nem futott elemzés.',
-  'stats.patchInspector':    'Folt-vizsgáló',
-  'stats.patchNone':         '-- Válasszon foltot --',
-  'stats.patchOption':       '#{id}: {area} cm², hossz {len} cm, szél. {width} cm',
   'stats.fileInfoHeader':    '── FÁJLINFORMÁCIÓ ─────────────────',
   'stats.imageHeader':       '── KÉP ────────────────────────────',
   'stats.fissuresHeader':    '── REPEDÉSEK ──────────────────────',
@@ -282,14 +332,6 @@ const hu = {
   'stats.ovLabel':           'Orientációs vektor (σ)',
   'stats.dwLabel':           'Mélység/Szélesség arány (D/W)',
   'stats.runtimeLabel':      'Futási idő',
-  'stats.patchCentroid':     'Súlypont',
-  'stats.patchArea':         'Terület',
-  'stats.patchLength':       'Gerinchossz',
-  'stats.patchMeanWidth':    'Átlagos szélesség',
-  'stats.patchMaxWidth':     'Maximális szélesség',
-  'stats.patchOrientation':  'Orientáció',
-  'stats.patchAspectRatio':  'Oldalarány',
-  'stats.patchSegments':     'Gerincszakaszok',
 
   // ── Rectification & Cropping ──────────────────────────────
   'rect.drawTop':          '1. Vonalzó útvonal rajzolása (FELSŐ)',
@@ -351,8 +393,6 @@ const hu = {
   'modal.cancel':                'Mégse',
   'modal.help.title':            'Felhasználói kézikönyv',
   'modal.help.body':
-    'KÉREG MIKROKVADRÁT KVANTITATÍV ELEMZŐ v53\n' +
-    '===========================================\n\n' +
     '1. REKTIFIKÁCIÓ ÉS VÁGÁS:\n' +
     '   - Töltsön be képet (PNG, JPEG, TIFF, BMP), rajzolja meg a felső és alsó vonalzó útvonalát.\n' +
     '   - Az osztásvonalak sorszámozva jelennek meg a vásznon.\n' +
@@ -411,7 +451,6 @@ const hu = {
   'error.noImage':        'Nincs betöltött kép.',
   'error.noScale':        'Az elemzéshez kalibrált lépték (px/cm) szükséges.',
   'error.noTone':         'Kérjük, először válasszon repedéstónust.',
-  'error.opencvNotReady': 'Az OpenCV.js még nem áll készen.',
   'error.noAnalysis':     'Kérjük, először futtassa az elemzést.',
   'error.loadFailed':   'A fájl betöltése sikertelen.',
   'error.invalidWidth': 'Kérjük, adjon meg egy érvényes pozitív számot.',

@@ -619,7 +619,6 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
       spines: Boolean(session.show_spine ?? true),
       ridgeSpines: session.show_ridge_spine ?? true,
       vxSegments: session.show_vx ?? false,
-      maskLayer: 'final',
     },
     metadata: fromPythonMetadata(session.extra_metadata),
     analysis: {

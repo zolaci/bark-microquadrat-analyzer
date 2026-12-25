@@ -66,8 +66,6 @@ const _initialState = {
     spines: true,
     ridgeSpines: true,
     vxSegments: false,
-    /** Which fissure mask layer to inspect: 'final' | 'fused' | 'dark' | 'reddishBrown' | 'light' */
-    maskLayer: 'final',
   },
 
   // ── Analysis parameters (Python v37 defaults) ──────────────
@@ -125,8 +123,8 @@ const _initialState = {
     depthToWidthRatio: null,
   },
 
-  /** Currently inspected patch ID in Patch Inspector (null = none) */
-  selectedFissureId: null,
+  /** Transient selection for the canvas inspector */
+  inspectedPatch: null,
 
   /** Currently hovered depth record ID on canvas (null = none) */
   hoverDepthId: null,
@@ -204,6 +202,12 @@ export function setState(patch) {
     }
   }
 
+  // The selected patch is meaningful only while its tool and masks are current.
+  if (_state.mode !== 'INSPECT' || !_state.analysis.fissureMask) {
+    _state.inspectedPatch = null;
+    if (_state.mode === 'INSPECT') _state.mode = null;
+  }
+  if (_state.mode && _state.view.zoomBoxActive) _state.view = {..._state.view, zoomBoxActive:false};
   _notifySubscribers();
 }
 
@@ -238,7 +242,7 @@ export function getInitialAnalysisState() {
 export function resetAnalysisState() {
   setState({
     analysis: getInitialAnalysisState(),
-    selectedFissureId: null,
+    inspectedPatch: null,
     hoverDepthId: null,
     hoverVx: null,
     mode: null,

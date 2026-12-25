@@ -1,3 +1,4 @@
+import { initMobile, removeTickActive } from './ui/mobile.js';
 import {nearestDepth} from './image/annotations.js';
 import {imageAccept} from './image/formats.js';
 import {chooseRepositoryFile} from './ui/repository.js';
@@ -39,7 +40,7 @@ import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
          recalculate3dSideGeometry, computeEcologicalIndices } from './algorithms/index.js';
 import { initPanels } from './ui/panels.js';
 import { initTopBar } from './ui/topbar.js';
-import { setCanvasStatus, setStatusIndicator } from './ui/guide.js';
+import { instruction, setCanvasStatus, setStatusIndicator } from './ui/guide.js';
 import { askImageWidthCm, askFissureDepthMm,
          askCalibrationDistanceCm,
          openMetadataDialog, showHelpModal,
@@ -63,6 +64,11 @@ document.addEventListener('DOMContentLoaded', () => {
   _initKeyboardShortcuts();
   _initStateReactions();
   _initPanelButtons();
+  initMobile({
+    resetView, cancel: cancelTool, zoom: _handleToggleBoxZoom,
+    finish: () => _handleCanvasRightClick(),
+    removeDepth: () => _cancelFissureDepth(getState().hoverDepthId),
+  });
 
   console.info('[BarkAnalyzer] Initialised. Version 53 (Browser Edition)');
 });
@@ -226,6 +232,17 @@ function _initFileInputs() {
 // 5. Keyboard shortcuts (Python: bind_shortcuts)
 // ─────────────────────────────────────────────────────────────────────────────
 
+function cancelTool() {
+  const st = getState();
+  if (st.mode === null && !st.view.zoomBoxActive) return;
+  clearTransientPreviews();
+  setState({
+    mode: null, view: { zoomBoxActive: false },
+    rectification: { tempPolyline: [], calibRef1Idx: null, calibRef2Idx: null },
+  });
+  setCanvasStatus(() => t('canvas.modeCanceled'));
+}
+
 function _initKeyboardShortcuts() {
   document.addEventListener('keydown', (e) => {
     if (['running','stopping'].includes(getState().batch?.phase)) return;
@@ -249,18 +266,7 @@ function _initKeyboardShortcuts() {
       zoomOut();
     }
 
-    if (e.key === 'Escape') {
-      const st = getState();
-      if (st.mode !== null || st.view.zoomBoxActive) {
-        clearTransientPreviews();
-        setState({
-          mode: null,
-          view: { zoomBoxActive: false },
-          rectification: { tempPolyline: [], calibRef1Idx: null, calibRef2Idx: null },
-        });
-        setCanvasStatus(() => t('canvas.modeCanceled'));
-      }
-    }
+    if (e.key === 'Escape') cancelTool();
   });
 }
 
@@ -273,6 +279,7 @@ function _initPanelButtons() {
     const selection = await chooseRepositoryFile();
     if (!selection) return;
     if (/\.bark$/i.test(selection.file.name)) return _handleLoadSessionFile(selection.file);
+    if (selection.widthCm) return _loadImage(selection.file, selection.widthCm);
     if (selection.rectified) return _loadWithWidth(selection.file);
     return _loadImage(selection.file);
   };
@@ -682,7 +689,7 @@ function _handleEnableAddDepth() {
   const nextMode = state.mode === 'ADD_DEPTH' ? null : 'ADD_DEPTH';
   setState({ mode: nextMode });
   if (nextMode === 'ADD_DEPTH') {
-    setCanvasStatus(() => t('canvas.addDepthPrompt'));
+    setCanvasStatus(() => instruction('canvas.addDepthPrompt'));
   } else {
     setCanvasStatus(() => t('canvas.modeCanceled'));
   }
@@ -721,7 +728,7 @@ async function _hoverPatch(point) {
   pendingPreview = true;
   try {
     const patch = await inspectInWorker(input);
-    if (id === inspectionId && state.analysis === getState().analysis && containsPixel(patch, hoverPoint))
+    if (id === inspectionId && state.analysis === getState().analysis && !getState().inspectedPatch && containsPixel(patch, hoverPoint))
       setState({inspectedPatch:{...patch,preview:true}});
   } catch (error) {
     console.error(error);
@@ -764,6 +771,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
   }
 
   if (state.mode === 'EDIT_POINTS' && state.rectification.currentLine) {
+    if (removeTickActive()) return _handleCanvasRightClick(imgX, imgY);
     const previewPt = extra.previewTickPt ?? getPreviewTickPoint();
     if (previewPt) {
       const curLine = state.rectification.currentLine;
@@ -788,7 +796,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
         mode: 'CALIB_P2',
         rectification: { calibRef1Idx: idx },
       });
-      setCanvasStatus(() => t('canvas.calibP2Prompt'));
+      setCanvasStatus(() => instruction('canvas.calibP2Prompt'));
     }
     return;
   }
@@ -1017,6 +1025,9 @@ function _showDepthContextMenu(rec, clientX, clientY) {
 
   menu.appendChild(btn);
   document.body.appendChild(menu);
+  const bounds = menu.getBoundingClientRect();
+  menu.style.left = Math.max(6, Math.min(clientX, window.innerWidth-bounds.width-6))+'px';
+  menu.style.top = Math.max(6, Math.min(clientY, window.innerHeight-bounds.height-6))+'px';
   _activeContextMenu = menu;
 
   const dismiss = (ev) => {
@@ -1166,7 +1177,7 @@ function _handleStartPolyline() {
       calibRef2Idx: null,
     },
   });
-  setCanvasStatus(() => t('canvas.drawPolylinePrompt', { target: t(rulerTarget), num: rulerNum }));
+  setCanvasStatus(() => instruction('canvas.drawPolylinePrompt', { target: t(rulerTarget), num: rulerNum }));
 }
 
 function _handleToggleEditPoints() {
@@ -1180,7 +1191,7 @@ function _handleToggleEditPoints() {
   } else {
     clearTransientPreviews();
     setState({ mode: 'EDIT_POINTS' });
-    setCanvasStatus(() => t('canvas.editPointsPrompt'));
+    setCanvasStatus(() => instruction('canvas.editPointsPrompt'));
   }
 }
 
@@ -1198,7 +1209,7 @@ function _handleStartCalibration() {
     mode: 'CALIB_P1',
     rectification: { calibRef1Idx: null, calibRef2Idx: null },
   });
-  setCanvasStatus(() => t('canvas.calibP1Prompt'));
+  setCanvasStatus(() => instruction('canvas.calibP1Prompt'));
 }
 
 async function _executeCalibration(idx1, idx2) {
@@ -1341,7 +1352,7 @@ function _handleEnableInteractiveCrop() {
   if (!state.image || state.busy) return;
   clearTransientPreviews();
   setState({ mode: 'CROP_START' });
-  setCanvasStatus(() => t('canvas.cropPrompt'));
+  setCanvasStatus(() => instruction('canvas.cropPrompt'));
 }
 
 async function _handleInteractiveCropComplete(startPt, endPt) {
@@ -1430,7 +1441,7 @@ function _handleToggleBoxZoom() {
   const next = !state.view.zoomBoxActive;
   clearTransientPreviews();
   setState({ mode:null, view: { zoomBoxActive: next } });
-  setCanvasStatus(() => next ? t('canvas.zoomBoxPrompt') : t('canvas.zoomBoxDisabled'));
+  setCanvasStatus(() => next ? instruction('canvas.zoomBoxPrompt') : t('canvas.zoomBoxDisabled'));
 }
 
 // ── Session ────────────────────────────────────────────────
@@ -1438,6 +1449,8 @@ function _handleToggleBoxZoom() {
 function _handleLoadSession() {
   const sessInput = document.getElementById('file-input-session');
   if (!sessInput) return;
+  // Mobile file pickers can grey out unknown extensions such as .bark.
+  sessInput.accept = matchMedia('(pointer: coarse)').matches ? '' : '.bark';
   sessInput.value = '';
   sessInput.click();
 }

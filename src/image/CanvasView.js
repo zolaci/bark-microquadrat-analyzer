@@ -1,4 +1,4 @@
-import {cursorCm,scrollAxis,panAt,attachScrollbars} from '../ui/viewport.js';
+import {cursorCm,scrollAxis,panAt,attachScrollbars,gestureView,touchCentre} from '../ui/viewport.js';
 import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotations.js';
 /**
  * image/CanvasView.js — Canvas rendering engine
@@ -63,6 +63,7 @@ let _rightDownY = 0;
 /** Callback fired when cursor position changes (for status bar). */
 let syncScrollbars;
 let pointer = null, cursorFrame = null;
+let touchPointer = false;
 
 function updateCursor() {
   if (cursorFrame!==null) return;
@@ -72,13 +73,18 @@ function updateCursor() {
     const cm = _image && pointer && cursorCm(...pointer,state);
     const img = _image && pointer && canvasToImage(...pointer);
     const point = img && [img.x,img.y];
-    const hoverDepthId = state.overlays.spines && !_isPanning
+    const hoverDepthId = state.overlays.spines && !_isPanning && !(touchPointer && state.mode)
       ? nearestDepth(state.analysis.fissureDepthRecords ?? [], point, state.view.scale) : null;
     if (hoverDepthId !== state.hoverDepthId) setState({hoverDepthId});
-    if (state.mode === 'INSPECT') _onInspectHover?.(_isPanning ? null : point);
-    document.getElementById('cursor-coords').textContent=cm
+    // A tap requests full measurements directly. A hover preview could replace them.
+    if (state.mode === 'INSPECT' && (!touchPointer || !point)) _onInspectHover?.(_isPanning ? null : point);
+    const coords=cm
       ? 'X: '+cm[0].toFixed(2)+' cm   Y: '+cm[1].toFixed(2)+' cm'
       : 'X: - cm   Y: - cm';
+    for (const id of ['cursor-coords','touch-coords']) {
+      const output = document.getElementById(id);
+      if (output.textContent !== coords) output.textContent = coords;
+    }
   });
 }
 let _onInspectHover;
@@ -163,6 +169,7 @@ export function initCanvasView(canvasEl, opts = {}) {
  * @param {HTMLImageElement} imageEl
  */
 export function setImage(imageEl) {
+  gesture = null;
   _image = imageEl;
   pointer = null;
   resetView();
@@ -184,6 +191,7 @@ export function clearImage() {
 }
 
 export function clearTransientPreviews() {
+  gesture = null;
   _isDraggingBoxZoom = false;
   _zoomBoxStart = null;
   _zoomBoxEnd = null;
@@ -821,7 +829,10 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
   // Horizontal ticks (every 0.5 cm)
   const wCm = iw / pxPerCm;
   const hCm = ih / pxPerCm;
-  const pxPerHalfCm = pxPerCm * 0.5 * scale;
+  // On narrow phone canvases the default fit leaves only 15–20 px for the axes.
+  const shortTop = y0 < 25;
+  const shortLeft = x0 < 46;
+  const labelStep = Math.max(1, Math.ceil(32 / (pxPerCm * scale)));
 
   ctx.lineWidth = 1;
 
@@ -829,18 +840,18 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
     const cm      = halfCms * 0.5;
     const cx      = x0 + cm * pxPerCm * scale;
     const isCm    = halfCms % 2 === 0;
-    const tickLen = isCm ? 10 : 5;
+    const tickLen = shortTop ? (isCm ? 4 : 2) : (isCm ? 10 : 5);
     ctx.strokeStyle = isCm ? '#00e676' : '#80deea';
     ctx.beginPath();
     ctx.moveTo(cx, y0);
     ctx.lineTo(cx, y0 - tickLen);
     ctx.stroke();
 
-    if (isCm && scale > 0.12) {
+    if (isCm && cm % labelStep === 0 && y0 >= 14) {
       ctx.fillStyle  = '#00e676';
       ctx.font       = 'bold 10px sans-serif';
       ctx.textAlign  = 'center';
-      ctx.fillText(`${Math.round(cm)} cm`, cx, y0 - 14);
+      ctx.fillText(`${Math.round(cm)} cm`, cx, y0 - (shortTop ? 6 : 14));
     }
   }
 
@@ -849,18 +860,27 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
     const cm      = halfCms * 0.5;
     const cy      = y0 + cm * pxPerCm * scale;
     const isCm    = halfCms % 2 === 0;
-    const tickLen = isCm ? 10 : 5;
+    const tickLen = shortLeft ? (isCm ? 4 : 2) : (isCm ? 10 : 5);
     ctx.strokeStyle = isCm ? '#00e676' : '#80deea';
     ctx.beginPath();
     ctx.moveTo(x0, cy);
     ctx.lineTo(x0 - tickLen, cy);
     ctx.stroke();
 
-    if (isCm && scale > 0.12) {
+    if (isCm && cm % labelStep === 0 && x0 >= 14) {
       ctx.fillStyle  = '#00e676';
       ctx.font       = 'bold 10px sans-serif';
-      ctx.textAlign  = 'right';
-      ctx.fillText(`${Math.round(cm)} cm`, x0 - 14, cy + 4);
+      if (shortLeft) {
+        ctx.save();
+        ctx.translate(x0 - 6, cy);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText(`${cm} cm`, 0, 0);
+        ctx.restore();
+      } else {
+        ctx.textAlign = 'right';
+        ctx.fillText(`${cm} cm`, x0 - 14, cy + 4);
+      }
     }
   }
 
@@ -883,10 +903,11 @@ function _attachEventListeners() {
   _canvas.addEventListener('mouseup',    _onMouseUp);
   _canvas.addEventListener('mouseleave', _onMouseLeave);
 
-  // Touch zoom / pan (basic support)
+  // Prevent synthetic mouse clicks after handling touch gestures.
   _canvas.addEventListener('touchstart', _onTouchStart, { passive: false });
   _canvas.addEventListener('touchmove',  _onTouchMove,  { passive: false });
-  _canvas.addEventListener('touchend',   _onTouchEnd);
+  _canvas.addEventListener('touchend', _onTouchEnd, { passive: false });
+  _canvas.addEventListener('touchcancel', cancelGesture);
 
   // Prevent context menu on right-click (used for pan)
   _canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -945,7 +966,7 @@ function _onWindowDragUp(e) {
   _finishLeftDrag();
 }
 
-function _finishLeftDrag() {
+function _finishLeftDrag(touch = false) {
   _detachWindowLeftDragListeners();
 
   if (_isDraggingBoxZoom && _zoomBoxStart && _zoomBoxEnd) {
@@ -964,7 +985,7 @@ function _finishLeftDrag() {
         _image.naturalWidth, _image.naturalHeight,
       );
       if (res.applied) {
-        setState({ view: { scale: res.scale, panX: res.panX, panY: res.panY } });
+        setState({ view: { scale: res.scale, panX: res.panX, panY: res.panY, zoomBoxActive: !touch } });
       }
     }
     render();
@@ -1050,6 +1071,7 @@ function _onMouseMove(e) {
   const cy = e.clientY - rect.top;
   const img = canvasToImage(cx, cy);
 
+  touchPointer = false;
   pointer=[cx,cy];
   updateCursor();
 
@@ -1145,56 +1167,100 @@ function _onMouseLeave() {
 
 // ── Touch support ──────────────────────────────────────────
 
-let _lastTouchDist = null;
+// A tap commits only on release. A second finger cancels any pending
+// measurement or crop so pinching never leaves a stray point.
+let gesture = null;
+
+function cancelGesture() {
+  gesture = null;
+  if (!_isDraggingCrop && !_isDraggingBoxZoom) return;
+  clearTransientPreviews();
+  if (getState().mode === 'CROP_DRAG') setState({mode:'CROP_START'});
+  render();
+}
 
 function _onTouchStart(e) {
   if (!_image) return;
-  if (e.touches.length === 2) {
-    _lastTouchDist = _touchDist(e.touches);
-    e.preventDefault();
-  } else if (e.touches.length === 1) {
-    _isPanning = true;
-    _panStartX = e.touches[0].clientX;
-    _panStartY = e.touches[0].clientY;
-    e.preventDefault();
+  e.preventDefault();
+  if (e.touches.length > 1) cancelGesture();
+  const { mode, view } = getState();
+  const start = touchCentre(e.touches, _canvas.getBoundingClientRect());
+  gesture = {
+    start, view, mode, image: _image, multi: e.touches.length > 1,
+    dragged:false, box: view.zoomBoxActive || mode === 'CROP_START',
+  };
+}
+
+function moveTouch(touches) {
+  if (!gesture || gesture.image !== _image) return;
+  const { start, view, multi, box, mode } = gesture;
+  const point = touchCentre(touches, _canvas.getBoundingClientRect());
+  if (!multi && !gesture.dragged && Math.hypot(point.x-start.x, point.y-start.y) < 7) return;
+  pointer = null;
+  if (getState().hoverVx != null) setState({hoverVx:null});
+  if (multi || !box) {
+    setState({view:gestureView(view, start, point, MIN_SCALE, MAX_SCALE)});
+  } else if (view.zoomBoxActive) {
+    _isDraggingBoxZoom = true;
+    _zoomBoxStart = [start.x,start.y];
+    _zoomBoxEnd = [point.x,point.y];
+  } else if (mode === 'CROP_START') {
+    const a = canvasToImageClamped(start.x,start.y);
+    const b = canvasToImageClamped(point.x,point.y);
+    _isDraggingCrop = true;
+    _cropStartPt = [a.x,a.y];
+    _cropEndPt = [b.x,b.y];
+    if (!gesture.dragged) setState({mode:'CROP_DRAG'});
   }
+  gesture.dragged = true;
+  render();
 }
 
 function _onTouchMove(e) {
-  if (!_image) return;
+  if (!gesture) return;
   e.preventDefault();
+  moveTouch(e.touches);
+}
 
-  if (e.touches.length === 2 && _lastTouchDist !== null) {
-    const newDist = _touchDist(e.touches);
-    const factor  = newDist / _lastTouchDist;
-    _lastTouchDist = newDist;
-
-    const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-    const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-    const rect  = _canvas.getBoundingClientRect();
-    _applyZoom(factor, midX - rect.left, midY - rect.top);
-
-  } else if (e.touches.length === 1 && _isPanning) {
-    const dx = e.touches[0].clientX - _panStartX;
-    const dy = e.touches[0].clientY - _panStartY;
-    _panStartX = e.touches[0].clientX;
-    _panStartY = e.touches[0].clientY;
-
-    const { view } = getState();
-    setState({ view: { panX: view.panX + dx, panY: view.panY + dy } });
-    render();
+function _onTouchEnd(e) {
+  if (!gesture) return;
+  e.preventDefault();
+  // Ignore remaining fingers after a pinch until the next fresh gesture.
+  if (gesture.multi || gesture.image !== _image) {
+    gesture = null;
+    return;
   }
-}
-
-function _onTouchEnd() {
-  _isPanning = false;
-  _lastTouchDist = null;
-}
-
-function _touchDist(touches) {
-  const dx = touches[0].clientX - touches[1].clientX;
-  const dy = touches[0].clientY - touches[1].clientY;
-  return Math.hypot(dx, dy);
+  moveTouch(e.changedTouches);
+  const { dragged, box, mode } = gesture;
+  gesture = null;
+  if (dragged) {
+    if (box) _finishLeftDrag(true);
+    return;
+  }
+  if (box || mode !== getState().mode) return;
+  const {x,y} = touchCentre(e.changedTouches, _canvas.getBoundingClientRect());
+  touchPointer = true;
+  pointer = [x,y];
+  updateCursor();
+  const point = canvasToImage(x,y);
+  const state = getState();
+  if (!mode) {
+    const hoverVx = findHoveredVx(state.analysis.vxRecords, point.x, point.y, state.view.scale);
+    if (hoverVx !== state.hoverVx) setState({hoverVx});
+    return;
+  }
+  if (mode !== 'INSPECT' && (point.x<0 || point.y<0 || point.x>=_image.naturalWidth || point.y>=_image.naturalHeight)) return;
+  // A touch has no prior mousemove to compute the projection onto the ruler.
+  let previewTickPt;
+  if (mode === 'EDIT_POINTS') {
+    _previewTickPt = null;
+    const line = state.rectification.currentLine?.polyline;
+    if (line?.length >= 2) {
+      const {projPt,dist} = projectPointOnPolyline(line, [point.x, point.y]);
+      if (dist * state.view.scale < 35) previewTickPt = projPt;
+    }
+  }
+  _onLeftClick?.(point.x, point.y, {previewTickPt});
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1254,9 +1320,17 @@ function _startResizeObserver() {
   const wrapper = _canvas.parentElement;
   if (!wrapper) return;
 
+  let width = wrapper.clientWidth, height = wrapper.clientHeight;
   const observer = new ResizeObserver(() => {
+    const resized = width !== wrapper.clientWidth || height !== wrapper.clientHeight;
+    width = wrapper.clientWidth;
+    height = wrapper.clientHeight;
     _syncCanvasSize();
-    if (_image) render();
+    if (_image && resized && document.documentElement.classList.contains('compact')) {
+      cancelGesture();
+      pointer = null;
+      resetView();
+    } else if (_image) render();
     else syncScrollbars(getState().view,null);
   });
 

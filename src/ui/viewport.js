@@ -64,6 +64,7 @@ export function attachScrollbars(onPan) {
       }
     };
     return (view, image) => {
+      if (!length(el)) return;
       info = scrollAxis(
         length(el),
         image?.[i ? 'naturalHeight' : 'naturalWidth'] ?? 0,
@@ -79,4 +80,24 @@ export function attachScrollbars(onPan) {
     };
   });
   return (view, image) => tracks.forEach((sync) => sync(view, image));
+}
+
+// Keep the image point originally under the fingers under their new midpoint.
+export function gestureView(view, start, current, minScale = 0.02, maxScale = 50) {
+  const scale = clamp((view.scale * current.distance) / start.distance, minScale, maxScale);
+  const ratio = scale / view.scale;
+  return {
+    scale,
+    panX: current.x - (start.x - view.panX) * ratio,
+    panY: current.y - (start.y - view.panY) * ratio,
+  };
+}
+
+export function touchCentre(touches, rect) {
+  const [a, b = a] = touches;
+  return {
+    x: (a.clientX + b.clientX) / 2 - rect.left,
+    y: (a.clientY + b.clientY) / 2 - rect.top,
+    distance: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+  };
 }

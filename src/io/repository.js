@@ -36,3 +36,9 @@ export function listing(paths, folder) {
   }
   return { folders: [...dirs].sort(), files: files.sort() };
 }
+
+// This calibration belongs to the repository path, never to a local filename.
+export const sampleFolder = 'test_images';
+export function repositoryWidth(path) {
+  return path.startsWith(sampleFolder + '/') && imageFormat({ name: path }) ? 10 : null;
+}

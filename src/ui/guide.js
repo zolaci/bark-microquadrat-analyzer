@@ -34,6 +34,26 @@ export function nextStep(state) {
   return state.fissureTone ? 'guide.run' : 'guide.tone';
 }
 
+// The results panel and the latest event must describe controls available on touch screens.
+const touchKeys = {
+  'guide.top': 'phone.rectify',
+  'guide.draw': 'phone.ruler',
+  'guide.ticks': 'phone.addHint',
+  'guide.inspect': 'phone.inspect',
+  'guide.depth': 'phone.depth',
+  'canvas.drawPolylinePrompt': 'phone.ruler',
+  'canvas.editPointsPrompt': 'phone.addHint',
+  'canvas.addDepthPrompt': 'phone.depth',
+  'canvas.calibP1Prompt': 'phone.first',
+  'canvas.calibP2Prompt': 'phone.second',
+  'canvas.cropPrompt': 'guide.crop',
+  'canvas.zoomBoxPrompt': 'guide.zoom',
+};
+export function instruction(key, vars) {
+  const compact = document.documentElement.classList.contains('compact');
+  return t((compact && touchKeys[key]) || key, vars);
+}
+
 let operation = 'idle';
 export function setStatusIndicator(status, message) {
   operation = status;
@@ -74,5 +94,5 @@ export function updateGuide(state) {
   const key = nextStep(state);
   const line = document.getElementById('next-step');
   line.hidden = !key;
-  line.querySelector('span').textContent = key ? t(key, state.batch) : '';
+  line.querySelector('span').textContent = key ? instruction(key, state.batch) : '';
 }

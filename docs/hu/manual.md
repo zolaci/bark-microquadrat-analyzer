@@ -12,13 +12,19 @@ Saját elemzéséhez az eredeti felvételt használja. Az _overlay.png végű k�
 
 Két vonalzót tartalmazó terepi felvételhez kattintson a Kép betöltése gombra, vagy húzza a fájlt a vászonra. Ha a fénykép már rektifikált, vagyis a perspektivikus torzítást már javították, válassza a Rektifikált kép betöltése lehetőséget. Adja meg a teljes kép valós szélességét centiméterben. Ha a két széle között 10 cm a távolság, írjon be 10-et. A vonalzós lépés kimarad.
 
-A .bark munkamenet megnyitásakor visszakapja a munkaképet és a mentett eredményeket. A fájlt a vászonra is húzhatja. A GitHubról a main ág mappái érhetők el. Ismert szélességű, javított fénykép kiválasztása előtt jelölje be a rektifikált kép lehetőségét. A mentett munkamenet a saját léptékével nyílik meg.
+A .bark munkamenet megnyitásakor visszakapja a munkaképet és a mentett eredményeket. A fájlt a vászonra is húzhatja. A GitHubról a main ág mappái érhetők el. A test_images mappában és almappáiban található összes kép rektifikált, 10 cm széles mintaként nyílik meg. Más mappában ismert szélességű, javított fénykép kiválasztása előtt jelölje be a rektifikált kép lehetőségét. A mentett munkamenet a saját léptékével nyílik meg.
 
 A helyi képek a böngészőben maradnak. A GitHub megnyitásakor a program lekéri a fájllistát és letölti a kiválasztott fájlt. Ha a lista nem érhető el, a kiadáshoz mellékelt példák közül választhat.
 
 Használható formátumok a PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC és HEIF. Állóképpel dolgozzon. Többoldalas TIFF esetén az első oldal nyílik meg. Ha egy telefonos kép nem nyílik meg, mentse az eredetit teljes méretű PNG-ként. Ellenőrizze a kép tájolását.
 
 ## 3. Tájékozódás a képernyőn
+
+Telefonon a Lépések lapon töltheti be a képet, módosíthatja a beállításokat, indíthatja el a méréseket és az elemzést. A Kép lapon látható a fénykép, az Eredmények lapon pedig a feldolgozás állapota, a rétegek, az export és a statisztika. A lapok között az alsó gombokkal válthat. A szélesebb nézethez fordítsa el a telefont.
+
+Két ujjal nagyíthat vagy kicsinyíthet, egy ujjal mozgathatja a képet. Vágáskor és a Terület nagyítása eszközzel húzással jelölje ki a téglalapot. A Teljes kép gombbal visszaállíthatja a nézetet. Koppintson egy pontra a koordináták, egy csomópontra a címke vagy egy mérésre a mélység megjelenítéséhez. Az adat elrejtéséhez koppintson máshová, törléséhez válassza a Mérés törlése gombot. A foltvizsgálóban koppintson egy foltra a kiemeléshez és a méretek megtekintéséhez.
+
+Kattintás helyett koppintson a képernyőre. A vonalzó rajzolását a Vonalzó kész gombbal fejezze be. Szerkesztéskor a vonalzóra koppintva új pontot vehet fel. A Ponttörlés bekapcsolása után koppintson a törlendő pontokra. Az eszközt a Kész vagy a Mégse gombbal zárhatja be.
 
 A szakaszok a fejlécükre kattintva nyithatók és csukhatók. A Rendszer és feldolgozás rész mutatja az állapotot, a következő lépést, az utolsó eseményt és a mutató helyét. Kalibrálás után az X jobbra, az Y lefelé nő a bal felső saroktól, centiméterben. Lépték nélkül és a képen kívül kötőjelek látszanak. Sikertelen induláskor próbálja újra.
 

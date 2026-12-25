@@ -27,6 +27,19 @@ export function showModal(builder) {
   document.body.appendChild(overlay);
 
   const opener = document.activeElement;
+  // iOS can move and shrink only the visual viewport when the keyboard opens.
+  const viewport = window.visualViewport;
+  const fit = () => {
+    if (!viewport) return;
+    overlay.style.setProperty('--keyboard-height', viewport.height+'px');
+    overlay.style.setProperty('--keyboard-top', viewport.offsetTop+'px');
+    if (overlay.contains(document.activeElement)) {
+      document.activeElement.scrollIntoView({block:'nearest'});
+    }
+  };
+  fit();
+  viewport?.addEventListener('resize', fit);
+  viewport?.addEventListener('scroll', fit);
   const dismiss = () => overlay.querySelector('.cancel, .close')?.click();
   overlay.addEventListener('click', event => {
     if (event.target === overlay) dismiss();
@@ -40,12 +53,17 @@ export function showModal(builder) {
   document.addEventListener('keydown', escape, true);
   const task = builder(overlay);
   const modal = overlay.querySelector('.modal');
+  const background = [...document.querySelectorAll('#top-bar, #app-layout, #phone-nav')].filter(el => !el.inert);
+  for (const el of background) el.inert = true;
   modal.setAttribute('role','dialog');
   modal.setAttribute('aria-modal','true');
   modal.setAttribute('aria-label', modal.querySelector('.modal-header').textContent);
   return task.finally(() => {
     document.removeEventListener('keydown', escape, true);
+    viewport?.removeEventListener('resize', fit);
+    viewport?.removeEventListener('scroll', fit);
     overlay.remove();
+    for (const el of background) el.inert = false;
     opener?.focus({preventScroll:true});
   });
 }

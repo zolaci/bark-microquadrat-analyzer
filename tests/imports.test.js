@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { imageFormat, imageAccept } from '../src/image/formats.js';
 import { isSupportedFormat } from '../src/image/ImageLoader.js';
 import { inventory } from '../src/io/batch.js';
-import { listing, rawUrl, supportedPaths } from '../src/io/repository.js';
+import { listing, rawUrl, repositoryWidth, supportedPaths } from '../src/io/repository.js';
 
 test('local, batch and repository imports recognize the same image extensions', () => {
   const names = ['HEIC', 'heif', 'WeBp', 'GIF', 'avif', 'jfif', 'PNG', 'jpg', 'JPEG', 'bmp', 'tif', 'Tiff'];
@@ -35,4 +35,11 @@ test('repository navigation shows only relevant directories and escapes filename
   assert.deepEqual(listing(paths, 'tests/v53'), { folders: [], files: ['a.bark'] });
   assert.deepEqual(listing(paths, '').folders, ['test_images', 'test_images2', 'tests']);
   assert.ok(rawUrl(paths[0]).endsWith('/main/test_images/%C3%89%20%231.png'));
+});
+
+test('only repository sample pictures receive the fixed rectified width in cm', () => {
+  assert.equal(repositoryWidth('test_images/example.JPG'), 10);
+  assert.equal(repositoryWidth('test_images/nested/É #1.heic'), 10);
+  for (const path of ['test_images/a.bark', 'test_images/a.txt', 'test_images2/a.jpg', 'other/a.jpg', 'a.jpg'])
+    assert.equal(repositoryWidth(path), null);
 });

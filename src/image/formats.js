@@ -19,9 +19,8 @@ const mime = {
   'image/x-bmp': 'BMP',
   ...Object.fromEntries(Object.entries(formats).map(([ext, name]) => ['image/' + ext, name])),
 };
-export const imageAccept = Object.keys(formats)
-  .map((ext) => '.' + ext)
-  .join(',');
+// The MIME wildcard lets phone pickers offer the photo library and camera.
+export const imageAccept = ['image/*', ...Object.keys(formats).map((ext) => '.' + ext)].join(',');
 export function imageFormat(file) {
   const ext = /\.([^.]+)$/.exec(file.name)?.[1].toLowerCase();
   return mime[file.type] ?? (Object.hasOwn(formats, ext) ? formats[ext] : null);

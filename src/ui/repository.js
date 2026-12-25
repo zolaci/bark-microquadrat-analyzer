@@ -1,6 +1,6 @@
 import { showModal } from './modals.js';
 import { t } from '../i18n/index.js';
-import { treeUrl, rawUrl, supportedPaths, listing } from '../io/repository.js';
+import { treeUrl, rawUrl, supportedPaths, listing, sampleFolder, repositoryWidth } from '../io/repository.js';
 
 // GitHub may rate-limit shared networks. Include the repository's examples in
 // the deployment too. Only the selected file is downloaded.
@@ -31,10 +31,12 @@ export function chooseRepositoryFile() {
           <div role="status"></div>
         </div>
         <div class="modal-footer">
-          <label><input type="checkbox" id="repo-rectified">${t('repo.rectified')}</label>
+          <span id="repo-width">${t('repo.width')}</span>
+          <label hidden><input type="checkbox" id="repo-rectified">${t('repo.rectified')}</label>
           <button class="modal-btn cancel">${t('modal.cancel')}</button>
         </div>
       </div>`;
+        overlay.querySelector('.cancel').focus();
         const list = overlay.querySelector('.repo-list');
         const status = overlay.querySelector('[role=status]');
         const pathLabel = overlay.querySelector('.repo-path');
@@ -55,6 +57,11 @@ export function chooseRepositoryFile() {
         function browse(folder) {
           const { files, folders } = listing(paths, folder);
           const full = (name) => (folder ? folder + '/' + name : name);
+          const samples = folder === sampleFolder || folder.startsWith(sampleFolder + '/');
+          overlay.querySelector('#repo-width').hidden = !samples;
+          const option = overlay.querySelector('#repo-rectified');
+          option.closest('label').hidden = samples || !files.some((name) => !/\.bark$/i.test(name));
+          option.checked = false;
           pathLabel.textContent = 'main / ' + folder;
           list.replaceChildren();
           if (folder) add('↑ ' + t('repo.up'), () => browse(folder.split('/').slice(0, -1).join('/')), true);
@@ -83,7 +90,11 @@ export function chooseRepositoryFile() {
             if (!response?.ok && sample) response = await fetch(sample, { signal });
             if (!response?.ok) throw Error(response?.status);
             const file = new File([await response.blob()], name);
-            resolve({ file, rectified: overlay.querySelector('#repo-rectified').checked });
+            resolve({
+              file,
+              widthCm: repositoryWidth(path),
+              rectified: overlay.querySelector('#repo-rectified').checked,
+            });
           } catch {
             if (!signal.aborted) status.textContent = t('repo.error');
             list.inert = false;
@@ -104,7 +115,7 @@ export function chooseRepositoryFile() {
               Object.keys(examples).map((key) => ({ type: 'blob', path: key.slice(1) })),
             );
           }
-          browse('test_images');
+          browse(sampleFolder);
         }
         load();
       }),

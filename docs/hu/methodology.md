@@ -60,4 +60,8 @@ Node 20 alatt az npm ci telepíti a függőségeket, az npm run dev indítja a f
 
 A src/image/ImageLoader.js a böngésző képdekódolóját, az UTIF könyvtárat, szükség esetén a BMP-olvasót és HEIC/HEIF esetén az igény szerint betöltött heic-to 1.6.7 csomagot használja. A libheif alapú dekódoló LGPL-3.0 licenccel érhető el a https://github.com/hoppergee/heic-to címen. A GitHub fájlválasztó a main ág fájlfáját és a kiválasztott fájlt kéri le. A helyi képfeldolgozás nem igényel feltöltést.
 
+A GitHub fájlválasztó a test_images/ mappa és almappái képeit 10 cm széles, rektifikált mintaként kezeli a kiadáshoz mellékelt példányok esetén is. A kezdeti lépték a dekódolt kép képpontokban mért szélességének tizede (px/cm). A szabály az útvonalhoz kötődik. A helyi képek, a kötegelt feladatok és a munkamenetek saját léptékkezelése változatlan.
+
+Kis képernyőn a src/ui/mobile.js úgy vált a három panel között, hogy a vászon mérete megmarad. A CanvasView az ujj felemelésekor rögzíti a koppintást. Kétujjas nagyításkor a nézethatárokon belül ugyanaz a képpont marad az ujjak középpontja alatt. A nézetváltás nem módosítja az elemzés koordinátáit és a kalibrációt.
+
 A tests/v53 rögzített geometriája és CSV mintái a mértékegységek, hiányzó adatok, átfedések és korábbi munkamenetek ellenőrzésére szolgálnak. Új szegmentálási eljárást függetlenül jelölt, eltérő tónusú képekkel is ellenőrizzen. A maszkegyezést és a kalibrálás hatását a referenciaprogrammal való egyezéstől külön értékelje.

@@ -12,13 +12,19 @@ For your own work, use the original photograph. Files ending in _overlay.png alr
 
 For a field photo with rulers, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load pre-rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the ruler step.
 
-Open .bark session restores the saved working picture and available results. You can also drop a .bark file. Open from GitHub browses the main branch. Choose a folder or go up to see other examples. Tick the pre-rectified option before choosing a picture of known width. Sessions use their saved scale.
+Open .bark session restores the saved working picture and available results. You can also drop a .bark file. Open from GitHub browses the main branch. Choose a folder or go up to see other examples. Every picture in test_images and its subfolders opens as a straightened sample 10 cm wide. In other folders, tick the pre-rectified option before choosing a picture of known width. Sessions use their saved scale.
 
 Local images stay in your browser. The GitHub option requests a file listing and downloads the chosen file. If GitHub cannot list files, the app offers examples included with this release.
 
 PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC and HEIF are supported. Use a single still image. For a multi-page TIFF only the first page is used. If a phone file will not open, export the original as a full-size PNG. Confirm its orientation before measuring.
 
 ## 3. Find your way around
+
+On a phone, use Workflow for loading, settings, measurements and analysis. Image shows the photograph. Results contains processing details, layers, exports and statistics. Tap the tabs along the bottom to switch views. You can turn the phone sideways for a wider view.
+
+Pinch with two fingers to zoom. Drag with one finger to move the picture. When cropping or using Box zoom, drag to draw the rectangle instead. Choose Fit to see the whole picture again. Tap a point to see its coordinates, a junction to see its label or a marked depth to read it. Tap elsewhere to hide the reading or choose Remove reading to delete it. In Patch inspector, tap a strip to highlight it and see its measurements.
+
+Where the instructions mention clicking, tap the screen. To end a ruler path, tap Finish ruler. When editing tick marks, tap along the ruler to add points or switch on Remove ticks and tap the unwanted marks. Use Done or Cancel to leave a tool.
 
 Expand or collapse a panel by clicking its heading. System & Processing shows readiness, the next action, the latest event and the pointer position. After calibration, X increases to the right and Y downwards from the picture’s top-left corner, in centimetres. Dashes mean no scale or a pointer outside the image. If startup fails, choose Retry.
 

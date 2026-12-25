@@ -4,7 +4,9 @@
 
 [User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md)
 
-Choose **Open from GitHub** to browse `test_images` on `main`. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
+Choose **Open from GitHub** to browse `test_images` on `main`. Pictures in that folder open as rectified, 10 cm wide. Sessions keep their saved calibration. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
+
+On a phone, use **Workflow** to open and analyze pictures, **Image** to measure them and **Results** for layers, statistics and exports. Pinch to zoom, drag to pan and tap to inspect. Choose **Fit** to see the whole image.
 
 Local inputs include HEIC/HEIF, AVIF, WebP, GIF and JFIF alongside PNG, JPEG, BMP and TIFF. The optional [heic-to decoder](https://github.com/hoppergee/heic-to) loads on demand. See the [decoder license](public/licenses/heic-to.txt).
 

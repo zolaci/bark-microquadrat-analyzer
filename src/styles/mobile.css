@@ -1,0 +1,455 @@
+#phone-nav,
+#canvas-actions,
+.repository [hidden] {
+  display: none;
+}
+#repo-width {
+  color: var(--color-accent-cyan);
+  font-size: 13px;
+  margin-right: auto;
+}
+
+/* The three panes share one viewport. Preserve canvas geometry while other
+   panes are shown so measuring and exporting work from any page. */
+.compact {
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --top-bar-height: calc(92px + var(--safe-top));
+  --nav-height: calc(58px + var(--safe-bottom));
+  -webkit-text-size-adjust: 100%;
+}
+.compact body {
+  display: grid;
+  height: 100vh;
+  height: 100dvh;
+  grid-template-rows: var(--top-bar-height) minmax(0, 1fr) var(--nav-height);
+  grid-template-columns: minmax(0, 1fr);
+}
+.compact #top-bar,
+.compact #app-layout,
+.compact #phone-nav {
+  position: relative;
+  inset: auto;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+.compact #top-bar {
+  padding-top: var(--safe-top);
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 44px 48px;
+  gap: 0;
+}
+.compact #brand {
+  padding: 0 6px 0 12px;
+  font-size: clamp(12px, 3.8vw, 16px);
+  gap: 7px;
+}
+.compact #brand img {
+  width: 25px;
+  height: 25px;
+}
+.compact #lang-selector {
+  margin-right: 9px;
+}
+.compact .lang-btn {
+  min-width: 38px;
+  min-height: 34px;
+  padding: 4px;
+  font-size: 13px;
+}
+.compact #tools {
+  grid-area: 2/1/3/3;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  justify-self: center;
+  width: min(100%, 520px);
+  gap: 0;
+}
+.compact #tools span {
+  padding: 0;
+  margin: 0;
+}
+.compact #tools :is(button, a) {
+  width: 100%;
+  height: 44px;
+  touch-action: manipulation;
+}
+.compact #tools svg {
+  width: 22px;
+  height: 22px;
+}
+.compact #tools span:first-child::after {
+  left: 0;
+  transform: none;
+}
+.compact #tools span:last-child::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+@media (hover: none) {
+  #tools span::after {
+    display: none;
+  }
+}
+
+.compact #app-layout {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  min-height: 0;
+}
+.compact #app-layout > * {
+  grid-area: 1/1;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+}
+.compact #app-layout > [aria-hidden='true'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.compact #left-panel-content,
+.compact #right-panel {
+  overscroll-behavior: contain;
+  scroll-padding: 10px;
+}
+.compact .section-header {
+  min-height: 44px;
+  font-size: 12px;
+  padding: 10px 16px;
+}
+.compact .section-body {
+  padding: 12px clamp(12px, 4vw, 36px);
+  gap: 10px;
+}
+.compact .section-body > * {
+  min-width: 0;
+}
+.compact .panel-btn,
+.compact .modal-btn,
+.compact .retry-btn {
+  min-height: 44px;
+  padding: 9px;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: normal;
+  touch-action: manipulation;
+}
+.compact .param-label,
+.compact .param-value,
+.compact .toggle-row,
+.compact .modal label {
+  font-size: 14px;
+}
+.compact .panel-select,
+.compact input:not([type='checkbox']),
+.compact .modal select,
+.compact textarea {
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+}
+.compact .param-slider {
+  touch-action: pan-y;
+}
+.compact .param-slider::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+}
+.compact .toggle-row {
+  min-height: 44px;
+  padding: 4px 0;
+  gap: 5px;
+}
+.compact .toggle-row input[type='checkbox'],
+.compact .repository input {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+.compact .overlay-toggles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+.compact .overlay-toggles .toggle-row {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.compact #right-panel [data-section='system-status'] .section-body,
+.compact #right-panel [data-section='system-status'] .engine-status-row,
+.compact .progress-label,
+.compact #cursor-coords {
+  font-size: 12px;
+}
+.compact #stats-content {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.compact #right-panel [data-section='export'] .panel-btn {
+  min-height: 48px;
+  font-size: 13px;
+}
+.compact #phone-nav {
+  background: #19242d;
+  border-top: 1px solid #3b4e59;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-bottom: var(--safe-bottom);
+}
+#phone-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #bed1dc;
+  border: 0;
+  background: none;
+}
+#phone-nav button[aria-pressed='true'] {
+  background: #203d43;
+  color: #91fff0;
+  box-shadow: inset 0 3px #58d1c1;
+}
+#phone-nav svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.compact #center-panel {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.compact .pan-track {
+  display: none;
+}
+.compact #drop-zone-inner {
+  max-height: 96%;
+  gap: 8px;
+  padding: 14px;
+}
+.compact #drop-icon {
+  height: clamp(32px, 10vh, 64px);
+  margin: 0;
+}
+.compact .drop-formats {
+  line-height: 1.6;
+}
+.compact.has-picture #canvas-actions {
+  display: grid;
+  grid-template-rows: 38px 18px 44px;
+  align-items: center;
+  padding: 6px 10px 10px;
+  gap: 4px;
+  background: #1b2b35;
+  border-top: 1px solid #354952;
+  text-align: center;
+}
+#touch-guide {
+  font-size: 13px;
+  color: #e7f2f7;
+  line-height: 1.4;
+  max-height: 100%;
+  overflow: auto;
+}
+#touch-coords {
+  font: 12px var(--font-mono);
+  color: #a0bfcd;
+  white-space: pre;
+}
+#touch-buttons {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+}
+#touch-buttons button {
+  border: 1px solid #455b65;
+  border-radius: 7px;
+  background: #2c414b;
+  color: #e2eef2;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1 1 0;
+  max-width: 192px;
+}
+#touch-buttons #touch-finish,
+#touch-buttons #touch-done,
+#touch-buttons [aria-pressed='true'] {
+  background: #106b64;
+  border-color: #2a9386;
+  color: white;
+}
+#touch-buttons #touch-delete {
+  color: #ffc0bd;
+}
+#touch-buttons button:disabled {
+  opacity: 0.5;
+}
+
+.compact body:has(.modal-overlay) #toast-container {
+  display: none;
+}
+.compact .modal-overlay {
+  top: var(--keyboard-top, 0px);
+  bottom: auto;
+  height: var(--keyboard-height, 100%);
+  padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom))
+    calc(8px + var(--safe-left));
+}
+.compact .modal {
+  width: 100%;
+  min-width: 0;
+  max-height: 100%;
+}
+.compact .modal-header,
+.compact .modal-footer {
+  padding: 10px 12px;
+}
+.compact .modal-body {
+  max-height: none;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.compact .reader select {
+  flex: none;
+  margin: 8px 12px 0;
+  width: calc(100% - 24px);
+}
+.compact .modal-footer {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.compact .repository .modal-footer label,
+.compact #repo-width {
+  flex: 1 1 145px;
+  line-height: 1.4;
+}
+.compact .modal-body > * {
+  flex-shrink: 0;
+}
+.compact .repository .repo-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.compact #toast-container {
+  bottom: calc(var(--nav-height) + 10px);
+  right: 12px;
+  left: 12px;
+  align-items: center;
+}
+.compact.has-picture[data-page='image'] #toast-container {
+  top: calc(var(--top-bar-height) + 10px);
+  bottom: auto;
+}
+.compact .toast {
+  pointer-events: none;
+  font-size: 13px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.compact #toast-container .toast:not(:last-child) {
+  display: none;
+}
+.compact .depth-context-item {
+  min-height: 44px;
+}
+.compact .depth-context-menu {
+  max-width: 95vw;
+}
+
+/* Short, wide phones keep the full height of the photo beside its actions. */
+@media (min-width: 700px), (orientation: landscape) and (max-height: 580px) {
+  .compact {
+    --top-bar-height: calc(48px + var(--safe-top));
+    --nav-height: calc(46px + var(--safe-bottom));
+  }
+  .compact #top-bar {
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) 1fr;
+    grid-template-rows: 48px;
+  }
+  .compact #tools {
+    grid-area: 1/2;
+    width: min(48vw, 430px);
+  }
+  .compact #brand {
+    font-size: 14px;
+  }
+  .compact #phone-nav button {
+    flex-direction: row;
+    gap: 8px;
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  .compact #center-panel {
+    grid-template-columns: minmax(0, 1fr) clamp(162px, 26vw, 228px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .compact:not(.has-picture) #center-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compact.has-picture #canvas-actions {
+    grid-template-rows: auto auto auto;
+    align-content: safe center;
+    gap: 8px;
+    padding: 6px;
+    border-left: 1px solid #354952;
+    overflow-y: auto;
+  }
+  .compact #touch-buttons {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .compact #touch-buttons button {
+    flex: 1 1 43%;
+    padding: 4px;
+  }
+  .compact #touch-coords {
+    white-space: pre-line;
+    font-size: 11px;
+  }
+  .compact #touch-guide {
+    max-height: 92px;
+  }
+  .compact #drop-zone-inner {
+    padding: 6px;
+  }
+  .compact #top-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .compact #tools {
+    width: min(100%, 450px);
+  }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  .compact #brand {
+    font-size: 0;
+    gap: 0;
+    padding: 0 4px;
+  }
+}
+@media (max-height: 450px) {
+  .compact .modal-header,
+  .compact .modal-footer {
+    padding: 6px 10px;
+  }
+  .compact .modal-body {
+    padding: 8px 12px;
+  }
+}

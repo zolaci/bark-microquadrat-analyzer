@@ -1,3 +1,4 @@
+import {imageAccept} from '../image/formats.js';
 import { Batch, inventory, outputSink } from '../io/batch.js';
 import { getState, setState } from '../state/AppState.js';
 import { t } from '../i18n/index.js';
@@ -102,7 +103,7 @@ export function initBatch({load, analyze, release, single}) {
         const picker = document.createElement('input');
         picker.type = 'file';
         picker.multiple = true;
-        picker.accept = '.jpg,.jpeg,.png,.tif,.tiff,.bmp';
+        picker.accept = imageAccept;
         picker.onchange = () => prepare([...picker.files],null);
         picker.click();
       }

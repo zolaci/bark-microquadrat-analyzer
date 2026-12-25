@@ -1,0 +1,75 @@
+# Bark Microquadrat Analyzer · User manual
+
+A microquadrat is a small, measured area of bark. Use a photograph to map cracks (fissures), raised strips (ridges) and sloping surfaces (sides). To estimate depth-related features, you will also need measurements from the tree.
+
+## 1. Try an example
+
+In Image loading, choose Open from GitHub. Start in test_images, go up one folder and open tests / v53 / geometry.bark. This practice session already has a scale, coloured layers and depth readings. Choose the dotted patch icon and move across the coloured strips. Click a strip for its measurements. Press Esc to finish.
+
+For your own work, use the original photograph. Files ending in _overlay.png already contain coloured markings. Use them for viewing only. Save your current work before opening another file.
+
+## 2. Open a photo or resume work
+
+For a field photo with rulers, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load pre-rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the ruler step.
+
+Open .bark session restores the saved working picture and available results. You can also drop a .bark file. Open from GitHub browses the main branch. Choose a folder or go up to see other examples. Tick the pre-rectified option before choosing a picture of known width. Sessions use their saved scale.
+
+Local images stay in your browser. The GitHub option requests a file listing and downloads the chosen file. If GitHub cannot list files, the app offers examples included with this release.
+
+PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC and HEIF are supported. Use a single still image. For a multi-page TIFF only the first page is used. If a phone file will not open, export the original as a full-size PNG. Confirm its orientation before measuring.
+
+## 3. Find your way around
+
+Expand or collapse a panel by clicking its heading. System & Processing shows readiness, the next action, the latest event and the pointer position. After calibration, X increases to the right and Y downwards from the picture’s top-left corner, in centimetres. Dashes mean no scale or a pointer outside the image. If startup fails, choose Retry.
+
+Drag with the left button when no tool is active, or use the middle button. Drag either scrollbar or click its track to move a page. Turn the wheel to zoom around the pointer. The two magnifiers and the + and − keys change zoom by one step at the centre. Press Z and drag a box to enlarge a particular area. Press R to fit the picture and Esc to cancel a tool. Click the canvas first if you were typing.
+
+## 4. Straighten a field photograph
+
+Open Rectification. Choose Draw ruler path (TOP). Click along the top ruler in order, following any bend, then right-click to finish. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Clear active ruler lets you start that ruler again.
+
+Choose Edit tick marks. Left-click to add a missing mark and right-click near a wrong one to remove it. Finish editing. Choose Calibrate scale and click two distinct marks with a known separation. Enter the distance in centimetres. For marks at 2 and 8 cm, enter 6. Repeat for the bottom ruler, following the same direction. Once both are calibrated, execute rectification. Check the green frame against the photograph.
+
+Set image width is also available for an already straight picture. Changing the scale after analysis clears results when confirmed. Save a session first.
+
+## 5. Crop and record the sample
+
+In Cropping, draw a rectangle around the bark you want to keep. Alternatively, enter top and bottom margins in millimetres and apply them. Undo last crop restores one step. Exclude rulers, labels and background. Crop before measuring because changing the picture clears results.
+
+Open Additional metadata to record sample ID, species, circumference, diameter at breast height (DBH), bark thickness, orientation and comments. Follow the units beside the fields. Check orientation when importing older sessions.
+
+## 6. Run and check the analysis
+
+In Quantitative analysis choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Mixed finds dark and reddish-brown fissures together. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or minimum spine length to exclude short centre lines. Lower a threshold if real features disappear.
+
+Enable Analyze sides to distinguish sides from ridges and support surface estimates. Click Run analysis. Keep a copy of your results before repeating the analysis because a new run replaces earlier readings. Changes to the sliders take effect on the next run. Statistics and saved results show the values used for the completed run.
+
+Compare the colours with the bark. If no fissures were found, check the tone and crop. For low contrast, a completely filled mask or incomplete results, check the source, lighting and scale and rerun. Missing values appear as N/A or empty cells. A missing measurement is different from zero.
+
+## 7. View layers and inspect a patch
+
+View & Overlays controls red fissures, green ridges, pink sides, blue fissure spines and orange ridge spines. A spine is a line along the middle of a feature. Show / Hide all switches the layers together. Turn on V / X spine segments to see branches and crossings. Hover near a junction to identify it.
+
+Activate Patch inspector. Hover to highlight one connected patch and its available spine. Click to read its class, number, area, width and length. Side measurements describe the rectangle that best fits the patch. Move away to clear the highlight. Click the icon again or press Esc to exit.
+
+## 8. Add field depths
+
+Show fissure spines. Select Add fissure depth, click near the corresponding blue line and enter the measured depth in millimetres. Repeat at other measured locations. The marked intervals remain visible. Hover over one to read its depth. Right-click the marker and select the removal command to correct a mistake. Press Esc when finished.
+
+Statistics lists sample details and settings, fissures, ridges, depth readings, side area and finally ecological indices. Check the measured length and the number of excluded readings before comparing samples. For estimates of extra surface area you need both sides and depth readings.
+
+## 9. Save, export or start again
+
+Save .bark session to resume work later. Keep the original photo separately. Export CSV saves one row for a spreadsheet. CSV merger combines results with the same columns. Check the labels if a merge fails. Save canvas as PNG captures the current view, frame and enabled layers. Hover labels disappear when the pointer leaves.
+
+Clear overlays & masks removes the analysis so you can start again with the same picture. Clear image empties the workspace. Save before clearing, replacing a picture or closing the tab.
+
+## 10. Process several pictures
+
+Use pre-rectified photographs of the same physical width. Give each a distinct name before the extension. Choose Open folder for batch analysis, select the folder or multiple images, enter the common width and check the preview. Set the tone, thresholds and sides option, then start the batch.
+
+With folder access, the app writes a .bark and CSV beside each image. Review the choice to skip existing pairs or process them again. If the browser offers file selection, results download together as a ZIP at the end. Stop finishes the current file. Continue applies current settings to the remaining pictures. Stay on the page until the files are saved. Review warnings and failed files in the final summary.
+
+## 11. Language, help and contact
+
+EN and HU switch languages. Help opens this manual. The book opens Technical details. Both have a section menu. The play icon is reserved for a future demo. The envelope opens your mail app. Info shows the version, author and contact. Cite lets you copy a provisional reference. Verify publication details before using it. Close a reading window with Close, Esc or a click outside.

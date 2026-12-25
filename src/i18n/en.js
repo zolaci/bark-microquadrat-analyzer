@@ -29,7 +29,7 @@ const en = {
   'error.merge': 'Check the CSV headers, row lengths and quotes.',
   'error.opencvNotReady': 'Please wait for the image processor.',
   'dropzone.hint': 'Drop a photograph here or click to browse',
-  'dropzone.formats': 'PNG  ·  JPEG  ·  TIFF  ·  BMP',
+  'dropzone.formats': 'PNG · JPEG · JFIF · TIFF · BMP · WebP · GIF · AVIF · HEIC · HEIF',
   'section.imageInfo': "1. Image loading",
   'section.export': "Export options",
   'engine.loading': "Loading...",
@@ -38,6 +38,18 @@ const en = {
   'engine.working': "Working...",
   'engine.uninitialized': "Loading...",
   'engine.failure': "The image processor could not start. Try again.",
+  'tool.demo': "Demo (coming soon)",
+  'repo.open': "Open from GitHub…",
+  'repo.up': "Parent folder",
+  'repo.loading': "Loading from GitHub…",
+  'repo.rectified': "Image is pre-rectified (enter width)",
+  'repo.fallback': "GitHub is unavailable. Showing examples from this release.",
+  'repo.error': "Could not open this file. Check your connection and try again.",
+  'repo.empty': "No images or sessions here.",
+  'guide.inspect': "Hover to highlight a patch. Click for measurements. Esc to exit.",
+  'modal.contents': "Jump to section",
+  'toast.heicError': 'This HEIC/HEIF image could not be decoded. Try exporting it as a full-size PNG.',
+  'toast.formatUnsupported': "Unsupported file. Choose PNG, JPEG, JFIF, TIFF, BMP, WebP, GIF, AVIF, HEIC or HEIF.",
   'tool.zoomIn': "Zoom in",
   'tool.zoomOut': "Zoom out",
   'tool.inspect': "Patch inspector",
@@ -71,7 +83,6 @@ const en = {
   'guide.depth': "Click near a blue fissure spine and enter the depth in mm.",
   'guide.ticks': "Left-click adds a tick mark, right-click removes one.",
   'guide.crop': "Drag a rectangle to crop.",
-  'guide.inspect': "Click a patch to inspect it. Esc to cancel.",
   'guide.batch.ready': "Choose the fissure tone and start batch analysis in section 4.",
   'guide.batch.running': "Processing pictures. Stop pauses after this picture.",
   'guide.batch.stopping': "Finishing this picture before pausing.",
@@ -93,8 +104,6 @@ const en = {
   'modal.placeholder': "Placeholder citation. Copy the text below and check the final publication details before use.",
   'modal.manualCopy': "Select the text and copy it manually.",
   'modal.affiliation': "Eötvös Loránd University, Dept. of Plant Systematics, Ecology & Theoretical Biology",
-  'modal.methods': "Draft, to be reviewed by the author\n\nTone and lighting\nThe selected tone determines which pixels are candidates for fissures. Dark and mixed tones compensate for broad shadows along the trunk edges. Colour detection links nearby marks in four directions.\n\nMasks and spines\nArea and length filters remove small features. With side analysis enabled, brightness, texture and distance from fissures help separate ridges from sides. The analyzer traces branching centerlines and protects their cores while smoothing class boundaries.\n\nNetwork measurements\nA junction counts as a V. By default, two paired junctions within 0.5 cm count as one X. Width comes from twice the distance to the boundary along the spine. Orientation dispersion measures axial spread in degrees.\n\nDepth and surface\nDepth readings support up to 1 cm on each side along a branch. Overlaps count once. Estimated volume assumes a triangular cross section. Rugosity compares estimated surface with projected area.",
-  'modal.navigation': "Drag to pan. Use the wheel to zoom, or choose Zoom in and draw a rectangle. R resets the view. Esc cancels the active tool. After analysis, select the Patch inspector and click a fissure, ridge or side. The dashed box marks the selected patch. Right-click a depth marker to remove a reading.",
   'error.png': "Could not export the canvas image.",
 
   // ── Top bar & buttons ────────────────────────────────────
@@ -404,31 +413,6 @@ const en = {
   'modal.ok':                    'OK',
   'modal.cancel':                'Cancel',
   'modal.help.title':            'User manual',
-  'modal.help.body':
-    '1. RECTIFICATION & CROPPING:\n' +
-    '   - Load field image (PNG, JPEG, TIFF, BMP), draw ruler paths on top and bottom rulers.\n' +
-    '   - Point index numbers (1, 2, 3...) appear next to points.\n' +
-    '   - Calibrate scale using 2 points (cm) and execute perspective rectification.\n' +
-    '   - Interactive and margin crop tools (mm) are available with 1-level Undo.\n\n' +
-    '2. DIRECT PRE-RECTIFIED ANALYSIS:\n' +
-    '   - Click "Load pre-rectified…" and enter image width in cm.\n\n' +
-    '3. QUANTITATIVE SEGMENTATION (RIDGE & SIDE):\n' +
-    '   - Run pipeline to extract fissures (Red) and central spines (Blue).\n' +
-    '   - Fissure and ridge statistics show V and X counts and densities per square metre.\n' +
-    '   - If "Analyze sides" is ON: Uses 6-score ensemble + K-means to distinguish Ridge (Green) and Side (Magenta).\n\n' +
-    '4. INTERACTIVE FISSURE DEPTH & 3D SIDE AREA:\n' +
-    '   - Click "+ Add fissure depth (click)" and select any blue fissure spine.\n' +
-    '   - Enter measured depth in mm. Computes hypotenuse geometry over <= 2 cm sub-segments for 3D Side area, RI, and D/W.\n\n' +
-    '5. SESSIONS, EXPORT & CSV MERGER:\n' +
-    '   - Save/load .bark ZIP sessions, export 70-column UTF-8 CSV, merge multiple CSVs, or save canvas PNG.' +
-    "\n" +
-    "\n" +
-    "6. V AND X POINTS\n" +
-    "Tick V / X spine segments to show yellow V and cyan X labels on the canvas and in exported PNGs. Hover near a point to identify it even with the box off.\n" +
-    "V_Index and X_Index are totals. The class columns are V_Index_Fissure, X_Index_Fissure, V_Index_Ridge and X_Index_Ridge. A .bark file records the method (analysis_version) and spine parameters (spine_settings).\n" +
-    "\n" +
-    "7. BATCH ANALYSIS\n" +
-    "Open a folder of pre-rectified pictures, enter their common width in cm, choose a tone and run. Stop finishes the current picture. Continue applies current settings to remaining pictures. Results (.bark and .csv) go beside each picture. If the browser offers file selection instead, choose multiple pictures and wait for one ZIP download.",
   'modal.about.title':           'About',
   'modal.about.author':          'Author: László Zoltán\nEötvös Loránd University\nDepartment of Plant Systematics, Ecology and Theoretical Biology.',
   'context.cancelDepth':         'Cancel depth measurement #{id} ({depthMm} mm)',
@@ -441,7 +425,6 @@ const en = {
   'toast.csvMerged':       '{files} CSV file(s) merged ({rows} rows).',
   'toast.csvMergedMismatch': '{files} CSV file(s) merged ({rows} rows). Header mismatch in: {mismatched}',
   'toast.canvasExported':  'Canvas exported as PNG.',
-  'toast.formatUnsupported': 'Unsupported file format. Please use PNG, JPEG, TIFF, or BMP.',
   'toast.loadError':       'Failed to load image.',
   'toast.analysisDone':    'Analysis complete: {count} fissures detected (V-index: {vIndex}).',
   'toast.analysisCleared': 'Overlays and masks cleared.',

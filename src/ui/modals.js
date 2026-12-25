@@ -21,7 +21,7 @@ import { getLanguage, t } from '../i18n/index.js';
  * @param {(container: HTMLElement) => Promise<any>} builder
  * @returns {Promise<any>}
  */
-function _showModal(builder) {
+export function showModal(builder) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   document.body.appendChild(overlay);
@@ -62,7 +62,7 @@ function _showModal(builder) {
  *                            Rejects if the user cancels.
  */
 export function askImageWidthCm() {
-  return _showModal((overlay) => {
+  return showModal((overlay) => {
     return new Promise((resolve, reject) => {
       const modal = document.createElement('div');
       modal.className = 'modal';
@@ -126,7 +126,7 @@ export function askImageWidthCm() {
  * @returns {Promise<number>} Resolves with depth in mm; rejects on cancel.
  */
 export function askFissureDepthMm() {
-  return _showModal((overlay) => {
+  return showModal((overlay) => {
     return new Promise((resolve, reject) => {
       const modal = document.createElement('div');
       modal.className = 'modal';
@@ -201,7 +201,7 @@ export function openMetadataDialog(currentMetadata) {
   const m = currentMetadata || {};
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-  return _showModal((overlay) => {
+  return showModal((overlay) => {
     return new Promise((resolve, reject) => {
       const modal = document.createElement('div');
       modal.className = 'modal';
@@ -301,7 +301,7 @@ export const showAboutModal = () => showDocument('about');
 
 export function showDocument(name) {
   const title = {help:'modal.help.title',about:'modal.about.title',methods:'tool.methods',cite:'tool.cite'}[name];
-  return _showModal(overlay => new Promise(resolve => {
+  return showModal(overlay => new Promise(resolve => {
     overlay.innerHTML = `
       <div class="modal document">
         <div class="modal-header">${t(title)}</div>
@@ -336,12 +336,32 @@ export function showDocument(name) {
         }
       };
     } else {
-      const text=name==='methods' ? t('modal.methods') : t('modal.navigation')+'\n\n'+t('modal.help.body');
-      for (const paragraph of text.split('\n\n')) {
-        const part=document.createElement('p');
-        part.textContent=paragraph;
+      const files = import.meta.glob('/docs/{en,hu}/{manual,methodology}.md', {
+        query:'?raw', import:'default', eager:true,
+      });
+      const file = name === 'help' ? 'manual' : 'methodology';
+      const text = files['/docs/' + getLanguage() + '/' + file + '.md'];
+      const navigation = document.createElement('select');
+      navigation.setAttribute('aria-label', t('modal.contents'));
+      navigation.add(new Option(t('modal.contents'), ''));
+      const headings = [];
+      for (const paragraph of text.trim().split(/\n\s*\n/)) {
+        const heading = paragraph.startsWith('## ');
+        const part = document.createElement(heading ? 'h3' : 'p');
+        part.textContent = paragraph.replace(/^#{1,2} /, '');
+        if (heading) {
+          navigation.add(new Option(part.textContent, String(headings.length)));
+          headings.push(part);
+        }
         body.append(part);
       }
+      navigation.onchange = () => {
+        if (navigation.value === '') body.scrollTop = 0;
+        else headings[navigation.value].scrollIntoView({block:'start'});
+      };
+      body.tabIndex = 0;
+      body.parentElement.classList.add('reader');
+      body.before(navigation);
     }
     close.focus();
   }));
@@ -359,7 +379,7 @@ export function showDocument(name) {
  * @returns {Promise<number>} Resolves with distance >= 0.1 cm; rejects on cancel.
  */
 export function askCalibrationDistanceCm(numIntervals) {
-  return _showModal((overlay) => {
+  return showModal((overlay) => {
     return new Promise((resolve, reject) => {
       const modal = document.createElement('div');
       modal.className = 'modal';

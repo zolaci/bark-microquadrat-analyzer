@@ -93,7 +93,7 @@
 /* Keep long scientific labels legible, with horizontal access to all three panes. */
 :root { --right-panel-width: 348px; }
 :root {
-  --top-bar-height: 56px;
+  --top-bar-height: 44px;
   --font-size-sm: 12px;
   --color-text-dim: #95aab4;
 }
@@ -120,16 +120,16 @@
   color:#e4f2f6;
 }
 #lang-selector { justify-self:end; border:1px solid #41525e; border-radius:6px; }
-.lang-btn { padding:7px 12px; }
+.lang-btn { padding:5px 10px; }
 .lang-btn.active { color:#b8f5f2; background:#24484f; }
-#tools { display:flex; gap:4px; align-items:center; }
+#tools { display:flex; gap:3px; align-items:center; }
 #tools span { position:relative; }
 #tools span:nth-child(3) { padding-right:12px; border-right:1px solid #44535c; margin-right:8px; }
 #tools :is(button,a) {
   display:grid;
   place-items:center;
-  width:36px;
-  height:36px;
+  width:32px;
+  height:32px;
   border:1px solid transparent;
   background:none;
   color:#d5e0e5;
@@ -155,15 +155,15 @@
   white-space:nowrap;
   opacity:0;
 }
-#tools span:is(:hover,:focus-within)::after { opacity:1; transition:opacity .12s .35s; }
+#tools span:not(.dismissed):is(:hover,:has(:focus-visible))::after { opacity:1; transition:opacity .12s .35s; }
 :focus-visible { outline:2px solid #80deea; outline-offset:1px; }
 @media (max-width: 980px) {
   #top-bar { grid-template-columns:1fr auto auto; gap:12px; padding-inline:10px; }
   #app-layout { overflow-x:auto; }
   #center-panel { min-width:340px; }
 }
-@media (max-width: 760px) {
-  :root { --top-bar-height: 88px; }
+@media (max-width: 805px) {
+  :root { --top-bar-height: 76px; }
   #top-bar { grid-template-columns:1fr auto; gap:0; }
   #tools { grid-row:2; grid-column:1 / -1; justify-self:center; gap:1px; }
   #brand { font-size:13px; gap:6px; }

@@ -1,3 +1,4 @@
+import {imageFormat} from '../image/formats.js';
 import {flagged} from '../../js/v53/result.js';
 import JSZip from 'jszip';
 import { createBarkArchive } from './session.js';
@@ -7,7 +8,7 @@ export const stem = name => name.replace(/\.[^.]+$/, '');
 
 export function inventory(entries) {
   const names = new Set(entries.map(f => f.name));
-  const pictures = entries.filter(f => /\.(jpe?g|png|tiff?|bmp)$/i.test(f.name))
+  const pictures = entries.filter(f => imageFormat({name:f.name}))
     .sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   const seen = new Set(), duplicates = new Set();
   const existing = new Set();

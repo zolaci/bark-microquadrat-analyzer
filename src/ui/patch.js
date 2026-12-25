@@ -120,17 +120,23 @@ export function inspectPatch(cv, input) {
       width: null,
       length: null,
     };
-    if (kind === 'side') {
-      points = new cv.Mat(n, 1, cv.CV_32SC2);
-      const xy = points.data32S,
-        ids = labels.data32S;
-      let k = 0;
-      for (let j = y; j < y + bh; j++)
-        for (let i = x; i < x + bw; i++)
-          if (ids[j * w + i] === id) {
-            xy[k++] = i;
-            xy[k++] = j;
-          }
+    if (kind === 'side') points = new cv.Mat(n, 1, cv.CV_32SC2);
+    const xy = points?.data32S;
+    const pixels = new Uint8Array(bw * bh);
+    const componentIds = labels.data32S;
+    let k = 0;
+    for (let j = 0; j < bh; j++) {
+      for (let i = 0; i < bw; i++) {
+        if (componentIds[(j + y) * w + i + x] !== id) continue;
+        pixels[j * bw + i] = 1;
+        if (xy) {
+          xy[k++] = x + i;
+          xy[k++] = y + j;
+        }
+      }
+    }
+    patch.pixels = pixels;
+    if (points) {
       const size = cv.minAreaRect(points).size;
       return {
         ...patch,
@@ -150,4 +156,14 @@ export function inspectPatch(cv, input) {
     points?.delete();
     for (const m of [src, labels, stats, centers, dist]) m.delete();
   }
+}
+
+// One byte per pixel in the current bounding box. Hits inside a hole or on a
+// neighbouring component must trigger a new lookup, even for the same class.
+export function containsPixel(patch, point) {
+  if (!patch?.pixels || !point) return false;
+  const { x, y, w, h } = patch.bbox;
+  const col = Math.floor(point[0]) - x,
+    row = Math.floor(point[1]) - y;
+  return col >= 0 && col < w && row >= 0 && row < h && !!patch.pixels[row * w + col];
 }

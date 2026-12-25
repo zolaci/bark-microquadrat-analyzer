@@ -1,4 +1,7 @@
-import { patchInput } from './ui/patch.js';
+import {nearestDepth} from './image/annotations.js';
+import {imageAccept} from './image/formats.js';
+import {chooseRepositoryFile} from './ui/repository.js';
+import { containsPixel, patchInput } from './ui/patch.js';
 import { inspectInWorker } from './workers/workerClient.js';
 /**
  * main.js — Application entry point
@@ -83,7 +86,7 @@ function _initI18n() {
 
 function _initUI() {
   // Top bar
-  initTopBar({zoomIn:_handleToggleBoxZoom, zoomOut, inspect:_toggleInspector,
+  initTopBar({zoomIn, zoomOut, inspect:_toggleInspector,
     help:showHelpModal, about:showAboutModal});
 
   // Panels (left & right)
@@ -130,6 +133,7 @@ function _initUI() {
   const canvas = document.getElementById('main-canvas');
   initCanvasView(canvas, {
     onLeftClick:    _handleCanvasLeftClick,
+    onInspectHover: _hoverPatch,
     onRightClick:   _handleCanvasRightClick,
     onCropComplete: _handleInteractiveCropComplete,
   });
@@ -172,7 +176,9 @@ function _initDropZone() {
       _updateDropZoneText(false);
 
       const file = e.dataTransfer?.files?.[0];
-      if (file) _loadImage(file);
+      if (!file) return;
+      if (/\.bark$/i.test(file.name)) _handleLoadSessionFile(file);
+      else _loadImage(file);
     });
   }
 }
@@ -231,6 +237,10 @@ function _initKeyboardShortcuts() {
       resetView();
     }
 
+    if (e.key?.toLowerCase() === 'z' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) {
+      _handleToggleBoxZoom();
+    }
+
     if (e.key === '+' || e.key === '=') {
       zoomIn();
     }
@@ -259,6 +269,13 @@ function _initKeyboardShortcuts() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function _initPanelButtons() {
+  document.getElementById('btn-open-repo').onclick = async () => {
+    const selection = await chooseRepositoryFile();
+    if (!selection) return;
+    if (/\.bark$/i.test(selection.file.name)) return _handleLoadSessionFile(selection.file);
+    if (selection.rectified) return _loadWithWidth(selection.file);
+    return _loadImage(selection.file);
+  };
   document.getElementById('btn-load-raw-panel')?.addEventListener('click',       _handleLoadRaw);
   document.getElementById('btn-load-rectified-panel')?.addEventListener('click', _handleLoadRectified);
   document.getElementById('btn-load-session-panel')?.addEventListener('click',   _handleLoadSession);
@@ -292,7 +309,7 @@ function _initStateReactions() {
       state.overlays.ridgeSpines,
       state.overlays.vxSegments, state.hoverVx,
 
-      state.inspectedPatch?.id,
+      state.inspectedPatch?.id, state.inspectedPatch?.kind, state.inspectedPatch?.preview,
       state.hoverDepthId,
       state.mode,
       state.view.zoomBoxActive,
@@ -343,7 +360,7 @@ function _handleRetryOpenCV() {
 async function _handleLoadRaw() {
   const rawInput = document.getElementById('file-input');
   if (!rawInput) return;
-  rawInput.accept = '.png,.jpg,.jpeg,.tif,.tiff,.bmp,.PNG,.JPG,.JPEG,.TIF,.TIFF,.BMP';
+  rawInput.accept = imageAccept;
   rawInput.value  = '';
   rawInput.click();
   // Actual loading is handled in the 'change' event listener above
@@ -356,7 +373,7 @@ async function _handleLoadRectified() {
   const rawInput = document.createElement('input');
   rawInput.type = 'file';
 
-  rawInput.accept = '.png,.jpg,.jpeg,.tif,.tiff,.bmp,.PNG,.JPG,.JPEG,.TIF,.TIFF,.BMP';
+  rawInput.accept = imageAccept;
   rawInput.value  = '';
 
   // We need to know the width before proceeding, so listen for file selection:
@@ -371,7 +388,10 @@ async function _handleLoadRectified() {
 
   if (!file) return;
 
-  // Ask for image width in cm
+  return _loadWithWidth(file);
+}
+
+async function _loadWithWidth(file) {
   let widthCm;
   try {
     widthCm = await askImageWidthCm();
@@ -488,8 +508,8 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
     if (batchTone !== null) { setStatusIndicator('idle'); throw new Error(t('batch.read')); }
     console.error('[BarkAnalyzer] Image load error:', err);
     setStatusIndicator('error', t('status.error'));
-    setCanvasStatus(err.message || t('error.loadFailed'));
-    notify.error(t('toast.loadError'));
+    setCanvasStatus(err?.message || t('error.loadFailed'));
+    notify.error(t(/\.hei[cf]$/i.test(file.name) ? 'toast.heicError' : 'toast.loadError'));
   }
 }
 
@@ -678,17 +698,51 @@ function _toggleInspector() {
   if (!active) setCanvasStatus(() => t('note.off'));
 }
 
-async function _inspect(state,point) {
-  const id=++inspectionId;
-  const input=patchInput(state.analysis,point,state.pxPerCm);
-  setState({inspectedPatch:null});
-  if (!input) { setCanvasStatus(''); return; }
-  const current=()=>id===inspectionId && getState().mode==='INSPECT' && getState().analysis===state.analysis;
-  setCanvasStatus(() => t('note.loading'));
+// Keep at most one hover request in flight. Moving within the same component
+// reuses its exact mask, even when its bounding box overlaps another patch.
+let pendingPreview = false;
+let hoverPoint = null;
+let lastAttempt = null;
+
+async function _hoverPatch(point) {
+  hoverPoint = point;
+  const state = getState();
+  if (state.mode !== 'INSPECT' || state.busy) return;
+  if (containsPixel(state.inspectedPatch, point)) return;
+  if (state.inspectedPatch) setState({inspectedPatch:null});
+  if (!point) { lastAttempt = null; return; }
+  if (pendingPreview) return;
+  const key = [inspectionId, ...point.map(Math.floor)].join('/');
+  if (lastAttempt === key) return;
+  lastAttempt = key;
+  const input = patchInput(state.analysis, point, state.pxPerCm);
+  if (!input) return;
+  const id = inspectionId;
+  pendingPreview = true;
   try {
-    const patch=await inspectInWorker(input);
+    const patch = await inspectInWorker(input);
+    if (id === inspectionId && state.analysis === getState().analysis && containsPixel(patch, hoverPoint))
+      setState({inspectedPatch:{...patch,preview:true}});
+  } catch (error) {
+    console.error(error);
+  } finally {
+    pendingPreview = false;
+    if (id === inspectionId) _hoverPatch(hoverPoint);
+  }
+}
+
+async function _inspect(state,point) {
+  const id = ++inspectionId;
+  const input = patchInput(state.analysis,point,state.pxPerCm);
+  if (!input) { setState({inspectedPatch:null}); setCanvasStatus(''); return; }
+  const current = () => id === inspectionId && getState().mode === 'INSPECT' && getState().analysis === state.analysis;
+  try {
+    // Re-evaluate the exact click for fused fissures with multiple measured IDs.
+    const reuse = input.kind !== 'fissure' && containsPixel(state.inspectedPatch,point);
+    const patch = reuse ? {...state.inspectedPatch,click:point,preview:false} : await inspectInWorker(input);
     if (!current()) return;
     setState({inspectedPatch:patch});
+    render();
     setCanvasStatus(() => patch ? t('note.'+patch.kind)+' #'+patch.id : '');
   } catch (error) {
     console.error(error);
@@ -926,20 +980,9 @@ async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
   const records = state.analysis?.fissureDepthRecords;
   if (!records || records.length === 0) return;
 
-  let bestRec = null;
-  let bestDist = Infinity;
-  for (const rec of records) {
-    for (const sp of rec.sub_seg || []) {
-      const d = Math.hypot(sp[0] - imgX, sp[1] - imgY);
-      if (d < bestDist) {
-        bestDist = d;
-        bestRec = rec;
-      }
-    }
-  }
-
-  if (!bestRec || (bestDist * state.view.scale) > 25) return;
-
+  const id = nearestDepth(records, [imgX,imgY], state.view.scale, 25);
+  const bestRec = records.find(record => record.id === id);
+  if (!bestRec) return;
   _showDepthContextMenu(bestRec, clientX, clientY);
 }
 

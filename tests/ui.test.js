@@ -6,8 +6,8 @@ import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
 import { nextStep } from '../src/ui/guide.js';
 import { toolState } from '../src/ui/topbar.js';
 import { cursorCm, scrollAxis, panAt } from '../src/ui/viewport.js';
-import { patchInput, inspectPatch } from '../src/ui/patch.js';
-import { paintLayers, depthNote, patchNote } from '../src/image/annotations.js';
+import { patchInput, inspectPatch, containsPixel } from '../src/ui/patch.js';
+import { paintLayers, depthNote, patchNote, nearestDepth } from '../src/image/annotations.js';
 import { getState, setState, resetAnalysisState } from '../src/state/AppState.js';
 import { setLanguage } from '../src/i18n/index.js';
 import en from '../src/i18n/en.js';
@@ -32,7 +32,7 @@ test('UI dictionaries and referenced labels, including icon tooltips, match in b
     for (const [, key] of read(file).matchAll(/(?:\bt\(|data-i18n=)["']([\w.]+)["'](?!\s*\+)/g))
       assert.ok(en[key], file + ' ' + key);
   }
-  for (const name of ['zoomIn', 'zoomOut', 'inspect', 'help', 'methods', 'email', 'about', 'cite'])
+  for (const name of ['zoomIn', 'zoomOut', 'inspect', 'demo', 'help', 'methods', 'email', 'about', 'cite'])
     assert.ok(en['tool.' + name]);
   for (const text of Object.values(citation)) assert.ok(text.includes(APP_VERSION));
 });
@@ -132,7 +132,9 @@ test('tool eligibility, mutual exclusion and patch reset', () => {
   assert.ok(!empty.zoomIn.enabled && !empty.zoomOut.enabled && !empty.inspect.enabled);
   setState({ image: {}, view: { zoomBoxActive: true } });
   const loaded = toolState(getState());
-  assert.ok(loaded.zoomIn.active && loaded.zoomOut.enabled && !loaded.inspect.enabled);
+  assert.ok(
+    loaded.zoomIn.enabled && !loaded.demo.enabled && loaded.zoomOut.enabled && !loaded.inspect.enabled,
+  );
   setState({ mode: 'INSPECT', analysis: { fissureMask: {} }, inspectedPatch: { id: 5 } });
   assert.ok(toolState(getState()).inspect.active && !getState().view.zoomBoxActive);
   setState({ mode: 'ADD_DEPTH' });
@@ -265,4 +267,48 @@ test('side dimensions follow a rotated minimum-area rectangle', () => {
   assert.ok(Math.abs(side.width - Math.SQRT2 / 2) < 1e-5);
   assert.ok(Math.abs(side.length - (3 * Math.SQRT2) / 2) < 1e-5);
   assert.deepEqual(side.lines, []);
+});
+
+test('depth hover follows the nearest segment and has a constant screen radius', () => {
+  const segments = [
+    {
+      id: 4,
+      sub_seg: [
+        [0, 0],
+        [100, 0],
+      ],
+    },
+    {
+      id: 6,
+      sub_seg: [
+        [0, 8],
+        [100, 8],
+      ],
+    },
+  ];
+  assert.equal(nearestDepth(segments, [50, 1], 4), 4);
+  assert.equal(nearestDepth(segments, [50, 7], 4), 6);
+  assert.equal(nearestDepth(segments, [50, -6], 4), null);
+  assert.equal(nearestDepth(segments, [50, -6], 2), 4);
+  assert.equal(nearestDepth(segments, null, 2), null);
+});
+
+test('hover identifies the exact component, excluding holes and disjoint patches', () => {
+  const patch = inspect({ sideMask: mask('11111', '10001', '10101', '10001', '11111') }, 0, 1);
+  assert.equal(containsPixel(patch, [4.1, 3]), true);
+  for (const point of [null, [1, 1], [2, 2], [-1, 0], [0, 5]])
+    assert.equal(containsPixel(patch, point), false);
+});
+
+test('standalone manuals and technical guides are available in both languages', () => {
+  for (const lang of ['en', 'hu']) {
+    const manual = read('docs/' + lang + '/manual.md');
+    const technical = read('docs/' + lang + '/methodology.md');
+    assert.equal(manual.match(/^## /gm).length, 11);
+    assert.equal(technical.match(/^## /gm).length, 8);
+    for (const word of ['test_images', 'geometry.bark', 'HEIC', 'Esc', 'CSV', 'ZIP'])
+      assert.ok(manual.includes(word));
+    for (const word of ['Kernel_cm', 'Min_Spine_cm', 'RI =', 'R₂', 'npm test'])
+      assert.ok(technical.includes(word));
+  }
 });

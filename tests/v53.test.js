@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 import rawCv from '@techstark/opencv-js';
 import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
 import { analyzePicture, snapshotRun, runGuard } from '../src/algorithms/analyzePicture.js';
-import { loadBarkSession, buildSessionJson } from '../src/io/session.js';
+import { loadBarkSession, buildSessionJson, createBarkArchive } from '../src/io/session.js';
 import { buildCsvString, parseCsv, CSV_HEADERS, mergeCsvTexts } from '../src/io/csv.js';
 import { runV53, lowContrast } from '../js/v53/analysis.js';
 import { linkColour } from '../js/v53/colour.js';
@@ -190,7 +190,9 @@ test('panel has one ecological section in order with units and no extra quantile
   const sections = text.split('── ECOLOGICAL INDICES ──');
   assert.equal(sections.length, 2);
   assert.match(sections[0], /^── QUADRAT ──/);
-  const lines = sections[1].split('── FISSURES ──')[0].trim().split('\n');
+  assert.match(sections[0], /── FISSURES ──/);
+  assert.doesNotMatch(sections[1], /──/);
+  const lines = sections[1].trim().split('\n');
   assert.equal(lines.length, 9);
   [
     'Rugosity Index (RI)  1.11111',
@@ -319,4 +321,35 @@ test('CSV merge realigns fields and preserves quoted newlines without a phantom 
     ['2', ''],
   ]);
   for (const broken of ['"a"b', 'a"b"', '"a']) assert.throws(() => parseCsv(broken));
+});
+
+test('completed run settings agree in Statistics, CSV and reopened .bark despite live slider edits', async () => {
+  const zip = await JSZip.loadAsync(fixture('geometry.bark'));
+  const session = JSON.parse(await zip.file('session.json').async('string'));
+  Object.assign(session, { slider_kernel: 0.08, slider_area: 0.21, slider_width: 0.09 });
+  zip.file('session.json', JSON.stringify(session));
+  const state = await loadBarkSession(await zip.generateAsync({ type: 'uint8array' }), codecs);
+  Object.assign(state.params, { kernelCm: 1, minAreaCm2: 2, minSpineLengthCm: 3 });
+  const a = state.analysis;
+  const maskFiles = new Map([
+    [a.fissureMask, 'fissure_mask.png'], [a.ridgeMask, 'ridge_mask.png'], [a.sideMask, 'side_mask.png'],
+  ]);
+  const saved = await createBarkArchive(state, {
+    outputType: 'uint8array',
+    encodeImage: () => zip.file('image.png').async('uint8array'),
+    encodeMask: mask => zip.file(maskFiles.get(mask)).async('uint8array'),
+  });
+  const restored = await loadBarkSession(saved, codecs);
+  const [header, values] = parseCsv(buildCsvString(state));
+  const table = formatStats53(a);
+  for (const [field, param, label, value] of [
+    ['Kernel_cm', 'kernelCm', 'Structuring kernel (cm)', 0.08],
+    ['Min_Area_cm2', 'minAreaCm2', 'Minimum fissure area (cm²)', 0.21],
+    ['Min_Spine_cm', 'minSpineLengthCm', 'Minimum spine length (cm)', 0.09],
+  ]) {
+    assert.ok(table.includes(label + '  ' + value));
+    assert.equal(+values[header.indexOf(field)], value);
+    assert.equal(restored.params[param], value);
+    assert.equal(restored.analysis.paramsUsed[param], value);
+  }
 });

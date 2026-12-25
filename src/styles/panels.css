@@ -326,7 +326,7 @@
 }
 
 .progress-label {
-  font-size: 10px;
+  font-size: 9.5px;
   font-family: var(--font-mono);
   color: var(--color-accent-cyan);
 }
@@ -345,16 +345,17 @@
 #btn-run-analysis { background:#b62d65; }
 #btn-run-analysis:enabled:hover { background:#ca3975; }
 #right-panel .section-body { line-height:1.45; }
-#right-panel [data-section=system-status] .section-body { gap:6px; }
+#right-panel [data-section=system-status] .section-body { gap:4px; font-size:11px; line-height:1.35; }
+#right-panel [data-section=system-status] .engine-status-row { font-size:11px; }
 #opencv-status-text { font-weight:650; color:#dfedf2; }
 #next-step { color:#e3edf2; }
 #next-step strong { color:#8ce5dc; margin-right:5px; }
 #last-event { color:#b6c8d1; overflow-wrap:anywhere; }
 #last-event:empty { display:none; }
-#cursor-coords { white-space:pre; font:12px var(--font-mono); color:#a0bfcd; }
+#cursor-coords { white-space:pre; font:11px var(--font-mono); color:#a0bfcd; }
 .overlay-toggles { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
 .toggle-row { padding:2px 0; gap:6px; font-size:11px; }
-.toggle-row:last-child { grid-column:1/-1; }
+
 [data-section=export] .btn-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 [data-section=export] .panel-btn { padding:5px; font-size:11px; }
 #stats-content { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; line-height:1.65; }

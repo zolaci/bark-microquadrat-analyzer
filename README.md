@@ -1,11 +1,17 @@
-# Bark Microquadrat Quantitative Analyzer — Browser Edition
+# Bark Microquadrat Analyzer — Browser Edition
 
 **v53 browser edition**
+
+[User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md)
+
+Choose **Open from GitHub** to browse `test_images` on `main`. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
+
+Local inputs include HEIC/HEIF, AVIF, WebP, GIF and JFIF alongside PNG, JPEG, BMP and TIFF. The optional [heic-to decoder](https://github.com/hoppergee/heic-to) loads on demand. See the [decoder license](public/licenses/heic-to.txt).
 
 Measure fissure and ridge networks locally in a Web Worker. The numerical reference is `microquadrat_analyzer_ridge_detection_v53.py`. See [v53 verification and screenshots](docs/v53.md) for the comparison with Python and remaining checks.
 
 - Load and calibrate a picture, select its fissure tone and run analysis. Hover near a junction or enable **V / X spine segments** for yellow V and cyan X labels on screen and in PNG exports.
-- Review **Ecological Indices** below **Quadrat**. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure spines. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
+- Review **Ecological Indices** at the end of Statistics. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure spines. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
 - The UTF-8 CSV contains 70 fields. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
 - Opening a legacy session recalculates measurements from its stored masks and spines. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
 - For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and select a tone. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Otherwise select multiple pictures and keep the tab open for one ZIP download. This fallback keeps completed archives in memory.

@@ -158,7 +158,8 @@ self.addEventListener('message', async (event) => {
     const {id,payload}=msg;
     try {
       await ensureInitialized();
-      self.postMessage({type:'result',id,result:inspectPatch(cvInstance,payload)});
+      const result = inspectPatch(cvInstance, payload);
+      self.postMessage({type:'result',id,result}, result ? [result.pixels.buffer] : []);
     } catch (error) {
       self.postMessage({type:'error',id,error:String(error)});
     }

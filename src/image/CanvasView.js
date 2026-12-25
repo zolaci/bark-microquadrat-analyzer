@@ -1,5 +1,5 @@
 import {cursorCm,scrollAxis,panAt,attachScrollbars} from '../ui/viewport.js';
-import {depthNote,patchNote,paintNote,paintLayers} from './annotations.js';
+import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotations.js';
 /**
  * image/CanvasView.js — Canvas rendering engine
  *
@@ -35,7 +35,7 @@ import { computeBoxZoomView } from './cropUtils.js';
 const MIN_SCALE = 0.02;
 const MAX_SCALE = 50.0;
 const ZOOM_FACTOR_WHEEL = 1.15;
-const ZOOM_FACTOR_BTN   = 1.25;
+const ZOOM_OUT_STEP = 0.85;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Module state
@@ -68,12 +68,20 @@ function updateCursor() {
   if (cursorFrame!==null) return;
   cursorFrame=requestAnimationFrame(()=>{
     cursorFrame=null;
-    const cm=_image && pointer && cursorCm(...pointer,getState());
+    const state = getState();
+    const cm = _image && pointer && cursorCm(...pointer,state);
+    const img = _image && pointer && canvasToImage(...pointer);
+    const point = img && [img.x,img.y];
+    const hoverDepthId = state.overlays.spines && !_isPanning
+      ? nearestDepth(state.analysis.fissureDepthRecords ?? [], point, state.view.scale) : null;
+    if (hoverDepthId !== state.hoverDepthId) setState({hoverDepthId});
+    if (state.mode === 'INSPECT') _onInspectHover?.(_isPanning ? null : point);
     document.getElementById('cursor-coords').textContent=cm
       ? 'X: '+cm[0].toFixed(2)+' cm   Y: '+cm[1].toFixed(2)+' cm'
       : 'X: - cm   Y: - cm';
   });
 }
+let _onInspectHover;
 let _onLeftClick    = null;
 let _onRightClick   = null;
 let _onCropComplete = null;
@@ -136,6 +144,7 @@ export function initCanvasView(canvasEl, opts = {}) {
     render();
   });
   syncScrollbars(getState().view,null);
+  _onInspectHover = opts.onInspectHover;
   _onLeftClick    = opts.onLeftClick ?? null;
   _onRightClick   = opts.onRightClick ?? null;
   _onCropComplete = opts.onCropComplete ?? null;
@@ -155,6 +164,7 @@ export function initCanvasView(canvasEl, opts = {}) {
  */
 export function setImage(imageEl) {
   _image = imageEl;
+  pointer = null;
   resetView();
 }
 
@@ -232,13 +242,13 @@ export function resetView() {
 }
 
 /**
- * Zoom in by ZOOM_FACTOR_BTN, centred on the canvas midpoint.
+ * Zoom in by the inverse of one zoom-out step, centred on the canvas midpoint.
  */
 export function zoomIn() {
   if (!_image || !_canvas) return;
   const cx = _canvas.clientWidth  / 2;
   const cy = _canvas.clientHeight / 2;
-  _applyZoom(ZOOM_FACTOR_BTN, cx, cy);
+  _applyZoom(1 / ZOOM_OUT_STEP, cx, cy);
 }
 
 /**
@@ -248,7 +258,7 @@ export function zoomOut() {
   if (!_image || !_canvas) return;
   const cx = _canvas.clientWidth  / 2;
   const cy = _canvas.clientHeight / 2;
-  _applyZoom(0.85, cx, cy);
+  _applyZoom(ZOOM_OUT_STEP, cx, cy);
 }
 
 /**
@@ -378,7 +388,7 @@ export function render(png = false) {
 
   _ctx.restore();
 
-  if (inspectedPatch) _drawSelectedPatchHighlight(inspectedPatch,scale,panX,panY);
+  if (inspectedPatch && (!png || !inspectedPatch.preview)) _drawSelectedPatchHighlight(inspectedPatch,scale,panX,panY);
   const depths=overlays.spines ? analysis.fissureDepthRecords : [];
   if (depths.length) _drawDepthSubsegments(depths,hoverDepthId,scale,panX,panY);
   const commands=buildVxDrawCommands(analysis.vxRecords, overlays.vxSegments,
@@ -390,12 +400,12 @@ export function render(png = false) {
     junctions:()=>paintVx(_ctx,tip<0?commands:commands.slice(0,tip)),
     depths:()=>{
       const note=r=>paintNote(_ctx,[depthNote(r)],r.projected_pt??r.click_pt,view,r.id===hoverDepthId);
-      for(const r of depths) if(r.id!==hoverDepthId) note(r);
+      if (png || hoverDepthId == null) return;
       const hovered=depths.find(r=>r.id===hoverDepthId);
       if(hovered) note(hovered);
     },
     patch:()=>{
-      if(inspectedPatch) paintNote(_ctx,patchNote(inspectedPatch),inspectedPatch.click,view,true);
+      if(inspectedPatch && !inspectedPatch.preview) paintNote(_ctx,patchNote(inspectedPatch),inspectedPatch.click,view,true);
     },
     tooltip:()=>{if(tip>=0) paintVx(_ctx,commands.slice(tip));},
   });
@@ -484,6 +494,27 @@ function _getSimpleMaskCanvas(maskObj, color, getRef, setRef, getCanvas, setCanv
   return getCanvas();
 }
 
+const patchTints = new WeakMap();
+function patchTint(patch) {
+  if (patchTints.has(patch.pixels)) return patchTints.get(patch.pixels);
+  const surface = document.createElement('canvas');
+  surface.width = patch.bbox.w;
+  surface.height = patch.bbox.h;
+  const ctx = surface.getContext('2d');
+  const data = ctx.createImageData(surface.width, surface.height);
+  const rgba = data.data;
+  for (let i = 0; i < patch.pixels.length; i++) {
+    if (!patch.pixels[i]) continue;
+    rgba[i*4] = 255;
+    rgba[i*4+1] = 220;
+    rgba[i*4+2] = 72;
+    rgba[i*4+3] = 90;
+  }
+  ctx.putImageData(data, 0, 0);
+  patchTints.set(patch.pixels, surface);
+  return surface;
+}
+
 function _drawSelectedPatchHighlight(metric, scale, panX, panY) {
   const ctx = _ctx;
   ctx.save();
@@ -493,6 +524,7 @@ function _drawSelectedPatchHighlight(metric, scale, panX, panY) {
     const by = panY + metric.bbox.y * scale;
     const bw = metric.bbox.w * scale;
     const bh = metric.bbox.h * scale;
+    if (metric.pixels) ctx.drawImage(patchTint(metric), bx, by, bw, bh);
 
     ctx.strokeStyle = '#ffd740';
     ctx.lineWidth = 2;
@@ -866,7 +898,7 @@ function _onWheel(e) {
   if (!_image) return;
   e.preventDefault();
 
-  const factor = e.deltaY < 0 ? ZOOM_FACTOR_WHEEL : 0.85;
+  const factor = e.deltaY < 0 ? ZOOM_FACTOR_WHEEL : ZOOM_OUT_STEP;
   const rect   = _canvas.getBoundingClientRect();
   const cx     = e.clientX - rect.left;
   const cy     = e.clientY - rect.top;
@@ -1042,7 +1074,7 @@ function _onMouseMove(e) {
     return;
   }
 
-  const { mode, rectification, overlays, analysis, view, hoverDepthId } = getState();
+  const { mode, rectification, analysis, view } = getState();
 
   const hoverVx = blocksHover(mode) ? null : findHoveredVx(analysis.vxRecords, img.x, img.y, view.scale);
   if (hoverVx !== getState().hoverVx) setState({ hoverVx });
@@ -1080,28 +1112,7 @@ function _onMouseMove(e) {
     render();
   }
 
-  // Hover detection for depth-measured spine sub-segments (Python lines 1627–1642)
-  const records = analysis?.fissureDepthRecords;
-  if (overlays.spines && records && records.length > 0) {
-    let bestId = null;
-    let bestDist = Infinity;
-    for (const rec of records) {
-      if (!rec.sub_seg) continue;
-      for (const sp of rec.sub_seg) {
-        const d = Math.hypot(sp[0] - img.x, sp[1] - img.y);
-        if (d < bestDist) {
-          bestDist = d;
-          bestId = rec.id;
-        }
-      }
-    }
-    const newHover = (bestDist * view.scale) < 20 ? bestId : null;
-    if (newHover !== hoverDepthId) {
-      setState({ hoverDepthId: newHover });
-    }
-  } else if (hoverDepthId !== null) {
-    setState({ hoverDepthId: null });
-  }
+
 }
 
 function _onMouseUp(e) {
@@ -1113,6 +1124,7 @@ function _onMouseUp(e) {
   if (_isPanning) {
     const wasRightClickNoDrag = e.button === 2 && !_panMoved;
     _isPanning = false;
+    updateCursor();
     _canvas.classList.remove('panning');
     if (wasRightClickNoDrag && _onRightClick && _image) {
       const rect = _canvas.getBoundingClientRect();

@@ -46,3 +46,28 @@ export function paintNote(ctx, lines, point, { scale, panX, panY }, active = fal
   });
   ctx.restore();
 }
+
+// A straight measured segment can have only two vertices, far from the pointer.
+export function nearestDepth(records, point, scale, radius = 20) {
+  if (!point) return null;
+  let nearest = null,
+    best = radius / scale;
+  for (const record of records) {
+    const line = record.sub_seg?.length ? record.sub_seg : [record.projected_pt ?? record.click_pt];
+    for (let i = 0; i < line.length; i++) {
+      if (!line[i]) continue;
+      const [x, y] = line[Math.max(0, i - 1)];
+      const dx = line[i][0] - x,
+        dy = line[i][1] - y;
+      const u = point[0] - x,
+        v = point[1] - y;
+      const t = Math.max(0, Math.min(1, (u * dx + v * dy) / (dx * dx + dy * dy || 1)));
+      const d = Math.hypot(u - t * dx, v - t * dy);
+      if (d < best) {
+        best = d;
+        nearest = record.id;
+      }
+    }
+  }
+  return nearest;
+}

@@ -1,9 +1,9 @@
 /**
- * image/ImageLoader.js — Local image loading and decoding (PNG, JPEG, TIFF, BMP)
+ * image/ImageLoader.js — Local image loading and decoding
  *
  * Responsibilities:
  *  - Accept a File object (from <input> or drag-and-drop).
- *  - Validate format (PNG, JPEG, TIFF, BMP).
+ *  - Validate format using the shared file list.
  *  - Decode locally in the browser:
  *      * PNG / JPEG: native browser Image()
  *      * BMP: native browser Image() with pure-JS BI_RGB fallback
@@ -15,6 +15,7 @@
  * @module image/ImageLoader
  */
 
+import { imageFormat } from './formats.js';
 import UTIF from 'utif';
 import { imageDataToHtmlImage } from './imageUtils.js';
 
@@ -31,41 +32,9 @@ import { imageDataToHtmlImage } from './imageUtils.js';
  * @property {string} filename
  * @property {number} width
  * @property {number} height
- * @property {string} format   - 'PNG' | 'JPEG' | 'TIFF' | 'BMP'
+ * @property {string} format   - Display name from formats.js
  * @property {number} filesize - In bytes
  */
-
-/** MIME types accepted */
-const ACCEPTED_MIME = new Set([
-  'image/png',
-  'image/jpeg',
-  'image/tiff',
-  'image/x-tiff',
-  'image/bmp',
-  'image/x-ms-bmp',
-  'image/x-bmp',
-]);
-
-/** Human-readable format name from MIME type */
-const FORMAT_NAMES = {
-  'image/png':       'PNG',
-  'image/jpeg':      'JPEG',
-  'image/tiff':      'TIFF',
-  'image/x-tiff':    'TIFF',
-  'image/bmp':       'BMP',
-  'image/x-ms-bmp':  'BMP',
-  'image/x-bmp':     'BMP',
-};
-
-function _detectFormat(file) {
-  if (FORMAT_NAMES[file.type]) return FORMAT_NAMES[file.type];
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-  if (ext === 'png') return 'PNG';
-  if (ext === 'jpg' || ext === 'jpeg') return 'JPEG';
-  if (ext === 'tif' || ext === 'tiff') return 'TIFF';
-  if (ext === 'bmp') return 'BMP';
-  return 'Unknown';
-}
 
 /**
  * Decode a TIFF ArrayBuffer into `{ width, height, rgba: Uint8ClampedArray }`.
@@ -182,7 +151,7 @@ export function decodeBmpBuffer(buffer) {
  */
 export async function loadImageFile(file) {
   _validateFile(file);
-  const format = _detectFormat(file);
+  const format = imageFormat(file);
 
   if (format === 'TIFF') {
     try {
@@ -207,6 +176,16 @@ export async function loadImageFile(file) {
     }
   }
 
+  // Freeze animated inputs before display, sampling and archive generation.
+  if (['GIF', 'WebP', 'AVIF'].includes(format) && typeof createImageBitmap === 'function') {
+    try {
+      return await fromBitmap(await createImageBitmap(file), file, format);
+    } catch (error) {
+      if (format === 'GIF') throw error;
+      // Some engines decode a wider range of still images with <img>.
+    }
+  }
+
   const objectUrl = URL.createObjectURL(file);
 
   try {
@@ -224,6 +203,12 @@ export async function loadImageFile(file) {
     return { element, objectUrl, info };
   } catch (err) {
     URL.revokeObjectURL(objectUrl);
+
+    if (format === 'HEIC' || format === 'HEIF') {
+      // Lazy local WASM decoder. Avoid an intermediate lossy JPEG.
+      const { heicTo } = await import('heic-to/csp');
+      return fromBitmap(await heicTo({blob:file, type:'bitmap'}), file, format);
+    }
 
     // Fallback for BMP if browser native decoder rejects it
     if (format === 'BMP') {
@@ -260,9 +245,27 @@ export async function loadImageFile(file) {
  * @returns {boolean}
  */
 export function isSupportedFormat(file) {
-  if (ACCEPTED_MIME.has(file.type)) return true;
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-  return ['png', 'jpg', 'jpeg', 'tif', 'tiff', 'bmp'].includes(ext);
+  return !!imageFormat(file);
+}
+
+async function fromBitmap(bitmap, file, format) {
+  const { width, height } = bitmap;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  let imageData;
+  try {
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0);
+    imageData = ctx.getImageData(0, 0, width, height);
+  } finally {
+    bitmap.close();
+    canvas.width = canvas.height = 0;
+  }
+  return {
+    ...await imageDataToHtmlImage(imageData), imageData,
+    info: {filename:file.name, width, height, format, filesize:file.size},
+  };
 }
 
 /**
@@ -289,7 +292,7 @@ function _validateFile(file) {
   if (!isSupportedFormat(file)) {
     throw new Error(
       `Unsupported format: "${file.type || file.name}". ` +
-      `Supported formats: PNG, JPEG, TIFF, BMP.`
+      `Supported formats: PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC, HEIF.`
     );
   }
 }

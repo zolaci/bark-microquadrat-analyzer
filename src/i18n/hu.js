@@ -17,7 +17,7 @@ const hu = {
   'error.merge': 'Ellenőrizze a CSV-fejléceket, a sorok hosszát és az idézőjeleket.',
   'error.opencvNotReady': 'Kérjük, várja meg a képfeldolgozó betöltését.',
   'dropzone.hint': 'Húzzon ide egy fényképet, vagy kattintson a tallózáshoz',
-  'dropzone.formats': 'PNG  ·  JPEG  ·  TIFF  ·  BMP',
+  'dropzone.formats': 'PNG · JPEG · JFIF · TIFF · BMP · WebP · GIF · AVIF · HEIC · HEIF',
   'section.imageInfo': "1. Kép betöltése",
   'section.export': "Exportálási lehetőségek",
   'engine.loading': "Betöltés...",
@@ -26,6 +26,18 @@ const hu = {
   'engine.working': "Feldolgozás...",
   'engine.uninitialized': "Betöltés...",
   'engine.failure': "A képfeldolgozó nem indult el. Próbálja újra.",
+  'tool.demo': "Bemutató (hamarosan)",
+  'repo.open': "Megnyitás a GitHubról…",
+  'repo.up': "Szülőmappa",
+  'repo.loading': "Betöltés a GitHubról…",
+  'repo.rectified': "A kép már rektifikált (szélesség megadása)",
+  'repo.fallback': "A GitHub nem érhető el. A kiadáshoz mellékelt példák láthatók.",
+  'repo.error': "A fájl nem nyitható meg. Ellenőrizze a kapcsolatot és próbálja újra.",
+  'repo.empty': "Ebben a mappában nincs kép vagy munkamenet.",
+  'guide.inspect': "A mutató kiemeli a foltot. Kattintson a méretekhez. Kilépés az Esc billentyűvel.",
+  'modal.contents': "Ugrás a fejezethez",
+  'toast.heicError': 'A HEIC/HEIF kép nem olvasható. Próbálja meg teljes méretű PNG-ként menteni.',
+  'toast.formatUnsupported': "Nem támogatott fájl. Válasszon PNG, JPEG, JFIF, TIFF, BMP, WebP, GIF, AVIF, HEIC vagy HEIF formátumot.",
   'tool.zoomIn': "Nagyítás",
   'tool.zoomOut': "Kicsinyítés",
   'tool.inspect': "Folt-vizsgáló",
@@ -59,7 +71,6 @@ const hu = {
   'guide.depth': "Kattintson egy kék repedésvonal közelébe, majd adja meg a mélységet mm-ben.",
   'guide.ticks': "Bal kattintással hozzáadhat, jobb kattintással törölhet egy osztásjelet.",
   'guide.crop': "Jelölje ki téglalappal a megtartandó területet.",
-  'guide.inspect': "Kattintson a vizsgálandó foltra. Kilépés az Esc billentyűvel.",
   'guide.batch.ready': "Válassza ki a repedések színét, és indítsa el a kötegelt elemzést a 4. részben.",
   'guide.batch.running': "A képek feldolgozása folyamatban van. A leállítás az aktuális kép után lép életbe.",
   'guide.batch.stopping': "A feldolgozás az aktuális kép után szünetel.",
@@ -81,8 +92,6 @@ const hu = {
   'modal.placeholder': "Ideiglenes hivatkozás. Másolja ki az alábbi szöveget, és felhasználás előtt ellenőrizze a végleges adatokat.",
   'modal.manualCopy': "Jelölje ki és másolja ki a szöveget.",
   'modal.affiliation': "Eötvös Loránd Tudományegyetem, Növényrendszertani, Ökológiai és Elméleti Biológiai Tanszék",
-  'modal.methods': "Tervezet, szerzői ellenőrzésre vár\n\nSzín és megvilágítás\nA választott szín határozza meg, mely képpontok jelölhetnek repedést. Sötét és vegyes színnél a program figyelembe veszi a törzs szélein jelentkező árnyékokat. A színfelismerés négy irányban kapcsolja össze a közeli foltokat.\n\nMaszkok és középvonalak\nA program terület és hossz alapján kiszűri az apró foltokat. Az oldalak elemzésekor a világosság, a mintázat és a repedésektől mért távolság segít az oldalak és a gerincek elkülönítésében. A program megkeresi az elágazó középvonalakat, majd azokat megőrizve simítja a határokat.\n\nHálózati mutatók\nEgy elágazás egy V-nek számít. Alapesetben két, egymástól legfeljebb 0,5 cm-re lévő párosított elágazás egy X-nek számít. A szélesség a középvonal és a határ távolságának kétszerese. A szögszórás a tengelyirányok változatosságát mutatja fokban.\n\nMélység és felszín\nA mérési helytől az ág mentén mindkét irányban legfeljebb 1 cm-t veszünk figyelembe. Az átfedések csak egyszer számítanak. A térfogat becslése háromszög keresztmetszetet feltételez. Az érdességi index a becsült felszínt a vetületi területtel veti össze.",
-  'modal.navigation': "Húzással mozgathatja a képet. Nagyításhoz használja a görgőt, vagy a Nagyítás eszközzel rajzoljon téglalapot. Az R visszaállítja a nézetet, az Esc kikapcsolja az aktív eszközt. Elemzés után válassza a Folt-vizsgálót, majd kattintson egy repedésre, gerincre vagy oldalra. A kijelölt foltot szaggatott keret jelzi. A mélységmérés törléséhez kattintson jobb gombbal a mérésre.",
   'error.png': "A kép exportálása nem sikerült.",
 
   // ── Top bar & buttons ────────────────────────────────────
@@ -392,31 +401,6 @@ const hu = {
   'modal.ok':                    'OK',
   'modal.cancel':                'Mégse',
   'modal.help.title':            'Felhasználói kézikönyv',
-  'modal.help.body':
-    '1. REKTIFIKÁCIÓ ÉS VÁGÁS:\n' +
-    '   - Töltsön be képet (PNG, JPEG, TIFF, BMP), rajzolja meg a felső és alsó vonalzó útvonalát.\n' +
-    '   - Az osztásvonalak sorszámozva jelennek meg a vásznon.\n' +
-    '   - Kalibrálja a léptéket 2 ponttal (cm), majd futtassa a perspektíva-rektifikációt.\n' +
-    '   - Interaktív és margóalapú vágás (mm) 1 lépéses visszavonással.\n\n' +
-    '2. ELŐRE REKTIFIKÁLT KÉP ELEMZÉSE:\n' +
-    '   - Kattintson a „Rektifikált kép betöltése…" gombra, és adja meg a képszélességet cm-ben.\n\n' +
-    '3. KVANTITATÍV SZEGMENTÁLÁS (GERINC ÉS OLDAL):\n' +
-    '   - Futtassa az elemzést a repedések (piros) és gerincvonalak (kék) kinyeréséhez.\n' +
-    '   - A statisztika külön mutatja a repedések és a gerincek V és X pontjainak számát és négyzetméterenkénti sűrűségét.\n' +
-    '   - Ha az „Oldalak elemzése” aktív: 6-mutatós együttes és K-közép segítségével elkülöníti a Gerinc (zöld) és Oldal (magenta) régiókat.\n\n' +
-    '4. REPEDÉSMÉLYSÉG ÉS 3D OLDALFELÜLET:\n' +
-    '   - Kattintson a „+ Repedésmélység (kattintás)” gombra, majd válasszon egy kék repedés-gerincvonalat.\n' +
-    '   - Adja meg a mért mélységet mm-ben (<= 2 cm szakaszokon 3D oldalgeometria, RI és D/W számítás).\n\n' +
-    '5. MUNKAMENET, EXPORT ÉS CSV ÖSSZEFŰZÉS:\n' +
-    '   - .bark ZIP munkamenet mentése/betöltése, 70 oszlopos UTF-8 CSV export, több CSV összefűzése, vászon PNG mentése.' +
-    "\n" +
-    "\n" +
-    "6. V ÉS X PONTOK\n" +
-    "A „V / X gerincvonalszakaszok” jelölőnégyzet sárgával mutatja a V, türkizzel az X pontokat. A PNG-re is rákerülnek. Kikapcsolt állapotban is megjelenik az adott pont címkéje, ha fölé viszi az egeret.\n" +
-    "A V_Index és az X_Index összesített érték. Az osztályonkénti oszlopok külön a repedésekre és a gerincekre adják meg a kétféle pont számát: V_Index_Fissure, X_Index_Fissure, V_Index_Ridge, X_Index_Ridge. A .bark fájl az elemzés verzióját (analysis_version) és a gerincvonalak beállításait (spine_settings) is tárolja.\n" +
-    "\n" +
-    "7. KÖTEGELT ELEMZÉS\n" +
-    "Nyissa meg az előre rektifikált képek mappáját, adja meg a közös szélességet cm-ben, válasszon színárnyalatot, majd indítsa el az elemzést. A leállítás az aktuális kép után lép érvénybe. Folytatáskor az új beállítások a hátralévő képekre vonatkoznak. A .bark és .csv fájlok a képek mellé kerülnek. Ha a böngésző nem támogatja a mappaválasztást, jelöljön ki több képet, és várja meg a ZIP letöltését.",
   'modal.about.title':           'Névjegy',
   'modal.about.author':          'Készítő: László Zoltán\nEötvös Loránd Tudományegyetem\nNövényrendszertani, Ökológiai és Elméleti Biológiai Tanszék.',
   'context.cancelDepth':         'Mélységmérés törlése #{id} ({depthMm} mm)',
@@ -429,7 +413,6 @@ const hu = {
   'toast.csvMerged':         '{files} CSV fájl összefűzve ({rows} sor).',
   'toast.csvMergedMismatch': '{files} CSV fájl összefűzve ({rows} sor). Eltérő fejléc: {mismatched}',
   'toast.canvasExported':    'Vászon exportálva PNG-ként.',
-  'toast.formatUnsupported': 'Nem támogatott fájlformátum. Kérjük, PNG, JPEG, TIFF vagy BMP fájlt használjon.',
   'toast.loadError':         'A kép betöltése sikertelen.',
   'toast.analysisDone':      'Elemzés kész: {count} repedés észlelve (V-index: {vIndex}).',
   'toast.analysisCleared':   'Rétegek és maszkok törölve.',

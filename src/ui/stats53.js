@@ -46,32 +46,15 @@ export function formatStats53(a) {
   }
   show('Scale_px_per_cm', 'scale', 2, ' px/cm');
   show('Image_Area_cm2', 'area', 3, ' cm²');
+  for (const [field, key] of [
+    ['Kernel_cm', 'params.kernelCm'],
+    ['Min_Area_cm2', 'params.minAreaCm2'],
+    ['Min_Spine_cm', 'params.minSpineLengthCm'],
+  ]) {
+    lines.push(t(key) + '  ' + (r[field]?.toFixed(2) ?? '—'));
+  }
   if (a.sourceVersion !== '53.0') show('Segmentation_Version', 'source');
   if (!usable(a.status)) return lines.join('\n');
-
-  section('eco');
-  show('Rugosity_Index', 'ri', 5);
-  show('Fissure_Orientation_Vector_deg', 'sigma', 2, '°');
-  show('Depth_Width_Ratio', 'dw', 4);
-  lines.push(label('pattern') + '  ' + (r.Fissure_Pattern ? label(r.Fissure_Pattern) : 'N/A'));
-  show('Fissure_Edge_Density_cm_per_cm2', 'edge', 4, ' cm/cm²');
-  show('Branching_Intensity_Fissure_per_cm', 'fb', 3, ' /cm');
-  show('Branching_Intensity_Ridge_per_cm', 'rb', 3, ' /cm');
-  show('Fissure_Volume_Density_cm3_per_cm2', 'volume', 6, ' cm³/cm²');
-  show('Enclosed_Ridge_Density_per_m2', 'enclosed', 2, ' /m²');
-  if (r.Fissure_Pattern && r.Fissure_Orientation_Vector_deg == null) lines.push(label('noAxis'));
-  if (r.Rugosity_Index == null)
-    lines.push(
-      label(
-        !r.Total_Fissures
-          ? 'noFissure'
-          : !r.Side_Analysis
-            ? 'noSides'
-            : !r.Side_Area_cm2
-              ? 'noArea'
-              : 'noDepth',
-      ),
-    );
 
   section('fissures');
   show('Total_Fissures', 'count');
@@ -104,5 +87,30 @@ export function formatStats53(a) {
   show('Estimated_Side_3D_Area_cm2', 'estimated', 3, ' cm²');
   show('Ratio_3D_vs_2D', 'ratio', 4);
   show('Side_Width_Fallback_Count', 'fallback');
+
+  section('eco');
+  show('Rugosity_Index', 'ri', 5);
+  show('Fissure_Orientation_Vector_deg', 'sigma', 2, '°');
+  show('Depth_Width_Ratio', 'dw', 4);
+  lines.push(label('pattern') + '  ' + (r.Fissure_Pattern ? label(r.Fissure_Pattern) : 'N/A'));
+  show('Fissure_Edge_Density_cm_per_cm2', 'edge', 4, ' cm/cm²');
+  show('Branching_Intensity_Fissure_per_cm', 'fb', 3, ' /cm');
+  show('Branching_Intensity_Ridge_per_cm', 'rb', 3, ' /cm');
+  show('Fissure_Volume_Density_cm3_per_cm2', 'volume', 6, ' cm³/cm²');
+  show('Enclosed_Ridge_Density_per_m2', 'enclosed', 2, ' /m²');
+  if (r.Fissure_Pattern && r.Fissure_Orientation_Vector_deg == null) lines.push(label('noAxis'));
+  if (r.Rugosity_Index == null)
+    lines.push(
+      label(
+        !r.Total_Fissures
+          ? 'noFissure'
+          : !r.Side_Analysis
+            ? 'noSides'
+            : !r.Side_Area_cm2
+              ? 'noArea'
+              : 'noDepth',
+      ),
+    );
+
   return lines.join('\n');
 }

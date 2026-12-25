@@ -1,14 +1,16 @@
 # Bark Microquadrat Quantitative Analyzer — Browser Edition
 
-**v50 browser edition**
+**v53 browser edition**
 
-Measure fissure and ridge spines locally in a Web Worker. The numerical reference is `microquadrat_analyzer_-_ridge_detection_v50.py`. The previous pipeline remains available through `USE_V50_PIPELINE` in `js/config/spine_settings.js`. See [Stage 4 results](docs/stage4_report.md) for validation limits.
+Measure fissure and ridge networks locally in a Web Worker. The numerical reference is `microquadrat_analyzer_ridge_detection_v53.py`. See [v53 verification and screenshots](docs/v53.md) for the comparison with Python and remaining checks.
 
 - Load and calibrate a picture, select its fissure tone and run analysis. Hover near a junction or enable **V / X spine segments** for yellow V and cyan X labels on screen and in PNG exports.
-- Statistics show separate counts and densities per square metre. **V_Index** and **X_Index** total fissures and ridges. The 38-column CSV adds **V_Index_Fissure**, **X_Index_Fissure**, **V_Index_Ridge** and **X_Index_Ridge**. Web sessions store `analysis_version`, `spine_settings` and `vx_records`.
+- Review **Ecological Indices** below **Quadrat**. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure spines. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
+- The UTF-8 CSV contains 70 fields. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
+- Opening a legacy session recalculates measurements from its stored masks and spines. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
 - For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and select a tone. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Otherwise select multiple pictures and keep the tab open for one ZIP download. This fallback keeps completed archives in memory.
 
-### Compare with Python v50
+### Archived comparison with Python v50
 
 Run `node tools/compare_with_python.mjs /path/to/folder` from the repository root with ImageMagick's `convert` available. This CLI-only decoder is separate from the browser app. Provide one picture, Python .bark and 38-column .csv per stem (for example tree.png, tree.bark and tree.csv). Use unique stems. The tool prefers the session image and takes scale, tone, side analysis, sliders and any recorded spine settings from the session. It writes `docs/validation_YYYY-MM-DD.md` and a matching CSV, replacing that day's reports. Inspect unexpected and review rows. See [Stage 4](docs/stage4_report.md) for thresholds and synthetic reproduction.
 

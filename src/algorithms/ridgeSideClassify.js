@@ -1,3 +1,4 @@
+import {correctRidge} from '../../js/v53/colour.js';
 /**
  * algorithms/ridgeSideClassify.js — Stage J & Stage K: Ridge/Side Classification,
  * Ridge Spine Extraction & X-Index
@@ -56,7 +57,7 @@ function _drawGlobalPolyline(cv, mat, spine, colorVal, thickness) {
  * @param {number} weight
  * @param {boolean} [invert=false]
  */
-function _accumulateNorm01(arrData, maskData, ensemble, weight, invert = false) {
+function _accumulateNorm01(arrData, maskData, ensemble, weight, invert = false, float32 = false) {
   const total = arrData.length;
   let vmin = Infinity;
   let vmax = -Infinity;
@@ -82,11 +83,13 @@ function _accumulateNorm01(arrData, maskData, ensemble, weight, invert = false) 
 
   const invRange = 1.0 / (vmax - vmin);
   for (let p = 0; p < total; p++) {
-    let n = (arrData[p] - vmin) * invRange;
+    let n = float32
+      ? Math.fround(Math.fround(arrData[p] - vmin) / Math.fround(vmax - vmin))
+      : (arrData[p] - vmin) * invRange;
     if (n < 0.0) n = 0.0;
     else if (n > 1.0) n = 1.0;
     if (invert) n = 1.0 - n;
-    ensemble[p] += n * weight;
+    ensemble[p] += float32 ? Math.fround(Math.fround(n) * weight) : n * weight;
   }
 }
 
@@ -192,19 +195,21 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
       plane.delete();
     }
 
-    const interData = interFissureMat.data;
-    const lChanData = lChanMat.data;
+    // WASM memory can grow during filtering, detaching earlier Mat views.
+    const interData = interFissureMat.data.slice();
+    correctRidge(lChanMat.data, opts.gain);
+    const lChanData = lChanMat.data.slice();
     const ensemble = new Float32Array(totalPx);
 
     // Score 1: L-channel lightness (bright = ridge)
-    _accumulateNorm01(lChanData, interData, ensemble, 1.0, false);
+    _accumulateNorm01(lChanData, interData, ensemble, 1.0, false, opts.v53);
 
     // Score 2: CLAHE-enhanced L (helps low-contrast bark)
     const clahe = new cv.CLAHE(2.0, new cv.Size(8, 8));
     const lClaheMat = new cv.Mat();
     try {
       clahe.apply(lChanMat, lClaheMat);
-      _accumulateNorm01(lClaheMat.data, interData, ensemble, 1.0, false);
+      _accumulateNorm01(lClaheMat.data, interData, ensemble, 1.0, false, opts.v53);
     } finally {
       clahe.delete();
       lClaheMat.delete();
@@ -216,7 +221,8 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
     try {
       cv.cvtColor(bgrMat, grayMat, cv.COLOR_BGR2GRAY);
       cv.bilateralFilter(grayMat, grayBilMat, 9, 75, 75);
-      _accumulateNorm01(grayBilMat.data, interData, ensemble, 1.0, false);
+      correctRidge(grayBilMat.data, opts.gain);
+      _accumulateNorm01(grayBilMat.data, interData, ensemble, 1.0, false, opts.v53);
     } finally {
       grayMat.delete();
       grayBilMat.delete();
@@ -226,7 +232,7 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
     const distInterMat = new cv.Mat();
     try {
       cv.distanceTransform(interFissureMat, distInterMat, cv.DIST_L2, 5);
-      _accumulateNorm01(distInterMat.data32F, interData, ensemble, 1.5, false);
+      _accumulateNorm01(distInterMat.data32F, interData, ensemble, 1.5, false, opts.v53);
     } finally {
       distInterMat.delete();
     }
@@ -239,7 +245,7 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
       const smallH = Math.max(4, Math.trunc(height * 0.25));
       cv.resize(lChanMat, smallLMat, new cv.Size(smallW, smallH), 0, 0, cv.INTER_AREA);
       cv.resize(smallLMat, largeLMat, new cv.Size(width, height), 0, 0, cv.INTER_LINEAR);
-      _accumulateNorm01(largeLMat.data, interData, ensemble, 1.0, false);
+      _accumulateNorm01(largeLMat.data, interData, ensemble, 1.0, false, opts.v53);
     } finally {
       smallLMat.delete();
       largeLMat.delete();
@@ -259,7 +265,7 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
       for (let p = 0; p < totalPx; p++) {
         const v = lChanData[p] / 255.0;
         lF32Data[p] = v;
-        lSqData[p] = v * v;
+        lSqData[p] = opts.v53 ? lF32Data[p] ** 2 : v * v;
       }
       cv.blur(lF32Mat, meanLMat, new cv.Size(win, win));
       cv.blur(lSqMat, meanSqMat, new cv.Size(win, win));
@@ -268,10 +274,10 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
       const mSq = meanSqMat.data32F;
       const localStd = new Float32Array(totalPx);
       for (let p = 0; p < totalPx; p++) {
-        const lVar = mSq[p] - mL[p] * mL[p];
+        const lVar = opts.v53 ? Math.fround(mSq[p] - Math.fround(mL[p] ** 2)) : mSq[p] - mL[p] * mL[p];
         localStd[p] = lVar > 0.0 ? Math.sqrt(lVar) : 0.0;
       }
-      _accumulateNorm01(localStd, interData, ensemble, 1.0, true);
+      _accumulateNorm01(localStd, interData, ensemble, 1.0, true, opts.v53);
     } finally {
       lF32Mat.delete();
       lSqMat.delete();

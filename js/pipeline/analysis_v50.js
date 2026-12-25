@@ -455,12 +455,14 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
       fissureTone,
       kernelCm,
       includeIntermediateMasks: false,
+      round: params.v53 ? pyRound : undefined,
     });
     fusedMat = segRes.fusedMat;
     labMat = segRes.labMat;
     const intermediateMasks = segRes.intermediateMasks;
 
     const cleanedMaskData = matToUint8Array(fusedMat);
+    if (params.v53 && cleanedMaskData.every(Boolean)) return {bgrMat,labMat,status:"mask_saturated"};
     const distCmMap = _computeDistCmMap(cv, cleanedMaskData, width, height, pxPerCm);
 
     const minAreaPx = minAreaCm2 * (pxPerCm * pxPerCm);
@@ -603,6 +605,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     return {
       bgrMat,
       labMat,
+      v53: params.v53, gain: segRes.gain,
       width,
       height,
       pxPerCm,
@@ -666,7 +669,8 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
   };
 
   if (analyzeSides) {
-    reclassifySideIslands(cv, stateObj.ridgeMask, stateObj.fissureMask, stateObj.sideMask, width, height, 4);
+    reclassifySideIslands(cv, stateObj.ridgeMask, stateObj.fissureMask, stateObj.sideMask, width, height, 4, stage1.gain);
+    if (stage1.v53 && stateObj.fissureMask.every(Boolean)) return {status:"mask_saturated"};
     refreshFissureSpinesAfterIslands(
       cv,
       stateObj,
@@ -696,7 +700,7 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
       stateObj.fissureSpinePts,
       lineThickPx,
       borderSmoothingCm,
-      pxPerCm,
+      pxPerCm, stage1.v53,
     );
     if (fisFp !== null) {
       ridgeForSpines = new Uint8Array(stateObj.ridgeMask);
@@ -826,6 +830,7 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
   // Border smoothing (spines and V/X stay unchanged)
   if (borderSmoothingCm > 0) {
     const smoothed = smoothClassBorders(cv, {
+      v53: stage1.v53,
       fissureMask: stateObj.fissureMask,
       ridgeMask: stateObj.ridgeMask,
       sideMask: stateObj.sideMask,
@@ -941,6 +946,11 @@ export function runFissurePipelineV50(cv, imageInput, params, onProgress, option
   const analyzeSides = Boolean(params?.analyzeSides);
 
   try {
+    if (params.v53) {
+      if (stage1.status) return {status:stage1.status};
+      if (!stage1.fissureMetrics.length) return {status:'zero_detected'};
+      if (stage1.fissureMask.every(Boolean)) return {status:'mask_saturated'};
+    }
     if (options.injectRidgeSide) {
       ridgeMaskData = options.injectRidgeSide.ridgeMask;
       sideMaskData = options.injectRidgeSide.sideMask;
@@ -951,6 +961,8 @@ export function runFissurePipelineV50(cv, imageInput, params, onProgress, option
       let sMat = null;
       try {
         const rs = classifyRidgeAndSide(cv, stage1.bgrMat, stage1.labMat, fissMat, {
+          v53: params.v53,
+          gain: stage1.gain,
           pxPerCm: stage1.pxPerCm,
           minAreaPx: stage1.minAreaPx,
           smoothRadius: stage1.smoothRadius,

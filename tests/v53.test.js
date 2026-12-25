@@ -1,0 +1,322 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
+import JSZip from 'jszip';
+import rawCv from '@techstark/opencv-js';
+import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
+import { analyzePicture, snapshotRun, runGuard } from '../src/algorithms/analyzePicture.js';
+import { loadBarkSession, buildSessionJson } from '../src/io/session.js';
+import { buildCsvString, parseCsv, CSV_HEADERS, mergeCsvTexts } from '../src/io/csv.js';
+import { runV53, lowContrast } from '../js/v53/analysis.js';
+import { linkColour } from '../js/v53/colour.js';
+import { orientation, edgeLength } from '../js/v53/network.js';
+import { withDepths } from '../js/v53/depth.js';
+import { resultRow } from '../js/v53/result.js';
+import { topAreaMask } from '../js/algorithms/area_rules.js';
+import { formatStats53 } from '../src/ui/stats53.js';
+
+const { cv } = await waitForOpenCV(rawCv);
+const pipeline = (image, params) => runV53(cv, image, params);
+const fixture = (file) => readFileSync(new URL('./v53/' + file, import.meta.url));
+const close = (x, y, label = '') =>
+  assert.ok(
+    Number.isFinite(x) && Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(y)),
+    label + ' ' + x + ' vs ' + y,
+  );
+
+// Node has no canvas. These fixtures use only non-interlaced, 8-bit RGB or grayscale PNG.
+function png(bytes) {
+  const b = Buffer.from(bytes),
+    width = b.readUInt32BE(16),
+    height = b.readUInt32BE(20);
+  assert.equal(b[24], 8);
+  assert.equal(b[28], 0);
+  assert.ok([0, 2].includes(b[25]));
+  const channels = b[25] === 0 ? 1 : 3,
+    stride = width * channels;
+  const chunks = [];
+  for (let i = 8; i < b.length; ) {
+    const n = b.readUInt32BE(i);
+    if (b.toString('ascii', i + 4, i + 8) === 'IDAT') chunks.push(b.subarray(i + 8, i + 8 + n));
+    i += n + 12;
+  }
+  const bytesIn = inflateSync(Buffer.concat(chunks));
+  const pixels = new Uint8Array(stride * height);
+  let offset = 0;
+  for (let y = 0; y < height; y++) {
+    const type = bytesIn[offset++];
+    assert.ok(type <= 4);
+    for (let x = 0; x < stride; x++) {
+      const i = y * stride + x;
+      const left = x < channels ? 0 : pixels[i - channels],
+        up = pixels[i - stride] || 0;
+      const corner = x < channels ? 0 : pixels[i - stride - channels] || 0;
+      const a = Math.abs(up - corner),
+        c = Math.abs(left + up - 2 * corner),
+        d = Math.abs(left - corner);
+      const paeth = a <= d && a <= c ? left : d <= c ? up : corner;
+      pixels[i] = bytesIn[offset++] + [0, left, up, (left + up) >> 1, paeth][type];
+    }
+  }
+  if (channels === 1) return { width, height, data: pixels };
+  const data = new Uint8ClampedArray(width * height * 4).fill(255);
+  for (let i = 0; i < width * height; i++) data.set(pixels.subarray(i * 3, i * 3 + 3), 4 * i);
+  return { width, height, data };
+}
+const codecs = { decodeImage: (bytes) => ({ imageData: png(bytes) }), decodeMask: png, pipeline };
+const load = (name) => loadBarkSession(fixture(name + '.bark'), codecs);
+const images = ['grid', 'crosswise', 'shaded', 'edge', 'zero', 'uniform', 'saturated'];
+for (const name of ['geometry', 'legacy', ...images]) {
+  test('v53 fixed geometry, Python CSV and session summary — ' + name, async () => {
+    const state = await load(name),
+      a = state.analysis;
+    const [header, row] = parseCsv(fixture(name + '.csv').toString());
+    const [actual, values] = parseCsv(buildCsvString(state));
+    assert.deepEqual(actual, header);
+    assert.equal(values.length, 70);
+    const summary = buildSessionJson(state, state.imageData.width, state.imageData.height).summary;
+    assert.deepEqual(summary, resultRow(a));
+    header.forEach((field, i) => {
+      if (
+        typeof summary[field] === 'number' &&
+        row[i] !== '' &&
+        !/Count$|^Total_Fissures$|^[VX]_Index(_Fissure|_Ridge)?$/.test(field)
+      ) {
+        assert.notEqual(values[i], '', field);
+        close(+values[i], +row[i], field);
+      } else assert.equal(values[i], row[i], field);
+    });
+    const archive = await JSZip.loadAsync(fixture(name + '.bark'));
+    const session = JSON.parse(await archive.file('session.json').async('string'));
+    for (const cls of ['fissure', 'ridge', 'side']) {
+      const entry = archive.file(cls + '_mask.png');
+      if (entry) assert.deepEqual(a[cls + 'Mask'].data, png(await entry.async('uint8array')).data);
+    }
+    assert.deepEqual(a.fissureSpinePts, session.fissure_spine_pts);
+    assert.deepEqual(a.ridgeSpinePtsList, session.ridge_spine_pts);
+    if (name === 'legacy') {
+      assert.equal(a.verifyAspect, true);
+      assert.equal(a.fissureDepthRecords.length, 1);
+      assert.notEqual(a.rugosityIndex, 999);
+    }
+  });
+}
+for (const name of images) {
+  test('v53 fresh detection — ' + name, async () => {
+    const state = await load(name),
+      expected = state.analysis;
+    const before = state.imageData.data.slice();
+    const actual = await analyzePicture(state, pipeline);
+    assert.deepEqual(before, state.imageData.data);
+    assert.equal(actual.status, expected.status);
+    assert.equal(actual.fissureMetrics.length, expected.fissureMetrics.length);
+    for (const key of ['vIndexFissure', 'xIndexFissure', 'vIndexRidge', 'xIndexRidge'])
+      assert.equal(actual[key], expected[key], key);
+    if (!expected.network) return;
+    assert.equal(actual.network.pattern, expected.network.pattern);
+    for (const key of ['ridgeMask', 'sideMask', 'fissureMask']) {
+      const mask = actual[key].data,
+        saved = expected[key].data;
+      let union = 0,
+        diff = 0;
+      for (let i = 0; i < mask.length; i++) {
+        if (mask[i] || saved[i]) union++;
+        if (mask[i] !== saved[i]) diff++;
+      }
+      assert.ok(diff <= 0.05 * union, key + ' ' + diff + '/' + union);
+      if (key === 'fissureMask') assert.equal(diff, 0);
+    }
+    const row = resultRow(actual);
+    close(row.Ridge_Coverage_pct + row.Side_Coverage_pct + row.Fissure_Coverage_pct, 100);
+  });
+}
+
+test('axial orientation handles reversal, wrap, weights and undefined dispersion', () => {
+  const axes = (...degrees) =>
+    orientation(degrees.map((angle) => ({ angle: (angle * Math.PI) / 180, weight: 1 })));
+  assert.deepEqual(axes(90, -90), { sigma: 0, pattern: 'Longitudinal', vertical: 100 });
+  assert.deepEqual(axes(0, 90), { sigma: null, pattern: 'Tessellated', vertical: 50 });
+  assert.equal(axes(45, 135).pattern, 'Irregular');
+  assert.equal(axes(45, 135).vertical, 100);
+  close(axes(1, 179).sigma, 1.00010157);
+  close(axes(0, 0, 0, 90).sigma, 33.73031252);
+  assert.deepEqual(axes(), { sigma: null, pattern: null, vertical: null });
+});
+
+test('overlapping readings integrate once, survive duplication and keep increasing IDs', async () => {
+  const { analysis: a } = await load('geometry');
+  close(a.measuredLength, 2.5);
+  close(a.rugosityIndex, 1 + 1 / 9);
+  close(a.depthToWidthRatio, 2);
+  close(a.volumeDensity, 0.1 / 9);
+  const [first, second] = a.fissureDepthRecords;
+  const duplicate = withDepths(a, [first, second, first]);
+  close(duplicate.volume, a.volume);
+  close(duplicate.rugosityIndex, a.rugosityIndex);
+  const deleted = withDepths(duplicate, [second]);
+  const added = withDepths(deleted, [second, { ...first, id: null, depth_cm: 0.6 }]);
+  assert.deepEqual(
+    added.fissureDepthRecords.map((r) => r.id),
+    [second.id, duplicate.nextDepthId],
+  );
+  close(resultRow(added).Fissure_Depth_SD_cm, 0.1);
+  close(added.volume, 0.125);
+  assert.equal(resultRow(deleted).Fissure_Depth_SD_cm, null);
+  assert.equal(withDepths(deleted, []).volume, null);
+  const noSides = withDepths({ ...a, network: { ...a.network, side: 0 } }, [first]);
+  assert.equal(noSides.rugosityIndex, null);
+  close(noSides.depthToWidthRatio, 2);
+  const invalid = withDepths(a, [
+    { ...first, fid: 42 },
+    { ...first, click_pt: null },
+    { ...first, depth_cm: 0 },
+    {
+      ...first,
+      sub_seg: [
+        [150, 0],
+        [150, 299],
+      ],
+    },
+  ]);
+  assert.equal(invalid.excludedDepthRecords.length, 4);
+  assert.equal(invalid.measuredLength, 0);
+  assert.equal(invalid.volume, null);
+});
+
+test('panel has one ecological section in order with units and no extra quantiles', async () => {
+  const a = (await load('geometry')).analysis;
+  const text = formatStats53(a);
+  const sections = text.split('── ECOLOGICAL INDICES ──');
+  assert.equal(sections.length, 2);
+  assert.match(sections[0], /^── QUADRAT ──/);
+  const lines = sections[1].split('── FISSURES ──')[0].trim().split('\n');
+  assert.equal(lines.length, 9);
+  [
+    'Rugosity Index (RI)  1.11111',
+    'Orientation vector (σ)  0.00°',
+    'Depth/Width ratio (D/W)  2.0000',
+    'Fissure pattern  Longitudinal',
+    'Fissure edge density  0.6667 cm/cm²',
+    'Fissure branching intensity  0.000 /cm',
+    'Ridge branching intensity  N/A',
+    'Fissure volume density  0.011111 cm³/cm²',
+    'Enclosed ridge patch density  0.00 /m²',
+  ].forEach((line, i) => assert.equal(lines[i], line));
+  assert.doesNotMatch(text, /P90|IQR|harmonic/);
+  assert.equal(formatStats53({ status: 'not_run' }), null);
+});
+
+test('quality states leave conditional values blank and reject inconsistent geometry', async () => {
+  const state = await load('geometry');
+  const stored = { ...state.analysis, ridgeMask: state.analysis.fissureMask };
+  const analysis = pipeline(state.imageData, { ...snapshotRun(state), stored });
+  assert.equal(analysis.status, 'incomplete');
+  assert.equal(analysis.excludedDepthRecords.length, 2);
+  assert.equal(analysis.widthMap, undefined);
+  assert.deepEqual(parseCsv(buildCsvString({ ...state, analysis }))[1].slice(19), Array(51).fill(''));
+  assert.throws(() => buildCsvString({ analysis: { status: 'not_run' } }));
+  const zero = resultRow((await load('zero')).analysis);
+  assert.equal(zero.Total_Fissures, 0);
+  assert.equal(zero.Mean_Fissure_Width_cm, null);
+  const data = new Uint8ClampedArray(36);
+  data[0] = 5;
+  data[3] = 255;
+  assert.ok(lowContrast({ width: 3, height: 3, data }));
+  data[0] = 6;
+  assert.ok(!lowContrast({ width: 3, height: 3, data }));
+  assert.ok(lowContrast({ width: 2, height: 4, data }));
+});
+
+test('tie budgets use eligible pixels, diagonal colour linking and frame edge length', () => {
+  assert.deepEqual([...topAreaMask(new Float32Array(6), 3, null, true)], [1, 1, 1, 0, 0, 0]);
+  assert.deepEqual([...topAreaMask([5, 4, 4, 6], 2, [0, 1, 1, 1], true)], [0, 1, 0, 1]);
+  close(edgeLength([255, 0, 255, 0], 2), 2);
+  close(edgeLength([255, 255, 255, 255], 2), 0);
+  const seed = cv.Mat.zeros(40, 40, cv.CV_8U);
+  for (let i = 8; i < 32; i++) if (i !== 20) seed.data[i * 40 + i] = 255;
+  const linked = linkColour(cv, seed, 60, Math.round);
+  try {
+    assert.equal(linked.data[20 * 40 + 20], 255);
+  } finally {
+    seed.delete();
+    linked.delete();
+  }
+});
+
+test('failed rerun and live edits preserve the snapshot, superseded runs cannot commit', async () => {
+  const state = await load('geometry'),
+    before = buildCsvString(state);
+  const begin = runGuard(),
+    old = begin(state),
+    current = begin(state);
+  assert.ok(!old(state) && current(state));
+  assert.ok(!current({ ...state, imageData: {} }));
+  assert.ok(!current({ ...state, pxPerCm: 20 }));
+  const params = snapshotRun(state);
+  state.params.kernelCm = 1;
+  state.fissureTone = 'Dark';
+  state.metadata.species = 'Edited';
+  assert.equal(params.snapshot.metadata.species, 'Tölgy');
+  assert.equal(params.kernelCm, 0.05);
+  await assert.rejects(
+    analyzePicture(state, () => {
+      throw Error('worker failure');
+    }),
+    /worker failure/,
+  );
+  assert.equal(buildCsvString(state), before);
+  for (const pxPerCm of [null, -1, 0, Infinity, NaN]) assert.throws(() => snapshotRun({ ...state, pxPerCm }));
+  assert.throws(() => mergeCsvTexts([{ name: 'duplicate', text: 'id,id\n1,2' }]));
+  assert.throws(() => mergeCsvTexts([{ name: 'short', text: 'id,value\n1' }]));
+  assert.equal(CSV_HEADERS.length, 70);
+});
+
+test('original Python v50 sample retains source tag and stored spines', async () => {
+  const bytes = readFileSync(new URL('./golden_pipeline/python_v50_sample.bark', import.meta.url));
+  const { analysis: a } = await loadBarkSession(bytes, codecs);
+  const zip = await JSZip.loadAsync(bytes);
+  const saved = JSON.parse(await zip.file('session.json').async('string'));
+  assert.equal(a.status, 'ok');
+  assert.equal(a.sourceVersion, 'legacy (file tag 32.0)');
+  assert.deepEqual(a.fissureSpinePts, saved.fissure_spine_pts);
+  assert.deepEqual(a.ridgeSpinePtsList, saved.ridge_spine_pts);
+});
+
+test('batch and single use the same CSV and distinguish QC from failed saves', async () => {
+  const { Batch } = await import('../src/io/batch.js');
+  const input = await load('crosswise');
+  const single = await analyzePicture(input, pipeline);
+  const saved = {};
+  const files = ['crosswise.png', 'uniform.png', 'zero.png'].map((name) => ({ name }));
+  const batch = new Batch(files, 10, {
+    save(name, state) {
+      if (name === 'zero') throw Error('disk');
+      saved[name] = buildCsvString(state);
+    },
+  });
+  await batch.run('Reddish-brown', {
+    load: (file) => load(file.name.split('.')[0]),
+    analyze: async (state) => ({ ...state, analysis: await analyzePicture(state, pipeline) }),
+    update() {},
+    release() {},
+  });
+  assert.equal(saved.crosswise, buildCsvString({ ...input, analysis: single }));
+  assert.deepEqual(batch.flagged, [{ name: 'uniform.png', status: 'low_contrast' }]);
+  assert.deepEqual(batch.failed, [{ name: 'zero.png', reason: 'disk' }]);
+  assert.equal(batch.progress.saved, 2);
+});
+
+test('CSV merge realigns fields and preserves quoted newlines without a phantom final row', () => {
+  const text = 'id,comment\r\n1,"a,b\nc"\r\n';
+  const merged = mergeCsvTexts([
+    { name: 'one', text },
+    { name: 'two', text: 'comment,id\n"",2\n' },
+  ]);
+  assert.deepEqual(parseCsv(merged.csvString), [
+    ['id', 'comment'],
+    ['1', 'a,b\nc'],
+    ['2', ''],
+  ]);
+  for (const broken of ['"a"b', 'a"b"', '"a']) assert.throws(() => parseCsv(broken));
+});

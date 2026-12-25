@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
 import { runFissurePipeline } from '../src/algorithms/fissurePipeline.js';
 import { runFissurePipelineV50 } from '../js/pipeline/analysis_v50.js';
-import { CSV_HEADERS, buildCsvRow, parseCsv } from '../src/io/csv.js';
-import { buildSessionJson, loadBarkSession } from '../src/io/session.js';
+import { V50_HEADERS as CSV_HEADERS, buildCsvRow, parseCsv } from '../src/io/csv.js';
+import { buildSessionJson, decodeBarkArchive } from '../src/io/session.js';
 import JSZip from 'jszip';
 
 const require = createRequire(import.meta.url);
@@ -222,7 +222,7 @@ describe('v50 Stage 3 Golden & Unit Tests', () => {
     it('loads python_v50_sample.bark and restores all 6 V/X indices and vx_records', async () => {
       const pyBarkPath = path.join(PIPELINE_GOLDEN_DIR, 'python_v50_sample.bark');
       const buf = fs.readFileSync(pyBarkPath);
-      const restored = await loadBarkSession(buf, { decodeImage: nodeDecodeImage, decodeMask: nodeDecodeMask });
+      const restored = await decodeBarkArchive(buf, { decodeImage: nodeDecodeImage, decodeMask: nodeDecodeMask });
       const g = pipelineCases.find((c) => c.name === 'case_b_rb_sides_on');
 
       assert.equal(restored.analysis.vIndex, g.v_index);
@@ -247,7 +247,7 @@ describe('v50 Stage 3 Golden & Unit Tests', () => {
       zip.file('session.json', JSON.stringify(sess));
       const v37Buf = await zip.generateAsync({ type: 'uint8array' });
 
-      const restored = await loadBarkSession(v37Buf, { decodeImage: nodeDecodeImage, decodeMask: nodeDecodeMask });
+      const restored = await decodeBarkArchive(v37Buf, { decodeImage: nodeDecodeImage, decodeMask: nodeDecodeMask });
       assert.equal(restored.analysis.vIndexFissure, 0);
       assert.equal(restored.analysis.xIndexFissure, 0);
       assert.equal(restored.analysis.vIndexRidge, 0);

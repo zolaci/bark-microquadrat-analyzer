@@ -80,6 +80,13 @@ const _initialState = {
 
   // ── Analysis results ───────────────────────────────────────
   analysis: {
+    status: 'not_run',
+    snapshot: null,
+    sourceVersion: '53.0',
+    network: null,
+    widthMap: null,
+    nextDepthId: 1,
+    excludedDepthRecords: [],
     /** @type {{ data: Uint8Array, width: number, height: number }|null} */
     fissureMask: null,
     /** @type {{ data: Uint8Array, width: number, height: number }|null} */
@@ -134,7 +141,7 @@ const _initialState = {
     circumference_cm: '',
     dbh_cm: '',
     bark_thickness_mm: '',
-    orientation: 'North',
+    orientation: '',
     comment: '',
   },
 
@@ -181,10 +188,13 @@ export function getState() {
  * @param {Partial<typeof _initialState>} patch
  */
 export function setState(patch) {
-  const DEEP_MERGE_KEYS = ['view', 'analysis', 'overlays', 'metadata', 'params', 'progress', 'rectification', 'crop'];
+  const DEEP_MERGE_KEYS = ['view', 'overlays', 'metadata', 'params', 'progress', 'rectification', 'crop'];
 
   for (const [key, value] of Object.entries(patch)) {
-    if (DEEP_MERGE_KEYS.includes(key) && value !== null && typeof value === 'object') {
+    if (key === 'analysis') {
+      // A new run or image replaces every derived field, including optional statistics.
+      _state = {..._state,analysis:{...(value.status ? getInitialAnalysisState() : _state.analysis),...value}};
+    } else if (DEEP_MERGE_KEYS.includes(key) && value !== null && typeof value === 'object') {
       _state = {
         ..._state,
         [key]: { ..._state[key], ...value },
@@ -258,4 +268,8 @@ function _notifySubscribers() {
 
 function _cloneInitial(obj) {
   return JSON.parse(JSON.stringify(obj));
+}
+
+export function getInitialMetadata() {
+  return { ..._initialState.metadata };
 }

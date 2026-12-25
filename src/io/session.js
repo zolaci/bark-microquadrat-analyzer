@@ -1,5 +1,5 @@
 /**
- * io/session.js — .bark session import/export (Python v32/v37 compatible)
+ * io/session.js — .bark session import/export (Python v53 with legacy import)
  *
  * The .bark format is a DEFLATE-compressed ZIP archive containing:
  *   image.png           — the working image (always present)
@@ -9,13 +9,13 @@
  *   skeleton.png        — fissure skeleton (optional, 0/255 grayscale)
  *   session.json        — all scalar state values, metrics, spines, metadata
  *
- * Authoritative Python v37 reference:
- *   `save_bark_session` (lines 3503–3583)
- *   `load_bark_session` (lines 3584–3716)
- *
  * @module io/session
  */
 
+import { snapshotRun } from '../algorithms/analyzePicture.js';
+import { initAnalysisWorker, runFissureAnalysisInWorker } from '../workers/workerClient.js';
+import {resultRow} from '../../js/v53/result.js';
+import {getInitialAnalysisState} from '../state/AppState.js';
 import JSZip from 'jszip';
 import { countNonZeroUint8 } from '../algorithms/cvUtils.js';
 import { pyRound, resolveSpineSettings } from '../../js/pipeline/analysis_v50.js';
@@ -33,7 +33,7 @@ export function toPythonMetadata(meta = {}) {
     Circumference_cm: meta.circumference_cm ?? '',
     DBH_cm: meta.dbh_cm ?? '',
     Bark_thickness_mm: meta.bark_thickness_mm ?? '',
-    Orientation: meta.orientation ?? 'North',
+    Orientation: meta.orientation ?? '',
     Comment: meta.comment ?? '',
   };
 }
@@ -52,7 +52,7 @@ export function fromPythonMetadata(pyMeta = {}) {
     circumference_cm: String(m.Circumference_cm ?? m.circumference_cm ?? ''),
     dbh_cm: String(m.DBH_cm ?? m.dbh_cm ?? ''),
     bark_thickness_mm: String(m.Bark_thickness_mm ?? m.bark_thickness_mm ?? ''),
-    orientation: String(m.Orientation ?? m.orientation ?? 'North'),
+    orientation: String(m.Orientation ?? m.orientation ?? ''),
     comment: String(m.Comment ?? m.comment ?? ''),
   };
 }
@@ -67,7 +67,9 @@ export function fromPythonMetadata(pyMeta = {}) {
  */
 export function buildSessionJson(state, imgWidth, imgHeight) {
   const analysis = state.analysis || {};
-  const params = state.params || {};
+  const params = analysis.paramsUsed ?? state.params ?? {};
+  const run = analysis.snapshot;
+  const modern = !!analysis.status;
   const overlays = state.overlays || {};
   const fissureMetrics = analysis.fissureMetrics || [];
 
@@ -112,11 +114,11 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     arms: (r.arms || []).map((arm) => arm.map((pt) => [Number(pt[0]), Number(pt[1])])),
   }));
 
-  return {
+  const saved = {
     version: '32.0',
-    current_pxcm: state.pxPerCm ?? null,
-    original_path: state.imageInfo?.filename || '',
-    fissure_tone: state.fissureTone || '',
+    current_pxcm: params.pxPerCm ?? state.pxPerCm ?? null,
+    original_path: run?.filename ?? state.imageInfo?.filename ?? '',
+    fissure_tone: params.fissureTone ?? state.fissureTone ?? '',
     fissure_metrics: fissureMetrics,
     fissure_depths: fissureDepthsOut,
     fissure_depth_records: analysis.fissureDepthRecords || [],
@@ -139,7 +141,7 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     show_ridge: Boolean(overlays.ridge ?? true),
     show_side: Boolean(overlays.side ?? true),
     show_spine: Boolean(overlays.spines ?? true),
-    extra_metadata: toPythonMetadata(state.metadata),
+    extra_metadata: toPythonMetadata(run?.metadata ?? state.metadata),
     fissure_spine_pts: fissureSpinePtsOut,
     reddish_brown_detected: Boolean(analysis.reddishBrownDetected),
     rugosity_index: analysis.rugosityIndex ?? null,
@@ -149,6 +151,19 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     vx_records: vxRecordsOut,
     analysis_version: analysis.analysisVersion || 'v50-web',
     spine_settings: analysis.spineSettings || resolveSpineSettings(),
+  };
+  if (!modern) return saved;
+  // v53 uses the unrounded result table instead of v50's cached scalar summaries.
+  for (const key of ['fissure_count_per_m2','v_index_per_m2','x_index_per_m2','mean_fissure_length_cm']) delete saved[key];
+  const cfg = saved.spine_settings;
+  return {...saved,version:'53.0',analysis_version:'v53-web',source_version:analysis.sourceVersion,
+    analysis_status:analysis.status,show_ridge_spine:overlays.ridgeSpines,show_vx:overlays.vxSegments,
+    next_depth_id:analysis.nextDepthId,excluded_depth_records:analysis.excludedDepthRecords,
+    verify_aspect:!!analysis.verifyAspect,fissure_pattern:analysis.network?.pattern ?? null,
+    method:{spine_sample_step_cm:.025,direction_window_cm:.10,pattern_r2_min:.55,pattern_r4_min:.45,
+      vertical_tolerance_deg:30,grid_tolerance_deg:22.5,x_tolerance_cm:cfg.SPINE_X_TOLERANCE_CM,
+      v_excludes_x:cfg.SPINE_V_EXCLUDES_X,border_smoothing_cm:cfg.BORDER_SMOOTHING_CM},
+    summary:analysis.status==='not_run' ? {} : resultRow(analysis),
   };
 }
 
@@ -289,6 +304,8 @@ export function rasterizeRidgeSkeleton(ridgeSpinePtsList, width, height, pxPerCm
       const x1 = Math.trunc(seg[i + 1][0]);
       const y1 = Math.trunc(seg[i + 1][1]);
       const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+      // Ignore corrupt segments before rasterizing. Migration flags their geometry.
+      if (!Number.isFinite(steps) || steps > 2 * (width + height)) continue;
       for (let s = 0; s <= steps; s++) {
         const t = s / steps;
         stamp(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t));
@@ -468,7 +485,7 @@ export async function saveBarkSession(state) {
  * @param {{ decodeImage?: Function, decodeMask?: Function }} [codecs]
  * @returns {Promise<object>} Restored session payload ready for AppState
  */
-export async function loadBarkSession(fileOrBuffer, codecs = {}) {
+export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
   const decodeImage = codecs.decodeImage || _decodePngInBrowser;
   const decodeMask = codecs.decodeMask || _decodeMaskPngInBrowser;
 
@@ -513,7 +530,7 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
 
   const imgW = decodedImg.imageData.width;
   const imgH = decodedImg.imageData.height;
-  const pxPerCm = session.current_pxcm ?? null;
+  const pxPerCm = Number.isFinite(session.current_pxcm) && session.current_pxcm>0 ? session.current_pxcm : null;
   const fissureMetrics = Array.isArray(session.fissure_metrics) ? session.fissure_metrics : [];
 
   const fissureDepths = {};
@@ -576,6 +593,7 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
   const displayFilename = rawPath.split(/[/\\]/).pop() || 'session.png';
 
   return {
+    session,
     image: decodedImg.element || null,
     imageObjectUrl: decodedImg.objectUrl || null,
     imageData: decodedImg.imageData,
@@ -599,8 +617,8 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
       ridge: Boolean(session.show_ridge ?? true),
       side: Boolean(session.show_side ?? true),
       spines: Boolean(session.show_spine ?? true),
-      ridgeSpines: true,
-      vxSegments: false,
+      ridgeSpines: session.show_ridge_spine ?? true,
+      vxSegments: session.show_vx ?? false,
       maskLayer: 'final',
     },
     metadata: fromPythonMetadata(session.extra_metadata),
@@ -642,4 +660,38 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
       timingMs: null,
     },
   };
+}
+
+// Migration remeasures stored geometry in the worker. Never classify or smooth it again.
+export async function loadBarkSession(fileOrBuffer, codecs = {}) {
+  const {session:s,...state} = await decodeBarkArchive(fileOrBuffer,codecs);
+  const a = state.analysis;
+  const sourceVersion = s.source_version ?? ('legacy (file tag '+(s.version ?? 'unknown')+')');
+  const verifyAspect = s.verify_aspect ?? (s.version!=='53.0' && state.metadata.orientation==='North');
+  if (!state.pxPerCm || s.analysis_status==='not_run' || (!s.analysis_status && !a.fissureMask)) {
+    state.analysis = {...getInitialAnalysisState(),sourceVersion,verifyAspect};
+    return state;
+  }
+  if (!a.fissureDepthRecords.length) {
+    a.fissureDepthRecords = Object.entries(a.fissureDepths).map(([id,depth_cm])=>({id,depth_cm}));
+  }
+  const stored = {...a,sourceVersion,status:s.analysis_status,
+    nextDepthId:Number.isSafeInteger(s.next_depth_id) && s.next_depth_id>0 ? s.next_depth_id : 1,
+    excludedDepthRecords:Array.isArray(s.excluded_depth_records) ? s.excluded_depth_records : []};
+  if (s.method?.v_excludes_x != null) {
+    stored.spineSettings = {...stored.spineSettings,SPINE_V_EXCLUDES_X:s.method.v_excludes_x};
+  }
+  try {
+    let pipeline = codecs.pipeline;
+    if (!pipeline) {
+      await initAnalysisWorker();
+      pipeline = runFissureAnalysisInWorker;
+    }
+    const result = await pipeline(state.imageData,{...snapshotRun(state),stored});
+    state.analysis = {...getInitialAnalysisState(),...result,verifyAspect};
+    return state;
+  } catch (error) {
+    if (state.imageObjectUrl) URL.revokeObjectURL(state.imageObjectUrl);
+    throw error;
+  }
 }

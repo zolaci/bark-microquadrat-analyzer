@@ -1,3 +1,4 @@
+import {runV53} from '../../js/v53/analysis.js';
 /**
  * workers/analysis.worker.js — Dedicated Web Worker for OpenCV.js scientific processing
  *
@@ -115,7 +116,7 @@ self.addEventListener('message', async (event) => {
       const { rgbaBuffer, width, height, params } = payload;
       const rgbaData = new Uint8ClampedArray(rgbaBuffer);
 
-      const result = runFissurePipeline(
+      const result = (params.v53 ? runV53 : runFissurePipeline)(
         cvInstance,
         { data: rgbaData, width, height },
         params,
@@ -131,20 +132,12 @@ self.addEventListener('message', async (event) => {
       );
 
       // Transfer underlying ArrayBuffers back with zero-copy
-      const transferables = [];
-      if (result.fissureMask?.buffer) transferables.push(result.fissureMask.buffer);
-      if (result.fissureSkeleton?.buffer) transferables.push(result.fissureSkeleton.buffer);
-      if (result.ridgeMask?.buffer) transferables.push(result.ridgeMask.buffer);
-      if (result.sideMask?.buffer) transferables.push(result.sideMask.buffer);
-      if (result.ridgeSkeleton?.buffer) transferables.push(result.ridgeSkeleton.buffer);
-      if (result.ridgeSkelMap?.buffer) transferables.push(result.ridgeSkelMap.buffer);
-      if (result.intermediateMasks) {
-        for (const m of Object.values(result.intermediateMasks)) {
-          if (m && m.buffer && !transferables.includes(m.buffer)) {
-            transferables.push(m.buffer);
-          }
-        }
+      const buffers = new Set();
+      for (const value of [...Object.values(result), ...Object.values(result.intermediateMasks ?? {})]) {
+        const data = value?.data ?? value;
+        if (ArrayBuffer.isView(data)) buffers.add(data.buffer);
       }
+      const transferables = [...buffers];
 
       self.postMessage({ type: 'result', id, result }, transferables);
     } catch (err) {

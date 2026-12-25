@@ -1,3 +1,4 @@
+import {formatStats53} from './stats53.js';
 /**
  * ui/panels.js — Left and right panel UI controllers
  *
@@ -334,6 +335,7 @@ export function updateStatsPanel(statsText) {
 
 function _formatStatsText(state) {
   const { analysis, imageInfo, pxPerCm, fissureTone, metadata } = state;
+  if (analysis?.status) return formatStats53(analysis);
   if (!analysis || !analysis.summary) return null;
 
   const s = analysis.summary;
@@ -495,9 +497,9 @@ function _updatePatchInspector(state) {
       opt.value = String(m.id);
       opt.textContent = t('stats.patchOption', {
         id: m.id,
-        area: m.area_cm2.toFixed(2),
-        len: m.length_cm.toFixed(2),
-        width: m.mean_width_cm.toFixed(2),
+        area: (m.area_cm2?.toFixed(2) ?? 'N/A'),
+        len: (m.length_cm?.toFixed(2) ?? 'N/A'),
+        width: (m.mean_width_cm?.toFixed(2) ?? 'N/A'),
       });
       select.appendChild(opt);
     }
@@ -518,12 +520,12 @@ function _updatePatchInspector(state) {
   detailBox.classList.remove('hidden');
   detailBox.textContent = [
     `${t('stats.patchCentroid')}: (${chosen.cx_px}, ${chosen.cy_px}) px`,
-    `${t('stats.patchArea')}: ${chosen.area_cm2.toFixed(2)} cm²`,
-    `${t('stats.patchLength')}: ${chosen.length_cm.toFixed(2)} cm`,
-    `${t('stats.patchMeanWidth')}: ${chosen.mean_width_cm.toFixed(2)} cm`,
-    `${t('stats.patchMaxWidth')}: ${chosen.max_width_cm.toFixed(2)} cm`,
-    `${t('stats.patchOrientation')}: ${chosen.orientation_deg.toFixed(1)}°`,
-    `${t('stats.patchAspectRatio')}: ${chosen.aspect_ratio.toFixed(2)}`,
+    `${t('stats.patchArea')}: ${(chosen.area_cm2?.toFixed(2) ?? 'N/A')} cm²`,
+    `${t('stats.patchLength')}: ${(chosen.length_cm?.toFixed(2) ?? 'N/A')} cm`,
+    `${t('stats.patchMeanWidth')}: ${(chosen.mean_width_cm?.toFixed(2) ?? 'N/A')} cm`,
+    `${t('stats.patchMaxWidth')}: ${(chosen.max_width_cm?.toFixed(2) ?? 'N/A')} cm`,
+    `${t('stats.patchOrientation')}: ${(chosen.orientation_deg?.toFixed(1) ?? 'N/A')}°`,
+    `${t('stats.patchAspectRatio')}: ${(chosen.aspect_ratio?.toFixed(2) ?? 'N/A')}`,
     `${t('stats.patchSegments')}: ${segs.length}`,
   ].join('\n');
 }
@@ -655,7 +657,7 @@ function _syncFromState(state) {
   const openBatch = document.getElementById('btn-open-batch');
   if (openBatch) openBatch.disabled = state.busy || ['running','stopping','finished'].includes(job?.phase);
 
-  const hasResults = Boolean(state.analysis?.fissureMask || state.analysis?.intermediateMasks);
+  const hasResults = Boolean((state.analysis.status && state.analysis.status!=='not_run') || state.analysis?.fissureMask || state.analysis?.intermediateMasks);
   const clearBtn = document.getElementById('btn-clear-analysis');
   if (clearBtn) clearBtn.disabled = !hasResults || state.busy;
 

@@ -225,6 +225,9 @@ def run_case(mod, name, img, pxcm=30.0, tone="Reddish-brown", analyze_sides=Fals
         "pre_island_side_mask": recorded_pre_island["side_mask"].ravel().tolist() if "side_mask" in recorded_pre_island else None,
     }
 
+    if not mod.SPINE_V_EXCLUDES_X:
+        payload["settings"]["SPINE_V_EXCLUDES_X"] = False
+
     out_path = os.path.join(OUT_DIR, f"{name}.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f)
@@ -238,7 +241,56 @@ def run_case(mod, name, img, pxcm=30.0, tone="Reddish-brown", analyze_sides=Fals
         print("Wrote python_v50_sample.bark and python_v50_sample.csv")
 
 
+def make_crossing(kind, gap=13, width=5):
+    img = np.full((200, 300, 3), (90, 100, 102), np.uint8)
+    red = (35, 65, 135)
+    if kind == "ridge":
+        for x in (65, 235):
+            cv2.line(img, (x, 0), (x, 199), red, 10)
+        for x in (105, 195):
+            cv2.line(img, (x, 20), (300-x, 180), (160, 170, 172), 14)
+    elif kind == "plus":
+        cv2.line(img, (150, 10), (150, 190), red, width)
+        cv2.line(img, (115, 100), (185, 100), red, width)
+    else:
+        for x in (140, 140+gap):
+            cv2.line(img, (x, 10), (x, 190), red, width)
+        cv2.line(img, (140, 100), (140+gap, 100), red, width)
+    return img
+
+
+def crossing_cases(mod):
+    for name in ("case_e_h", "case_f_plus", "case_g_ridge", "case_h_inclusive"):
+        mod.SPINE_V_EXCLUDES_X = name != "case_h_inclusive"
+        run_case(mod, name, make_crossing(name.split("_")[-1]), analyze_sides=name == "case_g_ridge")
+    mod.SPINE_V_EXCLUDES_X = True
+
+
+def validation_pairs(folder):
+    """Write default-settings pairs for the full, non-injected CLI comparison."""
+    os.makedirs(folder, exist_ok=True)
+    mod = load_v50_module()
+    for name, image, sides in [
+        ("case_b", make_synthetic_bark_image(), True),
+        ("case_e", make_crossing("h"), False),
+        ("case_f", make_crossing("plus"), False),
+        ("case_g", make_crossing("ridge"), True),
+    ]:
+        app = make_app(mod, image, analyze_sides=sides)
+        # The W8 fixture stubs geometry. Real CSV comparisons need the actual method.
+        del app.recalculate_3d_side_geometry
+        app.path = name + ".png"
+        base = os.path.join(folder, name)
+        app._execute_fissure_detection()
+        if not (cv2.imwrite(base + ".png", image) and
+                app.save_bark_session(base + ".bark") and app.export_csv_results(base + ".csv")):
+            raise RuntimeError("Could not export " + name)
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--validation-dir":
+        validation_pairs(sys.argv[2])
+        return
     os.makedirs(OUT_DIR, exist_ok=True)
     mod = load_v50_module()
     img = make_synthetic_bark_image(300, 200, seed=2026)
@@ -247,6 +299,7 @@ def main():
     run_case(mod, "case_b_rb_sides_on", img, tone="Reddish-brown", analyze_sides=True, export_artifacts=True)
     run_case(mod, "case_c_rb_sides_on_smooth0", img, tone="Reddish-brown", analyze_sides=True, border_smoothing_cm=0.0)
     run_case(mod, "case_d_rb_sides_off_exit0", img, tone="Reddish-brown", analyze_sides=False, frame_exit_min_cm=0.0)
+    crossing_cases(mod)
 
 
 if __name__ == "__main__":

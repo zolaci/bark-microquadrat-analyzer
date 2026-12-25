@@ -11,6 +11,7 @@
  */
 
 const _initialState = {
+  batch: null,
   // ── Image ──────────────────────────────────────────────────
   /** @type {HTMLImageElement|null} Currently loaded HTMLImageElement */
   image: null,
@@ -229,6 +230,7 @@ export function resetAnalysisState() {
     analysis: getInitialAnalysisState(),
     selectedFissureId: null,
     hoverDepthId: null,
+    hoverVx: null,
     mode: null,
   });
 }

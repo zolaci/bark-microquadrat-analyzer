@@ -21,6 +21,27 @@
 /** @type {Record<string, string>} */
 const en = {
   // ── Top bar & buttons ────────────────────────────────────
+  'batch.open': "Open folder for batch analysis",
+  'batch.ready': "Run batch analysis ({total} pictures)",
+  'batch.running': "Stop batch analysis ({done} of {total} done)",
+  'batch.stopping': "Stopping... (finishing this picture)",
+  'batch.paused': "Continue batch analysis ({done} of {total} done)",
+  'batch.finished': "Batch analysis finished. Analysed and saved (.bark + .csv): {saved} of {total}",
+  'batch.failed': "Pictures not saved:",
+  'batch.more': "… and {n} more",
+  'batch.none': "No supported pictures found.",
+  'batch.width': "Enter the width in cm shared by all {n} pictures (0.1–1000).",
+  'batch.invalid': "Width must be between 0.1 and 1000 cm.",
+  'batch.duplicate': "Names with different extensions (e.g. {name}) will overwrite each other’s results. Continue?",
+  'batch.exists': "{n} pictures already have both files. Enter 1 to overwrite all, 2 to skip those, or cancel.",
+  'batch.all': "All pictures already have results.",
+  'batch.preview': "Cannot preview the first picture. Choose a tone to run the batch.",
+  'batch.zip': "Select pictures. Results will download together in one ZIP when finished. Existing results cannot be checked.",
+  'batch.leave': 'Leave the paused batch ({done}/{total})? Saved files will be kept.',
+  'batch.leaveZip': "Leave the paused batch ({done}/{total})? Pending ZIP results will be lost.",
+  'batch.error': "Batch error: {reason}",
+  'batch.read': "Could not read the picture.",
+  'batch.empty': "No fissures found.",
   'btn.loadRaw':          'Load image…',
   'btn.loadRectified':    'Load pre-rectified…',
   'btn.loadSession':      'Open .bark session…',
@@ -122,6 +143,8 @@ const en = {
   'overlay.side':           'Side',
   'overlay.fissureSpines':  'Fissure spines',
   'overlay.ridgeSpines':    'Ridge spines',
+  'overlay.vxFissure': 'Fissure',
+  'overlay.vxSegments': 'V / X spine segments',
   'overlay.maskLayerLabel': 'Mask layer',
   'overlay.maskFinal':      'Final (smoothed)',
   'overlay.maskFused':      'Fused raw',
@@ -270,7 +293,7 @@ const en = {
   'modal.cancel':                'Cancel',
   'modal.help.title':            'User manual',
   'modal.help.body':
-    'BARK MICROQUADRAT QUANTITATIVE ANALYZER v37.0\n' +
+    'BARK MICROQUADRAT QUANTITATIVE ANALYZER v50\n' +
     '=============================================\n\n' +
     '1. RECTIFICATION & CROPPING:\n' +
     '   - Load field image (PNG, JPEG, TIFF, BMP), draw ruler paths on top and bottom rulers.\n' +
@@ -281,13 +304,21 @@ const en = {
     '   - Click "Load pre-rectified…" and enter image width in cm.\n\n' +
     '3. QUANTITATIVE SEGMENTATION (RIDGE & SIDE):\n' +
     '   - Run pipeline to extract fissures (Red) and central spines (Blue).\n' +
-    '   - Analyzes fissure branching (V-index) and ridge crossings (X-index).\n' +
+    '   - Fissure and ridge statistics show V and X counts and densities per square metre.\n' +
     '   - If "Analyze sides" is ON: Uses 6-score ensemble + K-means to distinguish Ridge (Green) and Side (Magenta).\n\n' +
     '4. INTERACTIVE FISSURE DEPTH & 3D SIDE AREA:\n' +
     '   - Click "+ Add fissure depth (click)" and select any blue fissure spine.\n' +
     '   - Enter measured depth in mm. Computes hypotenuse geometry over <= 2 cm sub-segments for 3D Side area, RI, and D/W.\n\n' +
     '5. SESSIONS, EXPORT & CSV MERGER:\n' +
-    '   - Save/load .bark ZIP sessions, export 34-column UTF-8 CSV, merge multiple CSVs, or save canvas PNG.',
+    '   - Save/load .bark ZIP sessions, export 38-column UTF-8 CSV, merge multiple CSVs, or save canvas PNG.' +
+    "\n" +
+    "\n" +
+    "6. V AND X POINTS\n" +
+    "Tick V / X spine segments to show yellow V and cyan X labels on the canvas and in exported PNGs. Hover near a point to identify it even with the box off.\n" +
+    "V_Index and X_Index are totals. The four new CSV columns are V_Index_Fissure, X_Index_Fissure, V_Index_Ridge and X_Index_Ridge. A .bark file records the method (analysis_version) and spine parameters (spine_settings).\n" +
+    "\n" +
+    "7. BATCH ANALYSIS\n" +
+    "Open a folder of pre-rectified pictures, enter their common width in cm, choose a tone and run. Stop finishes the current picture. Continue applies current settings to remaining pictures. Results (.bark and .csv) go beside each picture. If the browser offers file selection instead, choose multiple pictures and wait for one ZIP download.",
   'modal.about.title':           'About',
   'modal.about.author':          'Author: László Zoltán\nEötvös Loránd University\nDepartment of Plant Systematics, Ecology and Theoretical Biology.',
   'context.cancelDepth':         'Cancel depth measurement #{id} ({depthMm} mm)',

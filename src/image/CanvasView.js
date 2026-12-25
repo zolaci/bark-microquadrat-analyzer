@@ -19,6 +19,8 @@
  * @module image/CanvasView
  */
 
+import { getLanguage, t } from '../i18n/index.js';
+import { blocksHover, findHoveredVx, buildVxDrawCommands, paintVx } from '../../js/overlay/vx_overlay.js';
 import { getState, setState } from '../state/AppState.js';
 import { maskToOverlayCanvas } from './imageUtils.js';
 import { projectPointOnPolyline } from '../algorithms/geometry.js';
@@ -239,7 +241,7 @@ export function zoomOut() {
 /**
  * Trigger a full redraw.
  */
-export function render() {
+export function render(png = false) {
   if (!_ctx || !_canvas) return;
 
   _syncCanvasSize();
@@ -363,6 +365,11 @@ export function render() {
   if (overlays.spines && analysis?.fissureDepthRecords?.length) {
     _drawDepthSubsegments(analysis.fissureDepthRecords, hoverDepthId, scale, panX, panY);
   }
+
+  paintVx(_ctx, buildVxDrawCommands(analysis.vxRecords, overlays.vxSegments,
+    blocksHover(mode) ? null : getState().hoverVx, view, png === true, getLanguage() === 'hu'
+      ? r => t(r.cls === 'ridge' ? 'overlay.ridge' : 'overlay.vxFissure') + ' ' + r.kind + ' #' + r.id
+      : undefined));
 
   // 5. Calibration scale frame if calibrated (Python: draw_scale_frame)
   _drawScaleFrame(iw, ih, scale, panX, panY);
@@ -1067,6 +1074,9 @@ function _onMouseMove(e) {
 
   const { mode, rectification, overlays, analysis, view, hoverDepthId } = getState();
 
+  const hoverVx = blocksHover(mode) ? null : findHoveredVx(analysis.vxRecords, img.x, img.y, view.scale);
+  if (hoverVx !== getState().hoverVx) setState({ hoverVx });
+
   // Rubber-band polyline preview during DRAW_POLYLINE
   if (mode === 'DRAW_POLYLINE' && rectification?.tempPolyline?.length > 0) {
     const clamped = canvasToImageClamped(cx, cy);
@@ -1143,6 +1153,7 @@ function _onMouseUp(e) {
 }
 
 function _onMouseLeave() {
+  if (getState().hoverVx !== null) setState({ hoverVx: null });
   _isPanning = false;
   _canvas.classList.remove('panning');
   if (_onCursorMove) _onCursorMove(null, null);

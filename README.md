@@ -1,12 +1,16 @@
 # Bark Microquadrat Quantitative Analyzer — Browser Edition
 
-**v37.0 (Ridge & Side Edition)**
+**v50 browser edition**
 
-A browser-based scientific image analysis tool for bark microquadrat studies. This is the web port of the original Python desktop application (`microquadrat_analyzer - ridge detection_v37.py`).
+Measure fissure and ridge spines locally in a Web Worker. The numerical reference is `microquadrat_analyzer_-_ridge_detection_v50.py`. The previous pipeline remains available through `USE_V50_PIPELINE` in `js/config/spine_settings.js`. See [Stage 4 results](docs/stage4_report.md) for validation limits.
 
-> **Development status:** Phase 2 (first scientific image-processing pipeline) is implemented: tone-specific fissure segmentation, mask fusion, connected-component filtering, patch-level spine extraction, fissure skeleton & V-index calculation, and Web Worker OpenCV.js execution. Ridge/side classification, 3D geometry, rectification, `.bark` sessions, and CSV export are scheduled for subsequent phases. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for details.
+- Load and calibrate a picture, select its fissure tone and run analysis. Hover near a junction or enable **V / X spine segments** for yellow V and cyan X labels on screen and in PNG exports.
+- Statistics show separate counts and densities per square metre. **V_Index** and **X_Index** total fissures and ridges. The 38-column CSV adds **V_Index_Fissure**, **X_Index_Fissure**, **V_Index_Ridge** and **X_Index_Ridge**. Web sessions store `analysis_version`, `spine_settings` and `vx_records`.
+- For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and select a tone. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Otherwise select multiple pictures and keep the tab open for one ZIP download. This fallback keeps completed archives in memory.
 
----
+### Compare with Python v50
+
+Run `node tools/compare_with_python.mjs /path/to/folder` from the repository root with ImageMagick's `convert` available. This CLI-only decoder is separate from the browser app. Provide one picture, Python .bark and 38-column .csv per stem (for example tree.png, tree.bark and tree.csv). Use unique stems. The tool prefers the session image and takes scale, tone, side analysis, sliders and any recorded spine settings from the session. It writes `docs/validation_YYYY-MM-DD.md` and a matching CSV, replacing that day's reports. Inspect unexpected and review rows. See [Stage 4](docs/stage4_report.md) for thresholds and synthetic reproduction.
 
 ## Quick Start
 
@@ -109,15 +113,15 @@ bark/
 │   │   ├── segmentation.js    # Tone-specific segmentation (Dark, Reddish-brown, Light, Mixed)
 │   │   ├── spineExtraction.js # Patch-level spine extraction (_extract_patch_spine port)
 │   │   ├── thinning.js        # Zhang-Suen morphological thinning (ximgproc replacement)
-│   │   └── fissurePipeline.js # Integrated Phase 2 fissure pipeline & metrics
+│   │   └── fissurePipeline.js # v37/v50 pipeline dispatch
 │   │
 │   ├── workers/
 │   │   ├── analysis.worker.js # Dedicated Web Worker hosting OpenCV.js
 │   │   └── workerClient.js    # Main-thread worker lifecycle & job client
 │   │
 │   ├── io/
-│   │   ├── session.js         # .bark session import/export (stub)
-│   │   └── csv.js             # CSV export/merge (stub)
+│   │   ├── session.js         # .bark session import/export
+│   │   └── csv.js             # CSV export/merge
 │   │
 │   └── utils/
 │       └── index.js           # General-purpose utilities
@@ -191,9 +195,9 @@ All image processing is performed **locally in your browser**. No images, analys
 
 ### TIFF support
 
-TIFF files are **not yet supported** in the browser edition. Browser-native `<canvas>` and `Image()` elements do not decode TIFF files. Future support will require a third-party decoder library (e.g. `geotiff.js`), which must be bundled locally (not loaded from a CDN).
+The bundled UTIF decoder loads TIFF images locally. Batch input supports JPEG, PNG, BMP and TIFF.
 
-### OpenCV.js integration (Phase 2)
+### OpenCV.js integration
 
 Scientific image-processing algorithms run locally using **`@techstark/opencv-js` (v4.12.0-release.1)** bundled inside a dedicated ES module Web Worker (`src/workers/analysis.worker.js`), with zero external CDN requests. See [docs/Phase2_Implementation_Report.md](docs/Phase2_Implementation_Report.md) for architecture and compatibility details.
 

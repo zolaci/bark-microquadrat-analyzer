@@ -14,6 +14,8 @@
  */
 
 // ── Modules ──────────────────────────────────────────────────────────────────
+import { analyzePicture } from './algorithms/analyzePicture.js';
+import { initBatch, leaveBatch } from './ui/batch.js';
 import { t, applyTranslationsToDOM, onLanguageChange } from './i18n/index.js';
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
 import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
@@ -59,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
   _initStateReactions();
   _initPanelButtons();
 
-  console.info('[BarkAnalyzer] Initialised. Version 37.0 (Browser Edition)');
+  console.info('[BarkAnalyzer] Initialised. Version 50 (Browser Edition)');
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -94,7 +96,30 @@ function _initUI() {
 
   // Panels (left & right)
   initPanels({
-    onRunAnalysis:          _handleRunAnalysis,
+    onRunAnalysis: initBatch({
+      single: _handleRunAnalysis,
+      async load(file, width, tone) {
+        if (tone && getState().image) {
+          clearImage();
+          setState({image:null, imageData:null, analysis:getInitialAnalysisState()});
+        }
+        const input = file.getFile ? await file.getFile() : file;
+        await _loadImage(input, width, tone);
+        return getState();
+      },
+      async analyze(input) {
+        const analysis = await analyzePicture(input, runAnalysisPipeline);
+        if (!analysis.fissureMetrics.length) throw new Error(t('batch.empty'));
+        return {...input, analysis};
+      },
+      release() {
+        const {params, fissureTone, metadata, batch, overlays} = getState();
+        _handleClearImage(true);
+        setState({params, fissureTone, metadata, batch, overlays});
+        setEnabledSteps(['import','analysis']);
+        setActiveStep('analysis');
+      },
+    }),
     onClearAnalysis:        _handleClearAnalysis,
     onSetScale:             _handleSetScale,
     onRetryOpenCV:          _handleRetryOpenCV,
@@ -217,6 +242,7 @@ function _initFileInputs() {
 
 function _initKeyboardShortcuts() {
   document.addEventListener('keydown', (e) => {
+    if (['running','stopping'].includes(getState().batch?.phase)) return;
     // Skip if focus is in an input/textarea
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
 
@@ -289,6 +315,7 @@ function _initStateReactions() {
       state.overlays.side,
       state.overlays.spines,
       state.overlays.ridgeSpines,
+      state.overlays.vxSegments, state.hoverVx,
       state.overlays.maskLayer,
       state.selectedFissureId,
       state.hoverDepthId,
@@ -350,8 +377,9 @@ async function _handleLoadRaw() {
 // ── Load pre-rectified image ───────────────────────────────
 
 async function _handleLoadRectified() {
-  const rawInput = document.getElementById('file-input');
-  if (!rawInput) return;
+  // The raw picker has its own change handler, which would load twice on resume.
+  const rawInput = document.createElement('input');
+  rawInput.type = 'file';
 
   rawInput.accept = '.png,.jpg,.jpeg,.tif,.tiff,.bmp,.PNG,.JPG,.JPEG,.TIF,.TIFF,.BMP';
   rawInput.value  = '';
@@ -387,7 +415,8 @@ async function _handleLoadRectified() {
  * @param {File}        file
  * @param {number|null} [preRectifiedWidthCm] - If provided, sets pxPerCm from image width / this value.
  */
-async function _loadImage(file, preRectifiedWidthCm = null) {
+async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
+  if (batchTone === null && !leaveBatch()) return;
   if (!isSupportedFormat(file)) {
     notify.error(t('toast.formatUnsupported'));
     return;
@@ -446,7 +475,7 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
       },
       // Reset analysis state when new image loaded
       analysis: getInitialAnalysisState(),
-      fissureTone: '',
+      fissureTone: batchTone ?? '',
     });
 
     const topIn = document.getElementById('input-crop-top');
@@ -472,6 +501,12 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
     setEnabledSteps(['import', 'rectification', 'cropping', 'analysis', 'export']);
     setActiveStep('import');
 
+    if (batchTone !== null) {
+      setActiveStep('analysis');
+      setStatusIndicator('ok', t('status.loaded'));
+      setCanvasStatus(file.name);
+      return;
+    }
     // Status feedback
     const statusMsg = pxPerCm
       ? `Pre-rectified image loaded (${loaded.info.width}×${loaded.info.height} px). Scale: ${pxPerCm.toFixed(2)} px/cm.`
@@ -482,6 +517,7 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
     notify.success(t('toast.imageLoaded', { filename: loaded.info.filename }), 2500);
 
   } catch (err) {
+    if (batchTone !== null) throw new Error(t('batch.read'));
     console.error('[BarkAnalyzer] Image load error:', err);
     setStatusIndicator('error', t('status.error'));
     setCanvasStatus(err.message || t('error.loadFailed'));
@@ -491,7 +527,8 @@ async function _loadImage(file, preRectifiedWidthCm = null) {
 
 // ── Clear image ────────────────────────────────────────────
 
-function _handleClearImage() {
+function _handleClearImage(internal = false) {
+  if (internal !== true && !leaveBatch()) return;
   const prevUrl = getState().imageObjectUrl;
   if (prevUrl) URL.revokeObjectURL(prevUrl);
 
@@ -577,44 +614,11 @@ async function _handleRunAnalysis() {
   setActiveStep('analysis');
 
   try {
-    const result = await runAnalysisPipeline(
-      imageData,
-      {
-        pxPerCm:          state.pxPerCm,
-        fissureTone:      state.fissureTone,
-        kernelCm:         state.params.kernelCm,
-        minAreaCm2:       state.params.minAreaCm2,
-        minSpineLengthCm: state.params.minSpineLengthCm,
-        analyzeSides:     state.params.analyzeSides,
-        includeIntermediateMasks: true,
-      },
-      (progress) => {
-        setState({ progress });
-        setCanvasStatus(`${t(progress.messageKey)} (${progress.percent}%)`);
-      },
-    );
-
+    const result = await analyzePicture({...state,imageData}, runAnalysisPipeline, (progress) => {
+      setState({ progress });
+      setCanvasStatus(`${t(progress.messageKey)} (${progress.percent}%)`);
+    });
     clearOverlayCache();
-
-    const prevDepths = state.analysis.fissureDepths || {};
-    const prevDepthRecords = state.analysis.fissureDepthRecords || [];
-    const estimatedSideArea3dCm2 = recalculate3dSideGeometry({
-      analyzeSides: Boolean(result.paramsUsed?.analyzeSides),
-      sideMaskData: result.sideMask,
-      fissureMetrics: result.fissureMetrics,
-      fissureDepthRecords: prevDepthRecords,
-      pxPerCm: state.pxPerCm,
-    });
-    const eco = computeEcologicalIndices({
-      ridgeMaskData: result.ridgeMask,
-      estimatedSideArea3dCm2,
-      fissureMetrics: result.fissureMetrics,
-      fissureDepths: prevDepths,
-      imgWidth: result.width,
-      imgHeight: result.height,
-      pxPerCm: state.pxPerCm,
-    });
-
     setState({
       busy: false,
       selectedFissureId: null,
@@ -625,44 +629,7 @@ async function _handleRunAnalysis() {
         spines: true,
         maskLayer: 'final',
       },
-      analysis: {
-        fissureMask:          { data: result.fissureMask, width: result.width, height: result.height },
-        ridgeMask:            result.ridgeMask
-          ? { data: result.ridgeMask, width: result.width, height: result.height }
-          : null,
-        sideMask:             result.sideMask
-          ? { data: result.sideMask, width: result.width, height: result.height }
-          : null,
-        fissureSkeleton:      { data: result.fissureSkeleton, width: result.width, height: result.height },
-        ridgeSkeleton:        result.ridgeSkeleton
-          ? { data: result.ridgeSkeleton, width: result.width, height: result.height }
-          : null,
-        ridgeSpinePtsList:    result.ridgeSpinePtsList || [],
-        intermediateMasks:    result.intermediateMasks
-          ? { ...result.intermediateMasks, width: result.width, height: result.height }
-          : null,
-        fissureSpinePts:      result.fissureSpinePts,
-        fissureMetrics:       result.fissureMetrics,
-        fissureDepths:        prevDepths,
-        fissureDepthRecords:  prevDepthRecords,
-        estimatedSideArea3dCm2,
-        vIndex:               result.vIndex,
-        xIndex:               result.xIndex ?? 0,
-        vIndexFissure:        result.vIndexFissure ?? 0,
-        xIndexFissure:        result.xIndexFissure ?? 0,
-        vIndexRidge:          result.vIndexRidge ?? 0,
-        xIndexRidge:          result.xIndexRidge ?? 0,
-        vxRecords:            result.vxRecords || [],
-        analysisVersion:      result.analysisVersion ?? null,
-        spineSettings:        result.spineSettings ?? null,
-        reddishBrownDetected: result.reddishBrownDetected,
-        rugosityIndex:            eco.rugosityIndex,
-        fissureOrientationVector: eco.fissureOrientationVector,
-        depthToWidthRatio:        eco.depthToWidthRatio,
-        summary:              result.summary,
-        paramsUsed:           result.paramsUsed,
-        timingMs:             result.timingMs,
-      },
+      analysis: result,
     });
 
     const hasAnalysis = (result.fissureMetrics?.length ?? 0) > 0;
@@ -1406,6 +1373,7 @@ function _handleLoadSession() {
 }
 
 async function _handleLoadSessionFile(file) {
+  if (!leaveBatch()) return;
   setStatusIndicator('working', t('status.loading'));
   setCanvasStatus(t('status.loading'));
 
@@ -1562,7 +1530,7 @@ function _exportCanvasAsPng() {
     if (!ctx) throw new Error('Failed to create 2D context for PNG export.');
     ctx.fillStyle = '#111820';
     ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(canvas, 0, 0);
+    try { render(true); ctx.drawImage(canvas, 0, 0); } finally { render(); }
 
     out.toBlob((blob) => {
       if (!blob) {

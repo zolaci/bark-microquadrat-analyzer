@@ -1,0 +1,88 @@
+import { pyRound } from '../pipeline/analysis_v50.js';
+
+export const shortLabel = r => r.cls[0].toUpperCase() + '-' + r.kind + r.id;
+export const longLabel = r => r.label || (r.cls === 'ridge' ? 'Ridge' : 'Fissure') + ' ' + r.kind + ' #' + r.id;
+export const blocksHover = mode => ['DRAW_POLYLINE', 'CROP_DRAG', 'EDIT_POINTS', 'ADD_DEPTH'].includes(mode);
+
+export function findHoveredVx(records, x, y, scale) {
+  let nearest = null, best = 20;
+  records.forEach((rec, i) => {
+    for (const [px, py] of rec.points) {
+      const distance = Math.hypot(px - x, py - y) * scale;
+      if (distance < best) {
+        nearest = i;
+        best = distance;
+      }
+    }
+  });
+  return nearest;
+}
+
+export function buildVxDrawCommands(records, show, hover, {scale, panX, panY}, png = false, label = longLabel) {
+  const commands = [];
+  if (png) hover = null;
+  const project = ([x,y]) => [x * scale + panX, y * scale + panY];
+  function draw(rec, active) {
+    const color = rec.kind === 'V' ? '#ffea00' : '#18ffff';
+    const width = active ? 7 : 4;
+    for (const arm of rec.arms) {
+      if (arm.length < 2) continue;
+      const points = arm.map(project).map(p => png ? p.map(Math.trunc) : p);
+      commands.push({type:'line', points, color:'white', width:width+3},
+                    {type:'line', points, color, width});
+    }
+    const points = rec.points.map(project);
+    for (const [x,y] of points) {
+      commands.push({type:'circle', x:png ? pyRound(x) : x, y:png ? pyRound(y) : y,
+        radius:active ? 7 : 5, color, width:png ? 1 : 2});
+    }
+    if (active) {
+      const mean = axis => points.reduce((sum,p) => sum+p[axis], 0) / points.length;
+      const x = mean(0)+10, y = mean(1)-28, text = label(rec);
+      commands.push({type:'box', x, y, w:7*text.length+6, h:20, color:'#263238', stroke:color, width:1},
+        {type:'text', x:x+3, y:y+10, text, color, size:9});
+    } else {
+      const [x,y] = points[0];
+      commands.push({type:'text', x:png ? pyRound(x)+8 : x+9, y:png ? pyRound(y)-8 : y-9,
+        text:shortLabel(rec), color, size:8});
+    }
+  }
+  if (show) records.forEach((rec,i) => { if (i !== hover) draw(rec,false); });
+  if (records[hover]) draw(records[hover],true);
+  return commands;
+}
+
+export function paintVx(ctx, commands) {
+  ctx.save();
+  ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (const c of commands) {
+    ctx.fillStyle = c.color;
+    ctx.lineWidth = c.width ?? 1;
+    ctx.beginPath();
+    switch (c.type) {
+      case 'line':
+        ctx.strokeStyle = c.color;
+        ctx.moveTo(...c.points[0]);
+        for (const p of c.points.slice(1)) ctx.lineTo(...p);
+        ctx.stroke();
+        break;
+      case 'circle':
+        ctx.strokeStyle = 'white';
+        ctx.arc(c.x,c.y,c.radius,0,2*Math.PI);
+        ctx.fill();
+        ctx.stroke();
+        break;
+      case 'box':
+        ctx.strokeStyle = c.stroke;
+        ctx.fillRect(c.x,c.y,c.w,c.h);
+        ctx.strokeRect(c.x,c.y,c.w,c.h);
+        break;
+      case 'text':
+        ctx.font = 'bold ' + c.size + 'px sans-serif';
+        ctx.fillText(c.text,c.x,c.y);
+    }
+  }
+  ctx.restore();
+}

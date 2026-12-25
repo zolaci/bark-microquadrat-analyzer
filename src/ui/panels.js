@@ -108,6 +108,7 @@ function _initOverlayToggles() {
     'toggle-side':         'side',
     'toggle-spines':       'spines',
     'toggle-ridge-spines': 'ridgeSpines',
+    'toggle-vx': 'vxSegments',
   };
 
   for (const [id, key] of Object.entries(mapping)) {
@@ -562,6 +563,7 @@ function _syncFromState(state) {
     'toggle-side':         'side',
     'toggle-spines':       'spines',
     'toggle-ridge-spines': 'ridgeSpines',
+    'toggle-vx': 'vxSegments',
   };
   for (const [id, key] of Object.entries(mapping)) {
     const el = document.getElementById(id);
@@ -644,7 +646,14 @@ function _syncFromState(state) {
   const canRun   = hasImage && hasScale && hasTone && cvReady && !state.busy;
 
   const runBtn = document.getElementById('btn-run-analysis');
-  if (runBtn) runBtn.disabled = !canRun;
+  const job = state.batch;
+  if (runBtn) {
+    runBtn.textContent = job ? t('batch.' + job.phase, job) : t('btn.runAnalysis');
+    runBtn.disabled = !job ? !canRun : job.phase !== 'running' &&
+      (!hasTone || !cvReady || !['ready','paused'].includes(job.phase));
+  }
+  const openBatch = document.getElementById('btn-open-batch');
+  if (openBatch) openBatch.disabled = state.busy || ['running','stopping','finished'].includes(job?.phase);
 
   const hasResults = Boolean(state.analysis?.fissureMask || state.analysis?.intermediateMasks);
   const clearBtn = document.getElementById('btn-clear-analysis');
@@ -662,8 +671,8 @@ function _syncFromState(state) {
 
   const hintEl = document.getElementById('analysis-requirements-hint');
   if (hintEl) {
-    if (!hasImage) hintEl.textContent = t('params.hintNeedImage');
-    else if (!hasScale) hintEl.textContent = t('params.hintNeedScale');
+    if (!hasImage && !job) hintEl.textContent = t('params.hintNeedImage');
+    else if (!hasScale && !job) hintEl.textContent = t('params.hintNeedScale');
     else if (!hasTone) hintEl.textContent = t('params.hintNeedTone');
     else if (!cvReady) hintEl.textContent = state.opencvError || t('params.hintNeedOpenCV');
     else hintEl.textContent = t('params.hintReady');

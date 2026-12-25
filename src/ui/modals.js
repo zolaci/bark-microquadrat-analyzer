@@ -325,7 +325,7 @@ export function showAboutModal() {
       modal.innerHTML = `
         <div class="modal-header">${t('modal.about.title')}</div>
         <div class="modal-body" style="text-align:center;line-height:1.6;">
-          <p style="font-weight:700;font-size:14px;margin:0 0 8px 0;">Bark Microquadrat Quantitative Analyzer v37.0</p>
+          <p style="font-weight:700;font-size:14px;margin:0 0 8px 0;">Bark Microquadrat Quantitative Analyzer v50</p>
           <p style="margin:0 0 8px 0;white-space:pre-line;">${t('modal.about.author')}</p>
           <p style="margin:0;">
             <a href="mailto:laszlo.zoltan@ttk.elte.hu" style="color:var(--color-accent-cyan);">laszlo.zoltan@ttk.elte.hu</a>

@@ -8,6 +8,27 @@
 /** @type {Record<string, string>} */
 const hu = {
   // ── Top bar & buttons ────────────────────────────────────
+  'batch.open': "Mappa megnyitása kötegelt elemzéshez",
+  'batch.ready': "Kötegelt elemzés indítása ({total} kép)",
+  'batch.running': "Kötegelt elemzés leállítása ({done}/{total} kész)",
+  'batch.stopping': "Leállítás… (az aktuális kép még elkészül)",
+  'batch.paused': "Kötegelt elemzés folytatása ({done}/{total} kész)",
+  'batch.finished': "A kötegelt elemzés befejeződött. Elemzett és mentett képek (.bark + .csv): {saved}/{total}",
+  'batch.failed': "Nem mentett képek:",
+  'batch.more': "… és még {n} kép",
+  'batch.none': "Nem található támogatott kép.",
+  'batch.width': "Képek száma: {n}. Adja meg a közös szélességet cm-ben (0,1–1000).",
+  'batch.invalid': "A szélesség 0,1 és 1000 cm közé essen.",
+  'batch.duplicate': "Az azonos nevű, eltérő kiterjesztésű képek (pl. {name}) eredményei felülírják egymást. Folytatja?",
+  'batch.exists': "Már {n} képhez megvan mindkét fájl. 1 = az összes felülírása, 2 = ezek kihagyása, Mégse = visszalépés.",
+  'batch.all': "Már minden képhez van eredmény.",
+  'batch.preview': "Az első kép nem jeleníthető meg. Az indításhoz válasszon színárnyalatot.",
+  'batch.zip': "Válasszon képeket. A végén egy ZIP-fájlban töltheti le az eredményeket. A korábbi fájlok nem ellenőrizhetők.",
+  'batch.leave': 'Kilép a szüneteltetett elemzésből ({done}/{total})? A mentett eredmények megmaradnak.',
+  'batch.leaveZip': "Kilép a szüneteltetett elemzésből ({done}/{total})? A még le nem töltött ZIP tartalma elvész.",
+  'batch.error': "Kötegelt elemzési hiba: {reason}",
+  'batch.read': "A kép nem olvasható.",
+  'batch.empty': "Nem található repedés.",
   'btn.loadRaw':          'Kép betöltése…',
   'btn.loadRectified':    'Rektifikált kép betöltése…',
   'btn.loadSession':      '.bark munkamenet megnyitása…',
@@ -109,6 +130,8 @@ const hu = {
   'overlay.side':             'Oldal',
   'overlay.fissureSpines':    'Repedés-gerincvonalak',
   'overlay.ridgeSpines':      'Gerinc-gerincvonalak',
+  'overlay.vxFissure': 'Repedés',
+  'overlay.vxSegments': 'V / X gerincvonalszakaszok',
   'overlay.maskLayerLabel':   'Maszkréteg',
   'overlay.maskFinal':        'Végső (simított)',
   'overlay.maskFused':        'Összevont nyers',
@@ -257,7 +280,7 @@ const hu = {
   'modal.cancel':                'Mégse',
   'modal.help.title':            'Felhasználói kézikönyv',
   'modal.help.body':
-    'KÉREG MIKROKVADRÁT KVANTITATÍV ELEMZŐ v37.0\n' +
+    'KÉREG MIKROKVADRÁT KVANTITATÍV ELEMZŐ v50\n' +
     '===========================================\n\n' +
     '1. REKTIFIKÁCIÓ ÉS VÁGÁS:\n' +
     '   - Töltsön be képet (PNG, JPEG, TIFF, BMP), rajzolja meg a felső és alsó vonalzó útvonalát.\n' +
@@ -268,13 +291,21 @@ const hu = {
     '   - Kattintson a „Rektifikált kép betöltése…" gombra, és adja meg a képszélességet cm-ben.\n\n' +
     '3. KVANTITATÍV SZEGMENTÁLÁS (GERINC ÉS OLDAL):\n' +
     '   - Futtassa az elemzést a repedések (piros) és gerincvonalak (kék) kinyeréséhez.\n' +
-    '   - Kiszámítja a V-indexet és X-indexet.\n' +
+    '   - A statisztika külön mutatja a repedések és a gerincek V és X pontjainak számát és négyzetméterenkénti sűrűségét.\n' +
     '   - Ha az „Oldalak elemzése” aktív: 6-mutatós együttes és K-közép segítségével elkülöníti a Gerinc (zöld) és Oldal (magenta) régiókat.\n\n' +
     '4. REPEDÉSMÉLYSÉG ÉS 3D OLDALFELÜLET:\n' +
     '   - Kattintson a „+ Repedésmélység (kattintás)” gombra, majd válasszon egy kék repedés-gerincvonalat.\n' +
     '   - Adja meg a mért mélységet mm-ben (<= 2 cm szakaszokon 3D oldalgeometria, RI és D/W számítás).\n\n' +
     '5. MUNKAMENET, EXPORT ÉS CSV ÖSSZEFŰZÉS:\n' +
-    '   - .bark ZIP munkamenet mentése/betöltése, 34 oszlopos UTF-8 CSV export, több CSV összefűzése, vászon PNG mentése.',
+    '   - .bark ZIP munkamenet mentése/betöltése, 38 oszlopos UTF-8 CSV export, több CSV összefűzése, vászon PNG mentése.' +
+    "\n" +
+    "\n" +
+    "6. V ÉS X PONTOK\n" +
+    "A „V / X gerincvonalszakaszok” jelölőnégyzet sárgával mutatja a V, türkizzel az X pontokat. A PNG-re is rákerülnek. Kikapcsolt állapotban is megjelenik az adott pont címkéje, ha fölé viszi az egeret.\n" +
+    "A V_Index és az X_Index összesített érték. Az új oszlopok külön a repedésekre és a gerincekre adják meg a kétféle pont számát: V_Index_Fissure, X_Index_Fissure, V_Index_Ridge, X_Index_Ridge. A .bark fájl az elemzés verzióját (analysis_version) és a gerincvonalak beállításait (spine_settings) is tárolja.\n" +
+    "\n" +
+    "7. KÖTEGELT ELEMZÉS\n" +
+    "Nyissa meg az előre rektifikált képek mappáját, adja meg a közös szélességet cm-ben, válasszon színárnyalatot, majd indítsa el az elemzést. A leállítás az aktuális kép után lép érvénybe. Folytatáskor az új beállítások a hátralévő képekre vonatkoznak. A .bark és .csv fájlok a képek mellé kerülnek. Ha a böngésző nem támogatja a mappaválasztást, jelöljön ki több képet, és várja meg a ZIP letöltését.",
   'modal.about.title':           'Névjegy',
   'modal.about.author':          'Készítő: László Zoltán\nEötvös Loránd Tudományegyetem\nNövényrendszertani, Ökológiai és Elméleti Biológiai Tanszék.',
   'context.cancelDepth':         'Mélységmérés törlése #{id} ({depthMm} mm)',

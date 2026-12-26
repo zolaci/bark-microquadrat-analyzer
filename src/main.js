@@ -992,7 +992,8 @@ async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
         minIdx = i;
       }
     }
-    if ((minDist * state.view.scale) < 25) {
+    const radius = removeGraduationActive() ? 30 : 25;
+    if (minDist * state.view.scale < radius) {
       const updatedPts = pts.filter((_, i) => i !== minIdx);
       setState({
         rectification: {

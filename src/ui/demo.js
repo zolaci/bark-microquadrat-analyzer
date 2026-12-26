@@ -244,16 +244,12 @@ async function editGraduations(reference) {
   const toolbar = document.createElement('div');
   toolbar.className = 'demo-graduations';
   toolbar.innerHTML = `<button id="demo-checked">${t('demo.checked')}</button>
-    <button id="demo-remove" aria-pressed="false">${t('phone.remove')}</button>
     <button id="demo-edited"></button>`;
-  byId('canvas-wrapper').append(toolbar);
-  const done = byId('demo-edited'),
-    remove = byId('demo-remove');
-  remove.hidden = !document.documentElement.classList.contains('compact');
-  remove.onclick = () => {
-    byId('touch-graduations').click();
-    remove.setAttribute('aria-pressed', byId('touch-graduations').getAttribute('aria-pressed'));
-  };
+  // The same Add and Delete controls drive the practice photo and real images.
+  const marks = byId('touch-marks');
+  const done = toolbar.querySelector('#demo-edited');
+  toolbar.prepend(marks);
+  byId('center-panel').append(toolbar);
   byId('demo-checked').onclick = () => {
     const currentLine = getState().rectification.currentLine;
     setState({ rectification: { currentLine: { ...currentLine, points: reference } } });
@@ -272,6 +268,7 @@ async function editGraduations(reference) {
   const stop = subscribe(sync);
   await clicked(done);
   stop();
+  byId('touch-buttons').before(marks);
   toolbar.remove();
   return getState().rectification.currentLine.points;
 }
@@ -287,7 +284,11 @@ async function trace(index, ui, tools) {
   pin.id = 'demo-pin';
   wrapper.append(pin);
   function fit() {
-    const scale = Math.min(wrapper.clientWidth / 1650, wrapper.clientHeight / 560);
+    const calibrating = document.documentElement.classList.contains('compact') &&
+      ['CALIB_P1', 'CALIB_P2'].includes(getState().mode);
+    const scale = calibrating
+      ? Math.min(wrapper.clientWidth / 540, wrapper.clientHeight / 240)
+      : Math.min(wrapper.clientWidth / 1650, wrapper.clientHeight / 560);
     const [x, y] = points[5];
     setState({
       view: { scale, panX: wrapper.clientWidth / 2 - x * scale, panY: wrapper.clientHeight / 2 - y * scale },
@@ -319,7 +320,7 @@ async function trace(index, ui, tools) {
   if (!line) throw Error('Graduation detection failed');
   ui.show(start + 1, 'demo.review', 'btn-rect-edit-points', { count: line.points.length });
   await clicked(byId('btn-rect-edit-points'));
-  ui.show(start + 2, matchMedia('(pointer:coarse)').matches ? 'demo.editTouch' : 'demo.edit', 'main-canvas');
+  ui.show(start + 2, document.documentElement.classList.contains('compact') ? 'demo.editTouch' : 'demo.edit', 'main-canvas');
   points = await editGraduations(reference);
   byId('btn-rect-edit-points').click();
   do {

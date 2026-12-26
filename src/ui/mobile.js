@@ -43,12 +43,104 @@ export const compactLayout = () => matchMedia(
 let removing = false;
 export const removeGraduationActive = () => removing;
 
+// Reuse the live controls so panel changes and progress always match Results.
+// The details open above the bar without resizing a zoomed canvas.
+function initDock() {
+  const dock = document.getElementById('phone-dock');
+  const status = document.getElementById('phone-status');
+  const layers = document.getElementById('phone-overlays');
+  const details = document.getElementById('phone-details');
+  const results = document.getElementById('right-panel');
+  const system = results.querySelector('[data-section="system-status"]');
+  const overlays = results.querySelector('[data-section="view-overlays"]');
+  const engine = system.querySelector('.engine-status-label');
+  const progress = document.getElementById('phone-progress');
+  let open = null;
+
+  function show(button) {
+    if (open === button) return;
+    if (open === layers) results.prepend(overlays);
+    open = button;
+    if (open === layers) details.append(overlays);
+    status.setAttribute('aria-expanded', String(open === status));
+    layers.setAttribute('aria-expanded', String(open === layers));
+    details.hidden = !open;
+    system.hidden = open === layers;
+    details.scrollTop = 0;
+  }
+  for (const button of [status, layers]) {
+    button.onclick = () => show(open === button ? null : button);
+  }
+  document.addEventListener('pointerdown', event => {
+    if (open && !dock.contains(event.target)) show(null);
+  });
+  document.addEventListener('keydown', event => {
+    if (!open || event.key !== 'Escape') return;
+    event.stopImmediatePropagation();
+    open.focus();
+    show(null);
+  }, true);
+  return {
+    close: () => show(null),
+    layout(enabled) {
+      show(null);
+      if (enabled) {
+        details.append(system);
+        status.insertBefore(engine, progress);
+      } else if (system.parentElement !== results) {
+        system.querySelector('.engine-status-row').prepend(engine);
+        results.prepend(system);
+      }
+    },
+    update(state) {
+      const percent = state.busy ? Math.round(state.progress?.percent ?? 0) + '%' : '';
+      if (progress.textContent !== percent) progress.textContent = percent;
+    },
+  };
+}
+
+// Seven large targets fit across even a narrow phone. Keep the remaining
+// reference actions in a labeled list, preserving their normal event handlers.
+function initMoreTools() {
+  const tools = document.getElementById('tools');
+  const menu = document.createElement('details');
+  menu.id = 'phone-more';
+  menu.innerHTML = '<summary>•••</summary><div></div>';
+  const items = menu.querySelector('div');
+  const original = [...tools.children];
+  onLanguageChange(() => menu.querySelector('summary').setAttribute('aria-label', t('phone.more')));
+  document.addEventListener('pointerdown', event => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
+  items.onclick = () => { menu.open = false; };
+  menu.onkeydown = event => {
+    if (event.key === 'Escape' && menu.open) {
+      event.stopPropagation();
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  };
+  return enabled => {
+    if (enabled) {
+      for (const id of ['methods', 'about', 'cite']) items.append(document.getElementById('tool-' + id).parentElement);
+      tools.append(menu);
+    } else if (menu.isConnected) {
+      menu.open = false;
+      tools.replaceChildren(...original);
+    }
+  };
+}
+
 export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
   const root = document.documentElement;
   const compact = compactLayout();
   const nav = document.getElementById('phone-nav');
   const tabs = [...nav.querySelectorAll('button')];
   const control = (key) => document.getElementById('touch-' + key);
+  const dock = initDock();
+  const moreTools = initMoreTools();
+  const editing = () => getState().mode === 'EDIT_POINTS';
+  const edit = () => document.getElementById('btn-rect-edit-points').click();
   let previous = getState();
   const swipeHint = document.getElementById('swipe-hint');
   let swipe;
@@ -107,6 +199,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
   );
 
   function select(page) {
+    dock.close();
     root.dataset.page = page;
     if (page !== 'image') swipeHint.hidden = true;
     for (const tab of tabs) {
@@ -125,12 +218,16 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
   });
   control('fit').onclick = resetView;
   control('zoom').onclick = zoom;
-  control('done').onclick = cancel;
+  control('done').onclick = () => editing() ? edit() : cancel();
+  control('calibrate').onclick = () => document.getElementById('btn-rect-calibrate').click();
   control('finish').onclick = finish;
-  control('graduations').onclick = () => {
-    removing = !removing;
-    sync(getState());
-  };
+  for (const action of ['add', 'delete']) {
+    control('mark-' + action).onclick = () => {
+      if (!editing()) edit();
+      removing = action === 'delete';
+      sync(getState());
+    };
+  }
   control('delete').onclick = () => {
     if (getState().hoverDepthId != null && confirm(t('phone.confirmDelete'))) removeDepth();
   };
@@ -140,6 +237,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
     previous = state;
     if (!compact.matches || state.mode !== 'EDIT_POINTS') removing = false;
     if (!compact.matches) return;
+    dock.update(state);
     if (state.batch) {
       if (state.batch.phase !== prev.batch?.phase) select('workflow');
     } else if (
@@ -157,11 +255,20 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
     if (active || state.busy || state.batch || !state.image) swipeHint.hidden = true;
     else if (state.image !== prev.image) swipeHint.hidden = false;
     control('fit').hidden = !state.image || !!state.busy;
-    control('zoom').hidden = !state.image || !!active || !!state.busy || state.hoverDepthId != null;
+    const line = state.rectification.currentLine;
+    const marks = !!line && (!active || editing()) && !state.busy;
+    control('marks').hidden = !marks;
+    if (marks) {
+      const count = document.getElementById('mark-count');
+      if (count.value !== String(line.points.length)) count.value = line.points.length;
+      control('mark-add').setAttribute('aria-pressed', String(editing() && !removing));
+      control('mark-delete').setAttribute('aria-pressed', String(editing() && removing));
+    }
+    control('calibrate').hidden = !marks || editing();
+    control('calibrate').disabled = (line?.points.length ?? 0) < 2;
+    control('zoom').hidden = !state.image || !!active || marks || !!state.busy || state.hoverDepthId != null;
     control('finish').hidden = state.mode !== 'DRAW_POLYLINE' || state.busy;
     control('finish').disabled = state.rectification.tempPolyline.length < 2;
-    control('graduations').hidden = state.mode !== 'EDIT_POINTS';
-    control('graduations').setAttribute('aria-pressed', String(removing));
     control('delete').hidden = !!active || state.hoverDepthId == null || state.busy;
     control('done').hidden = !active || state.busy;
     const done = t(
@@ -172,14 +279,15 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
     if (control('done').textContent !== done) control('done').textContent = done;
     const key = mobileHint(state, removing);
     const guide = control('guide');
-    const progress = state.busy && state.progress?.percent ? ' · ' + state.progress.percent + '%' : '';
-    const hint = state.image && key ? t(key, state.batch) + progress : '';
+    const hint = state.image && key ? t(key, state.batch) : '';
     if (guide.textContent !== hint) guide.textContent = hint;
     root.classList.toggle('has-picture', !!state.image);
   }
 
   function layout() {
     root.classList.toggle('compact', compact.matches);
+    dock.layout(compact.matches && window.frameElement?.id !== 'demo-workspace');
+    moreTools(compact.matches);
     const state = getState();
     select(state.image && !state.batch ? 'image' : 'workflow');
     sync(state);

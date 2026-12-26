@@ -101,3 +101,13 @@ export function touchCentre(touches, rect) {
     distance: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
   };
 }
+
+// Use magnification relative to Fit so a phone photo and a small sample behave
+// alike. Limit each circle by local spacing to keep adjacent positions distinct.
+export function graduationStyle(zoom, spacing) {
+  const growth = Math.sqrt(Math.max(1, zoom));
+  return {
+    radius: clamp(Math.min(7 * growth, spacing * 0.39), Math.min(5, 2 + growth), 19),
+    font: Math.round(clamp(13 + 3 * growth, 16, 25)),
+  };
+}

@@ -1,4 +1,4 @@
-import {cursorCm,scrollAxis,panAt,attachScrollbars,gestureView,touchCentre} from '../ui/viewport.js';
+import {cursorCm,scrollAxis,panAt,attachScrollbars,gestureView,touchCentre,graduationStyle} from '../ui/viewport.js';
 import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotations.js';
 /**
  * image/CanvasView.js — Canvas rendering engine
@@ -619,6 +619,10 @@ function _drawLineData(line, color, isActive, ref1Idx, ref2Idx, scale, panX, pan
   }
 
   const pts = line.points || [];
+  const mobile = document.documentElement.classList.contains('compact');
+  const fit = mobile && 0.9 * Math.min(_canvas.clientWidth / _image.naturalWidth, _canvas.clientHeight / _image.naturalHeight);
+  let lastLabel = null;
+  const spacing = (a, b) => b ? Math.hypot(a[0] - b[0], a[1] - b[1]) * scale : Infinity;
   for (let j = 0; j < pts.length; j++) {
     const qx = panX + pts[j][0] * scale;
     const qy = panY + pts[j][1] * scale;
@@ -634,14 +638,48 @@ function _drawLineData(line, color, isActive, ref1Idx, ref2Idx, scale, panX, pan
       }
     }
 
+    let style;
+    if (mobile) {
+      const gap = Math.min(spacing(pts[j], pts[j - 1]), spacing(pts[j], pts[j + 1]));
+      style = graduationStyle(scale / fit, gap);
+      r = style.radius;
+      if (j === ref1Idx || j === ref2Idx) r += 2;
+    }
     ctx.beginPath();
     ctx.arc(qx, qy, r, 0, Math.PI * 2);
     ctx.fillStyle = ptColor;
     ctx.fill();
     ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    ctx.lineWidth = mobile && r > 4 ? 2 : 1;
+    if (!mobile || r > 5 || spacing(pts[j], pts[j - 1]) > r) ctx.stroke();
 
+    if (mobile) {
+      // Preserve the exact point while making its surrounding target visible.
+      if (r > 4) {
+        ctx.beginPath();
+        ctx.arc(qx, qy, Math.min(3, r / 3), 0, Math.PI * 2);
+        ctx.fillStyle = '#15232c';
+        ctx.fill();
+      }
+      // A dense scale may have hundreds of marks. Reveal more numbers as
+      // the user zooms in, keeping the endpoints and selected marks readable.
+      const last = pts.length - 1;
+      const separation = style.font * (0.23 + String(j).length * 0.6);
+      if (j !== last && j !== 0 && j !== ref1Idx && j !== ref2Idx &&
+        (spacing(pts[j], lastLabel) < separation || spacing(pts[j], pts[last]) < separation)) continue;
+      lastLabel = pts[j];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold ' + style.font + 'px sans-serif';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      const offset = r + style.font * 0.7;
+      const labelY = qy - offset < style.font / 2 ? qy + offset : qy - offset;
+      ctx.strokeText(String(j), qx, labelY);
+      ctx.fillStyle = ptColor;
+      ctx.fillText(String(j), qx, labelY);
+      continue;
+    }
     ctx.fillStyle = ptColor;
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
@@ -1322,6 +1360,7 @@ function _startResizeObserver() {
 
   let width = wrapper.clientWidth, height = wrapper.clientHeight;
   const observer = new ResizeObserver(() => {
+    const oldWidth = width, oldHeight = height;
     const resized = width !== wrapper.clientWidth || height !== wrapper.clientHeight;
     width = wrapper.clientWidth;
     height = wrapper.clientHeight;
@@ -1329,7 +1368,14 @@ function _startResizeObserver() {
     if (_image && resized && document.documentElement.classList.contains('compact')) {
       cancelGesture();
       pointer = null;
-      resetView();
+      const { view, rectification } = getState();
+      const oldFit = 0.9 * Math.min(oldWidth / _image.naturalWidth, oldHeight / _image.naturalHeight);
+      // Changing edit modes can change the controls' height. Keep a magnified
+      // scale centred instead of fitting the entire image again.
+      if (rectification.currentLine && view.scale > oldFit * 1.01 && oldFit > 0) {
+        setState({view: {panX: view.panX + (width - oldWidth) / 2, panY: view.panY + (height - oldHeight) / 2}});
+        render();
+      } else resetView();
     } else if (_image) render();
     else syncScrollbars(getState().view,null);
   });

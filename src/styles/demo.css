@@ -344,3 +344,26 @@
   .compact .demo-coach { padding-block: 4px 7px; }
   .compact .demo-coach p { line-height: 1.25; }
 }
+
+.demo-running #center-panel { position: relative; }
+.compact .demo-coach strong { font-size: 16px; }
+.compact .demo-coach p { font-size: 18px; }
+.compact #demo-next, .compact .demo-graduations button { font-size: 19px; min-height: 56px; }
+.demo-running.compact #center-panel:has(.demo-graduations) {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.compact .demo-graduations {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #1b2b35;
+  padding: 8px;
+}
+.demo-graduations #touch-marks { grid-column: span 2; }
+@media (orientation: landscape) and (max-height: 580px) {
+  .demo-running.compact #center-panel:has(.demo-graduations) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) min(45vw, 340px);
+  }
+  .compact .demo-graduations { align-content: safe center; overflow-y: auto; }
+  .compact .demo-graduations button { font-size: 17px; min-height: 48px; }
+}

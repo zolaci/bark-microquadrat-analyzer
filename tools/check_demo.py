@@ -47,6 +47,22 @@ def exercise(browser, url, mobile):
 
     if mobile:
         assert page.is_visible("#swipe-hint")
+        # Use the canvas controls, then confirm Results shows the same state.
+        page.tap("#phone-overlays")
+        page.tap("#phone-details #toggle-fissures")
+        page.tap("#phone-overlays")
+        for tab in ["results", "workflow", "image"]:
+            page.tap(f"#phone-nav [data-page={tab}]")
+            assert page.is_visible("#phone-status #opencv-status-text")
+            page.tap("#phone-status")
+            assert page.is_visible("#phone-details #next-step")
+            page.tap("#phone-status")
+            if tab == "results":
+                assert not page.is_checked("#right-panel #toggle-fissures")
+                page.tap("#toggle-fissures")
+        page.tap("#phone-overlays")
+        assert page.is_checked("#phone-details #toggle-fissures")
+        page.tap("#phone-overlays")
     original = page.locator("#stats-content").text_content()
 
     def start(kind):
@@ -54,6 +70,8 @@ def exercise(browser, url, mobile):
         activate(f'[data-demo="{kind}"]')
         page.locator("#demo-workspace.ready").wait_for()
         return page.frame_locator("#demo-workspace")
+
+    client = page.context.new_cdp_session(page) if mobile else None
 
     def introduction(frame):
         photo = frame.locator("#main-canvas")
@@ -67,7 +85,6 @@ def exercise(browser, url, mobile):
         assert frame.locator("#phone-nav").is_visible()
         # Real touch events traverse the iframe and the normal navigation handler.
         bounds = cue.bounding_box()
-        client = page.context.new_cdp_session(page)
         for x in [0.8, 0.6, 0.4, 0.2]:
             client.send("Input.dispatchTouchEvent", {
                 "type": "touchStart" if x == 0.8 else "touchMove",
@@ -104,9 +121,23 @@ def exercise(browser, url, mobile):
         activate("#demo-checked", frame)
         # The tour centres the view at 5 cm. Remove and replace this mark.
         if mobile:
-            activate("#demo-remove", frame)
-            activate("#main-canvas", frame)
-            activate("#demo-remove", frame)
+            assert frame.locator("#touch-mark-add").get_attribute("aria-pressed") == "true"
+            activate("#touch-mark-delete", frame)
+            assert frame.locator("#touch-mark-delete").get_attribute("aria-pressed") == "true"
+            # A pinch while Delete is selected must not remove a mark.
+            bounds = frame.locator("#main-canvas").bounding_box()
+            x = bounds["x"] + bounds["width"] / 2
+            y = bounds["y"] + bounds["height"] / 2
+            for dx in (20, 35, 55, 80):
+                client.send("Input.dispatchTouchEvent", {
+                    "type": "touchStart" if dx == 20 else "touchMove",
+                    "touchPoints": [{"x": x + side * dx, "y": y} for side in (-1, 1)],
+                })
+            client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            assert frame.locator("#mark-count").inner_text() == "11"
+            page.touchscreen.tap(x, y + 12)
+            assert frame.locator("#mark-count").inner_text() == "10"
+            activate("#touch-mark-add", frame)
         else:
             frame.locator("#main-canvas").click(button="right")
         assert frame.locator("#demo-edited").is_disabled()

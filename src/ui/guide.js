@@ -38,11 +38,11 @@ export function nextStep(state) {
 const touchKeys = {
   'guide.top': 'phone.rectify',
   'guide.draw': 'phone.scale',
-  'guide.graduations': 'phone.addHint',
+  'guide.graduations': 'phone.calibrate',
   'guide.inspect': 'phone.inspect',
   'guide.depth': 'phone.depth',
   'canvas.drawPolylinePrompt': 'phone.scale',
-  'canvas.editPointsPrompt': 'phone.addHint',
+  'canvas.editPointsPrompt': 'phone.marks',
   'canvas.addDepthPrompt': 'phone.depth',
   'canvas.calibP1Prompt': 'phone.first',
   'canvas.calibP2Prompt': 'phone.second',

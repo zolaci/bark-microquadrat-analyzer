@@ -8,7 +8,7 @@ Choose **Agree and start a guided demo** on the welcome screen or use the **play
 
 Choose **Open from GitHub** to browse `test_images` on `main`. Photos ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Sessions keep their saved calibration. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
-On a phone, use **Workflow** to open and analyze pictures, **Image** to measure them and **Results** for layers, statistics and exports. Swipe left from a fitted image to reach Workflow, then Results. Swipe right to return. Pinch to zoom, drag to pan and tap to inspect. Choose **Fit** to see the whole image.
+On a phone, use **Workflow** to open and analyze pictures, **Image** to measure them and **Results** for layers, statistics and exports. Swipe left from a fitted image to reach Workflow, then Results. Swipe right to return. Tap the status above the tabs for progress and guidance. Use **View & Overlays** on Image to change layers in place. Pinch to zoom, drag to pan and tap to inspect. After tracing a reference scale, use **Mark modification** on the image to **Add** or **Delete** graduation marks. Choose **Done** to finish editing. Choose **Fit** to see the whole image.
 
 The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** opens the default email client. With an image open, the analyzer also offers a .bark download. Check the image, notes and measurements before attaching the file yourself.
 

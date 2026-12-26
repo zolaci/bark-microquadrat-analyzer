@@ -208,11 +208,16 @@
         <div id="swipe-hint" hidden data-i18n="phone.swipe"></div>
         <div id="touch-guide" role="status"></div>
         <output id="touch-coords" aria-live="off"></output>
+        <div id="touch-marks" role="group" aria-labelledby="mark-label" hidden>
+          <div><strong id="mark-label" data-i18n="phone.marks"></strong> · <output id="mark-count"></output></div>
+          <button id="touch-mark-add" aria-pressed="false" data-i18n="phone.addMark"></button>
+          <button id="touch-mark-delete" aria-pressed="false" data-i18n="phone.deleteMark"></button>
+        </div>
         <div id="touch-buttons">
           <button id="touch-fit" data-i18n="phone.fit"></button>
           <button id="touch-zoom" data-i18n="phone.zoom"></button>
           <button id="touch-finish" data-i18n="phone.finish">Finish trace</button>
-          <button id="touch-graduations" data-i18n="phone.remove">Remove marks</button>
+          <button id="touch-calibrate" data-i18n="rect.calibrate"></button>
           <button id="touch-delete" data-i18n="phone.delete"></button>
           <button id="touch-done" data-i18n="phone.done"></button>
         </div>
@@ -327,6 +332,16 @@
     </aside>
   </main>
 
+  <div id="phone-dock">
+    <button id="phone-status" aria-controls="phone-details" aria-expanded="false">
+      <span data-i18n="phone.status"></span>
+      <span id="phone-progress"></span>
+    </button>
+    <button id="phone-overlays" aria-controls="phone-details" aria-expanded="false">
+      <span data-i18n="section.viewOverlays"></span>
+    </button>
+    <div id="phone-details" hidden></div>
+  </div>
   <nav id="phone-nav">
     <button aria-controls="center-panel" data-page="image">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 4-4 3 3 5-6 6 7"/></svg>

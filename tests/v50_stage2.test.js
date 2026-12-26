@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
-import { extractPatchSpine } from '../js/algorithms/spine_extraction.js';
+import { tracePatchLine } from '../js/algorithms/line_extraction.js';
 import { nearestOnPolyline, patchVxItems } from '../js/algorithms/vx_counting.js';
 import {
   fissureFootprint,
@@ -30,7 +30,7 @@ function loadCases(prefix) {
     .map((f) => JSON.parse(fs.readFileSync(path.join(GOLDEN_DIR, f), 'utf-8')));
 }
 
-function assertSpinesMatch(res, g) {
+function assertLinesMatch(res, g) {
   assert.equal(res.segments.length, g.segments.length, `${g.name}: segment count ${res.segments.length} vs ${g.segments.length}`);
 
   const rawDiff = Math.abs(res.angleDeg - g.angle_deg);
@@ -67,8 +67,8 @@ describe('v50 Stage 2 Golden Reference Tests', () => {
     for (const g of w4Cases) {
       it(`${g.name} (${g.w}x${g.h})`, () => {
         const mask = Uint8Array.from(g.mask);
-        const res = extractPatchSpine(cv, mask, g.w, g.h, g.min_len_px, g.frame_info, g.pxcm, g.settings);
-        assertSpinesMatch(res, g);
+        const res = tracePatchLine(cv, mask, g.w, g.h, g.min_len_px, g.frame_info, g.pxcm, g.settings);
+        assertLinesMatch(res, g);
       });
     }
   });
@@ -79,16 +79,16 @@ describe('v50 Stage 2 Golden Reference Tests', () => {
       it(`${g.name} (${g.w}x${g.h})`, () => {
         const mask = Uint8Array.from(g.mask);
         const t0 = performance.now();
-        const res = extractPatchSpine(cv, mask, g.w, g.h, g.min_len_px, g.frame_info, g.pxcm, g.settings);
+        const res = tracePatchLine(cv, mask, g.w, g.h, g.min_len_px, g.frame_info, g.pxcm, g.settings);
         const elapsed = performance.now() - t0;
         if (g.name === 'w5_large_fs_gt1') {
-          console.log(`[TIMING] extractPatchSpine ${g.name} (${g.w}x${g.h}, fs>1): ${elapsed.toFixed(2)} ms`);
+          console.log(`[TIMING] tracePatchLine ${g.name} (${g.w}x${g.h}, fs>1): ${elapsed.toFixed(2)} ms`);
         }
-        assertSpinesMatch(res, g);
+        assertLinesMatch(res, g);
       });
     }
 
-    it('Timing benchmark: extractPatchSpine 600x300 curved patch', () => {
+    it('Timing benchmark: tracePatchLine 600x300 curved patch', () => {
       const w = 600;
       const h = 300;
       const mask = new Uint8Array(w * h);
@@ -107,9 +107,9 @@ describe('v50 Stage 2 Golden Reference Tests', () => {
         }
       }
       const t0 = performance.now();
-      const res = extractPatchSpine(cv, mask, w, h, 10, [20, 20, 700, 700], 30.0);
+      const res = tracePatchLine(cv, mask, w, h, 10, [20, 20, 700, 700], 30.0);
       const elapsed = performance.now() - t0;
-      console.log(`[TIMING] extractPatchSpine 600x300 curved patch: ${elapsed.toFixed(2)} ms (segs: ${res.segments.length})`);
+      console.log(`[TIMING] tracePatchLine 600x300 curved patch: ${elapsed.toFixed(2)} ms (segs: ${res.segments.length})`);
       assert.equal(res.segments.length, 1);
       assert.ok(elapsed < 5000);
     });
@@ -194,8 +194,8 @@ describe('v50 Stage 2 Golden Reference Tests', () => {
             sideMask: sidIn,
             w: g.w,
             h: g.h,
-            fissureSpinePts: g.fissure_spines,
-            ridgeSpinePtsList: g.ridge_spines,
+            fissureBottomPts: g.fissure_spines,
+            ridgeTopPtsList: g.ridge_spines,
             analyzeSides: g.analyze_sides,
             lineThickPx: g.line_thick_px,
             pxcm: g.pxcm,

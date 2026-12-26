@@ -13,7 +13,7 @@ import { countNonZeroUint8, roundTo } from './cvUtils.js';
 
 /**
  * Calculate 3D side area using hypotenuse geometry strictly on the measured
- * <= 2 cm spine sub-segments (v36/v37). Unmeasured spine lengths remain 2D.
+ * <= 2 cm line sub-segments (v36/v37). Unmeasured line lengths remain 2D.
  *
  * @param {{
  *   analyzeSides: boolean,
@@ -41,15 +41,15 @@ export function recalculate3dSideGeometry({
     return sideArea2dCm2;
   }
 
-  let totalSpineLengthCm = 0.0;
+  let totalBottomLengthCm = 0.0;
   for (const m of fissureMetrics) {
-    totalSpineLengthCm += m.length_cm;
+    totalBottomLengthCm += m.length_cm;
   }
-  if (totalSpineLengthCm <= 0) {
+  if (totalBottomLengthCm <= 0) {
     return sideArea2dCm2;
   }
 
-  const avgSideWidth2d = sideArea2dCm2 / (totalSpineLengthCm * 2.0);
+  const avgSideWidth2d = sideArea2dCm2 / (totalBottomLengthCm * 2.0);
 
   let total3dArea = 0.0;
   let totalMeasuredLenCm = 0.0;
@@ -64,7 +64,7 @@ export function recalculate3dSideGeometry({
     totalMeasuredLenCm += recLen;
   }
 
-  const unmeasuredLenCm = Math.max(0.0, totalSpineLengthCm - totalMeasuredLenCm);
+  const unmeasuredLenCm = Math.max(0.0, totalBottomLengthCm - totalMeasuredLenCm);
   total3dArea += avgSideWidth2d * (unmeasuredLenCm * 2.0);
 
   return total3dArea;

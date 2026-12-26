@@ -73,11 +73,17 @@ for (const name of ['geometry', 'legacy', ...images]) {
       a = state.analysis;
     const [header, row] = parseCsv(fixture(name + '.csv').toString());
     const [actual, values] = parseCsv(buildCsvString(state));
-    assert.deepEqual(actual, header);
+    // The browser release keeps the numerical contract with a shared length threshold.
+    assert.deepEqual(actual, header.map(key => key === 'Min_Spine_cm' ? 'Min_Line_Length_cm' : key));
     assert.equal(values.length, 70);
     const summary = buildSessionJson(state, state.imageData.width, state.imageData.height).summary;
     assert.deepEqual(summary, resultRow(a));
     header.forEach((field, i) => {
+      if (field === 'Analyzer_Version') {
+        assert.equal(values[i], '1.0');
+        return;
+      }
+      field = actual[i];
       if (
         typeof summary[field] === 'number' &&
         row[i] !== '' &&
@@ -93,8 +99,8 @@ for (const name of ['geometry', 'legacy', ...images]) {
       const entry = archive.file(cls + '_mask.png');
       if (entry) assert.deepEqual(a[cls + 'Mask'].data, png(await entry.async('uint8array')).data);
     }
-    assert.deepEqual(a.fissureSpinePts, session.fissure_spine_pts);
-    assert.deepEqual(a.ridgeSpinePtsList, session.ridge_spine_pts);
+    assert.deepEqual(a.fissureBottomPts, session.fissure_spine_pts);
+    assert.deepEqual(a.ridgeTopPtsList, session.ridge_spine_pts);
     if (name === 'legacy') {
       assert.equal(a.verifyAspect, true);
       assert.equal(a.fissureDepthRecords.length, 1);
@@ -274,15 +280,15 @@ test('failed rerun and live edits preserve the snapshot, superseded runs cannot 
   assert.equal(CSV_HEADERS.length, 70);
 });
 
-test('original Python v50 sample retains source tag and stored spines', async () => {
+test('original Python v50 sample retains source tag and stored lines', async () => {
   const bytes = readFileSync(new URL('./golden_pipeline/python_v50_sample.bark', import.meta.url));
   const { analysis: a } = await loadBarkSession(bytes, codecs);
   const zip = await JSZip.loadAsync(bytes);
   const saved = JSON.parse(await zip.file('session.json').async('string'));
   assert.equal(a.status, 'ok');
   assert.equal(a.sourceVersion, 'legacy (file tag 32.0)');
-  assert.deepEqual(a.fissureSpinePts, saved.fissure_spine_pts);
-  assert.deepEqual(a.ridgeSpinePtsList, saved.ridge_spine_pts);
+  assert.deepEqual(a.fissureBottomPts, saved.fissure_spine_pts);
+  assert.deepEqual(a.ridgeTopPtsList, saved.ridge_spine_pts);
 });
 
 test('batch and single use the same CSV and distinguish QC from failed saves', async () => {
@@ -329,7 +335,7 @@ test('completed run settings agree in Statistics, CSV and reopened .bark despite
   Object.assign(session, { slider_kernel: 0.08, slider_area: 0.21, slider_width: 0.09 });
   zip.file('session.json', JSON.stringify(session));
   const state = await loadBarkSession(await zip.generateAsync({ type: 'uint8array' }), codecs);
-  Object.assign(state.params, { kernelCm: 1, minAreaCm2: 2, minSpineLengthCm: 3 });
+  Object.assign(state.params, { kernelCm: 1, minAreaCm2: 2, minLineLengthCm: 3 });
   const a = state.analysis;
   const maskFiles = new Map([
     [a.fissureMask, 'fissure_mask.png'], [a.ridgeMask, 'ridge_mask.png'], [a.sideMask, 'side_mask.png'],
@@ -345,11 +351,32 @@ test('completed run settings agree in Statistics, CSV and reopened .bark despite
   for (const [field, param, label, value] of [
     ['Kernel_cm', 'kernelCm', 'Structuring kernel (cm)', 0.08],
     ['Min_Area_cm2', 'minAreaCm2', 'Minimum fissure area (cm²)', 0.21],
-    ['Min_Spine_cm', 'minSpineLengthCm', 'Minimum spine length (cm)', 0.09],
+    ['Min_Line_Length_cm', 'minLineLengthCm', 'Minimum line length (cm)', 0.09],
   ]) {
     assert.ok(table.includes(label + '  ' + value));
     assert.equal(+values[header.indexOf(field)], value);
     assert.equal(restored.params[param], value);
     assert.equal(restored.analysis.paramsUsed[param], value);
+  }
+});
+
+test('new analyses use release 1.0 and CSV merger understands the historical line length header', async () => {
+  const state = await load('geometry');
+  const analysis = await analyzePicture(state, pipeline);
+  const fresh = {...state, analysis};
+  const json = buildSessionJson(fresh, state.imageData.width, state.imageData.height);
+  assert.equal(json.version, '1.0');
+  assert.equal(json.analysis_version, '1.0');
+  assert.equal(json.source_version, '1.0');
+  assert.equal(json.summary.Analyzer_Version, '1.0');
+  const prior = fixture('geometry.csv').toString();
+  const current = buildCsvString(fresh);
+  for (const pair of [[prior, current], [current, prior]]) {
+    const { csvString } = mergeCsvTexts(pair.map((text, i) => ({name: i + '.csv', text})));
+    const [names, first, second] = parseCsv(csvString);
+    assert.deepEqual(names, CSV_HEADERS);
+    assert.ok(names.includes('Min_Line_Length_cm'));
+    assert.equal(first.length, second.length);
+    assert.equal(first[names.indexOf('Analyzer_Version')], parseCsv(pair[0])[1][names.indexOf('Analyzer_Version')]);
   }
 });

@@ -36,7 +36,7 @@ test('mobile guidance follows ruler, inspection, and depth tools in both languag
   const ready = { opencvStatus: 'ready', image: {}, view: {}, analysis: {} };
   const examples = [
     [{}, 'phone.rectify'],
-    [{ mode: 'DRAW_POLYLINE' }, 'phone.ruler'],
+    [{ mode: 'DRAW_POLYLINE' }, 'phone.scale'],
     [{ mode: 'EDIT_POINTS' }, 'phone.addHint'],
     [{ mode: 'EDIT_POINTS' }, 'phone.removeHint', true],
     [{ rectification: { currentLine: {} } }, 'phone.calibrate'],

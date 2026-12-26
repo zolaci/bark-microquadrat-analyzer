@@ -1,5 +1,5 @@
 /**
- * algorithms/spineExtraction.js — Patch-level spine extraction
+ * algorithms/lineExtraction.js — Tracing fissure bottoms and ridge tops
  *
  * Authoritative Python v37 reference:
  *   `_extract_patch_spine(self, comp_crop, min_len_px)` lines 2142–2754
@@ -11,7 +11,7 @@
  * Returns structured geometric segments (not raster drawings) so geometry remains
  * independent of UI rendering.
  *
- * @module algorithms/spineExtraction
+ * @module algorithms/lineExtraction
  */
 
 import { bfsToTarget, clamp, computePca2D, isLineInMask } from './cvUtils.js';
@@ -70,7 +70,7 @@ function _polylineLength(pts) {
 }
 
 /**
- * Extract multi-branch midlines (spines) for a single binary component crop
+ * Extract multi-branch lines for a single binary component crop
  * strictly within its own mask.
  *
  * @param {any} cv - Initialized OpenCV.js instance
@@ -85,7 +85,7 @@ function _polylineLength(pts) {
  *   debug: { candidateCount: number, mstComponents: number, connectedFragments: number }
  * }}
  */
-export function extractPatchSpine(cv, compCrop, width, height, minLenPx) {
+export function tracePatchLine(cv, compCrop, width, height, minLenPx) {
   // 1. Collect foreground pixels (row-major order: y outer, x inner)
   let fgCount = 0;
   for (let i = 0; i < compCrop.length; i++) {
@@ -155,7 +155,7 @@ export function extractPatchSpine(cv, compCrop, width, height, minLenPx) {
   const gapThreshold = Math.max(6.0, lengthRot * 0.05);
 
   /** @type {Array<[number, number]>} */
-  const spinePointsRot = [];
+  const linePointsRot = [];
 
   for (let xVal = xMin; xVal < xMax; xVal += step) {
     const sliceIndices = [];
@@ -197,7 +197,7 @@ export function extractPatchSpine(cv, compCrop, width, height, minLenPx) {
       const cyInt = Math.round(candOy);
 
       if (cxInt >= 0 && cxInt < width && cyInt >= 0 && cyInt < height && compCrop[cyInt * width + cxInt] > 0) {
-        spinePointsRot.push([xVal, medY]);
+        linePointsRot.push([xVal, medY]);
       } else {
         // Fallback: pick cluster point strictly inside mask closest to medY
         let bestIdx = -1;
@@ -215,13 +215,13 @@ export function extractPatchSpine(cv, compCrop, width, height, minLenPx) {
           }
         }
         if (bestIdx !== -1) {
-          spinePointsRot.push([rotX[bestIdx], rotY[bestIdx]]);
+          linePointsRot.push([rotX[bestIdx], rotY[bestIdx]]);
         }
       }
     }
   }
 
-  const N = spinePointsRot.length;
+  const N = linePointsRot.length;
   if (N < 2) {
     return {
       segments: [],
@@ -234,8 +234,8 @@ export function extractPatchSpine(cv, compCrop, width, height, minLenPx) {
   /** @type {Array<[number, number]>} */
   const ptsSpOrig = new Array(N);
   for (let i = 0; i < N; i++) {
-    const rx = spinePointsRot[i][0];
-    const ry = spinePointsRot[i][1];
+    const rx = linePointsRot[i][0];
+    const ry = linePointsRot[i][1];
     ptsSpOrig[i] = [
       rx * cosA + ry * sinA + meanX,
       -rx * sinA + ry * cosA + meanY,
@@ -249,9 +249,9 @@ export function extractPatchSpine(cv, compCrop, width, height, minLenPx) {
 
   for (let i = 0; i < N; i++) {
     const p1 = ptsSpOrig[i];
-    const r1 = spinePointsRot[i];
+    const r1 = linePointsRot[i];
     for (let j = i + 1; j < N; j++) {
-      const r2 = spinePointsRot[j];
+      const r2 = linePointsRot[j];
       const dx = r1[0] - r2[0];
       const dy = r1[1] - r2[1];
       const d2 = dx * dx + dy * dy;
@@ -677,7 +677,7 @@ export function extractPatchSpine(cv, compCrop, width, height, minLenPx) {
 
   // Step 8: Final smooth, mask-split validation, and length filtering
   /** @type {Array<Array<[number, number]>>} */
-  const spineSegmentsOrig = [];
+  const lineSegmentsOrig = [];
   const minSubLen = Math.max(3.0, minLenPx / 5.0);
 
   for (const seg of finalSegments) {
@@ -714,7 +714,7 @@ export function extractPatchSpine(cv, compCrop, width, height, minLenPx) {
 
     for (const sub of subSegs) {
       if (_polylineLength(sub) > minSubLen) {
-        spineSegmentsOrig.push(sub);
+        lineSegmentsOrig.push(sub);
       }
     }
   }
@@ -723,7 +723,7 @@ export function extractPatchSpine(cv, compCrop, width, height, minLenPx) {
   /** @type {Array<Array<[number, number]>>} */
   const simplifiedSegments = [];
 
-  for (const seg of spineSegmentsOrig) {
+  for (const seg of lineSegmentsOrig) {
     if (seg.length < 2) continue;
     const segLenDp = _polylineLength(seg);
     const epsilon = clamp(segLenDp * 0.015, 1.5, 4.0);

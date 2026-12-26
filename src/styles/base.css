@@ -34,8 +34,8 @@
   --color-overlay-fissure:      #ff5252;
   --color-overlay-ridge:        #00ff00;
   --color-overlay-side:         #ff00ff;
-  --color-overlay-spine:        #40c4ff;
-  --color-overlay-ridge-spine:  #ff9800;
+  --color-overlay-fissure-bottom:        #40c4ff;
+  --color-overlay-ridge-top:  #ff9800;
 
   /* Status */
   --color-status-idle:    #607d8b;

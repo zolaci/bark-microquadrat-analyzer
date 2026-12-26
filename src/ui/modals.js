@@ -197,7 +197,7 @@ export function askFissureDepthMm() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Additional metadata dialog
+// Add metadata dialog
 // Python equivalent: open_metadata_dialog (lines 800–866)
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -386,12 +386,12 @@ export function showDocument(name) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Ruler 2-point calibration distance dialog
+// Reference scale 2-point calibration distance dialog
 // Python equivalent: simpledialog.askfloat("Scale Calibration", ..., initialvalue=float(num_intervals), minvalue=0.1)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Ask the user for the physical distance in centimetres between two selected tick points.
+ * Ask the user for the physical distance in centimetres between two selected graduation marks.
  *
  * @param {number} numIntervals
  * @returns {Promise<number>} Resolves with distance >= 0.1 cm; rejects on cancel.
@@ -457,12 +457,12 @@ export function askCalibrationDistanceCm(numIntervals) {
 export function welcome() {
   return showModal(overlay => new Promise(resolve => {
     overlay.innerHTML = `<div class="modal welcome">
-      <div class="modal-header">Bark Microquadrat Analyzer</div>
+      <div class="modal-header">Bark Microquadrat Analyzer · ${APP_VERSION}</div>
       <div class="modal-body">
         <p>${t('intro.privacy')}</p><p>${t('intro.cite')}</p>
         <blockquote></blockquote>
-        <p class="intro-demo">${t('intro.demo')}</p>
       </div>
+      <button id="welcome-demo" class="intro-demo"><span aria-hidden="true">▶</span> ${t('intro.demo')}</button>
       <div class="modal-footer">
         <button id="welcome-cancel" class="modal-btn">${t('modal.cancel')}</button>
         <button id="welcome-agree" class="modal-btn primary">${t('intro.agree')}</button>
@@ -473,7 +473,8 @@ export function welcome() {
       else location.replace('about:blank');
     };
     const agree=overlay.querySelector('#welcome-agree');
-    agree.onclick=()=>resolve();
+    overlay.querySelector('#welcome-demo').onclick = () => resolve('demo');
+    agree.onclick = () => resolve('workspace');
     agree.focus();
   }));
 }

@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../../js/config/citation.js';
 /**
  * state/AppState.js — Central application state
  *
@@ -40,7 +41,7 @@ const _initialState = {
   // ── Interaction mode ───────────────────────────────────────
   mode: null,
 
-  // ── Rectification & ruler calibration ──────────────────────
+  // ── Rectification & reference scale calibration ──────────────────────
   rectification: {
     sensitivity: 70,
     lines: [],
@@ -63,8 +64,8 @@ const _initialState = {
     fissures: true,
     ridge: true,
     side: true,
-    spines: true,
-    ridgeSpines: true,
+    fissureBottoms: true,
+    ridgeTops: true,
     vxSegments: false,
   },
 
@@ -72,7 +73,7 @@ const _initialState = {
   params: {
     kernelCm: 0.05,
     minAreaCm2: 0.15,
-    minSpineLengthCm: 0.05,
+    minLineLengthCm: 0.05,
     analyzeSides: false,
   },
 
@@ -80,7 +81,7 @@ const _initialState = {
   analysis: {
     status: 'not_run',
     snapshot: null,
-    sourceVersion: '53.0',
+    sourceVersion: APP_VERSION,
     network: null,
     widthMap: null,
     nextDepthId: 1,
@@ -96,11 +97,11 @@ const _initialState = {
     /** @type {{ data: Uint8Array, width: number, height: number }|null} */
     ridgeSkeleton: null,
     /** @type {Array<Array<[number, number]>>} */
-    ridgeSpinePtsList: [],
+    ridgeTopPtsList: [],
     /** @type {{ dark: Uint8Array|null, reddishBrown: Uint8Array|null, light: Uint8Array|null, fused: Uint8Array|null, width: number, height: number }|null} */
     intermediateMasks: null,
     /** @type {Record<number, Array<Array<[number, number]>>>} */
-    fissureSpinePts: {},
+    fissureBottomPts: {},
     fissureMetrics: [],
     fissureDepths: {},
     fissureDepthRecords: [],
@@ -113,7 +114,7 @@ const _initialState = {
     xIndexRidge: 0,
     vxRecords: [],
     analysisVersion: null,
-    spineSettings: null,
+    lineSettings: null,
     reddishBrownDetected: false,
     summary: null,
     paramsUsed: null,

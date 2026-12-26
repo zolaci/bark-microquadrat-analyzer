@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../config/citation.js';
 // Property insertion order is the Python v53 CSV contract.
 export const usable = (status) => status === 'ok' || status === 'zero_detected';
 export const flagged = (status) => ['low_contrast', 'mask_saturated', 'incomplete'].includes(status);
@@ -21,13 +22,13 @@ export function resultRow(a) {
     Scale_px_per_cm: p,
     Image_Area_cm2: area,
     Analysis_Status: a.status,
-    Analyzer_Version: '53.0',
+    Analyzer_Version: APP_VERSION,
     Segmentation_Version: a.sourceVersion,
     Fissure_Tone: cfg.fissureTone,
     Side_Analysis: cfg.analyzeSides,
     Kernel_cm: cfg.kernelCm,
     Min_Area_cm2: cfg.minAreaCm2,
-    Min_Spine_cm: cfg.minSpineLengthCm,
+    Min_Line_Length_cm: cfg.minLineLengthCm,
   };
   const n = a.network ?? {},
     count = a.fissureMetrics.length;
@@ -37,7 +38,7 @@ export function resultRow(a) {
   function branches(cls, length) {
     const v = a['vIndex' + cls],
       x = a['xIndex' + cls];
-    const paired = a.spineSettings?.SPINE_V_EXCLUDES_X === false ? 0 : 2 * x;
+    const paired = a.lineSettings?.SPINE_V_EXCLUDES_X === false ? 0 : 2 * x;
     return {
       ['V_Index_' + cls]: v,
       ['X_Index_' + cls]: x,

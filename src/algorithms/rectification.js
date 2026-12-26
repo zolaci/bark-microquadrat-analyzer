@@ -1,5 +1,5 @@
 /**
- * algorithms/rectification.js — Perspective rectification, tick detection, and ruler calibration
+ * algorithms/rectification.js — Perspective rectification, graduation detection, and reference scale calibration
  *
  * Authoritative Python v37 reference (`microquadrat_analyzer - ridge detection_v37.py`):
  *   - `detect_ticks_along_polyline` (lines 1655–1686)
@@ -92,7 +92,7 @@ export function convolveSame3(arr, kernel = [0.25, 0.5, 0.25]) {
  * @param {number} [sensitivity=70] - Integer 1..100 (default 70)
  * @returns {number[]} Indices of detected peak samples
  */
-export function findTickPeaks(smoothed, sensitivity = 70) {
+export function findGraduationPeaks(smoothed, sensitivity = 70) {
   const n = smoothed.length;
   if (n < 3) return [];
 
@@ -126,7 +126,7 @@ export function findTickPeaks(smoothed, sensitivity = 70) {
 }
 
 /**
- * Detect ruler tick mark positions along a user-drawn polyline using OpenCV.js
+ * Detect graduation mark positions along a user-drawn polyline using OpenCV.js
  * grayscale conversion + bilinear `cv.remap`.
  *
  * @param {any} cv - Initialized OpenCV.js instance
@@ -135,9 +135,9 @@ export function findTickPeaks(smoothed, sensitivity = 70) {
  * @param {number} height
  * @param {Array<[number, number]>} polyline
  * @param {number} [sensitivity=70]
- * @returns {Array<[number, number]>} Detected tick points `[x, y]`
+ * @returns {Array<[number, number]>} Detected graduation marks `[x, y]`
  */
-export function detectTicksAlongPolyline(cv, rgbaData, width, height, polyline, sensitivity = 70) {
+export function detectGraduationsAlongPolyline(cv, rgbaData, width, height, polyline, sensitivity = 70) {
   const { xs, ys, count } = samplePolylinePoints(polyline);
   if (count < 3) return [];
 
@@ -169,7 +169,7 @@ export function detectTicksAlongPolyline(cv, rgbaData, width, height, polyline, 
     }
 
     const smoothed = convolveSame3(invProfile, [0.25, 0.5, 0.25]);
-    const peakIndices = findTickPeaks(smoothed, sensitivity);
+    const peakIndices = findGraduationPeaks(smoothed, sensitivity);
 
     return peakIndices.map((idx) => [xs[idx], ys[idx]]);
   } finally {
@@ -182,7 +182,7 @@ export function detectTicksAlongPolyline(cv, rgbaData, width, height, polyline, 
 }
 
 /**
- * Sort tick points by their arc-length projection along `polyline`.
+ * Sort graduation marks by their arc-length projection along `polyline`.
  * Exact port of Python `sort_points_along_polyline` (lines 1696–1712).
  *
  * @param {Array<[number, number]>} points
@@ -254,7 +254,7 @@ export function getNearestPointIndex(points, clickPt, scale) {
 }
 
 /**
- * Compute linear centimetre coordinates for all tick points on a ruler
+ * Compute linear centimetre coordinates for all graduation marks on a reference scale
  * given two reference indices and their physical distance in cm.
  * Exact port of Python `execute_calibration` (lines 1732–1743).
  *
@@ -329,7 +329,7 @@ export function interp1D(xVals, xp, fp) {
 
 /**
  * Compute output dimensions, target pixel density (`pxPerCm`), and bilinear
- * `cv.remap` coordinate maps from two calibrated ruler lines.
+ * `cv.remap` coordinate maps from two calibrated reference scales.
  * Exact port of Python `rectify()` (lines 1787–1828).
  *
  * @param {{ points: Array<[number, number]>, cmCoords?: number[], cm_coords?: number[] }} lineA
@@ -351,7 +351,7 @@ export function computeRectificationGeometry(lineA, lineB) {
   const rawCmB = lineB?.cmCoords || lineB?.cm_coords || [];
 
   if (ptsA.length < 2 || ptsB.length < 2 || rawCmA.length < 2 || rawCmB.length < 2) {
-    throw new Error('Both rulers need at least 2 calibrated points.');
+    throw new Error('Both reference scales need at least 2 calibrated points.');
   }
 
   const ptsAx = Float32Array.from(ptsA, (p) => p[0]);
@@ -365,7 +365,7 @@ export function computeRectificationGeometry(lineA, lineB) {
   const minCm = Math.max(cmA[0], cmB[0]);
   const totalCmW = maxCm - minCm;
   if (!(totalCmW > 0)) {
-    throw new Error('Invalid overlapping ruler range.');
+    throw new Error('Invalid overlapping scale range.');
   }
 
   let distPxA = 0;
@@ -380,7 +380,7 @@ export function computeRectificationGeometry(lineA, lineB) {
   const spanA = cmA[cmA.length - 1] - cmA[0];
   const spanB = cmB[cmB.length - 1] - cmB[0];
   if (!(spanA > 0) || !(spanB > 0)) {
-    throw new Error('Invalid ruler centimetre span.');
+    throw new Error('Invalid reference scale centimetre span.');
   }
 
   const pxPerCmA = distPxA / spanA;

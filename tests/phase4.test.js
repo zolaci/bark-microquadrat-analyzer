@@ -6,8 +6,8 @@ import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
 import {
   samplePolylinePoints,
   convolveSame3,
-  findTickPeaks,
-  detectTicksAlongPolyline,
+  findGraduationPeaks,
+  detectGraduationsAlongPolyline,
   sortPointsAlongPolyline,
   getNearestPointIndex,
   computeCalibratedCmCoords,
@@ -31,12 +31,12 @@ const rawCv = require('@techstark/opencv-js');
 let cv = null;
 
 /**
- * Create a synthetic skewed bark + two-ruler RGBA buffer.
- * Top ruler runs from (40, 50) to (340, 70) with 6 dark ticks (0..5 cm).
- * Bottom ruler runs from (20, 250) to (360, 220) with 6 dark ticks (0..5 cm).
+ * Create a synthetic skewed bark + two-scale RGBA buffer.
+ * Top scale runs from (40, 50) to (340, 70) with 6 dark graduations (0..5 cm).
+ * Bottom scale runs from (20, 250) to (360, 220) with 6 dark graduations (0..5 cm).
  * Central region has vertical dark fissures on lighter bark.
  */
-function createSkewedRulerImage(width = 400, height = 300) {
+function createSkewedScaleImage(width = 400, height = 300) {
   const rgba = new Uint8ClampedArray(width * height * 4);
   // Light bark background
   for (let y = 0; y < height; y++) {
@@ -50,8 +50,8 @@ function createSkewedRulerImage(width = 400, height = 300) {
     }
   }
 
-  // Draw white ruler strips + dark tick marks perpendicular-ish (vertical ticks)
-  const drawRuler = (p0, p1, numTicks) => {
+  // Draw white scale strips + dark graduation marks perpendicular-ish (vertical graduations)
+  const drawScale = (p0, p1, numMarks) => {
     for (let s = 0; s <= 400; s++) {
       const t = s / 400;
       const rx = Math.round(p0[0] + t * (p1[0] - p0[0]));
@@ -65,8 +65,8 @@ function createSkewedRulerImage(width = 400, height = 300) {
         rgba[idx + 2] = 245;
       }
     }
-    for (let k = 0; k < numTicks; k++) {
-      const t = k / (numTicks - 1);
+    for (let k = 0; k < numMarks; k++) {
+      const t = k / (numMarks - 1);
       const tx = Math.round(p0[0] + t * (p1[0] - p0[0]));
       const ty = Math.round(p0[1] + t * (p1[1] - p0[1]));
       for (let dx = -1; dx <= 1; dx++) {
@@ -83,8 +83,8 @@ function createSkewedRulerImage(width = 400, height = 300) {
     }
   };
 
-  drawRuler([40, 50], [340, 70], 6);
-  drawRuler([20, 250], [360, 220], 6);
+  drawScale([40, 50], [340, 70], 6);
+  drawScale([20, 250], [360, 220], 6);
 
   // Dark vertical fissures in middle bark zone (y=90..200)
   for (const fx of [120, 190, 260]) {
@@ -121,23 +121,23 @@ describe('Phase 4: Perspective Rectification, Cropping & Box Zoom', () => {
     assert.equal(ys[19], 10);
   });
 
-  it('convolveSame3 and findTickPeaks preserve Python boundary and min_dist_px behavior', () => {
+  it('convolveSame3 and findGraduationPeaks preserve Python boundary and min_dist_px behavior', () => {
     const inv = new Float32Array([0, 0, 200, 0, 0, 220, 0, 0]);
     const sm = convolveSame3(inv, [0.25, 0.5, 0.25]);
     assert.deepEqual(Array.from(sm), [0, 50, 100, 50, 55, 110, 55, 0]);
-    const peaks = findTickPeaks(sm, 70);
+    const peaks = findGraduationPeaks(sm, 70);
     assert.deepEqual(peaks, [2, 5]);
   });
 
-  it('detectTicksAlongPolyline detects all 6 ticks along skewed synthetic ruler', () => {
-    const { rgba, width, height } = createSkewedRulerImage();
-    const ticks = detectTicksAlongPolyline(cv, rgba, width, height, [[40, 50], [340, 70]], 70);
-    assert.equal(ticks.length, 6, `Expected 6 ticks, got ${ticks.length}`);
+  it('detectGraduationsAlongPolyline detects all 6 graduations along skewed synthetic scale', () => {
+    const { rgba, width, height } = createSkewedScaleImage();
+    const graduations = detectGraduationsAlongPolyline(cv, rgba, width, height, [[40, 50], [340, 70]], 70);
+    assert.equal(graduations.length, 6, `Expected 6 graduations, got ${graduations.length}`);
     // Verify monotonic ordering along X and proximity to expected endpoints
-    assert.ok(Math.abs(ticks[0][0] - 40) <= 3);
-    assert.ok(Math.abs(ticks[5][0] - 340) <= 3);
-    for (let i = 1; i < ticks.length; i++) {
-      assert.ok(ticks[i][0] > ticks[i - 1][0]);
+    assert.ok(Math.abs(graduations[0][0] - 40) <= 3);
+    assert.ok(Math.abs(graduations[5][0] - 340) <= 3);
+    for (let i = 1; i < graduations.length; i++) {
+      assert.ok(graduations[i][0] > graduations[i - 1][0]);
     }
   });
 
@@ -157,15 +157,15 @@ describe('Phase 4: Perspective Rectification, Cropping & Box Zoom', () => {
   });
 
   it('computeRectificationGeometry and rectifyImage produce expected dimensions, scale, and pixel output', () => {
-    const { rgba, width, height } = createSkewedRulerImage();
-    const ticksTop = detectTicksAlongPolyline(cv, rgba, width, height, [[40, 50], [340, 70]], 70);
-    const ticksBot = detectTicksAlongPolyline(cv, rgba, width, height, [[20, 250], [360, 220]], 70);
+    const { rgba, width, height } = createSkewedScaleImage();
+    const marksTop = detectGraduationsAlongPolyline(cv, rgba, width, height, [[40, 50], [340, 70]], 70);
+    const marksBot = detectGraduationsAlongPolyline(cv, rgba, width, height, [[20, 250], [360, 220]], 70);
 
-    const cmTop = computeCalibratedCmCoords(ticksTop.length, 0, ticksTop.length - 1, 5.0);
-    const cmBot = computeCalibratedCmCoords(ticksBot.length, 0, ticksBot.length - 1, 5.0);
+    const cmTop = computeCalibratedCmCoords(marksTop.length, 0, marksTop.length - 1, 5.0);
+    const cmBot = computeCalibratedCmCoords(marksBot.length, 0, marksBot.length - 1, 5.0);
 
-    const lineA = { polyline: [[40, 50], [340, 70]], points: ticksTop, cmCoords: cmTop };
-    const lineB = { polyline: [[20, 250], [360, 220]], points: ticksBot, cmCoords: cmBot };
+    const lineA = { polyline: [[40, 50], [340, 70]], points: marksTop, cmCoords: cmTop };
+    const lineB = { polyline: [[20, 250], [360, 220]], points: marksBot, cmCoords: cmBot };
 
     const rectRes = rectifyImage(cv, rgba, width, height, lineA, lineB);
     assert.ok(rectRes.width > 280 && rectRes.width < 360, `Unexpected outW=${rectRes.width}`);
@@ -187,7 +187,7 @@ describe('Phase 4: Perspective Rectification, Cropping & Box Zoom', () => {
         fissureTone: FISSURE_TONES.DARK,
         kernelCm: 0.05,
         minAreaCm2: 0.1,
-        minSpineLengthCm: 0.05,
+        minLineLengthCm: 0.05,
         analyzeSides: true,
       },
     );
@@ -258,11 +258,11 @@ describe('Phase 4: Perspective Rectification, Cropping & Box Zoom', () => {
   });
 
   it('full Phase 4 sequence (rectify -> analyze -> interactive crop -> analyze -> margin crop -> analyze) & AppState invariants', () => {
-    const { rgba, width, height } = createSkewedRulerImage();
-    const ticksTop = detectTicksAlongPolyline(cv, rgba, width, height, [[40, 50], [340, 70]], 70);
-    const ticksBot = detectTicksAlongPolyline(cv, rgba, width, height, [[20, 250], [360, 220]], 70);
-    const cmTop = computeCalibratedCmCoords(ticksTop.length, 0, ticksTop.length - 1, 5.0);
-    const cmBot = computeCalibratedCmCoords(ticksBot.length, 0, ticksBot.length - 1, 5.0);
+    const { rgba, width, height } = createSkewedScaleImage();
+    const marksTop = detectGraduationsAlongPolyline(cv, rgba, width, height, [[40, 50], [340, 70]], 70);
+    const marksBot = detectGraduationsAlongPolyline(cv, rgba, width, height, [[20, 250], [360, 220]], 70);
+    const cmTop = computeCalibratedCmCoords(marksTop.length, 0, marksTop.length - 1, 5.0);
+    const cmBot = computeCalibratedCmCoords(marksBot.length, 0, marksBot.length - 1, 5.0);
 
     // Step 1: Rectify
     const rectRes = rectifyImage(
@@ -270,8 +270,8 @@ describe('Phase 4: Perspective Rectification, Cropping & Box Zoom', () => {
       rgba,
       width,
       height,
-      { polyline: [[40, 50], [340, 70]], points: ticksTop, cmCoords: cmTop },
-      { polyline: [[20, 250], [360, 220]], points: ticksBot, cmCoords: cmBot },
+      { polyline: [[40, 50], [340, 70]], points: marksTop, cmCoords: cmTop },
+      { polyline: [[20, 250], [360, 220]], points: marksBot, cmCoords: cmBot },
     );
 
     const pRect = runFissurePipeline(

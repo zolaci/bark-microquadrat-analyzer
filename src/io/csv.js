@@ -11,7 +11,7 @@ export const CSV_HEADERS = [
   'Scale_px_per_cm', 'Image_Area_cm2', 'Analysis_Status',
   'Analyzer_Version', 'Segmentation_Version', 'Fissure_Tone',
   'Side_Analysis', 'Kernel_cm', 'Min_Area_cm2',
-  'Min_Spine_cm', 'Total_Fissures', 'Fissure_Count_per_m2',
+  'Min_Line_Length_cm', 'Total_Fissures', 'Fissure_Count_per_m2',
   'Total_Fissure_Length_cm', 'Mean_Fissure_Length_cm', 'Total_Fissure_Area_cm2',
   'Fissure_Coverage_pct', 'Mean_Fissure_Width_cm', 'Fissure_Width_SD_cm',
   'Median_Fissure_Width_cm', 'Fissure_Width_IQR_cm', 'Fissure_Width_P90_cm',
@@ -277,7 +277,9 @@ export function mergeCsvTexts(files) {
   const rows = [];
   let header;
   for (const file of files) {
-    const [names,...body] = parseCsv(file.text);
+    const [fields,...body] = parseCsv(file.text);
+    // Normalize older CSV labels before validating and reordering the columns.
+    const names = fields?.map(field => field === 'Min_Spine_cm' ? 'Min_Line_Length_cm' : field);
     if (!names?.length || names.some(n=>!n.trim()) || new Set(names).size!==names.length)
       throw Error('Invalid or duplicate CSV headers in '+file.name);
     header ??= names;

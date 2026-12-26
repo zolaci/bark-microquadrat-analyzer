@@ -1,30 +1,30 @@
 # Bark Microquadrat Analyzer — Browser Edition
 
-**v53 browser edition**
+**Browser edition · Version 1.0**
 
 [User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md)
 
-Use the **play icon** in the header to try **Rectification** (rulers and cropping) or **Analysis** (classification, patch measurements and statistics). Edit the tick marks from 0 to 10 and calibrate between 4 and 5 cm (1 cm). For analysis choose Mixed and review the default parameters. Both tours end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
+Choose **Agree and start a guided demo** on the welcome screen or use the **play icon** in the header to try **Rectification** (reference scales and cropping) or **Analysis** (classification, patch measurements and statistics). Edit the graduation marks from 0 to 10 and calibrate between 4 and 5 cm (1 cm). For analysis choose Mixed and review the default parameters. Both tours use the same photograph and teach swipe navigation on phones. Both tours end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
 
 Choose **Open from GitHub** to browse `test_images` on `main`. Photos ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Sessions keep their saved calibration. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
 On a phone, use **Workflow** to open and analyze pictures, **Image** to measure them and **Results** for layers, statistics and exports. Swipe left from a fitted image to reach Workflow, then Results. Swipe right to return. Pinch to zoom, drag to pan and tap to inspect. Choose **Fit** to see the whole image.
 
-The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** prepares a local email draft (.eml) with the current .bark session attached, including the image and measurements. Check the contents before sending. Use the separate download for clients that cannot edit drafts.
+The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** opens the default email client. With an image open, the analyzer also offers a .bark download. Check the image, notes and measurements before attaching the file yourself.
 
 Local inputs include HEIC/HEIF, AVIF, WebP, GIF and JFIF alongside PNG, JPEG, BMP and TIFF. The optional [heic-to decoder](https://github.com/hoppergee/heic-to) loads on demand. See the [decoder license](public/licenses/heic-to.txt).
 
 Measure fissure and ridge networks locally in a Web Worker. The numerical reference is `microquadrat_analyzer_ridge_detection_v53.py`. See [v53 verification and screenshots](docs/v53.md) for the comparison with Python and remaining checks.
 
-- Load and calibrate a picture, select its fissure tone and run analysis. Hover near a junction or enable **V / X spine segments** for yellow V and cyan X labels on screen and in PNG exports.
-- Review **Ecological Indices** at the end of Statistics. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure spines. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
-- The UTF-8 CSV contains 70 fields. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
-- Opening a legacy session recalculates measurements from its stored masks and spines. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
+- Load and calibrate a picture, select its fissure tone and run analysis. Hover near a junction or enable **V / X segments** for yellow V and cyan X labels on screen and in PNG exports.
+- Review **Ecological Indices** at the end of Statistics. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure bottoms. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
+- The UTF-8 CSV contains 70 fields. Minimum line length (`Min_Line_Length_cm`) applies to both fissure bottoms and ridge tops. CSV merger recognizes the earlier column heading. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
+- Opening a legacy session recalculates measurements from its stored masks, fissure bottoms and ridge tops. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
 - For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and select a tone. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Otherwise select multiple pictures and keep the tab open for one ZIP download. This fallback keeps completed archives in memory.
 
 ### Archived comparison with Python v50
 
-Run `node tools/compare_with_python.mjs /path/to/folder` from the repository root with ImageMagick's `convert` available. This CLI-only decoder is separate from the browser app. Provide one picture, Python .bark and 38-column .csv per stem (for example tree.png, tree.bark and tree.csv). Use unique stems. The tool prefers the session image and takes scale, tone, side analysis, sliders and any recorded spine settings from the session. It writes `docs/validation_YYYY-MM-DD.md` and a matching CSV, replacing that day's reports. Inspect unexpected and review rows. See [Stage 4](docs/stage4_report.md) for thresholds and synthetic reproduction.
+Run `node tools/compare_with_python.mjs /path/to/folder` from the repository root with ImageMagick's `convert` available. This CLI-only decoder is separate from the browser app. Provide one picture, Python .bark and 38-column .csv per stem (for example tree.png, tree.bark and tree.csv). Use unique stems. The tool prefers the session image and takes scale, tone, side analysis, sliders and any recorded line extraction settings from the session. It writes `docs/validation_YYYY-MM-DD.md` and a matching CSV, replacing that day's reports. Inspect unexpected and review rows. See [Stage 4](docs/stage4_report.md) for thresholds and synthetic reproduction.
 
 ## Quick Start
 
@@ -125,7 +125,7 @@ bark/
 │   │   ├── opencvLoader.js    # Explicit OpenCV.js WASM initialization wrapper
 │   │   ├── cvUtils.js         # Mat/RGBA helpers, 2D PCA, mask-constrained BFS, de-islanding
 │   │   ├── segmentation.js    # Tone-specific segmentation (Dark, Reddish-brown, Light, Mixed)
-│   │   ├── spineExtraction.js # Patch-level spine extraction (_extract_patch_spine port)
+│   │   ├── lineExtraction.js # Fissure bottom and ridge top tracing
 │   │   ├── thinning.js        # Zhang-Suen morphological thinning (ximgproc replacement)
 │   │   └── fissurePipeline.js # v37/v50 pipeline dispatch
 │   │
@@ -221,7 +221,7 @@ Scientific image-processing algorithms run locally using **`@techstark/opencv-js
 npm test
 ```
 
-Runs `node --test tests/*.test.js` covering PCA, line-in-mask validation, BFS routing, Zhang–Suen thinning, Y/X branch spine extraction, and end-to-end synthetic fissure pipeline runs.
+Runs `node --test tests/*.test.js` covering PCA, line-in-mask validation, BFS routing, Zhang–Suen thinning, Y/X branch tracing, and end-to-end synthetic fissure pipeline runs.
 
 ---
 

@@ -27,7 +27,7 @@ export function depthWindow(segment, click, p) {
       centre = arc[i - 1] + t / p;
     }
   }
-  if (!point) throw Error('Spine has no length');
+  if (!point) throw Error('Fissure bottom has no length');
   const start = Math.max(0, centre - 1),
     end = Math.min(length, centre + 1);
   const knots = new Set([start, end, centre, ...arc.filter((x) => x > start && x < end)]);
@@ -53,8 +53,8 @@ function flank(a, [x, y], [u, v], p) {
 function locate(a, r, p, fallback) {
   const fid = Number(r?.fid),
     idx = Number(r?.seg_idx);
-  const segment = a.fissureSpinePts[fid]?.[idx];
-  if (!segment || r.seg_idx == null) throw Error('No matching calibrated spine');
+  const segment = a.fissureBottomPts[fid]?.[idx];
+  if (!segment || r.seg_idx == null) throw Error('No matching calibrated fissure bottom');
   const d = 'depth_cm' in r ? Number(r.depth_cm) : Number(r.depth_mm) / 10;
   if (!Number.isFinite(d) || d <= 0) throw Error('Invalid measured depth');
   const { point, normal, start, end, sub } = depthWindow(segment, r.click_pt, p);
@@ -66,7 +66,7 @@ function locate(a, r, p, fallback) {
       !old.every((q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) ||
       [0, -1].some((i) => Math.hypot(old.at(i)[0] - sub.at(i)[0], old.at(i)[1] - sub.at(i)[1]) > 1))
   ) {
-    throw Error('Saved interval does not match the spine');
+    throw Error('Saved interval does not match the fissure bottom');
   }
   const width = widthAt(a, point);
   if (!Number.isFinite(width) || width <= 0) throw Error('No positive local width at projection');

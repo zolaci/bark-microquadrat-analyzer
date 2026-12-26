@@ -9,7 +9,7 @@ import {compare,difference} from '../tools/compare_with_python.mjs';
 test('validation thresholds and zero baseline', () => {
   for (const [field,a,b,c] of [
     ['V_Index_Ridge',0,1,2],['X_Index_Fissure',2,1,0],
-    ['ridge_Jaccard',1,0.95,0.9499],['Spine_Length_cm',100,102,102.1],
+    ['ridge_Jaccard',1,0.95,0.9499],['Line_Length_cm',100,102,102.1],
   ]) {
     assert.equal(difference(field,a,b).at(-1),'within tolerance');
     assert.equal(difference(field,a,c).at(-1),'unexpected');

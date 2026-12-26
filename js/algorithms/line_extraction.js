@@ -1,10 +1,10 @@
 /**
- * js/algorithms/spine_extraction.js — W3+W4+W5 v50 Patch Spine Extraction
+ * js/algorithms/line_extraction.js — W3+W4+W5 v50 Patch Line Extraction
  *
  * Exact port of `_extract_patch_spine` (lines 3105–3382) and `_is_line_in_mask` (lines 3091–3103)
  * from `microquadrat_analyzer_-_ridge_detection_v50.py`.
  *
- * @module algorithms/spine_extraction
+ * @module algorithms/line_extraction
  */
 
 import {
@@ -15,17 +15,17 @@ import {
   SPINE_FRAME_TOL_PX,
   SPINE_MAX_BRANCHES,
   SPINE_MAX_FRAME_ARMS,
-} from '../config/spine_settings.js';
+} from '../config/line_settings.js';
 import {
-  spineDijkstra,
-  spineDt,
-  spineFarthest,
-  spineSweep,
-  spineTrace,
-} from './spine_core.js';
+  lineDijkstra,
+  lineDt,
+  lineFarthest,
+  lineSweep,
+  lineTrace,
+} from './line_core.js';
 import {
-  spineFrameRuns,
-  spineSnapToFrame,
+  lineFrameRuns,
+  lineSnapToFrame,
 } from './frame_runs.js';
 
 /**
@@ -228,7 +228,7 @@ function _resizeMaskArea(cv, mask, w, h, wc, hc) {
 }
 
 /**
- * Extract centred spine for one binary patch crop (W3 + W4 frame exits + W5 side branches).
+ * Extract centred line for one binary patch crop (W3 + W4 frame exits + W5 side branches).
  *
  * @param {any} cv - Initialized OpenCV.js instance
  * @param {Uint8Array} compCrop - Row-major w*h binary mask (>0 is patch)
@@ -240,7 +240,7 @@ function _resizeMaskArea(cv, mask, w, h, wc, hc) {
  * @param {object|null} [settings=null] - Optional override for spine_settings constants
  * @returns {{ segments: Array<Array<[number, number]>>, angleDeg: number, aspectRatio: number }}
  */
-export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null, pxcm = 0, settings = null) {
+export function tracePatchLine(cv, compCrop, w, h, minLenPx, frameInfo = null, pxcm = 0, settings = null) {
   const maxBranches = settings?.SPINE_MAX_BRANCHES ?? SPINE_MAX_BRANCHES;
   const branchElongation = settings?.SPINE_BRANCH_ELONGATION ?? SPINE_BRANCH_ELONGATION;
   const branchSearchPixels = settings?.SPINE_BRANCH_SEARCH_PIXELS ?? SPINE_BRANCH_SEARCH_PIXELS;
@@ -291,7 +291,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
       ]
     : [false, false, false, false];
 
-  const runsAll = spineFrameRuns(mask, w, h, flags, tol);
+  const runsAll = lineFrameRuns(mask, w, h, flags, tol);
   const sides = ['L', 'T', 'R', 'B'];
   /** @type {[boolean, boolean, boolean, boolean]} */
   const openFlags = [
@@ -302,7 +302,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
   ];
   const runs = runsAll.filter((r) => !r.hug);
 
-  const dt = spineDt(cv, mask, w, h, openFlags);
+  const dt = lineDt(cv, mask, w, h, openFlags);
 
   const centreCost = new Float64Array(total);
   let maxRaw = 0.0;
@@ -319,10 +319,10 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
   const midIdx = fgCount >> 1;
   /** @type {[number, number]} */
   const seed = [xs[midIdx], ys[midIdx]];
-  const d0 = spineSweep(mask, w, h, [seed]);
-  const tipA = spineFarthest(d0, w).point;
-  const dA = spineSweep(mask, w, h, [tipA]);
-  const { point: tipB, dist: geoLen } = spineFarthest(dA, w);
+  const d0 = lineSweep(mask, w, h, [seed]);
+  const tipA = lineFarthest(d0, w).point;
+  const dA = lineSweep(mask, w, h, [tipA]);
+  const { point: tipB, dist: geoLen } = lineFarthest(dA, w);
 
   if (geoLen < minLenPx) {
     return { segments: [], angleDeg, aspectRatio };
@@ -333,8 +333,8 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
   let endB = tipB;
   /** @type {Array<any>} */
   let usedRuns = [];
-  const runA = spineSnapToFrame(tipA, runs, w, h, tol);
-  const runB = spineSnapToFrame(tipB, runs, w, h, tol);
+  const runA = lineSnapToFrame(tipA, runs, w, h, tol);
+  const runB = lineSnapToFrame(tipB, runs, w, h, tol);
   if (!(runA !== null && runB !== null && runA === runB)) {
     if (runA !== null) {
       endA = runA.center;
@@ -354,12 +354,12 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
   }
 
   // 3) Centred path between the two ends
-  const { parent } = spineDijkstra(mask, w, h, centreCost, [endA], endB, true);
-  const mainPath = spineTrace(parent, w, endB);
-  const spineMask = new Uint8Array(total);
+  const { parent } = lineDijkstra(mask, w, h, centreCost, [endA], endB, true);
+  const mainPath = lineTrace(parent, w, endB);
+  const lineMask = new Uint8Array(total);
   for (let i = 0; i < mainPath.length; i++) {
     const pt = mainPath[i];
-    spineMask[pt[1] * w + pt[0]] = 1;
+    lineMask[pt[1] * w + pt[0]] = 1;
   }
   const rawPaths = [mainPath];
   /** @type {Array<[number, number]>} */
@@ -386,7 +386,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
       let alreadyTouches = false;
       for (let i = 0; i < r.pixels.length; i++) {
         const [px, py] = r.pixels[i];
-        if (spineMask[py * w + px] > 0) {
+        if (lineMask[py * w + px] > 0) {
           alreadyTouches = true;
           break;
         }
@@ -400,13 +400,13 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
       for (let y = 0; y < h; y++) {
         const rowOff = y * w;
         for (let x = 0; x < w; x++) {
-          if (spineMask[rowOff + x] > 0) {
+          if (lineMask[rowOff + x] > 0) {
             fullSrc.push([x, y]);
           }
         }
       }
-      const { parent: parF } = spineDijkstra(mask, w, h, centreCost, fullSrc, endF, true);
-      let pNew = spineTrace(parF, w, endF);
+      const { parent: parF } = lineDijkstra(mask, w, h, centreCost, fullSrc, endF, true);
+      let pNew = lineTrace(parF, w, endF);
       if (pNew.length < 2) continue;
 
       // Is the start a free end of an existing line (not an end that already sits on the frame)?
@@ -422,7 +422,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
         for (let ei = 0; ei < 2; ei++) {
           const isFirst = /** @type {boolean} */ (ends[ei][0]);
           const pt = /** @type {[number, number]} */ (ends[ei][1]);
-          if (spineSnapToFrame([Math.trunc(pt[0]), Math.trunc(pt[1])], runsAll, w, h, tol) !== null) {
+          if (lineSnapToFrame([Math.trunc(pt[0]), Math.trunc(pt[1])], runsAll, w, h, tol) !== null) {
             continue;
           }
           const d = Math.hypot(pt[0] - pNew[0][0], pt[1] - pNew[0][1]);
@@ -438,7 +438,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
         const rp = rawPaths[extIdx];
         const e = extFirst ? rp[0] : rp[rp.length - 1];
         if (bestD > 0.0) {
-          const { parent: parE } = spineDijkstra(
+          const { parent: parE } = lineDijkstra(
             mask,
             w,
             h,
@@ -447,7 +447,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
             endF,
             true,
           );
-          pNew = spineTrace(parE, w, endF);
+          pNew = lineTrace(parE, w, endF);
         }
         if (pNew.length >= 2) {
           if (extFirst) {
@@ -464,7 +464,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
 
       for (let i = 0; i < pNew.length; i++) {
         const [px, py] = pNew[i];
-        spineMask[py * w + px] = 1;
+        lineMask[py * w + px] = 1;
       }
       for (let i = 0; i < r.pixels.length; i++) {
         extraSources.push(r.pixels[i]);
@@ -494,8 +494,8 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
       hc = Math.max(2, _pyRound(h / fs));
       maskC = _resizeMaskArea(cv, mask, w, h, wc, hc);
       tolC = Math.max(1, _pyRound(tol / fs));
-      runsC = spineFrameRuns(maskC, wc, hc, flags, tolC).filter((r) => !r.hug);
-      dtC = spineDt(cv, maskC, wc, hc, openFlags);
+      runsC = lineFrameRuns(maskC, wc, hc, flags, tolC).filter((r) => !r.hug);
+      dtC = lineDt(cv, maskC, wc, hc, openFlags);
       const totalC = wc * hc;
       costC = new Float64Array(totalC);
       let maxRawC = 0.0;
@@ -537,11 +537,11 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
       }
     }
 
-    const spineC = new Uint8Array(wc * hc);
+    const lineC = new Uint8Array(wc * hc);
     for (const pth of rawPaths) {
       for (let i = 0; i < pth.length; i++) {
         const [cx, cy] = toC(pth[i]);
-        spineC[cy * wc + cx] = 1;
+        lineC[cy * wc + cx] = 1;
       }
     }
 
@@ -566,20 +566,20 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
       for (let y = 0; y < hc; y++) {
         const rowOff = y * wc;
         for (let x = 0; x < wc; x++) {
-          if (spineC[rowOff + x] > 0) {
+          if (lineC[rowOff + x] > 0) {
             srcC.push([x, y]);
           }
         }
       }
 
-      const dS = spineSweep(maskC, wc, hc, srcC.concat(extraC));
-      const { point: tipC, dist: dmaxC } = spineFarthest(dS, wc);
+      const dS = lineSweep(maskC, wc, hc, srcC.concat(extraC));
+      const { point: tipC, dist: dmaxC } = lineFarthest(dS, wc);
       if (dmaxC * scale < minBranch) break;
 
-      const runT = spineSnapToFrame(tipC, runsC, wc, hc, tolC);
+      const runT = lineSnapToFrame(tipC, runsC, wc, hc, tolC);
       const endC = runT !== null ? runT.center : tipC;
-      const { parent: parB } = spineDijkstra(maskC, wc, hc, costC, srcC, endC, true);
-      const bpathC = spineTrace(parB, wc, endC).reverse(); // tip -> spine
+      const { parent: parB } = lineDijkstra(maskC, wc, hc, costC, srcC, endC, true);
+      const bpathC = lineTrace(parB, wc, endC).reverse(); // tip -> line
 
       let isBranch = false;
       if (bpathC.length >= 2) {
@@ -624,7 +624,7 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
         ];
         let runF = null;
         if (runT !== null) {
-          runF = spineSnapToFrame(tipF, runs, w, h, tol + Math.ceil(scale));
+          runF = lineSnapToFrame(tipF, runs, w, h, tol + Math.ceil(scale));
         }
         /** @type {[number, number]|null} */
         let endF = null;
@@ -657,13 +657,13 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
           for (let y = 0; y < h; y++) {
             const rowOff = y * w;
             for (let x = 0; x < w; x++) {
-              if (spineMask[rowOff + x] > 0) {
+              if (lineMask[rowOff + x] > 0) {
                 fullSrc.push([x, y]);
               }
             }
           }
-          const { parent: parF } = spineDijkstra(mask, w, h, centreCost, fullSrc, endF, true);
-          bpath = spineTrace(parF, w, endF).reverse();
+          const { parent: parF } = lineDijkstra(mask, w, h, centreCost, fullSrc, endF, true);
+          bpath = lineTrace(parF, w, endF).reverse();
         }
       }
 
@@ -671,12 +671,12 @@ export function extractPatchSpine(cv, compCrop, w, h, minLenPx, frameInfo = null
         rawPaths.push(bpath);
         for (let i = 0; i < bpath.length; i++) {
           const [px, py] = bpath[i];
-          spineMask[py * w + px] = 1;
+          lineMask[py * w + px] = 1;
         }
       }
       for (let i = 0; i < bpathC.length; i++) {
         const [px, py] = bpathC[i];
-        spineC[py * wc + px] = 1;
+        lineC[py * wc + px] = 1;
       }
       if (runT !== null) {
         for (let i = 0; i < runT.pixels.length; i++) {

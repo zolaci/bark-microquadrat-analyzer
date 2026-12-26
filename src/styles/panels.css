@@ -339,8 +339,8 @@
 .panel-btn { min-height:30px; border-radius:5px; }
 .panel-btn:disabled { opacity:.5; }
 #btn-clear-image { margin:12px; width:calc(100% - 24px); }
-#btn-clear-analysis, #btn-clear-image { color:#ffc0bd; background:transparent; }
-#btn-clear-image:hover, #btn-clear-analysis:enabled:hover { background:#653639; }
+#btn-clear-image { color:#ffc0bd; background:transparent; }
+#btn-clear-image:hover { background:#653639; }
 #btn-load-raw-panel { background:#14796f; }
 #btn-run-analysis { background:#b62d65; }
 #btn-run-analysis:enabled:hover { background:#ca3975; }

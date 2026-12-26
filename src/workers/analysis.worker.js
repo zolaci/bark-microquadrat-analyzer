@@ -23,7 +23,7 @@ import {runV53} from '../../js/v53/analysis.js';
 import rawCvModule from '@techstark/opencv-js';
 import { waitForOpenCV } from '../algorithms/opencvLoader.js';
 import { runFissurePipeline } from '../algorithms/fissurePipeline.js';
-import { detectTicksAlongPolyline, rectifyImage } from '../algorithms/rectification.js';
+import { detectGraduationsAlongPolyline, rectifyImage } from '../algorithms/rectification.js';
 
 /** @type {any} */
 let cvInstance = null;
@@ -166,17 +166,17 @@ self.addEventListener('message', async (event) => {
     return;
   }
 
-  if (msg.type === 'detect-ticks') {
+  if (msg.type === 'detect-graduations') {
     const { id, payload } = msg;
     try {
       await ensureInitialized();
       const { rgbaBuffer, width, height, polyline, sensitivity } = payload;
       const rgbaData = new Uint8ClampedArray(rgbaBuffer);
-      const points = detectTicksAlongPolyline(cvInstance, rgbaData, width, height, polyline, sensitivity);
+      const points = detectGraduationsAlongPolyline(cvInstance, rgbaData, width, height, polyline, sensitivity);
       self.postMessage({ type: 'result', id, result: { points } });
     } catch (err) {
-      const details = _formatError(err, 'Tick detection failed in Web Worker.');
-      console.error('[AnalysisWorker] Tick detection error:', err);
+      const details = _formatError(err, 'Graduation detection failed in Web Worker.');
+      console.error('[AnalysisWorker] Graduation detection error:', err);
       self.postMessage({
         type: 'error',
         id,

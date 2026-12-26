@@ -9,7 +9,7 @@
  * @module algorithms/frame_runs
  */
 
-import { SPINE_FRAME_HUG_RATIO } from '../config/spine_settings.js';
+import { SPINE_FRAME_HUG_RATIO } from '../config/line_settings.js';
 
 /**
  * Compute median of a non-empty numeric array (matches `np.median`).
@@ -43,7 +43,7 @@ function _median(arr) {
  *   hug: boolean,
  * }>}
  */
-export function spineFrameRuns(mask, w, h, flags, tol) {
+export function lineFrameRuns(mask, w, h, flags, tol) {
   /** @type {Array<any>} */
   const runs = [];
 
@@ -176,7 +176,7 @@ export function spineFrameRuns(mask, w, h, flags, tol) {
  * @param {number} tol
  * @returns {object|null}
  */
-export function spineSnapToFrame(tip, runs, w, h, tol) {
+export function lineSnapToFrame(tip, runs, w, h, tol) {
   const [x, y] = tip;
   let best = null;
 

@@ -1,5 +1,5 @@
 /**
- * algorithms/fissurePipeline.js — Phase 2 Fissure Segmentation, Spine Extraction & Metrics Pipeline
+ * algorithms/fissurePipeline.js — Phase 2 Fissure Segmentation, Line Extraction & Metrics Pipeline
  *
  * Authoritative Python v37 reference:
  *   `_execute_fissure_detection` lines 2779–3087 and `update_stats_display` lines 878–968
@@ -7,7 +7,7 @@
  *
  * Scope (Phase 2):
  *   - Stages A–D: Tone-specific segmentation & mask fusion
- *   - Stage E: Distance transform, connected-component filtering, per-patch spine extraction
+ *   - Stage E: Distance transform, connected-component filtering, per-patch line extraction
  *   - Stage F: Tone auto-detection flag (Mixed mode)
  *   - Stage G: Fissure skeleton rasterisation & overlap map
  *   - Stage H: V-index calculation (using Zhang-Suen thinning JS replacement for cv2.ximgproc.thinning)
@@ -16,7 +16,7 @@
  *
  * Out of scope for Phase 2 (handled in later phases):
  *   - Ridge/side classification (Stage J)
- *   - Ridge spine extraction & X-index (Stage K)
+ *   - Ridge line extraction & X-index (Stage K)
  *   - 3D side geometry & full ecological indices beyond V-index (Stage L)
  *
  * @module algorithms/fissurePipeline
@@ -31,32 +31,32 @@ import {
   smoothAndDeislandMask,
 } from './cvUtils.js';
 import { FISSURE_TONES, runToneSegmentation } from './segmentation.js';
-import { extractPatchSpine } from './spineExtraction.js';
+import { tracePatchLine } from './lineExtraction.js';
 import { thinningZhangSuen } from './thinning.js';
-import { classifyRidgeAndSide, extractRidgeSpinesAndXIndex } from './ridgeSideClassify.js';
-import { USE_V50_PIPELINE } from '../../js/config/spine_settings.js';
+import { classifyRidgeAndSide, extractRidgeTopsAndXIndex } from './ridgeSideClassify.js';
+import { USE_V50_PIPELINE } from '../../js/config/line_settings.js';
 import { runFissurePipelineV50 } from '../../js/pipeline/analysis_v50.js';
 
 const VALID_TONES = new Set(Object.values(FISSURE_TONES));
 
 /**
- * Draw a global spine polyline onto a CV_8UC1 Mat.
- * Matches Python `pts_cv = np.int32([spine])` (truncation toward zero).
+ * Draw a global line polyline onto a CV_8UC1 Mat.
+ * Matches Python `pts_cv = np.int32([line])` (truncation toward zero).
  *
  * @param {any} cv
  * @param {any} mat
- * @param {Array<[number, number]>} spine
+ * @param {Array<[number, number]>} line
  * @param {number} colorVal
  * @param {number} thickness
  */
-function _drawGlobalPolyline(cv, mat, spine, colorVal, thickness) {
-  if (spine.length < 2) return;
-  const coords = new Int32Array(spine.length * 2);
-  for (let i = 0; i < spine.length; i++) {
-    coords[i * 2] = Math.trunc(spine[i][0]);
-    coords[i * 2 + 1] = Math.trunc(spine[i][1]);
+function _drawGlobalPolyline(cv, mat, line, colorVal, thickness) {
+  if (line.length < 2) return;
+  const coords = new Int32Array(line.length * 2);
+  for (let i = 0; i < line.length; i++) {
+    coords[i * 2] = Math.trunc(line[i][0]);
+    coords[i * 2 + 1] = Math.trunc(line[i][1]);
   }
-  const ptsMat = cv.matFromArray(spine.length, 1, cv.CV_32SC2, coords);
+  const ptsMat = cv.matFromArray(line.length, 1, cv.CV_32SC2, coords);
   const ptsVec = new cv.MatVector();
   ptsVec.push_back(ptsMat);
   try {
@@ -146,7 +146,7 @@ export function computeVIndex(cv, visSkeletonData, skelMap, width, height, useZh
  *   fissureTone: string,
  *   kernelCm?: number,
  *   minAreaCm2?: number,
- *   minSpineLengthCm?: number,
+ *   minLineLengthCm?: number,
  *   includeIntermediateMasks?: boolean,
  *   useZhangSuenThinning?: boolean,
  * }} params
@@ -163,7 +163,7 @@ export function computeVIndex(cv, visSkeletonData, skelMap, width, height, useZh
  *     fused: Uint8Array|null,
  *   },
  *   fissureMetrics: Array<object>,
- *   fissureSpinePts: Record<number, Array<Array<[number, number]>>>,
+ *   fissureBottomPts: Record<number, Array<Array<[number, number]>>>,
  *   vIndex: number,
  *   reddishBrownDetected: boolean,
  *   summary: object,
@@ -204,7 +204,7 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
 
   const kernelCm = Number.isFinite(Number(params?.kernelCm)) ? Number(params.kernelCm) : 0.05;
   const minAreaCm2 = Number.isFinite(Number(params?.minAreaCm2)) ? Number(params.minAreaCm2) : 0.15;
-  const minSpineLengthCm = Number.isFinite(Number(params?.minSpineLengthCm)) ? Number(params.minSpineLengthCm) : 0.05;
+  const minLineLengthCm = Number.isFinite(Number(params?.minLineLengthCm)) ? Number(params.minLineLengthCm) : 0.05;
   const analyzeSides = Boolean(params?.analyzeSides);
   const includeIntermediateMasks = params?.includeIntermediateMasks !== false;
   const useZhangSuenThinning = params?.useZhangSuenThinning !== false;
@@ -250,7 +250,7 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
     }
 
     const minAreaPx = minAreaCm2 * (pxPerCm * pxPerCm);
-    const minLenPx = Math.max(6, Math.round(minSpineLengthCm * pxPerCm));
+    const minLenPx = Math.max(6, Math.round(minLineLengthCm * pxPerCm));
 
     ccLabels = new cv.Mat();
     ccStats = new cv.Mat();
@@ -264,14 +264,14 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
     const centroidsData = ccCentroids.data64F;
 
     /** @type {Array<Array<[number, number]>>} */
-    const allSpinesGlobal = [];
+    const allBottomsGlobal = [];
     /** @type {Array<object>} */
     const fissureMetrics = [];
     /** @type {Record<number, Array<Array<[number, number]>>>} */
-    const fissureSpinePts = {};
+    const fissureBottomPts = {};
     let fissureId = 1;
 
-    report('spines', 55, 'progress.spines');
+    report('fissureBottoms', 55, 'progress.fissureBottoms');
 
     for (let i = 1; i < numLabels; i++) {
       const areaPx = statsData[i * 5 + cv.CC_STAT_AREA];
@@ -293,7 +293,7 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
         }
       }
 
-      const { segments: spineSegments, angleDeg, aspectRatio } = extractPatchSpine(
+      const { segments: lineSegments, angleDeg, aspectRatio } = tracePatchLine(
         cv,
         compCrop,
         w,
@@ -301,7 +301,7 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
         minLenPx,
       );
 
-      if (!spineSegments || spineSegments.length === 0) continue;
+      if (!lineSegments || lineSegments.length === 0) continue;
 
       // Mark surviving component in filteredMask
       for (let r = 0; r < h; r++) {
@@ -313,43 +313,43 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
         }
       }
 
-      let spineLenCm = 0.0;
-      const widthsAlongSpine = [];
+      let bottomLenCm = 0.0;
+      const widthsAlongBottom = [];
       /** @type {Array<Array<[number, number]>>} */
-      const spineSegsGlobal = [];
+      const bottomSegmentsGlobal = [];
 
-      for (const seg of spineSegments) {
+      for (const seg of lineSegments) {
         /** @type {Array<[number, number]>} */
         const segGlobal = seg.map((pt) => [pt[0] + x, pt[1] + y]);
-        allSpinesGlobal.push(segGlobal);
-        spineSegsGlobal.push(segGlobal);
+        allBottomsGlobal.push(segGlobal);
+        bottomSegmentsGlobal.push(segGlobal);
 
         for (let k = 1; k < segGlobal.length; k++) {
           const segLenPx = Math.hypot(
             segGlobal[k][0] - segGlobal[k - 1][0],
             segGlobal[k][1] - segGlobal[k - 1][1],
           );
-          spineLenCm += segLenPx / pxPerCm;
+          bottomLenCm += segLenPx / pxPerCm;
         }
 
         for (let k = 0; k < segGlobal.length; k++) {
           const sx = clamp(Math.round(segGlobal[k][0]), 0, width - 1);
           const sy = clamp(Math.round(segGlobal[k][1]), 0, height - 1);
-          widthsAlongSpine.push(distCmMap[sy * width + sx]);
+          widthsAlongBottom.push(distCmMap[sy * width + sx]);
         }
       }
 
       let meanWidthCm = 0.0;
       let maxWidthCm = 0.0;
-      if (widthsAlongSpine.length > 0) {
+      if (widthsAlongBottom.length > 0) {
         let sumW = 0.0;
         let mxW = -Infinity;
-        for (let k = 0; k < widthsAlongSpine.length; k++) {
-          const wVal = widthsAlongSpine[k];
+        for (let k = 0; k < widthsAlongBottom.length; k++) {
+          const wVal = widthsAlongBottom[k];
           sumW += wVal;
           if (wVal > mxW) mxW = wVal;
         }
-        meanWidthCm = sumW / widthsAlongSpine.length;
+        meanWidthCm = sumW / widthsAlongBottom.length;
         maxWidthCm = mxW;
       }
 
@@ -362,14 +362,14 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
         cx_px: roundTo(cx, 1),
         cy_px: roundTo(cy, 1),
         area_cm2: roundTo(areaCm2, 2),
-        length_cm: roundTo(spineLenCm, 2),
+        length_cm: roundTo(bottomLenCm, 2),
         mean_width_cm: roundTo(meanWidthCm, 2),
         max_width_cm: roundTo(maxWidthCm, 2),
         orientation_deg: roundTo(angleDeg, 1),
         aspect_ratio: roundTo(aspectRatio, 2),
         bbox: { x, y, w, h },
       });
-      fissureSpinePts[fissureId] = spineSegsGlobal;
+      fissureBottomPts[fissureId] = bottomSegmentsGlobal;
       fissureId++;
     }
 
@@ -404,17 +404,17 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
       }
     }
 
-    // Stage G: Spine rasterisation & overlap map
+    // Stage G: Fissure bottom rasterisation & overlap map
     const lineThickPx = Math.max(2, Math.round(pxPerCm * 0.07));
     visSkeletonMat = cv.Mat.zeros(height, width, cv.CV_8UC1);
     tempSkelMat = cv.Mat.zeros(height, width, cv.CV_8UC1);
     const skelMap = new Uint16Array(totalPx);
     const zeroScalar = new cv.Scalar(0);
 
-    for (const spine of allSpinesGlobal) {
-      _drawGlobalPolyline(cv, visSkeletonMat, spine, 255, lineThickPx);
+    for (const line of allBottomsGlobal) {
+      _drawGlobalPolyline(cv, visSkeletonMat, line, 255, lineThickPx);
       tempSkelMat.setTo(zeroScalar);
-      _drawGlobalPolyline(cv, tempSkelMat, spine, 1, 1);
+      _drawGlobalPolyline(cv, tempSkelMat, line, 1, 1);
       const tData = tempSkelMat.data;
       for (let p = 0; p < totalPx; p++) {
         skelMap[p] += tData[p];
@@ -448,14 +448,14 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
     ridgeMaskMat = ridgeSideResult.ridgeMaskMat;
     sideMaskMat = ridgeSideResult.sideMaskMat;
 
-    // Stage K: Ridge Spine Extraction & X-Index
-    report('ridgeSpines', 96, 'progress.ridgeSpines');
+    // Stage K: Ridge Top Tracing & X-Index
+    report('ridgeTops', 96, 'progress.ridgeTops');
     const {
       ridgeSkeleton,
       ridgeSkelMap,
-      ridgeSpinePtsList,
+      ridgeTopPtsList,
       xIndex,
-    } = extractRidgeSpinesAndXIndex(cv, ridgeMaskMat, {
+    } = extractRidgeTopsAndXIndex(cv, ridgeMaskMat, {
       minAreaPx,
       minLenPx,
       lineThickPx,
@@ -507,10 +507,10 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
       sideMask,
       ridgeSkeleton,
       ridgeSkelMap,
-      ridgeSpinePtsList,
+      ridgeTopPtsList,
       intermediateMasks,
       fissureMetrics,
-      fissureSpinePts,
+      fissureBottomPts,
       vIndex,
       xIndex,
       reddishBrownDetected,
@@ -538,7 +538,7 @@ export function runFissurePipeline(cv, imageInput, params, onProgress = null) {
         fissureTone,
         kernelCm,
         minAreaCm2,
-        minSpineLengthCm,
+        minLineLengthCm,
         analyzeSides,
       },
       timingMs: Math.round(t1 - t0),

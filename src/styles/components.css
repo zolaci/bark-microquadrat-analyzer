@@ -227,10 +227,13 @@
 .welcome blockquote { font-size:14px; }
 .welcome .modal-header, .report .modal-header { font-size:18px; }
 .report-warning { border-color:#ffd180; }
-.report textarea { resize:vertical; background:#16232c; border:1px solid #57717d; padding:8px; color:white; }
-.report a { color:#89f4dd; display:block; font-weight:600; padding:8px 0; }
-.report-options p { margin:8px 0; }
-.report [hidden] { display:none; }
+.report .modal-body strong { color:#89f4dd; user-select:text; }
+.intro-demo {
+  margin:0 16px 10px; flex:none; color:#89f4dd; font:inherit; font-size:15px; font-weight:600; text-align:left; cursor:pointer;
+  border:1px solid #47766f; border-radius:8px; min-height:46px;
+}
+.intro-demo span { margin-right:6px; }
+.intro-demo:hover, .intro-demo:focus-visible { background:#24484c; border-color:#83ece0; }
 .report [role=status]:empty { display:none; }
 #default-parameters { display:grid; gap:10px; min-width:0; }
 .welcome .modal-btn { min-height:46px; font-size:16px; }

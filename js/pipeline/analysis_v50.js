@@ -23,8 +23,8 @@ import {
   SPINE_V_EXCLUDES_X,
   SPINE_VX_SHOW_RADIUS_CM,
   SPINE_X_TOLERANCE_CM,
-} from '../config/spine_settings.js';
-import { extractPatchSpine } from '../algorithms/spine_extraction.js';
+} from '../config/line_settings.js';
+import { tracePatchLine } from '../algorithms/line_extraction.js';
 import { patchVxItems } from '../algorithms/vx_counting.js';
 import {
   fissureFootprint,
@@ -71,12 +71,12 @@ export function pyRound(x, digits = 0) {
 }
 
 /**
- * Collect the 13 spine/border settings with optional overrides.
+ * Collect the 13 line/border settings with optional overrides.
  *
  * @param {object|null} [overrides=null]
  * @returns {object}
  */
-export function resolveSpineSettings(overrides = null) {
+export function resolveLineSettings(overrides = null) {
   return {
     SPINE_MAX_BRANCHES: overrides?.SPINE_MAX_BRANCHES ?? SPINE_MAX_BRANCHES,
     SPINE_BRANCH_ELONGATION: overrides?.SPINE_BRANCH_ELONGATION ?? SPINE_BRANCH_ELONGATION,
@@ -99,18 +99,18 @@ export function resolveSpineSettings(overrides = null) {
  *
  * @param {any} cv
  * @param {any} mat
- * @param {Array<[number, number]>} spine
+ * @param {Array<[number, number]>} line
  * @param {number} colorVal
  * @param {number} thickness
  */
-function _drawGlobalPolyline(cv, mat, spine, colorVal, thickness) {
-  if (!spine || spine.length < 2) return;
-  const coords = new Int32Array(spine.length * 2);
-  for (let i = 0; i < spine.length; i++) {
-    coords[i * 2] = Math.trunc(spine[i][0]);
-    coords[i * 2 + 1] = Math.trunc(spine[i][1]);
+function _drawGlobalPolyline(cv, mat, line, colorVal, thickness) {
+  if (!line || line.length < 2) return;
+  const coords = new Int32Array(line.length * 2);
+  for (let i = 0; i < line.length; i++) {
+    coords[i * 2] = Math.trunc(line[i][0]);
+    coords[i * 2 + 1] = Math.trunc(line[i][1]);
   }
-  const ptsMat = cv.matFromArray(spine.length, 1, cv.CV_32SC2, coords);
+  const ptsMat = cv.matFromArray(line.length, 1, cv.CV_32SC2, coords);
   const ptsVec = new cv.MatVector();
   ptsVec.push_back(ptsMat);
   try {
@@ -166,7 +166,7 @@ function _computeDistCmMap(cv, maskData, width, height, pxPerCm) {
  * @param {number} pxcm
  * @param {number} minLenPx
  * @param {object} settings
- * @returns {{ metrics: object, segsGlobal: Array<Array<[number, number]>>, spineSegs: Array<Array<[number, number]>>, segLenPx: number }|null}
+ * @returns {{ metrics: object, segsGlobal: Array<Array<[number, number]>>, bottomSegments: Array<Array<[number, number]>>, segLenPx: number }|null}
  */
 export function makeFissureRecord(
   cv,
@@ -184,7 +184,7 @@ export function makeFissureRecord(
   minLenPx,
   settings,
 ) {
-  const { segments, angleDeg, aspectRatio } = extractPatchSpine(
+  const { segments, angleDeg, aspectRatio } = tracePatchLine(
     cv,
     compCrop,
     cw,
@@ -198,14 +198,14 @@ export function makeFissureRecord(
     return null;
   }
 
-  let spineLenCm = 0.0;
+  let bottomLenCm = 0.0;
   let segLenPx = 0.0;
   /** @type {number[]} */
-  const widthsAlongSpine = [];
+  const widthsAlongBottom = [];
   /** @type {Array<Array<[number, number]>>} */
   const segsGlobal = [];
   /** @type {Array<Array<[number, number]>>} */
-  const spineSegs = [];
+  const bottomSegments = [];
 
   for (const seg of segments) {
     /** @type {Array<[number, number]>} */
@@ -219,31 +219,31 @@ export function makeFissureRecord(
       sp[i] = [gx, gy];
     }
     segsGlobal.push(sg);
-    spineSegs.push(sp);
+    bottomSegments.push(sp);
 
     for (let i = 1; i < sg.length; i++) {
       const sl = Math.hypot(sg[i][0] - sg[i - 1][0], sg[i][1] - sg[i - 1][1]);
-      spineLenCm += sl / pxcm;
+      bottomLenCm += sl / pxcm;
       segLenPx += sl;
     }
 
     for (let i = 0; i < sg.length; i++) {
       const ix = clamp(pyRound(sg[i][0]), 0, imgW - 1);
       const iy = clamp(pyRound(sg[i][1]), 0, imgH - 1);
-      widthsAlongSpine.push(distCmMap[iy * imgW + ix]);
+      widthsAlongBottom.push(distCmMap[iy * imgW + ix]);
     }
   }
 
   let meanWidthCm = 0.0;
   let maxWidthCm = 0.0;
-  if (widthsAlongSpine.length > 0) {
+  if (widthsAlongBottom.length > 0) {
     let sumW = 0.0;
-    for (let i = 0; i < widthsAlongSpine.length; i++) {
-      const wv = widthsAlongSpine[i];
+    for (let i = 0; i < widthsAlongBottom.length; i++) {
+      const wv = widthsAlongBottom[i];
       sumW += wv;
       if (wv > maxWidthCm) maxWidthCm = wv;
     }
-    meanWidthCm = sumW / widthsAlongSpine.length;
+    meanWidthCm = sumW / widthsAlongBottom.length;
   }
 
   const areaCm2 = areaPx / (pxcm * pxcm);
@@ -254,14 +254,14 @@ export function makeFissureRecord(
     cx_px: pyRound(cx, 1),
     cy_px: pyRound(cy, 1),
     area_cm2: pyRound(areaCm2, 2),
-    length_cm: pyRound(spineLenCm, 2),
+    length_cm: pyRound(bottomLenCm, 2),
     mean_width_cm: pyRound(meanWidthCm, 2),
     max_width_cm: pyRound(maxWidthCm, 2),
     orientation_deg: pyRound(angleDeg, 1),
     aspect_ratio: pyRound(aspectRatio, 2),
   };
 
-  return { metrics, segsGlobal, spineSegs, segLenPx };
+  return { metrics, segsGlobal, bottomSegments, segLenPx };
 }
 
 /**
@@ -271,7 +271,7 @@ export function makeFissureRecord(
  * @param {{
  *   fissureMask: Uint8Array,
  *   fissureMetrics: Array<object>,
- *   fissureSpinePts: Record<number, Array<Array<[number, number]>>>,
+ *   fissureBottomPts: Record<number, Array<Array<[number, number]>>>,
  *   fissureSkeleton: Uint8Array,
  * }} stateObj
  * @param {Uint8Array} maskBefore
@@ -285,7 +285,7 @@ export function makeFissureRecord(
  * @param {number} pxcm
  * @param {object} settings
  */
-export function refreshFissureSpinesAfterIslands(
+export function refreshFissureBottomsAfterIslands(
   cv,
   stateObj,
   maskBefore,
@@ -346,7 +346,7 @@ export function refreshFissureSpinesAfterIslands(
         }
       }
       if (!touched) {
-        keep.push({ metrics: m, segs: stateObj.fissureSpinePts[m.id] });
+        keep.push({ metrics: m, segs: stateObj.fissureBottomPts[m.id] });
       }
     }
 
@@ -386,12 +386,12 @@ export function refreshFissureSpinesAfterIslands(
         settings,
       );
       if (rec !== null) {
-        keep.push({ metrics: rec.metrics, segs: rec.spineSegs });
+        keep.push({ metrics: rec.metrics, segs: rec.bottomSegments });
       }
     }
 
     stateObj.fissureMetrics = [];
-    stateObj.fissureSpinePts = {};
+    stateObj.fissureBottomPts = {};
     const visMat = cv.Mat.zeros(imgH, imgW, cv.CV_8UC1);
     try {
       for (let idx = 0; idx < keep.length; idx++) {
@@ -399,7 +399,7 @@ export function refreshFissureSpinesAfterIslands(
         const { metrics, segs } = keep[idx];
         metrics.id = newId;
         stateObj.fissureMetrics.push(metrics);
-        stateObj.fissureSpinePts[newId] = segs;
+        stateObj.fissureBottomPts[newId] = segs;
         for (const seg of segs) {
           _drawGlobalPolyline(cv, visMat, seg, 255, lineThickPx);
         }
@@ -417,7 +417,7 @@ export function refreshFissureSpinesAfterIslands(
 }
 
 /**
- * Stage 1 of v50 pipeline: tone segmentation, fissure spines, and fissure mask smoothing.
+ * Stage 1 of v50 pipeline: tone segmentation, fissure bottoms, and fissure mask smoothing.
  *
  * @param {any} cv
  * @param {{ data: Uint8ClampedArray|Uint8Array, width: number, height: number }} imageInput
@@ -432,7 +432,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     fissureTone,
     kernelCm = 0.05,
     minAreaCm2 = 0.15,
-    minSpineLengthCm = 0.05,
+    minLineLengthCm = 0.05,
     settings: settingsOverride = null,
   } = params || {};
 
@@ -443,7 +443,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     throw new Error(`Invalid fissure tone "${fissureTone}".`);
   }
 
-  const settings = resolveSpineSettings(settingsOverride);
+  const settings = resolveLineSettings(settingsOverride);
   const bgrMat = rgbaToBgrMat(cv, data, width, height);
   let labMat = null;
   let fusedMat = null;
@@ -466,7 +466,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     const distCmMap = _computeDistCmMap(cv, cleanedMaskData, width, height, pxPerCm);
 
     const minAreaPx = minAreaCm2 * (pxPerCm * pxPerCm);
-    const minLenPx = Math.max(6, pyRound(minSpineLengthCm * pxPerCm));
+    const minLenPx = Math.max(6, pyRound(minLineLengthCm * pxPerCm));
 
     onProgress?.({ stage: 'components', percent: 25, messageKey: 'progress.components' });
     const labelsMat = new cv.Mat();
@@ -477,11 +477,11 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     /** @type {Array<object>} */
     const fissureMetrics = [];
     /** @type {Record<number, Array<Array<[number, number]>>>} */
-    const fissureSpinePts = {};
+    const fissureBottomPts = {};
     /** @type {Record<number, [number, number, number, number, number]>} */
     const fissureSrc = {};
     /** @type {Array<Array<[number, number]>>} */
-    const allSpinesGlobal = [];
+    const allBottomsGlobal = [];
 
     let labels0;
     try {
@@ -538,9 +538,9 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
 
         rec.metrics.id = fissureId;
         fissureMetrics.push(rec.metrics);
-        fissureSpinePts[fissureId] = rec.spineSegs;
+        fissureBottomPts[fissureId] = rec.bottomSegments;
         fissureSrc[fissureId] = [i, x, y, cw, ch];
-        for (const sg of rec.segsGlobal) allSpinesGlobal.push(sg);
+        for (const sg of rec.segsGlobal) allBottomsGlobal.push(sg);
         fissureId++;
       }
     } finally {
@@ -581,7 +581,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     const visSkelMat = cv.Mat.zeros(height, width, cv.CV_8UC1);
     let fissureSkeleton;
     try {
-      for (const sg of allSpinesGlobal) {
+      for (const sg of allBottomsGlobal) {
         _drawGlobalPolyline(cv, visSkelMat, sg, 255, lineThickPx);
       }
       fissureSkeleton = matToUint8Array(visSkelMat);
@@ -618,7 +618,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
       fissureMaskBeforeIslands: new Uint8Array(fissureMask),
       fissureSkeleton,
       fissureMetrics,
-      fissureSpinePts,
+      fissureBottomPts,
       fissureSrc,
       labels0,
       reddishBrownDetected,
@@ -634,7 +634,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
 }
 
 /**
- * Stage 3 of v50 pipeline: island rule, spine refresh, ridge spines, V/X counting,
+ * Stage 3 of v50 pipeline: island rule, line refresh, ridge tops, V/X counting,
  * border smoothing, and summary calculation.
  *
  * @param {any} cv
@@ -664,14 +664,14 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
     ridgeMask: new Uint8Array(ridgeMaskIn),
     sideMask: new Uint8Array(sideMaskIn),
     fissureMetrics: stage1.fissureMetrics.map((m) => ({ ...m })),
-    fissureSpinePts: { ...stage1.fissureSpinePts },
+    fissureBottomPts: { ...stage1.fissureBottomPts },
     fissureSkeleton: new Uint8Array(stage1.fissureSkeleton),
   };
 
   if (analyzeSides) {
     reclassifySideIslands(cv, stateObj.ridgeMask, stateObj.fissureMask, stateObj.sideMask, width, height, 4, stage1.gain);
     if (stage1.v53 && stateObj.fissureMask.every(Boolean)) return {status:"mask_saturated"};
-    refreshFissureSpinesAfterIslands(
+    refreshFissureBottomsAfterIslands(
       cv,
       stateObj,
       fissureMaskBeforeIslands,
@@ -688,30 +688,30 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
   }
 
   // Ridge midline extraction & V/X
-  onProgress?.({ stage: 'ridgeSpines', percent: 82, messageKey: 'progress.ridgeSpines' });
+  onProgress?.({ stage: 'ridgeTops', percent: 82, messageKey: 'progress.ridgeTops' });
   const borderSmoothingCm = settings.BORDER_SMOOTHING_CM;
-  let ridgeForSpines = stateObj.ridgeMask;
+  let ridgeForTops = stateObj.ridgeMask;
   if (borderSmoothingCm > 0) {
     const fisFp = fissureFootprint(
       cv,
       stateObj.fissureMask,
       width,
       height,
-      stateObj.fissureSpinePts,
+      stateObj.fissureBottomPts,
       lineThickPx,
       borderSmoothingCm,
       pxPerCm, stage1.v53,
     );
     if (fisFp !== null) {
-      ridgeForSpines = new Uint8Array(stateObj.ridgeMask);
-      for (let i = 0; i < ridgeForSpines.length; i++) {
-        if (fisFp[i] > 0) ridgeForSpines[i] = 0;
+      ridgeForTops = new Uint8Array(stateObj.ridgeMask);
+      for (let i = 0; i < ridgeForTops.length; i++) {
+        if (fisFp[i] > 0) ridgeForTops[i] = 0;
       }
     }
   }
 
   /** @type {Array<Array<[number, number]>>} */
-  const ridgeSpinePtsList = [];
+  const ridgeTopPtsList = [];
   let ridgeVTotal = 0;
   let ridgeXTotal = 0;
   /** @type {Array<{ kind: 'V'|'X', points: Array<[number, number]>, arms: Array<Array<[number, number]>> }>} */
@@ -720,8 +720,8 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
   const ridgeSkelMat = cv.Mat.zeros(height, width, cv.CV_8UC1);
   let ridgeSkeleton;
   try {
-    if (countNonZeroUint8(ridgeForSpines) > 0) {
-      const rMat = cv.matFromArray(height, width, cv.CV_8UC1, ridgeForSpines);
+    if (countNonZeroUint8(ridgeForTops) > 0) {
+      const rMat = cv.matFromArray(height, width, cv.CV_8UC1, ridgeForTops);
       const rLab = new cv.Mat();
       const rStats = new cv.Mat();
       const rCent = new cv.Mat();
@@ -747,7 +747,7 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
             }
           }
 
-          const { segments: rcSegs } = extractPatchSpine(
+          const { segments: rcSegs } = tracePatchLine(
             cv,
             rc,
             rw,
@@ -771,7 +771,7 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
             /** @type {Array<[number, number]>} */
             const segG = seg.map(([px, py]) => [px + rx, py + ry]);
             _drawGlobalPolyline(cv, ridgeSkelMat, segG, 255, lineThickPx);
-            ridgeSpinePtsList.push(segG);
+            ridgeTopPtsList.push(segG);
           }
         }
       } finally {
@@ -791,7 +791,7 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
   let fissXTotal = 0;
   /** @type {Array<{ kind: 'V'|'X', points: Array<[number, number]>, arms: Array<Array<[number, number]>> }>} */
   const fissVxItems = [];
-  for (const segs of Object.values(stateObj.fissureSpinePts)) {
+  for (const segs of Object.values(stateObj.fissureBottomPts)) {
     const { nV, nX, records } = patchVxItems(segs, pxPerCm, settings);
     fissVTotal += nV;
     fissXTotal += nX;
@@ -827,7 +827,7 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
   const vIndex = vIndexFissure + vIndexRidge;
   const xIndex = xIndexFissure + xIndexRidge;
 
-  // Border smoothing (spines and V/X stay unchanged)
+  // Border smoothing (lines and V/X stay unchanged)
   if (borderSmoothingCm > 0) {
     const smoothed = smoothClassBorders(cv, {
       v53: stage1.v53,
@@ -836,8 +836,8 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
       sideMask: stateObj.sideMask,
       w: width,
       h: height,
-      fissureSpinePts: stateObj.fissureSpinePts,
-      ridgeSpinePtsList,
+      fissureBottomPts: stateObj.fissureBottomPts,
+      ridgeTopPtsList,
       analyzeSides,
       lineThickPx,
       pxcm: pxPerCm,
@@ -909,10 +909,10 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
     ridgeMask: stateObj.ridgeMask,
     sideMask: stateObj.sideMask,
     ridgeSkeleton,
-    ridgeSpinePtsList,
+    ridgeTopPtsList,
     intermediateMasks: stage1.intermediateMasks,
     fissureMetrics: stateObj.fissureMetrics,
-    fissureSpinePts: stateObj.fissureSpinePts,
+    fissureBottomPts: stateObj.fissureBottomPts,
     vIndex,
     xIndex,
     vIndexFissure,
@@ -923,7 +923,7 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
     reddishBrownDetected: stage1.reddishBrownDetected,
     summary,
     analysisVersion: 'v50-web',
-    spineSettings: settings,
+    lineSettings: settings,
   };
 }
 
@@ -989,7 +989,7 @@ export function runFissurePipelineV50(cv, imageInput, params, onProgress, option
     fissureTone: params.fissureTone,
     kernelCm: params.kernelCm ?? 0.05,
     minAreaCm2: params.minAreaCm2 ?? 0.15,
-    minSpineLengthCm: params.minSpineLengthCm ?? 0.05,
+    minLineLengthCm: params.minLineLengthCm ?? 0.05,
     analyzeSides,
   };
   out.timingMs = Math.round(performance.now() - t0);

@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../../js/config/citation.js';
 /**
  * io/session.js — .bark session import/export (Python v53 with legacy import)
  *
@@ -7,7 +8,7 @@
  *   ridge_mask.png      — ridge mask (optional, 0/255 grayscale)
  *   side_mask.png       — side mask (optional, 0/255 grayscale)
  *   skeleton.png        — fissure skeleton (optional, 0/255 grayscale)
- *   session.json        — all scalar state values, metrics, spines, metadata
+ *   session.json        — all scalar state values, metrics, fissureBottoms, metadata
  *
  * @module io/session
  */
@@ -18,7 +19,7 @@ import {resultRow} from '../../js/v53/result.js';
 import {getInitialAnalysisState} from '../state/AppState.js';
 import JSZip from 'jszip';
 import { countNonZeroUint8 } from '../algorithms/cvUtils.js';
-import { pyRound, resolveSpineSettings } from '../../js/pipeline/analysis_v50.js';
+import { pyRound, resolveLineSettings } from '../../js/pipeline/analysis_v50.js';
 
 /**
  * Convert AppState lowercase metadata keys to Python's `extra_metadata` keys.
@@ -96,12 +97,12 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     fissureDepthsOut[String(k)] = v;
   }
 
-  const fissureSpinePtsOut = {};
-  for (const [k, v] of Object.entries(analysis.fissureSpinePts || {})) {
-    fissureSpinePtsOut[String(k)] = v;
+  const fissureBottomPtsOut = {};
+  for (const [k, v] of Object.entries(analysis.fissureBottomPts || {})) {
+    fissureBottomPtsOut[String(k)] = v;
   }
 
-  const ridgeSpinePtsOut = (analysis.ridgeSpinePtsList || []).map((seg) =>
+  const ridgeTopPtsOut = (analysis.ridgeTopPtsList || []).map((seg) =>
     seg.map((pt) => [Number(pt[0]), Number(pt[1])]),
   );
 
@@ -114,6 +115,7 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     arms: (r.arms || []).map((arm) => arm.map((pt) => [Number(pt[0]), Number(pt[1])])),
   }));
 
+  // Retain the Python wire keys for fissure bottoms and ridge tops in .bark archives.
   const saved = {
     version: '32.0',
     current_pxcm: params.pxPerCm ?? state.pxPerCm ?? null,
@@ -136,28 +138,28 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     analyze_sides: Boolean(params.analyzeSides),
     slider_kernel: Number(params.kernelCm ?? 0.05),
     slider_area: Number(params.minAreaCm2 ?? 0.15),
-    slider_width: Number(params.minSpineLengthCm ?? 0.05),
+    slider_width: Number(params.minLineLengthCm ?? 0.05),
     show_mask: Boolean(overlays.fissures ?? true),
     show_ridge: Boolean(overlays.ridge ?? true),
     show_side: Boolean(overlays.side ?? true),
-    show_spine: Boolean(overlays.spines ?? true),
+    show_spine: Boolean(overlays.fissureBottoms ?? true),
     extra_metadata: toPythonMetadata(run?.metadata ?? state.metadata),
-    fissure_spine_pts: fissureSpinePtsOut,
+    fissure_spine_pts: fissureBottomPtsOut,
     reddish_brown_detected: Boolean(analysis.reddishBrownDetected),
     rugosity_index: analysis.rugosityIndex ?? null,
     fissure_orientation_vector: analysis.fissureOrientationVector ?? null,
     depth_to_width_ratio: analysis.depthToWidthRatio ?? null,
-    ridge_spine_pts: ridgeSpinePtsOut,
+    ridge_spine_pts: ridgeTopPtsOut,
     vx_records: vxRecordsOut,
     analysis_version: analysis.analysisVersion || 'v50-web',
-    spine_settings: analysis.spineSettings || resolveSpineSettings(),
+    spine_settings: analysis.lineSettings || resolveLineSettings(),
   };
   if (!modern) return saved;
   // v53 uses the unrounded result table instead of v50's cached scalar summaries.
   for (const key of ['fissure_count_per_m2','v_index_per_m2','x_index_per_m2','mean_fissure_length_cm']) delete saved[key];
   const cfg = saved.spine_settings;
-  return {...saved,version:'53.0',analysis_version:'v53-web',source_version:analysis.sourceVersion,
-    analysis_status:analysis.status,show_ridge_spine:overlays.ridgeSpines,show_vx:overlays.vxSegments,
+  return {...saved,version:APP_VERSION,analysis_version:APP_VERSION,source_version:analysis.sourceVersion,
+    analysis_status:analysis.status,show_ridge_spine:overlays.ridgeTops,show_vx:overlays.vxSegments,
     next_depth_id:analysis.nextDepthId,excluded_depth_records:analysis.excludedDepthRecords,
     verify_aspect:!!analysis.verifyAspect,fissure_pattern:analysis.network?.pattern ?? null,
     method:{spine_sample_step_cm:.025,direction_window_cm:.10,pattern_r2_min:.55,pattern_r4_min:.45,
@@ -262,17 +264,17 @@ export function buildSummaryFromRestored({
 }
 
 /**
- * Re-rasterise `ridge_skeleton` from `ridgeSpinePtsList` (Python lines 3641–3648).
+ * Re-rasterise `ridge_skeleton` from `ridgeTopPtsList` (Python lines 3641–3648).
  * Works in pure JS (no OpenCV or DOM required) using thick disc-stamped segments.
  *
- * @param {Array<Array<[number, number]>>} ridgeSpinePtsList
+ * @param {Array<Array<[number, number]>>} ridgeTopPtsList
  * @param {number} width
  * @param {number} height
  * @param {number|null} pxPerCm
  * @returns {Uint8Array|null}
  */
-export function rasterizeRidgeSkeleton(ridgeSpinePtsList, width, height, pxPerCm) {
-  if (!ridgeSpinePtsList || ridgeSpinePtsList.length === 0 || !width || !height) {
+export function rasterizeRidgeSkeleton(ridgeTopPtsList, width, height, pxPerCm) {
+  if (!ridgeTopPtsList || ridgeTopPtsList.length === 0 || !width || !height) {
     return null;
   }
   const lineThickPx = pxPerCm ? Math.max(2, Math.round(pxPerCm * 0.07)) : 2;
@@ -296,7 +298,7 @@ export function rasterizeRidgeSkeleton(ridgeSpinePtsList, width, height, pxPerCm
     }
   };
 
-  for (const seg of ridgeSpinePtsList) {
+  for (const seg of ridgeTopPtsList) {
     if (!seg || seg.length < 2) continue;
     for (let i = 0; i < seg.length - 1; i++) {
       const x0 = Math.trunc(seg[i][0]);
@@ -543,21 +545,21 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
     ? session.fissure_depth_records
     : [];
 
-  const fissureSpinePts = {};
+  const fissureBottomPts = {};
   for (const [k, segs] of Object.entries(session.fissure_spine_pts || {})) {
     const nk = Number.parseInt(k, 10);
-    fissureSpinePts[Number.isFinite(nk) ? nk : k] = (segs || []).map((seg) =>
+    fissureBottomPts[Number.isFinite(nk) ? nk : k] = (segs || []).map((seg) =>
       (seg || []).map((pt) => [Number(pt[0]), Number(pt[1])]),
     );
   }
 
-  const ridgeSpinePtsList = Array.isArray(session.ridge_spine_pts)
+  const ridgeTopPtsList = Array.isArray(session.ridge_spine_pts)
     ? session.ridge_spine_pts.map((seg) =>
         (seg || []).map((pt) => [Number(pt[0]), Number(pt[1])]),
       )
     : [];
 
-  const ridgeSkeletonData = rasterizeRidgeSkeleton(ridgeSpinePtsList, imgW, imgH, pxPerCm);
+  const ridgeSkeletonData = rasterizeRidgeSkeleton(ridgeTopPtsList, imgW, imgH, pxPerCm);
   const ridgeSkeleton = ridgeSkeletonData
     ? { data: ridgeSkeletonData, width: imgW, height: imgH }
     : null;
@@ -609,15 +611,15 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
     params: {
       kernelCm: Number(session.slider_kernel ?? 0.05),
       minAreaCm2: Number(session.slider_area ?? 0.15),
-      minSpineLengthCm: Number(session.slider_width ?? 0.05),
+      minLineLengthCm: Number(session.slider_width ?? 0.05),
       analyzeSides: Boolean(session.analyze_sides ?? false),
     },
     overlays: {
       fissures: Boolean(session.show_mask ?? true),
       ridge: Boolean(session.show_ridge ?? true),
       side: Boolean(session.show_side ?? true),
-      spines: Boolean(session.show_spine ?? true),
-      ridgeSpines: session.show_ridge_spine ?? true,
+      fissureBottoms: Boolean(session.show_spine ?? true),
+      ridgeTops: session.show_ridge_spine ?? true,
       vxSegments: session.show_vx ?? false,
     },
     metadata: fromPythonMetadata(session.extra_metadata),
@@ -627,9 +629,9 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
       sideMask,
       fissureSkeleton,
       ridgeSkeleton,
-      ridgeSpinePtsList,
+      ridgeTopPtsList,
       intermediateMasks: null,
-      fissureSpinePts,
+      fissureBottomPts,
       fissureMetrics,
       fissureDepths,
       fissureDepthRecords,
@@ -642,7 +644,7 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
       xIndexRidge,
       vxRecords,
       analysisVersion: session.analysis_version ?? null,
-      spineSettings: session.spine_settings ?? null,
+      lineSettings: session.spine_settings ?? null,
       reddishBrownDetected: Boolean(session.reddish_brown_detected ?? false),
       rugosityIndex: session.rugosity_index ?? eco.rugosity_index ?? null,
       fissureOrientationVector: session.fissure_orientation_vector ?? eco.fissure_orientation_vector ?? null,
@@ -653,7 +655,7 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
         fissureTone: session.fissure_tone ?? '',
         kernelCm: Number(session.slider_kernel ?? 0.05),
         minAreaCm2: Number(session.slider_area ?? 0.15),
-        minSpineLengthCm: Number(session.slider_width ?? 0.05),
+        minLineLengthCm: Number(session.slider_width ?? 0.05),
         analyzeSides: Boolean(session.analyze_sides ?? false),
       },
       timingMs: null,
@@ -666,7 +668,7 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
   const {session:s,...state} = await decodeBarkArchive(fileOrBuffer,codecs);
   const a = state.analysis;
   const sourceVersion = s.source_version ?? ('legacy (file tag '+(s.version ?? 'unknown')+')');
-  const verifyAspect = s.verify_aspect ?? (s.version!=='53.0' && state.metadata.orientation==='North');
+  const verifyAspect = s.verify_aspect ?? (!['53.0', APP_VERSION].includes(s.version) && state.metadata.orientation==='North');
   if (!state.pxPerCm || s.analysis_status==='not_run' || (!s.analysis_status && !a.fissureMask)) {
     state.analysis = {...getInitialAnalysisState(),sourceVersion,verifyAspect};
     return state;
@@ -678,7 +680,7 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
     nextDepthId:Number.isSafeInteger(s.next_depth_id) && s.next_depth_id>0 ? s.next_depth_id : 1,
     excludedDepthRecords:Array.isArray(s.excluded_depth_records) ? s.excluded_depth_records : []};
   if (s.method?.v_excludes_x != null) {
-    stored.spineSettings = {...stored.spineSettings,SPINE_V_EXCLUDES_X:s.method.v_excludes_x};
+    stored.lineSettings = {...stored.lineSettings,SPINE_V_EXCLUDES_X:s.method.v_excludes_x};
   }
   try {
     let pipeline = codecs.pipeline;

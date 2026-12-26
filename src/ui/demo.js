@@ -174,12 +174,42 @@ function guide(frame) {
     await advance('demo.finish');
     dialog.close();
   }
-  return { show, advance, action, complete, message };
+  async function introduction(key) {
+    show(1, key);
+    const root = document.documentElement;
+    if (!root.classList.contains('compact')) return advance();
+
+    // Let the user practice the real Image → Workflow gesture before tools take over.
+    message(t(key) + ' ' + t('demo.swipe'));
+    const cue = document.createElement('div');
+    cue.className = 'swipe-example';
+    cue.setAttribute('aria-hidden', 'true');
+    cue.innerHTML = `<svg viewBox="0 0 160 60" fill="none" stroke="currentColor"
+      stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+      <path d="M22 30h106M36 16 22 30l14 14"/>
+      <g><circle cx="125" cy="30" r="13" fill="#13333b"/>
+      <circle cx="125" cy="30" r="6" fill="currentColor"/></g></svg>`;
+    // Prevent a fast practice swipe from starting a native fling that eats the next tap.
+    cue.addEventListener('touchstart', event => {
+      if (event.cancelable && event.touches.length === 1) event.preventDefault();
+    }, { passive: false });
+    byId('canvas-wrapper').append(cue);
+    root.classList.add('demo-swipe');
+    const observer = new MutationObserver(() => {
+      if (root.dataset.page === 'workflow' || !root.classList.contains('compact')) next.click();
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class', 'data-page'] });
+    await advance('demo.skipSwipe');
+    observer.disconnect();
+    root.classList.remove('demo-swipe');
+    cue.remove();
+  }
+  return { show, advance, action, complete, message, introduction };
 }
 
-// Reviewed 0–10 cm ticks on 35_2_CS_É (2).jpg, measured on a 765 × 1020
+// Reviewed 0–10 cm graduation marks on 35_2_CS_É (2).jpg, measured on a 765 × 1020
 // preview. Use image coordinates, never viewport coordinates, for calibration.
-const rulers = [
+const referenceScales = [
   [
     [215, 280],
     [246, 279],
@@ -210,9 +240,9 @@ const rulers = [
 
 // The operator edits the detected points with the normal canvas tools.
 // The checked set is optional and can itself be edited before continuing.
-async function editTicks(reference) {
+async function editGraduations(reference) {
   const toolbar = document.createElement('div');
-  toolbar.className = 'demo-ticks';
+  toolbar.className = 'demo-graduations';
   toolbar.innerHTML = `<button id="demo-checked">${t('demo.checked')}</button>
     <button id="demo-remove" aria-pressed="false">${t('phone.remove')}</button>
     <button id="demo-edited"></button>`;
@@ -221,8 +251,8 @@ async function editTicks(reference) {
     remove = byId('demo-remove');
   remove.hidden = !document.documentElement.classList.contains('compact');
   remove.onclick = () => {
-    byId('touch-ticks').click();
-    remove.setAttribute('aria-pressed', byId('touch-ticks').getAttribute('aria-pressed'));
+    byId('touch-graduations').click();
+    remove.setAttribute('aria-pressed', byId('touch-graduations').getAttribute('aria-pressed'));
   };
   byId('demo-checked').onclick = () => {
     const currentLine = getState().rectification.currentLine;
@@ -236,7 +266,7 @@ async function editTicks(reference) {
       points.length === reference.length &&
       points.every(([x, y], i) => Math.hypot(x - reference[i][0], y - reference[i][1]) < 48);
     done.disabled = !ready;
-    done.textContent = ready ? t('demo.tickReady') : t('demo.tickCount', { count: points.length });
+    done.textContent = ready ? t('demo.marksReady') : t('demo.markCount', { count: points.length });
   };
   sync(getState());
   const stop = subscribe(sync);
@@ -248,8 +278,8 @@ async function editTicks(reference) {
 
 async function trace(index, ui, tools) {
   const start = index ? 6 : 2;
-  const ruler = t(index ? 'demo.bottom' : 'demo.top');
-  const reference = rulers[index].map((pair) => pair.map((value) => value * 4));
+  const referenceScale = t(index ? 'demo.bottom' : 'demo.top');
+  const reference = referenceScales[index].map((pair) => pair.map((value) => value * 4));
   let points = reference;
   const wrapper = byId('canvas-wrapper');
   await ui.action(start, index ? 'demo.drawBottom' : 'demo.drawTop', 'btn-rect-draw-line');
@@ -270,9 +300,9 @@ async function trace(index, ui, tools) {
   const resize = new ResizeObserver(fit);
   resize.observe(wrapper);
   async function mark(cm, key) {
-    ui.show(key === 'demo.path' ? start : start + 3, key, null, { ruler, cm });
+    ui.show(key === 'demo.path' ? start : start + 3, key, null, { referenceScale, cm });
     pin.value = cm;
-    pin.setAttribute('aria-label', t(key, { ruler, cm }));
+    pin.setAttribute('aria-label', t(key, { referenceScale, cm }));
     pin.hidden = false;
     fit();
     pin.focus();
@@ -286,11 +316,11 @@ async function trace(index, ui, tools) {
   ui.show(start + 1, 'demo.detect');
   await tools.finish();
   const line = getState().rectification.currentLine;
-  if (!line) throw Error('Tick detection failed');
+  if (!line) throw Error('Graduation detection failed');
   ui.show(start + 1, 'demo.review', 'btn-rect-edit-points', { count: line.points.length });
   await clicked(byId('btn-rect-edit-points'));
   ui.show(start + 2, matchMedia('(pointer:coarse)').matches ? 'demo.editTouch' : 'demo.edit', 'main-canvas');
-  points = await editTicks(reference);
+  points = await editGraduations(reference);
   byId('btn-rect-edit-points').click();
   do {
     await ui.action(start + 3, 'demo.calibrate', 'btn-rect-calibrate');
@@ -308,8 +338,7 @@ async function trace(index, ui, tools) {
 }
 
 async function rectification(ui, tools) {
-  ui.show(1, 'demo.raw');
-  await ui.advance();
+  await ui.introduction('demo.raw');
   await trace(0, ui, tools);
   await trace(1, ui, tools);
   await ui.action(10, 'demo.rectify', 'btn-rect-execute');
@@ -335,8 +364,7 @@ async function rectification(ui, tools) {
 }
 
 async function analysis(ui) {
-  ui.show(1, 'demo.ready');
-  await ui.advance();
+  await ui.introduction('demo.ready');
   const mixed = 'Mixed (Dark & Reddish-brown)';
   for (const option of byId('select-fissure-tone').options) option.disabled = option.value !== mixed;
   ui.show(2, 'demo.tone', 'select-fissure-tone');
@@ -403,7 +431,7 @@ export async function runDemo(tools) {
       frame.dataset.kind === 'rectification' &&
       (state.imageInfo.width !== 3060 || state.imageInfo.height !== 4080)
     )
-      throw Error('Ruler reference photo has changed');
+      throw Error('Reference photo has changed');
     frame.classList.add('ready');
     if (frame.dataset.kind === 'analysis') await analysis(ui);
     else await rectification(ui, tools);

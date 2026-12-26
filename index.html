@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="description" content="Bark Microquadrat Analyzer – browser-based scientific image analysis tool." />
-  <title>Bark Microquadrat Analyzer</title>
+  <title>Bark Microquadrat Analyzer 1.0</title>
   <link rel="icon" sizes="32x32" type="image/png" href="./favicon.png" />
   <link rel="icon" sizes="any" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./src/styles/base.css" />
@@ -63,32 +63,32 @@
             <span data-i18n="section.rectification">2. Rectification</span>
           </button>
           <div class="section-body" style="display:none">
-            <button id="btn-rect-draw-line" class="panel-btn" disabled data-i18n="rect.drawTop">1. Draw ruler path (TOP)</button>
+            <button id="btn-rect-draw-line" class="panel-btn" disabled data-i18n="rect.drawTop">Trace upper scale</button>
 
             <div class="param-row">
               <div class="param-header">
-                <label for="slider-tick-sensitivity" class="param-label" data-i18n="rect.sensitivity">Tick detection sensitivity (%)</label>
-                <span id="val-tick-sensitivity" class="param-value">70%</span>
+                <label for="slider-graduation-sensitivity" class="param-label" data-i18n="rect.sensitivity">Graduation detection sensitivity (%)</label>
+                <span id="val-graduation-sensitivity" class="param-value">70%</span>
               </div>
-              <input type="range" id="slider-tick-sensitivity" class="param-slider" min="1" max="100" step="1" value="70" />
+              <input type="range" id="slider-graduation-sensitivity" class="param-slider" min="1" max="100" step="1" value="70" />
             </div>
 
             <div class="btn-group vertical">
-              <button id="btn-rect-edit-points" class="panel-btn" disabled data-i18n="rect.editPoints">Edit tick marks (+/- points)</button>
-              <button id="btn-rect-calibrate" class="panel-btn" disabled data-i18n="rect.calibrate">Calibrate scale (2 points)</button>
+              <button id="btn-rect-edit-points" class="panel-btn" disabled data-i18n="rect.editPoints">Edit graduation marks</button>
+              <button id="btn-rect-calibrate" class="panel-btn" disabled data-i18n="rect.calibrate">Calibrate scale</button>
             </div>
 
             <div class="section-divider"></div>
 
             <div class="btn-group vertical">
-              <button id="btn-rect-clear-ruler" class="panel-btn danger" disabled data-i18n="rect.clearRuler">Clear active ruler</button>
-              <button id="btn-rect-execute" class="panel-btn primary" disabled data-i18n="rect.execute">2. Execute rectification</button>
+              <button id="btn-rect-clear-scale" class="panel-btn danger" disabled data-i18n="rect.clearScale">Clear active scale</button>
+              <button id="btn-rect-execute" class="panel-btn primary" disabled data-i18n="rect.execute">Rectify image</button>
             </div>
             <button id="btn-set-scale" class="panel-btn" disabled data-i18n="btn.setScale">Set image width (cm)…</button>
 
             <div class="rect-status-box">
-              <p id="rect-cal-status" class="rect-cal-status" data-i18n="rect.calStatusDefault">Calibration: 0 / 2 Rulers Set</p>
-              <p id="rect-pt-list" class="rect-pt-list" data-i18n="rect.pointsNone">Active Points: None</p>
+              <p id="rect-cal-status" class="rect-cal-status" data-i18n="rect.calStatusDefault">Reference scales calibrated: 0 / 2</p>
+              <p id="rect-pt-list" class="rect-pt-list" data-i18n="rect.pointsNone">No graduation marks selected</p>
             </div>
           </div>
         </section>
@@ -154,25 +154,24 @@
 
               <div class="param-row">
                 <div class="param-header">
-                  <label for="slider-min-spine" class="param-label" data-i18n="params.minSpineLengthCm">Minimum spine length (cm)</label>
-                  <span id="val-min-spine" class="param-value">0.05 cm</span>
+                  <label for="slider-min-line" class="param-label" data-i18n="params.minLineLengthCm">Minimum line length (cm)</label>
+                  <span id="val-min-line" class="param-value">0.05 cm</span>
                 </div>
-                <input type="range" id="slider-min-spine" class="param-slider" min="0.01" max="2.00" step="0.01" value="0.05" />
+                <input type="range" id="slider-min-line" class="param-slider" min="0.01" max="2.00" step="0.01" value="0.05" />
               </div>
 
             </div>
             <div class="param-row">
               <label class="toggle-row">
                 <input type="checkbox" id="check-analyze-sides" />
-                <span data-i18n="params.analyzeSides">Analyze sides (Ridge / Side)</span>
+                <span data-i18n="params.analyzeSides">Side analysis</span>
               </label>
             </div>
 
             <div class="btn-group vertical">
               <button id="btn-run-analysis" class="panel-btn accent" disabled data-i18n="btn.runAnalysis">Run analysis</button>
-              <button id="btn-add-depth" class="panel-btn" disabled data-i18n="btn.addDepth">+ Add fissure depth (click)</button>
-              <button id="btn-metadata" class="panel-btn" data-i18n="btn.metadata">Additional metadata…</button>
-              <button id="btn-clear-analysis" class="panel-btn" disabled data-i18n="btn.clearAnalysis">Clear overlays &amp; masks</button>
+              <button id="btn-add-depth" class="panel-btn" disabled data-i18n="btn.addDepth">Add fissure depth</button>
+              <button id="btn-metadata" class="panel-btn" data-i18n="btn.metadata">Add metadata</button>
             </div>
           </div>
         </section>
@@ -212,8 +211,8 @@
         <div id="touch-buttons">
           <button id="touch-fit" data-i18n="phone.fit"></button>
           <button id="touch-zoom" data-i18n="phone.zoom"></button>
-          <button id="touch-finish" data-i18n="phone.finish"></button>
-          <button id="touch-ticks" data-i18n="phone.remove"></button>
+          <button id="touch-finish" data-i18n="phone.finish">Finish trace</button>
+          <button id="touch-graduations" data-i18n="phone.remove">Remove marks</button>
           <button id="touch-delete" data-i18n="phone.delete"></button>
           <button id="touch-done" data-i18n="phone.done"></button>
         </div>
@@ -274,19 +273,19 @@
               <span data-i18n="overlay.side">Side</span>
             </label>
             <label class="toggle-row">
-              <input type="checkbox" id="toggle-spines" checked>
+              <input type="checkbox" id="toggle-fissure-bottoms" checked>
               <span class="toggle-swatch" style="background:#40c4ff"></span>
-              <span data-i18n="overlay.fissureSpines">Fissure spines</span>
+              <span data-i18n="overlay.fissureBottoms">Fissure bottoms</span>
             </label>
             <label class="toggle-row">
-              <input type="checkbox" id="toggle-ridge-spines" checked>
+              <input type="checkbox" id="toggle-ridge-tops" checked>
               <span class="toggle-swatch" style="background:#ff9800"></span>
-              <span data-i18n="overlay.ridgeSpines">Ridge spines</span>
+              <span data-i18n="overlay.ridgeTops">Ridge tops</span>
             </label>
             <label class="toggle-row">
               <input type="checkbox" id="toggle-vx">
               <span class="toggle-swatch" style="background:#ffea00"></span>
-              <span style="color:#ffea00" data-i18n="overlay.vxSegments">V / X spine segments</span>
+              <span style="color:#ffea00" data-i18n="overlay.vxSegments">V / X segments</span>
             </label>
           </div>
           <div class="btn-group vertical">

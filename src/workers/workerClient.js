@@ -250,7 +250,7 @@ export function onOpenCVStatusChange(listener) {
 }
 
 /**
- * Run Phase 2 fissure detection & spine extraction inside the Web Worker.
+ * Run Phase 2 fissure detection and bottom tracing inside the Web Worker.
  * Refuses to run if OpenCV.js has not finished loading.
  *
  * @param {ImageData} imageData
@@ -329,15 +329,15 @@ function _postWorkerImageJob(type, imageData, extraPayload) {
 }
 
 /**
- * Detect ruler tick points along a polyline inside the Web Worker.
+ * Detect scale graduation marks along a polyline inside the Web Worker.
  *
  * @param {ImageData} imageData
  * @param {Array<[number, number]>} polyline
  * @param {number} sensitivity
  * @returns {Promise<{ points: Array<[number, number]> }>}
  */
-export function detectTicksInWorker(imageData, polyline, sensitivity) {
-  return _postWorkerImageJob('detect-ticks', imageData, { polyline, sensitivity });
+export function detectGraduationsInWorker(imageData, polyline, sensitivity) {
+  return _postWorkerImageJob('detect-graduations', imageData, { polyline, sensitivity });
 }
 
 /**

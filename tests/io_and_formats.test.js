@@ -41,8 +41,8 @@ function makeDummyState(overrides = {}) {
     imageInfo: { filename: 'oak_sample_01.png', width: w, height: h, format: 'PNG', filesize: 12345 },
     pxPerCm: 20.0,
     fissureTone: 'Dark',
-    params: { kernelCm: 0.05, minAreaCm2: 0.15, minSpineLengthCm: 0.05, analyzeSides: true },
-    overlays: { fissures: true, ridge: true, side: false, spines: true, ridgeSpines: true },
+    params: { kernelCm: 0.05, minAreaCm2: 0.15, minLineLengthCm: 0.05, analyzeSides: true },
+    overlays: { fissures: true, ridge: true, side: false, fissureBottoms: true, ridgeTops: true },
     metadata: {
       id: 'Q-01',
       species: 'Quercus robur',
@@ -64,8 +64,8 @@ function makeDummyState(overrides = {}) {
       fissureDepthRecords: [
         { id: 1, fid: 1, seg_idx: 0, depth_mm: 11.5, depth_cm: 1.15, click_pt: [20, 20], sub_seg: [[20, 10], [20, 30]], length_cm: 1.0 },
       ],
-      fissureSpinePts: { 1: [[[20, 5], [20, 35]]] },
-      ridgeSpinePtsList: [[[60, 10], [60, 70]]],
+      fissureBottomPts: { 1: [[[20, 5], [20, 35]]] },
+      ridgeTopPtsList: [[[60, 10], [60, 70]]],
       xIndex: 2,
       vIndex: 1,
       estimatedSideArea3dCm2: 5.25,

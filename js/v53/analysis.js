@@ -1,4 +1,5 @@
-import { runFissurePipelineV50, resolveSpineSettings } from '../pipeline/analysis_v50.js';
+import { APP_VERSION } from '../config/citation.js';
+import { runFissurePipelineV50, resolveLineSettings } from '../pipeline/analysis_v50.js';
 import { measureNetwork } from './network.js';
 import { withDepths } from './depth.js';
 import { usable, flagged } from './result.js';
@@ -43,15 +44,15 @@ export function runV53(cv, image, params, progress) {
   const base = {
     snapshot,
     paramsUsed: { ...settings, pxPerCm: p },
-    sourceVersion: stored?.sourceVersion ?? '53.0',
-    analysisVersion: 'v53-web',
-    spineSettings: resolveSpineSettings(stored?.spineSettings ?? params.settings),
+    sourceVersion: stored?.sourceVersion ?? APP_VERSION,
+    analysisVersion: APP_VERSION,
+    lineSettings: resolveLineSettings(stored?.lineSettings ?? params.settings),
     nextDepthId: stored?.nextDepthId ?? 1,
     excludedDepthRecords: stored?.excludedDepthRecords ?? [],
     fissureDepthRecords: [],
     fissureDepths: {},
-    fissureSpinePts: {},
-    ridgeSpinePtsList: [],
+    fissureBottomPts: {},
+    ridgeTopPtsList: [],
     vxRecords: [],
     fissureMetrics: [],
     vIndex: 0,
@@ -126,17 +127,17 @@ export function runV53(cv, image, params, progress) {
     !f.some(Boolean) ||
     !raw.fissureMetrics?.length ||
     !raw.fissureMetrics.every(
-      (m) => raw.fissureSpinePts[m.id]?.length && raw.fissureSpinePts[m.id].every(validLine),
+      (m) => raw.fissureBottomPts[m.id]?.length && raw.fissureBottomPts[m.id].every(validLine),
     ) ||
-    !raw.ridgeSpinePtsList.every(validLine)
+    !raw.ridgeTopPtsList.every(validLine)
   )
     return empty('incomplete');
   a.sideMask ??= mask(new Uint8Array(size));
   a.ridgeMask ??= mask(f.map((v, i) => (v || a.sideMask.data[i] ? 0 : 255)));
   for (const key of [
     'fissureMetrics',
-    'fissureSpinePts',
-    'ridgeSpinePtsList',
+    'fissureBottomPts',
+    'ridgeTopPtsList',
     'vxRecords',
     'vIndex',
     'xIndex',

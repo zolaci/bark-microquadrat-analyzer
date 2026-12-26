@@ -7,19 +7,19 @@ export function patchInput(a, click, scale) {
       continue;
     const input = { kind, mask, click, scale };
     if (kind === 'fissure')
-      return { ...input, metrics: a.fissureMetrics ?? [], spines: a.fissureSpinePts ?? {} };
-    if (kind === 'ridge') return { ...input, spines: a.ridgeSpinePtsList ?? [] };
+      return { ...input, metrics: a.fissureMetrics ?? [], paths: a.fissureBottomPts ?? {} };
+    if (kind === 'ridge') return { ...input, paths: a.ridgeTopPtsList ?? [] };
     return input;
   }
   return null;
 }
 
-function fissure({ metrics, spines, click }, inside) {
-  // Smoothing can join two original IDs. Use the closest matching spine.
+function fissure({ metrics, paths, click }, inside) {
+  // Smoothing can join two original IDs. Use the closest matching fissure bottom.
   let nearest = Infinity,
     match;
   for (const m of metrics) {
-    for (const line of spines[m.id] ?? []) {
+    for (const line of paths[m.id] ?? []) {
       for (let j = 1; j < line.length; j++) {
         const [x, y] = line[j - 1],
           dx = line[j][0] - x,
@@ -35,7 +35,7 @@ function fissure({ metrics, spines, click }, inside) {
       }
     }
   }
-  // Older sessions can retain measurements without a saved spine.
+  // Older sessions can retain measurements without a saved fissure bottom.
   if (!match) match = metrics.find((m) => inside(m.cx_px, m.cy_px));
   if (!match) return {};
   return {
@@ -43,17 +43,17 @@ function fissure({ metrics, spines, click }, inside) {
     area: match.area_cm2,
     width: match.mean_width_cm,
     length: match.length_cm,
-    lines: spines[match.id] ?? [],
+    lines: paths[match.id] ?? [],
   };
 }
 
 // Split each segment at pixel boundaries so sparse polylines cannot bridge gaps.
-function ridge({ spines, scale, mask }, inside, dist) {
+function ridge({ paths, scale, mask }, inside, dist) {
   let total = 0,
     width = 0,
     count = 0;
   const lines = [];
-  for (const line of spines) {
+  for (const line of paths) {
     let run = null;
     for (const [x, y] of line)
       if (inside(x, y)) {

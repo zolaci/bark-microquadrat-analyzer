@@ -3,7 +3,7 @@ import { getState } from '../state/AppState.js';
 
 const modeGuide = {
   DRAW_POLYLINE: 'draw',
-  EDIT_POINTS: 'ticks',
+  EDIT_POINTS: 'graduations',
   CALIB_P1: 'calibrate',
   CALIB_P2: 'second',
   CROP_START: 'crop',
@@ -16,7 +16,7 @@ export function nextStep(state) {
   if (state.opencvStatus !== 'ready') return null;
   if (state.batch) return 'guide.batch.' + state.batch.phase;
   if (state.busy)
-    return state.progress?.stage === 'rectify' || state.progress?.stage === 'ticks'
+    return state.progress?.stage === 'rectify' || state.progress?.stage === 'graduations'
       ? state.progress.messageKey
       : 'guide.working';
   if (!state.image) return 'guide.load';
@@ -37,11 +37,11 @@ export function nextStep(state) {
 // The results panel and the latest event must describe controls available on touch screens.
 const touchKeys = {
   'guide.top': 'phone.rectify',
-  'guide.draw': 'phone.ruler',
-  'guide.ticks': 'phone.addHint',
+  'guide.draw': 'phone.scale',
+  'guide.graduations': 'phone.addHint',
   'guide.inspect': 'phone.inspect',
   'guide.depth': 'phone.depth',
-  'canvas.drawPolylinePrompt': 'phone.ruler',
+  'canvas.drawPolylinePrompt': 'phone.scale',
   'canvas.editPointsPrompt': 'phone.addHint',
   'canvas.addDepthPrompt': 'phone.depth',
   'canvas.calibP1Prompt': 'phone.first',

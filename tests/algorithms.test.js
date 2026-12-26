@@ -11,10 +11,10 @@ import {
   uint8ArrayToMat,
 } from '../src/algorithms/cvUtils.js';
 import { thinningZhangSuen } from '../src/algorithms/thinning.js';
-import { extractPatchSpine } from '../src/algorithms/spineExtraction.js';
+import { tracePatchLine } from '../src/algorithms/lineExtraction.js';
 import { FISSURE_TONES, runToneSegmentation } from '../src/algorithms/segmentation.js';
 import { runFissurePipeline } from '../src/algorithms/fissurePipeline.js';
-import { classifyRidgeAndSide, extractRidgeSpinesAndXIndex } from '../src/algorithms/ridgeSideClassify.js';
+import { classifyRidgeAndSide, extractRidgeTopsAndXIndex } from '../src/algorithms/ridgeSideClassify.js';
 import { projectPointOnPolyline, extractSubsegment } from '../src/algorithms/geometry.js';
 import { recalculate3dSideGeometry, computeEcologicalIndices } from '../src/algorithms/ecologicalIndices.js';
 
@@ -143,7 +143,7 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
     assert.ok(junctionCount >= 1, 'Should preserve at least one branch junction pixel');
   });
 
-  it('extractPatchSpine preserves Y-branch geometry strictly inside mask', () => {
+  it('tracePatchLine preserves Y-branch geometry strictly inside mask', () => {
     const w = 80;
     const h = 100;
     const yMask = makeMask(w, h, (setPx) => {
@@ -152,7 +152,7 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
       drawThickSegment(setPx, 40, 48, 60, 14, 5);
     });
 
-    const res = extractPatchSpine(cv, yMask, w, h, 10);
+    const res = tracePatchLine(cv, yMask, w, h, 10);
     assert.ok(res.segments.length >= 2, `Expected >=2 branch segments for Y-shape, got ${res.segments.length}`);
 
     for (const seg of res.segments) {
@@ -161,13 +161,13 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
         assert.equal(
           isLineInMask(seg[i], seg[i + 1], yMask, w, h),
           true,
-          'Every extracted spine segment must lie strictly inside component mask',
+          'Every extracted line segment must lie strictly inside component mask',
         );
       }
     }
   });
 
-  it('extractPatchSpine preserves X-crossing geometry without collapsing branches', () => {
+  it('tracePatchLine preserves X-crossing geometry without collapsing branches', () => {
     const w = 90;
     const h = 90;
     const xMask = makeMask(w, h, (setPx) => {
@@ -175,7 +175,7 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
       drawThickSegment(setPx, 75, 15, 15, 75, 4);
     });
 
-    const res = extractPatchSpine(cv, xMask, w, h, 10);
+    const res = tracePatchLine(cv, xMask, w, h, 10);
     assert.ok(res.segments.length >= 3, `Expected >=3 segments at X junction, got ${res.segments.length}`);
   });
 
@@ -237,7 +237,7 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
         fissureTone: FISSURE_TONES.DARK,
         kernelCm: 0.05,
         minAreaCm2: 0.15,
-        minSpineLengthCm: 0.2,
+        minLineLengthCm: 0.2,
       },
     );
 
@@ -295,7 +295,7 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
     const rbRes = runFissurePipeline(
       cv,
       { data: rgba, width: w, height: h },
-      { pxPerCm: 40, fissureTone: FISSURE_TONES.REDDISH_BROWN, minAreaCm2: 0.15, minSpineLengthCm: 0.2 },
+      { pxPerCm: 40, fissureTone: FISSURE_TONES.REDDISH_BROWN, minAreaCm2: 0.15, minLineLengthCm: 0.2 },
     );
     assert.equal(rbRes.fissureMetrics.length, 1, 'Reddish-brown mode should detect the reddish strip');
     assert.equal(rbRes.reddishBrownDetected, true);
@@ -303,14 +303,14 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
     const lightRes = runFissurePipeline(
       cv,
       { data: rgba, width: w, height: h },
-      { pxPerCm: 40, fissureTone: FISSURE_TONES.LIGHT, minAreaCm2: 0.15, minSpineLengthCm: 0.2 },
+      { pxPerCm: 40, fissureTone: FISSURE_TONES.LIGHT, minAreaCm2: 0.15, minLineLengthCm: 0.2 },
     );
     assert.equal(lightRes.fissureMetrics.length, 1, 'Light mode should detect the sandy light strip');
 
     const mixedRes = runFissurePipeline(
       cv,
       { data: rgba, width: w, height: h },
-      { pxPerCm: 40, fissureTone: FISSURE_TONES.MIXED, minAreaCm2: 0.15, minSpineLengthCm: 0.2 },
+      { pxPerCm: 40, fissureTone: FISSURE_TONES.MIXED, minAreaCm2: 0.15, minLineLengthCm: 0.2 },
     );
     assert.ok(mixedRes.fissureMetrics.length >= 1);
 
@@ -325,7 +325,7 @@ describe('Phase 2 Scientific Algorithms (Technical & Geometric Unit Tests)', () 
   });
 });
 
-describe('Phase 3 Step 1: Ridge/Side Classification, Ridge Spines & X-Index', () => {
+describe('Phase 3 Step 1: Ridge/Side Classification, Ridge Tops & X-Index', () => {
   it('analyzeSides=false sets ridgeMask = complement(fissureMask) and sideMask = 0', () => {
     const w = 120;
     const h = 120;
@@ -422,7 +422,7 @@ describe('Phase 3 Step 1: Ridge/Side Classification, Ridge Spines & X-Index', ()
     assert.ok(sideCount > 0);
   });
 
-  it('extractRidgeSpinesAndXIndex detects X-crossing on intersecting ridge network', () => {
+  it('extractRidgeTopsAndXIndex detects X-crossing on intersecting ridge network', () => {
     const w = 140;
     const h = 140;
     const ridgeData = makeMask(w, h, (plot) => {
@@ -437,12 +437,12 @@ describe('Phase 3 Step 1: Ridge/Side Classification, Ridge Spines & X-Index', ()
     });
     const ridgeMat = uint8ArrayToMat(cv, ridgeData, w, h);
     try {
-      const res = extractRidgeSpinesAndXIndex(cv, ridgeMat, {
+      const res = extractRidgeTopsAndXIndex(cv, ridgeMat, {
         minAreaPx: 50,
         minLenPx: 6,
         lineThickPx: 2,
       });
-      assert.ok(res.ridgeSpinePtsList.length >= 2, 'Should extract multiple ridge spine segments');
+      assert.ok(res.ridgeTopPtsList.length >= 2, 'Should extract multiple ridge top segments');
       assert.ok(res.xIndex >= 1, `X-shaped ridge should yield xIndex >= 1, got ${res.xIndex}`);
       assert.equal(res.ridgeSkeleton.length, w * h);
       assert.equal(res.ridgeSkelMap.length, w * h);

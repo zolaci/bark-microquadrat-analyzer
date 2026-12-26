@@ -66,7 +66,7 @@ describe('v50 Stage 3 Golden & Unit Tests', () => {
             fissureTone: g.tone,
             kernelCm: g.params.kernelCm,
             minAreaCm2: g.params.minAreaCm2,
-            minSpineLengthCm: g.params.minSpineLengthCm,
+            minLineLengthCm: g.params.minSpineLengthCm,
             analyzeSides: g.analyze_sides,
             settings: g.settings,
           },
@@ -95,10 +95,10 @@ describe('v50 Stage 3 Golden & Unit Tests', () => {
           assert.ok(relLen <= 0.01, `fissure[${i}].length_cm: ${jm.length_cm} vs ${pm.length_cm}`);
         }
 
-        // 3. Fissure spines
+        // 3. Fissure fissureBottoms
         for (const [fid, pSegs] of Object.entries(g.fissure_spine_pts)) {
-          const jSegs = res.fissureSpinePts[Number(fid)];
-          assert.ok(jSegs, `missing fissureSpinePts[${fid}]`);
+          const jSegs = res.fissureBottomPts[Number(fid)];
+          assert.ok(jSegs, `missing fissureBottomPts[${fid}]`);
           assert.equal(jSegs.length, pSegs.length, `fissure[${fid}] seg count`);
           for (let si = 0; si < pSegs.length; si++) {
             assert.equal(jSegs[si].length, pSegs[si].length, `fissure[${fid}] seg[${si}] vertex count`);
@@ -109,10 +109,10 @@ describe('v50 Stage 3 Golden & Unit Tests', () => {
           }
         }
 
-        // 4. Ridge spines
-        assert.equal(res.ridgeSpinePtsList.length, g.ridge_spine_pts.length, 'ridge spine count');
+        // 4. Ridge fissureBottoms
+        assert.equal(res.ridgeTopPtsList.length, g.ridge_spine_pts.length, 'ridge top count');
         for (let si = 0; si < g.ridge_spine_pts.length; si++) {
-          const jSeg = res.ridgeSpinePtsList[si];
+          const jSeg = res.ridgeTopPtsList[si];
           const pSeg = g.ridge_spine_pts[si];
           assert.equal(jSeg.length, pSeg.length, `ridge seg[${si}] vertex count`);
           for (let pi = 0; pi < pSeg.length; pi++) {
@@ -262,13 +262,13 @@ describe('v50 Stage 3 Golden & Unit Tests', () => {
         pxPerCm: g.pxcm,
         imageInfo: { filename: 'syn.png' },
         fissureTone: g.tone,
-        params: { analyzeSides: false, kernelCm: 0.05, minAreaCm2: 0.15, minSpineLengthCm: 0.05 },
-        overlays: { fissures: true, ridge: true, side: true, spines: true },
+        params: { analyzeSides: false, kernelCm: 0.05, minAreaCm2: 0.15, minLineLengthCm: 0.05 },
+        overlays: { fissures: true, ridge: true, side: true, fissureBottoms: true },
         metadata: {},
         analysis: {
           fissureMetrics: g.fissure_metrics,
-          fissureSpinePts: g.fissure_spine_pts,
-          ridgeSpinePtsList: g.ridge_spine_pts,
+          fissureBottomPts: g.fissure_spine_pts,
+          ridgeTopPtsList: g.ridge_spine_pts,
           vIndex: g.v_index,
           xIndex: g.x_index,
           vIndexFissure: g.v_index_fissure,

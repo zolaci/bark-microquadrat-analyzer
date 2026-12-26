@@ -1,7 +1,7 @@
 {
   "name": "bark-microquadrat-analyzer",
   "version": "1.0.0",
-  "description": "Browser-based Bark Microquadrat Quantitative Analyzer v53.0 (Ridge & Side Edition)",
+  "description": "Browser-based Bark Microquadrat Quantitative Analyzer 1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

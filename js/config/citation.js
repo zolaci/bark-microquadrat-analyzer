@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v53-web 1.0';
+export const APP_VERSION = '1.0';
 export const CONTACT = 'laszlo.zoltan@ttk.elte.hu';
 
 // Software reference for the deployed version.

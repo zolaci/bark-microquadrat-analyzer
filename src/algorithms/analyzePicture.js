@@ -1,5 +1,5 @@
 import { recalculate3dSideGeometry, computeEcologicalIndices } from './ecologicalIndices.js';
-import { USE_V50_PIPELINE } from '../../js/config/spine_settings.js';
+import { USE_V50_PIPELINE } from '../../js/config/line_settings.js';
 
 export function snapshotRun(state) {
   const { imageData, params, pxPerCm, fissureTone } = state;
@@ -78,11 +78,11 @@ export async function analyzePicture(state, pipeline, onProgress) {
     ridgeSkeleton: result.ridgeSkeleton
       ? { data: result.ridgeSkeleton, width: result.width, height: result.height }
       : null,
-    ridgeSpinePtsList: result.ridgeSpinePtsList || [],
+    ridgeTopPtsList: result.ridgeTopPtsList || [],
     intermediateMasks: result.intermediateMasks
       ? { ...result.intermediateMasks, width: result.width, height: result.height }
       : null,
-    fissureSpinePts: result.fissureSpinePts,
+    fissureBottomPts: result.fissureBottomPts,
     fissureMetrics: result.fissureMetrics,
     fissureDepths: prevDepths,
     fissureDepthRecords: prevDepthRecords,
@@ -95,7 +95,7 @@ export async function analyzePicture(state, pipeline, onProgress) {
     xIndexRidge: result.xIndexRidge ?? 0,
     vxRecords: result.vxRecords || [],
     analysisVersion: result.analysisVersion ?? null,
-    spineSettings: result.spineSettings ?? null,
+    lineSettings: result.lineSettings ?? null,
     reddishBrownDetected: result.reddishBrownDetected,
     rugosityIndex: eco.rugosityIndex,
     fissureOrientationVector: eco.fissureOrientationVector,

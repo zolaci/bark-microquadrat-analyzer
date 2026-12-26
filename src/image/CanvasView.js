@@ -73,7 +73,7 @@ function updateCursor() {
     const cm = _image && pointer && cursorCm(...pointer,state);
     const img = _image && pointer && canvasToImage(...pointer);
     const point = img && [img.x,img.y];
-    const hoverDepthId = state.overlays.spines && !_isPanning && !(touchPointer && state.mode)
+    const hoverDepthId = state.overlays.fissureBottoms && !_isPanning && !(touchPointer && state.mode)
       ? nearestDepth(state.analysis.fissureDepthRecords ?? [], point, state.view.scale) : null;
     if (hoverDepthId !== state.hoverDepthId) setState({hoverDepthId});
     // A tap requests full measurements directly. A hover preview could replace them.
@@ -102,8 +102,8 @@ let _cropStartPt    = null;
 let _cropEndPt      = null;
 
 let _previewPolylinePt = null;
-let _previewTickPt     = null;
-let _previewTickNormal = null;
+let _previewGraduationPt     = null;
+let _previewGraduationNormal = null;
 let _windowMouseUpAttached = false;
 
 /** Cached offscreen overlay canvases to keep pan/zoom fast. */
@@ -126,8 +126,8 @@ let _cachedRidgeSkelCanvas = null;
 const FISSURE_COLOR = [255,82,82,255];
 const RIDGE_COLOR       = [0, 255, 0, 255];     // #00ff00 (matches Python BGR [0, 255, 0])
 const SIDE_COLOR        = [255, 0, 255, 255];   // #ff00ff (matches Python BGR [255, 0, 255])
-const SPINE_COLOR       = [64, 196, 255, 255];  // #40c4ff (matches UI swatch)
-const RIDGE_SPINE_COLOR = [255, 165, 0, 255];   // #ffa500 / #ff9800 (matches Python BGR [0, 165, 255])
+const FISSURE_BOTTOM_COLOR       = [64, 196, 255, 255];  // #40c4ff (matches UI swatch)
+const RIDGE_TOP_COLOR = [255, 165, 0, 255];   // #ffa500 / #ff9800 (matches Python BGR [0, 165, 255])
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Initialisation
@@ -199,12 +199,12 @@ export function clearTransientPreviews() {
   _cropStartPt = null;
   _cropEndPt = null;
   _previewPolylinePt = null;
-  _previewTickPt = null;
-  _previewTickNormal = null;
+  _previewGraduationPt = null;
+  _previewGraduationNormal = null;
 }
 
-export function getPreviewTickPoint() {
-  return _previewTickPt;
+export function getPreviewGraduationPoint() {
+  return _previewGraduationPt;
 }
 
 export function clearOverlayCache() {
@@ -292,8 +292,8 @@ export function render(png = false) {
 
   if (mode !== 'DRAW_POLYLINE') _previewPolylinePt = null;
   if (mode !== 'EDIT_POINTS') {
-    _previewTickPt = null;
-    _previewTickNormal = null;
+    _previewGraduationPt = null;
+    _previewGraduationNormal = null;
   }
 
   if (zoomBoxActive) {
@@ -373,17 +373,17 @@ export function render(png = false) {
   }
 
   // 2. Fissure & Ridge skeleton overlays (opaque, matching Python v37)
-  if (overlays.spines) {
+  if (overlays.fissureBottoms) {
     const skelCanvas = _getSkeletonOverlayCanvas(analysis);
     if (skelCanvas) {
       _ctx.drawImage(skelCanvas, 0, 0);
     }
   }
 
-  if (overlays.ridgeSpines) {
+  if (overlays.ridgeTops) {
     const ridgeSkelCanvas = _getSimpleMaskCanvas(
       analysis?.ridgeSkeleton,
-      RIDGE_SPINE_COLOR,
+      RIDGE_TOP_COLOR,
       () => _cachedRidgeSkelRef,
       (v) => { _cachedRidgeSkelRef = v; },
       () => _cachedRidgeSkelCanvas,
@@ -397,7 +397,7 @@ export function render(png = false) {
   _ctx.restore();
 
   if (inspectedPatch && (!png || !inspectedPatch.preview)) _drawSelectedPatchHighlight(inspectedPatch,scale,panX,panY);
-  const depths=overlays.spines ? analysis.fissureDepthRecords : [];
+  const depths=overlays.fissureBottoms ? analysis.fissureDepthRecords : [];
   if (depths.length) _drawDepthSubsegments(depths,hoverDepthId,scale,panX,panY);
   const commands=buildVxDrawCommands(analysis.vxRecords, overlays.vxSegments,
     blocksHover(mode) ? null : getState().hoverVx, view, png === true, getLanguage()==='hu'
@@ -423,7 +423,7 @@ function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification) {
   // 5. Calibration scale frame if calibrated (Python: draw_scale_frame)
   _drawScaleFrame(iw, ih, scale, panX, panY);
 
-  // 6. Rectification ruler polylines & tick points (Python: draw_line_data)
+  // 6. Rectification reference scale polylines & graduation marks (Python: draw_line_data)
   if (rectification?.lines?.length) {
     for (const line of rectification.lines) {
       _drawLineData(line, '#00e5ff', false, null, null, scale, panX, panY);
@@ -452,9 +452,9 @@ function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification) {
     _drawCropPreview(_cropStartPt, _cropEndPt, scale, panX, panY);
   }
 
-  // 9. Tick mark normal preview during EDIT_POINTS
-  if (mode === 'EDIT_POINTS' && _previewTickPt && _previewTickNormal) {
-    _drawTickPreview(_previewTickPt, _previewTickNormal, scale, panX, panY);
+  // 9. Graduation mark normal preview during EDIT_POINTS
+  if (mode === 'EDIT_POINTS' && _previewGraduationPt && _previewGraduationNormal) {
+    _drawGraduationPreview(_previewGraduationPt, _previewGraduationNormal, scale, panX, panY);
   }
 
   // 10. Box Zoom selection rectangle (canvas coordinates)
@@ -482,7 +482,7 @@ function _getSkeletonOverlayCanvas(analysis) {
   }
 
   if (_cachedSkelRef !== skel.data) {
-    _cachedSkelCanvas = maskToOverlayCanvas(skel.data, skel.width, skel.height, SPINE_COLOR);
+    _cachedSkelCanvas = maskToOverlayCanvas(skel.data, skel.width, skel.height, FISSURE_BOTTOM_COLOR);
     _cachedSkelRef = skel.data;
   }
 
@@ -545,13 +545,13 @@ function _drawSelectedPatchHighlight(metric, scale, panX, panY) {
     ctx.fillText(`#${metric.id}`, bx, Math.max(12, by - 4));
   }
 
-  const spineSegs = metric.lines;
-  if (spineSegs && spineSegs.length > 0) {
+  const patchLines = metric.lines;
+  if (patchLines && patchLines.length > 0) {
     ctx.strokeStyle = '#ffd740';
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    for (const seg of spineSegs) {
+    for (const seg of patchLines) {
       if (seg.length < 2) continue;
       ctx.beginPath();
       ctx.moveTo(panX + seg[0][0] * scale, panY + seg[0][1] * scale);
@@ -592,7 +592,7 @@ function _drawDepthSubsegments(records, hoverDepthId, scale, panX, panY) {
     ctx.lineWidth = outlineW;
     ctx.stroke();
 
-    // Blue spine on top
+    // Blue fissure bottom on top
     ctx.strokeStyle = '#40c4ff';
     ctx.lineWidth = thick;
     ctx.stroke();
@@ -703,12 +703,12 @@ function _drawCropPreview(startPt, endPt, scale, panX, panY) {
   ctx.restore();
 }
 
-function _drawTickPreview(tickPt, tickNormal, scale, panX, panY) {
+function _drawGraduationPreview(markPt, markNormal, scale, panX, panY) {
   const ctx = _ctx;
-  const tcx = panX + tickPt[0] * scale;
-  const tcy = panY + tickPt[1] * scale;
-  const tnx = tickNormal[0];
-  const tny = tickNormal[1];
+  const tcx = panX + markPt[0] * scale;
+  const tcy = panY + markPt[1] * scale;
+  const tnx = markNormal[0];
+  const tny = markNormal[1];
   const tlen = 10;
 
   ctx.save();
@@ -802,7 +802,7 @@ export function imageToCanvas(ix, iy) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Draw a calibration scale frame and tick marks on the canvas.
+ * Draw a calibration scale frame and graduation marks on the canvas.
  * Only drawn when pxPerCm is set.
  *
  * @param {number} iw    - Image width in pixels
@@ -826,7 +826,7 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
   ctx.lineWidth   = 2;
   ctx.strokeRect(x0, y0, iw * scale, ih * scale);
 
-  // Horizontal ticks (every 0.5 cm)
+  // Horizontal graduations (every 0.5 cm)
   const wCm = iw / pxPerCm;
   const hCm = ih / pxPerCm;
   // On narrow phone canvases the default fit leaves only 15–20 px for the axes.
@@ -840,11 +840,11 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
     const cm      = halfCms * 0.5;
     const cx      = x0 + cm * pxPerCm * scale;
     const isCm    = halfCms % 2 === 0;
-    const tickLen = shortTop ? (isCm ? 4 : 2) : (isCm ? 10 : 5);
+    const markLen = shortTop ? (isCm ? 4 : 2) : (isCm ? 10 : 5);
     ctx.strokeStyle = isCm ? '#00e676' : '#80deea';
     ctx.beginPath();
     ctx.moveTo(cx, y0);
-    ctx.lineTo(cx, y0 - tickLen);
+    ctx.lineTo(cx, y0 - markLen);
     ctx.stroke();
 
     if (isCm && cm % labelStep === 0 && y0 >= 14) {
@@ -855,16 +855,16 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
     }
   }
 
-  // Vertical ticks (every 0.5 cm)
+  // Vertical graduations (every 0.5 cm)
   for (let halfCms = 0; halfCms * 0.5 <= hCm + 0.001; halfCms++) {
     const cm      = halfCms * 0.5;
     const cy      = y0 + cm * pxPerCm * scale;
     const isCm    = halfCms % 2 === 0;
-    const tickLen = shortLeft ? (isCm ? 4 : 2) : (isCm ? 10 : 5);
+    const markLen = shortLeft ? (isCm ? 4 : 2) : (isCm ? 10 : 5);
     ctx.strokeStyle = isCm ? '#00e676' : '#80deea';
     ctx.beginPath();
     ctx.moveTo(x0, cy);
-    ctx.lineTo(x0 - tickLen, cy);
+    ctx.lineTo(x0 - markLen, cy);
     ctx.stroke();
 
     if (isCm && cm % labelStep === 0 && x0 >= 14) {
@@ -1045,7 +1045,7 @@ function _onMouseDown(e) {
 
     if (_onLeftClick) {
       const p = mode==='INSPECT' ? canvasToImage(cx,cy) : canvasToImageClamped(cx, cy);
-      _onLeftClick(p.x, p.y, { previewTickPt: _previewTickPt });
+      _onLeftClick(p.x, p.y, { previewGraduationPt: _previewGraduationPt });
     }
     return;
   }
@@ -1110,27 +1110,27 @@ function _onMouseMove(e) {
     _previewPolylinePt = null;
   }
 
-  // Orthogonal projection preview onto ruler polyline during EDIT_POINTS (Python lines 1613–1625)
+  // Orthogonal projection preview onto reference scale polyline during EDIT_POINTS (Python lines 1613–1625)
   if (mode === 'EDIT_POINTS' && rectification?.currentLine?.polyline?.length >= 2) {
     const clamped = canvasToImageClamped(cx, cy);
     const { projPt, dist, normal } = projectPointOnPolyline(
       rectification.currentLine.polyline,
       [clamped.x, clamped.y],
     );
-    const oldPt = _previewTickPt;
+    const oldPt = _previewGraduationPt;
     if (projPt && (dist * view.scale) < 35) {
-      _previewTickPt = projPt;
-      _previewTickNormal = normal;
+      _previewGraduationPt = projPt;
+      _previewGraduationNormal = normal;
     } else {
-      _previewTickPt = null;
-      _previewTickNormal = null;
+      _previewGraduationPt = null;
+      _previewGraduationNormal = null;
     }
-    if (oldPt?.[0] !== _previewTickPt?.[0] || oldPt?.[1] !== _previewTickPt?.[1]) {
+    if (oldPt?.[0] !== _previewGraduationPt?.[0] || oldPt?.[1] !== _previewGraduationPt?.[1]) {
       render();
     }
-  } else if (_previewTickPt !== null) {
-    _previewTickPt = null;
-    _previewTickNormal = null;
+  } else if (_previewGraduationPt !== null) {
+    _previewGraduationPt = null;
+    _previewGraduationNormal = null;
     render();
   }
 
@@ -1250,17 +1250,17 @@ function _onTouchEnd(e) {
     return;
   }
   if (mode !== 'INSPECT' && (point.x<0 || point.y<0 || point.x>=_image.naturalWidth || point.y>=_image.naturalHeight)) return;
-  // A touch has no prior mousemove to compute the projection onto the ruler.
-  let previewTickPt;
+  // A touch has no prior mousemove to compute the projection onto the reference scale.
+  let previewGraduationPt;
   if (mode === 'EDIT_POINTS') {
-    _previewTickPt = null;
+    _previewGraduationPt = null;
     const line = state.rectification.currentLine?.polyline;
     if (line?.length >= 2) {
       const {projPt,dist} = projectPointOnPolyline(line, [point.x, point.y]);
-      if (dist * state.view.scale < 35) previewTickPt = projPt;
+      if (dist * state.view.scale < 35) previewGraduationPt = projPt;
     }
   }
-  _onLeftClick?.(point.x, point.y, {previewTickPt});
+  _onLeftClick?.(point.x, point.y, {previewGraduationPt});
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

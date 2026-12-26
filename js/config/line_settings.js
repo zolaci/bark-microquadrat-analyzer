@@ -1,12 +1,13 @@
 /**
- * js/config/spine_settings.js — v50 Spine & Border-Smoothing Configuration
+ * js/config/line_settings.js — v50 Line & Border-Smoothing Configuration
  *
  * Exact port of v50 constants from `microquadrat_analyzer_-_ridge_detection_v50.py`
  * (lines 22–78).
  *
- * @module config/spine_settings
+ * @module config/line_settings
  */
 
+// Keep the original setting keys shared with Python and saved .bark archives.
 export const SPINE_MAX_BRANCHES = 3;
 export const SPINE_BRANCH_ELONGATION = 2.0;
 export const SPINE_BRANCH_SEARCH_PIXELS = 10000;

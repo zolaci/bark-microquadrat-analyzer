@@ -3,7 +3,7 @@ import { updateGuide } from './guide.js';
 import { getState, setState, subscribe } from '../state/AppState.js';
 import { t, onLanguageChange }          from '../i18n/index.js';
 
-/** @type {{ onRunAnalysis?: () => void, onClearAnalysis?: () => void, onSetScale?: () => void, onRetryOpenCV?: () => void }} */
+/** @type {{ onRunAnalysis?: () => void, onSetScale?: () => void, onRetryOpenCV?: () => void }} */
 let _callbacks = {};
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -13,7 +13,7 @@ let _callbacks = {};
 /**
  * Initialise all panel behaviours.
  *
- * @param {{ onRunAnalysis?: () => void, onClearAnalysis?: () => void, onSetScale?: () => void, onRetryOpenCV?: () => void }} [callbacks]
+ * @param {{ onRunAnalysis?: () => void, onSetScale?: () => void, onRetryOpenCV?: () => void }} [callbacks]
  */
 export function initPanels(callbacks = {}) {
   _callbacks = callbacks;
@@ -57,8 +57,8 @@ function _initOverlayToggles() {
     'toggle-fissures':     'fissures',
     'toggle-ridge':        'ridge',
     'toggle-side':         'side',
-    'toggle-spines':       'spines',
-    'toggle-ridge-spines': 'ridgeSpines',
+    'toggle-fissure-bottoms':       'fissureBottoms',
+    'toggle-ridge-tops': 'ridgeTops',
     'toggle-vx': 'vxSegments',
   };
 
@@ -74,7 +74,7 @@ function _initOverlayToggles() {
     ?.addEventListener('click', () => {
       const { overlays } = getState();
       const anyOn = Boolean(
-        overlays.fissures || overlays.ridge || overlays.side || overlays.spines || overlays.ridgeSpines,
+        overlays.fissures || overlays.ridge || overlays.side || overlays.fissureBottoms || overlays.ridgeTops,
       );
       const newVal = !anyOn;
       setState({
@@ -82,8 +82,8 @@ function _initOverlayToggles() {
           fissures:    newVal,
           ridge:       newVal,
           side:        newVal,
-          spines:      newVal,
-          ridgeSpines: newVal,
+          fissureBottoms:      newVal,
+          ridgeTops: newVal,
         },
       });
     });
@@ -98,7 +98,7 @@ function _initRectificationControls() {
   document.getElementById('btn-rect-draw-line')
     ?.addEventListener('click', () => _callbacks.onStartPolyline?.());
 
-  document.getElementById('slider-tick-sensitivity')
+  document.getElementById('slider-graduation-sensitivity')
     ?.addEventListener('input', (e) => {
       const val = parseInt(e.target.value, 10);
       setState({ rectification: { sensitivity: Number.isFinite(val) ? val : 70 } });
@@ -110,8 +110,8 @@ function _initRectificationControls() {
   document.getElementById('btn-rect-calibrate')
     ?.addEventListener('click', () => _callbacks.onStartCalibration?.());
 
-  document.getElementById('btn-rect-clear-ruler')
-    ?.addEventListener('click', () => _callbacks.onClearActiveRuler?.());
+  document.getElementById('btn-rect-clear-scale')
+    ?.addEventListener('click', () => _callbacks.onClearActiveScale?.());
 
   document.getElementById('btn-rect-execute')
     ?.addEventListener('click', () => _callbacks.onExecuteRectification?.());
@@ -166,10 +166,10 @@ function _initAnalysisControls() {
       setState({ params: { minAreaCm2: val } });
     });
 
-  document.getElementById('slider-min-spine')
+  document.getElementById('slider-min-line')
     ?.addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
-      setState({ params: { minSpineLengthCm: val } });
+      setState({ params: { minLineLengthCm: val } });
     });
 
   document.getElementById('check-analyze-sides')
@@ -186,8 +186,6 @@ function _initAnalysisControls() {
   document.getElementById('btn-metadata')
     ?.addEventListener('click', () => _callbacks.onOpenMetadata?.());
 
-  document.getElementById('btn-clear-analysis')
-    ?.addEventListener('click', () => _callbacks.onClearAnalysis?.());
 
   document.getElementById('btn-set-scale')
     ?.addEventListener('click', () => _callbacks.onSetScale?.());
@@ -363,8 +361,8 @@ function _syncFromState(state) {
     'toggle-fissures':     'fissures',
     'toggle-ridge':        'ridge',
     'toggle-side':         'side',
-    'toggle-spines':       'spines',
-    'toggle-ridge-spines': 'ridgeSpines',
+    'toggle-fissure-bottoms':       'fissureBottoms',
+    'toggle-ridge-tops': 'ridgeTops',
     'toggle-vx': 'vxSegments',
   };
   for (const [id, key] of Object.entries(mapping)) {
@@ -378,18 +376,18 @@ function _syncFromState(state) {
 
   const kernelSlider = document.getElementById('slider-kernel');
   const minAreaSlider = document.getElementById('slider-min-area');
-  const minSpineSlider = document.getElementById('slider-min-spine');
+  const minLineSlider = document.getElementById('slider-min-line');
 
   if (kernelSlider) kernelSlider.value = String(state.params.kernelCm);
   if (minAreaSlider) minAreaSlider.value = String(state.params.minAreaCm2);
-  if (minSpineSlider) minSpineSlider.value = String(state.params.minSpineLengthCm);
+  if (minLineSlider) minLineSlider.value = String(state.params.minLineLengthCm);
 
   const analyzeSidesCheck = document.getElementById('check-analyze-sides');
   if (analyzeSidesCheck) analyzeSidesCheck.checked = Boolean(state.params.analyzeSides);
 
   _setText('val-kernel', `${Number(state.params.kernelCm).toFixed(2)} cm`);
   _setText('val-min-area', `${Number(state.params.minAreaCm2).toFixed(2)} cm²`);
-  _setText('val-min-spine', `${Number(state.params.minSpineLengthCm).toFixed(2)} cm`);
+  _setText('val-min-line', `${Number(state.params.minLineLengthCm).toFixed(2)} cm`);
 
   updateGuide(state);
   document.getElementById('btn-clear-image').classList.toggle('hidden', !state.image);
@@ -426,10 +424,6 @@ function _syncFromState(state) {
   const openBatch = document.getElementById('btn-open-batch');
   if (openBatch) openBatch.disabled = state.busy || ['running','stopping','finished'].includes(job?.phase);
 
-  const hasResults = Boolean((state.analysis.status && state.analysis.status!=='not_run') || state.analysis?.fissureMask || state.analysis?.intermediateMasks);
-  const clearBtn = document.getElementById('btn-clear-analysis');
-  if (clearBtn) clearBtn.disabled = !hasResults || state.busy;
-
   const hasFissureMetrics = Boolean(state.analysis?.fissureMetrics?.length);
   const addDepthBtn = document.getElementById('btn-add-depth');
   if (addDepthBtn) {
@@ -459,14 +453,14 @@ function _syncRectificationUI(state) {
   const locked = Boolean(rectState.locked);
   const busy = Boolean(state.busy);
 
-  const sensSlider = document.getElementById('slider-tick-sensitivity');
+  const sensSlider = document.getElementById('slider-graduation-sensitivity');
   if (sensSlider) sensSlider.value = String(sensitivity);
-  _setText('val-tick-sensitivity', `${sensitivity}%`);
+  _setText('val-graduation-sensitivity', `${sensitivity}%`);
 
   const lineBtn = document.getElementById('btn-rect-draw-line');
   const editPtsBtn = document.getElementById('btn-rect-edit-points');
   const calibBtn = document.getElementById('btn-rect-calibrate');
-  const clearBtn = document.getElementById('btn-rect-clear-ruler');
+  const clearBtn = document.getElementById('btn-rect-clear-scale');
   const rectBtn = document.getElementById('btn-rect-execute');
 
   if (lineBtn && editPtsBtn && calibBtn && clearBtn && rectBtn) {

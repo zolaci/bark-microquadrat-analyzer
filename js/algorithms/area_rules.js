@@ -11,7 +11,7 @@
  * @module algorithms/area_rules
  */
 
-import { BORDER_SMOOTHING_CM } from '../config/spine_settings.js';
+import { BORDER_SMOOTHING_CM } from '../config/line_settings.js';
 
 /**
  * Python 3 banker's rounding (`int(round(x))`).
@@ -28,7 +28,7 @@ function _pyRound(x) {
 }
 
 /**
- * Normalize a spine-segments collection (either an array of polylines or a
+ * Normalize a line-segments collection (either an array of polylines or a
  * dict/Map of patchId -> array of polylines) into a flat list of polylines.
  *
  * @param {Array<Array<[number, number]>>|Record<string, Array<Array<[number, number]>>>|Map<any, Array<Array<[number, number]>>>|null|undefined} pts
@@ -346,7 +346,7 @@ export function topAreaMask(p, target, valid = null, exact = false) {
   return out;
 }
 
-// Blend local and broad scores after reserving eligible spine pixels.
+// Blend local and broad scores after reserving eligible line pixels.
 function protectedBudget(cv, mask, core, total, w, h, sigma, free) {
   const score = _blurMask(cv,mask,w,h,sigma);
   const src = cv.matFromArray(h,w,cv.CV_32F,mask);
@@ -364,7 +364,7 @@ function protectedBudget(cv, mask, core, total, w, h, sigma, free) {
 }
 
 /**
- * Smoothed fissure footprint preserving area and protecting fissure spines.
+ * Smoothed fissure footprint preserving area and protecting fissure bottoms.
  * Returns a 0/1 Uint8Array or `null` when border smoothing is off (`sigma < 0.5`).
  * Matches Python `_fissure_footprint(self, line_thick_px)`.
  *
@@ -372,7 +372,7 @@ function protectedBudget(cv, mask, core, total, w, h, sigma, free) {
  * @param {Uint8Array|null} fissureMask
  * @param {number} w
  * @param {number} h
- * @param {Array<Array<[number, number]>>|Record<string, Array<Array<[number, number]>>>|Map<any, Array<Array<[number, number]>>>} fissureSpinePts
+ * @param {Array<Array<[number, number]>>|Record<string, Array<Array<[number, number]>>>|Map<any, Array<Array<[number, number]>>>} fissureBottomPts
  * @param {number} lineThickPx
  * @param {number} [borderSmoothingCm=BORDER_SMOOTHING_CM]
  * @param {number} [pxcm=0]
@@ -383,7 +383,7 @@ export function fissureFootprint(
   fissureMask,
   w,
   h,
-  fissureSpinePts,
+  fissureBottomPts,
   lineThickPx,
   borderSmoothingCm = BORDER_SMOOTHING_CM,
   pxcm = 0,
@@ -403,7 +403,7 @@ export function fissureFootprint(
   }
 
   const r = Math.max(1, _pyRound(lineThickPx / 2.0) + 1);
-  const spF = _drawPolylinesMask(cv, w, h, _flattenPolylines(fissureSpinePts));
+  const spF = _drawPolylinesMask(cv, w, h, _flattenPolylines(fissureBottomPts));
   const coreF = _dilateEllipse(cv, spF, w, h, 2 * r + 1, 2 * r + 1);
   const fis = v53 ? protectedBudget(cv,fis0,coreF,nF,w,h,sigma) : topAreaMask(_blurMask(cv,fis0,w,h,sigma),nF);
 
@@ -425,8 +425,8 @@ export function fissureFootprint(
  *   sideMask?: Uint8Array,
  *   w: number,
  *   h: number,
- *   fissureSpinePts: any,
- *   ridgeSpinePtsList: Array<Array<[number, number]>>,
+ *   fissureBottomPts: any,
+ *   ridgeTopPtsList: Array<Array<[number, number]>>,
  *   analyzeSides: boolean,
  *   lineThickPx: number,
  *   pxcm: number,
@@ -441,8 +441,8 @@ export function smoothClassBorders(cv, params) {
     sideMask,
     w,
     h,
-    fissureSpinePts,
-    ridgeSpinePtsList,
+    fissureBottomPts,
+    ridgeTopPtsList,
     analyzeSides,
     lineThickPx,
     pxcm,
@@ -469,8 +469,8 @@ export function smoothClassBorders(cv, params) {
   }
 
   const r = Math.max(1, _pyRound(lineThickPx / 2.0) + 1);
-  const spF = _drawPolylinesMask(cv, w, h, _flattenPolylines(fissureSpinePts));
-  const spR = _drawPolylinesMask(cv, w, h, _flattenPolylines(ridgeSpinePtsList));
+  const spF = _drawPolylinesMask(cv, w, h, _flattenPolylines(fissureBottomPts));
+  const spR = _drawPolylinesMask(cv, w, h, _flattenPolylines(ridgeTopPtsList));
   const coreF = _dilateEllipse(cv, spF, w, h, 2 * r + 1, 2 * r + 1);
   const dilR = _dilateEllipse(cv, spR, w, h, 2 * r + 1, 2 * r + 1);
   const coreR = new Uint8Array(total);
@@ -480,7 +480,7 @@ export function smoothClassBorders(cv, params) {
 
   // 1) Fissure
   const fis = /** @type {Uint8Array} */ (
-    fissureFootprint(cv, fissureMask, w, h, fissureSpinePts, lineThickPx, borderSmoothingCm, pxcm, params.v53)
+    fissureFootprint(cv, fissureMask, w, h, fissureBottomPts, lineThickPx, borderSmoothingCm, pxcm, params.v53)
   );
 
   // 2) Ridge

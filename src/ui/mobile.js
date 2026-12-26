@@ -7,7 +7,7 @@ export function mobileHint(state, removing = false) {
   if (state.view.zoomBoxActive) return 'guide.zoom';
   if (state.mode === 'EDIT_POINTS') return removing ? 'phone.removeHint' : 'phone.addHint';
   const hints = {
-    DRAW_POLYLINE: 'phone.ruler',
+    DRAW_POLYLINE: 'phone.scale',
     INSPECT: 'phone.inspect',
     ADD_DEPTH: 'phone.depth',
     CALIB_P1: 'phone.first',
@@ -36,14 +36,16 @@ export function swipeDestination(page, dx, dy) {
   return pages[pages.indexOf(page) - Math.sign(dx)] ?? null;
 }
 
+export const compactLayout = () => matchMedia(
+  '(max-width: 1000px), (max-height: 580px), (pointer: coarse) and (max-width: 1366px)',
+);
+
 let removing = false;
-export const removeTickActive = () => removing;
+export const removeGraduationActive = () => removing;
 
 export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
   const root = document.documentElement;
-  const compact = matchMedia(
-    '(max-width: 1000px), (max-height: 580px), (pointer: coarse) and (max-width: 1366px)',
-  );
+  const compact = compactLayout();
   const nav = document.getElementById('phone-nav');
   const tabs = [...nav.querySelectorAll('button')];
   const control = (key) => document.getElementById('touch-' + key);
@@ -63,7 +65,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
         !event.target.closest('#app-layout,#phone-nav') ||
         event.touches.length !== 1 ||
         nav.inert ||
-        root.classList.contains('demo-running') ||
+        (root.classList.contains('demo-running') && !root.classList.contains('demo-swipe')) ||
         state.mode ||
         state.view.zoomBoxActive ||
         event.target.closest('input,select,textarea,.modal-overlay,dialog')
@@ -125,7 +127,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
   control('zoom').onclick = zoom;
   control('done').onclick = cancel;
   control('finish').onclick = finish;
-  control('ticks').onclick = () => {
+  control('graduations').onclick = () => {
     removing = !removing;
     sync(getState());
   };
@@ -158,8 +160,8 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
     control('zoom').hidden = !state.image || !!active || !!state.busy || state.hoverDepthId != null;
     control('finish').hidden = state.mode !== 'DRAW_POLYLINE' || state.busy;
     control('finish').disabled = state.rectification.tempPolyline.length < 2;
-    control('ticks').hidden = state.mode !== 'EDIT_POINTS';
-    control('ticks').setAttribute('aria-pressed', String(removing));
+    control('graduations').hidden = state.mode !== 'EDIT_POINTS';
+    control('graduations').setAttribute('aria-pressed', String(removing));
     control('delete').hidden = !!active || state.hoverDepthId == null || state.busy;
     control('done').hidden = !active || state.busy;
     const done = t(

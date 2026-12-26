@@ -1,4 +1,4 @@
-# Bark Microquadrat Analyzer · Methods and interpretation · v53-web
+# Bark Microquadrat Analyzer · Methods and interpretation · 1.0
 
 How much of a trunk surface is fissured, how are the fissures arranged, and what can field depths tell us about their shape? This guide defines the browser implementation, its assumptions and the limits of each answer. Numerical examples are illustrative. No biological response or validation accuracy is inferred from them.
 
@@ -10,23 +10,23 @@ Specify tree selection, quadrat placement and exclusion criteria before imaging.
 
 Replicate trees across sites. Several quadrats on one tree share history and environment. Use a hierarchical analysis or aggregate by the independent sampling unit. A density scaled to one square metre still represents the observed quadrat. Small windows truncate long paths and open otherwise enclosed patches. Keep window sizes comparable.
 
-## 2. Spatial reference and tick detection
+## 2. Spatial reference and graduation mark detection
 
 Coordinates x and y increase right and down from the top left. Let W and H be the working width and height in pixels. For a rectified photograph of known full width B cm, p = W/B pixels per cm. One pixel has projected area 1/p² cm². A = WH/p² is the quadrat area. The method assumes isotropic pixels in the rectified plane. Screen zoom and device pixel ratio do not enter p.
 
-Trace the top and bottom rulers in the same direction. Along each piecewise linear path, bilinearly sample greyscale at roughly one-pixel intervals. For grey level g, let u = 255 − g. Smooth with zᵢ = 0.25uᵢ₋₁ + 0.50uᵢ + 0.25uᵢ₊₁, using zero padding. A dark printed mark produces a peak.
+Trace the top and bottom reference scales in the same direction. Along each piecewise linear path, bilinearly sample greyscale at roughly one-pixel intervals. For grey level g, let u = 255 − g. Smooth with zᵢ = 0.25uᵢ₋₁ + 0.50uᵢ + 0.25uᵢ₊₁, using zero padding. A dark printed mark produces a peak.
 
 For sensitivity s (default 70), the threshold is min(z) + 0.85(1 − s/100) max(1, max(z) − min(z)). Interior peaks must exceed this threshold and the left neighbour and equal or exceed the right neighbour. Peaks closer than max(2, floor(n/450)) samples compete by height, where n is profile length. Increasing sensitivity admits weaker marks and more background texture.
 
 ## 3. Calibration, rectification and cropping
 
-Check the ordered marks manually. Remove duplicates and add omissions by projection onto the path. Set the same physical origin and unit spacing on both rulers. Mark numbering starts at 0. If indices i and j span d cm, the interval is Δ = d/abs(j − i), and mark k has coordinate kΔ. A missing division changes the coordinates downstream. Never mix centimetre and millimetre divisions on one path.
+Check the ordered marks manually. Remove duplicates and add omissions by projection onto the path. Set the same physical origin and unit spacing on both reference scales. Mark numbering starts at 0. If indices i and j span d cm, the interval is Δ = d/abs(j − i), and mark k has coordinate kΔ. A missing division changes the coordinates downstream. Never mix centimetre and millimetre divisions on one path.
 
 In the demo the 4 and 5 cm marks span 1 cm. Central marks usually suffer less peripheral lens distortion. Short baselines can also magnify picking error. The two selected marks define the physical increment. All retained marks determine the spatial warp, so this choice cannot correct a misplaced outer mark. The application does not estimate a lens model.
 
-For each ruler divide the sum of consecutive mark distances in pixels by its centimetre span. Average these two scales to obtain p. Use the common horizontal interval of the two scales. Output width is the rounded product of p and this interval. Height is the rounded mean of the straight distances between the corresponding first and last endpoints of the rulers.
+For each reference scale divide the sum of consecutive mark distances in pixels by its centimetre span. Average these two scales to obtain p. Use the common horizontal interval of the two scales. Output width is the rounded product of p and this interval. Height is the rounded mean of the straight distances between the corresponding first and last endpoints of the reference scales.
 
-At each common position c interpolate the two vector coordinates T(c) and B(c) between bracketing ticks. For a row fraction v between 0 and 1 sample the source at (1 − v)T(c) + vB(c) with cubic interpolation. This straightens the ruled strip. Hidden surfaces and local relief cannot be recovered. A margin of m mm corresponds to mp/10 pixels before rounding. Cropping keeps p and changes A. Exclude the frame before classification.
+At each common position c interpolate the two vector coordinates T(c) and B(c) between bracketing graduation marks. For a row fraction v between 0 and 1 sample the source at (1 − v)T(c) + vB(c) with cubic interpolation. This straightens the ruled strip. Hidden surfaces and local relief cannot be recovered. A margin of m mm corresponds to mp/10 pixels before rounding. Cropping keeps p and changes A. Exclude the frame before classification.
 
 ## 4. Fissure classification by tone
 
@@ -56,7 +56,7 @@ Let h = max(5, 0.30p) pixels. A linked eight-connected component needs at least 
 
 Dilation expands the foreground to the neighbourhood covered by a structuring element. Erosion keeps locations whose neighbourhood lies inside the foreground. Closing bridges narrow breaks. Opening (erosion followed by dilation) removes narrow projections. The dark mask undergoes closing then opening with an elliptical element of diameter round(Kernel_cm × p), raised to an odd value of at least 3 pixels.
 
-Connected components include diagonal neighbours (eight-connectivity). Let a₀ = Min_Area_cm2 × p². Area cleaning discards small components and fills small complementary regions. Boundary cleanup smooths a binary 0–255 mask with a Gaussian kernel of odd size derived from 0.15p (minimum 3) and retains values above 127. A patch must also support a spine. Its minimum length in pixels is m = max(6, round(Min_Spine_cm × p)).
+Connected components include diagonal neighbours (eight-connectivity). Let a₀ = Min_Area_cm2 × p². Area cleaning discards small components and fills small complementary regions. Boundary cleanup smooths a binary 0–255 mask with a Gaussian kernel of odd size derived from 0.15p (minimum 3) and retains values above 127. A patch must also support a fissure bottom or ridge top. The shared minimum line length in pixels is m = max(6, round(Min_Line_Length_cm × p)).
 
 With the demonstration defaults of 0.05 cm, 0.15 cm² and 0.05 cm at p = 100, these correspond to 5 pixels, 1,500 pixels and 6 pixels. A physical threshold can be smaller than its pixel floor. Compare photos at similar native resolution. Enlarging a small image cannot resolve thin grooves. Increasing the kernel can connect nearby grooves or eliminate thin ones, so count need not change monotonically.
 
@@ -72,15 +72,15 @@ Clean the ridge mask at twice a₀, close and open with an odd elliptical elemen
 
 ## 8. Boundary allocation and area conservation
 
-Small isolated side regions are checked for contacts. If at least four boundary contacts support one neighbouring class and fewer than four support the other, the region can be absorbed into the first. A shading guard limits absorption into fissures near shaded edges. Changed fissures can require new spines.
+Small isolated side regions are checked for contacts. If at least four boundary contacts support one neighbouring class and fewer than four support the other, the region can be absorbed into the first. A shading guard limits absorption into fissures near shaded edges. Changed fissures can require recalculated fissure bottoms.
 
-For smoothing scale σ = 0.15p pixels, average two Gaussian responses with equal weight at σ and max(0.5, σ/4). Skip this step if σ < 0.5. Protect a core around spines with elliptical radius max(1, round(t/2) + 1) where line thickness t = max(2, round(0.07p)). Reserve core pixels first, then take the highest remaining responses until the previous class area is reached.
+For smoothing scale σ = 0.15p pixels, average two Gaussian responses with equal weight at σ and max(0.5, σ/4). Skip this step if σ < 0.5. Protect a core around fissure bottoms with elliptical radius max(1, round(t/2) + 1) where line thickness t = max(2, round(0.07p)). Reserve core pixels first, then take the highest remaining responses until the previous class area is reached.
 
 Fissures have first choice, then ridges outside fissures, then sides. A protected core larger than the target can increase area. The final masks are mutually exclusive and cover the image. Even when area is preserved, smoothing can change edge length, width, connectedness and enclosure.
 
-## 9. Constructing the spine network
+## 9. Tracing fissure bottoms and ridge tops
 
-A spine is an interior polyline representing the course of a patch. Reject candidates with fewer than max(12, m) pixels. Starting near the middle of the pixel list, find a farthest reachable pixel, then repeat from that pixel. Distance follows the connected patch. The two sweeps approximate its geodesic diameter. A span below m fails the length test.
+The fissure bottom and ridge top are the lines traced through the interior of a fissure and a ridge respectively. They approximate the position of each feature in the image. A colour photograph alone cannot establish the true elevation minimum or maximum. Both classes use the same line extraction procedure. Reject candidates with fewer than max(12, m) pixels. Starting near the middle of the pixel list, find a farthest reachable pixel, then repeat from that pixel. Distance follows the connected patch. The two sweeps approximate its geodesic diameter. A span below m fails the length test.
 
 For distance r to background in pixels, set u = (r + 0.5)⁻² and cost c = 0.02 + u/max(u). A step costs the mean of its endpoint costs times 1 for an axial move or √2 for a diagonal. Dijkstra’s algorithm minimizes total cost inside the mask. Larger clearance lowers cost, encouraging the path to follow the centre. This is a weighted path approximation to a centre line, which can shift at bends and broad junctions.
 
@@ -98,7 +98,7 @@ Fissure count F is the number of distinct measured fissure identifiers. A final 
 
 Sum √(Δx² + Δy²)/p over consecutive point pairs of each stored segment, separately for fissures (L) and ridges (Lᵣ). Never connect the end of one branch to the beginning of another. Mean fissure length is L/F when F > 0. One branched fissure can have a large total length despite a small end-to-end span.
 
-The inspector highlights the eight-connected component under the pointer. For a merged fissure it uses the nearest matching spine to retrieve the measured record, with centroid fallback. A ridge uses in-patch portions of its polylines and the average of twice the distance transform at interior vertices divided by p. A side uses the long and short dimensions of a minimum-area rectangle around pixel centres. A single-pixel or linear patch can have zero rectangle width. These local width conventions differ by class.
+The inspector highlights the eight-connected component under the pointer. For a merged fissure it uses the nearest matching fissure bottom to retrieve the measured record, with centroid fallback. A ridge uses in-patch portions of its polylines and the average of twice the distance transform at interior vertices divided by p. A side uses the long and short dimensions of a minimum-area rectangle around pixel centres. A single-pixel or linear patch can have zero rectangle width. These local width conventions differ by class.
 
 ## 11. Width distribution and fissure edge density
 
@@ -124,11 +124,11 @@ Evaluate each patch and class separately. Seek the nearest projection of each se
 
 Group contacts transitively within max(a, 0.10p) pixels. Represent the group by its centroid. Count one unit per distinct unordered pair of lines there. Pair units separated by at most 0.50p pixels, including coincident units. Sort candidates by separation and then identifiers. Accept each nearest pair whose members are still unused. Each accepted pair contributes one X. Each remaining unit contributes one V by default.
 
-For each class let Lⱼ be total spine length. Branching intensity = (V + 2X)/Lⱼ per cm if Lⱼ > 0. With SPINE_V_EXCLUDES_X disabled, V already includes paired units, so use V/Lⱼ. Combined indices sum ridge and fissure counts. Each per-m² value is count × 10,000/A. Three units with one pair on 6 cm give V = 1, X = 1 and 0.5 units/cm. X indicates paired attachments, which need not form a literal crossing.
+For each class let Lⱼ be the total length of fissure bottoms or ridge tops in that class. Branching intensity = (V + 2X)/Lⱼ per cm if Lⱼ > 0. When paired junctions are included in V, V already includes paired units, so use V/Lⱼ. Combined indices sum ridge and fissure counts. Each per-m² value is count × 10,000/A. Three units with one pair on 6 cm give V = 1, X = 1 and 0.5 units/cm. X indicates paired attachments, which need not form a literal crossing.
 
 ## 14. Field depths, overlap and fissure volume
 
-Depth must be measured independently. Select the corresponding point within 35 screen pixels of a fissure spine. Zoom for precision. Project to the nearest point of a segment, constraining the perpendicular projection to its endpoints. Convert the entered millimetres to d cm by dividing by 10. Assign an interval [s − 1, s + 1] cm around projected arc position s, clipped to that branch. The support never continues onto another branch.
+Depth must be measured independently. Select the corresponding point within 35 screen pixels of a fissure bottom. Zoom for precision. Project to the nearest point of a segment, constraining the perpendicular projection to its endpoints. Convert the entered millimetres to d cm by dividing by 10. Assign an interval [s − 1, s + 1] cm around projected arc position s, clipped to that branch. The support never continues onto another branch.
 
 A missing segment, invalid depth, nonpositive local width or a saved interval inconsistent with the reconstructed endpoints by over one pixel can exclude a record. Excluded_Depths_Count tracks exclusions. For n accepted readings, mean depth is Σdᵢ/n. For n ≥ 2 report population SD = √[Σ(dᵢ − mean)²/n]. Each reading has equal weight here, including repeated positions.
 
@@ -154,7 +154,7 @@ Analysis_Status = ok indicates a measurable network. zero_detected is a usable o
 
 low_contrast applies when either dimension is below three pixels or all RGB channel ranges are below six intensity levels. mask_saturated indicates an all-fissure mask. incomplete signals missing or inconsistent geometry. not_run indicates no completed measurement. For unusable statuses retain identity and settings, exclude the measurement fields and investigate before rerunning. Preserve missing values in statistical software.
 
-The 70-column CSV starts with metadata, source name, scale, area, status, analysis and segmentation versions, tone, side option and three physical thresholds. Sample_ID falls back to the filename stem. ID is the stem. Image_Name retains the extension. Use unique identifiers across folders. The remaining fields follow the definitions in sections 10–15. Units appear in suffixes. Numeric export uses up to 12 significant digits. Display rounding does not set measurement precision.
+The 70-column CSV starts with metadata, source name, scale, area, status, analysis and segmentation versions, tone, side option and three physical thresholds. Analyzer_Version identifies the application release (1.0). Segmentation_Version retains the source of the masks, which can differ for an imported session. Min_Line_Length_cm applies to both fissure bottoms and ridge tops. Sample_ID falls back to the filename stem. ID is the stem. Image_Name retains the extension. Use unique identifiers across folders. The remaining fields follow the definitions in sections 10–15. Units appear in suffixes. Numeric export uses up to 12 significant digits. Display rounding does not set measurement precision.
 
 ## 17. Ecological inference and validation design
 
@@ -162,17 +162,17 @@ Cover measures projected occupancy, edge density measures interface, and branchi
 
 Select calibration trees and separate validation trees before tuning. Have independent observers delineate reference regions under a written protocol. For each class count true positive pixels TP, false positives FP and false negatives FN. Intersection over union = TP/(TP + FP + FN). Dice = 2TP/(2TP + FP + FN). Record empty denominators separately. Report confusion between classes, boundary disagreements and errors in length and branch counts. Matching area alone can hide a displaced network.
 
-Repeat ruler placement and segmentation across observers. Vary scale and one physical threshold at a time around the chosen protocol, then check combinations. Tabulate the change in each endpoint and any changes of pattern class. Report tree-level uncertainty, for example by resampling trees with all their quadrats together. Correlated pixels and regularly spaced width samples are unsuitable as independent biological replicates.
+Repeat reference scale placement and segmentation across observers. Vary scale and one physical threshold at a time around the chosen protocol, then check combinations. Tabulate the change in each endpoint and any changes of pattern class. Report tree-level uncertainty, for example by resampling trees with all their quadrats together. Correlated pixels and regularly spaced width samples are unsuitable as independent biological replicates.
 
 ## 18. Software architecture and reproducibility
 
-src/main.js coordinates loading and interaction. src/state/AppState.js holds the active working image, view and analysis. src/image/ImageLoader.js uses browser decoding, TIFF and BMP helpers and a lazy heic-to decoder for HEIC/HEIF. Confirm orientation, colour and scale after decoding. The repository picker treats _overlay images in test_images as rectified and 10 cm wide. Raw photos require rulers. The practice frame runs independently of the original session.
+src/main.js coordinates loading and interaction. src/state/AppState.js holds the active working image, view and analysis. src/image/ImageLoader.js uses browser decoding, TIFF and BMP helpers and a lazy heic-to decoder for HEIC/HEIF. Confirm orientation, colour and scale after decoding. The repository picker treats _overlay images in test_images as rectified and 10 cm wide. Raw photos require reference scales. The practice frame runs independently of the original session.
 
-OpenCV.js runs in a Web Worker. js/v53/analysis.js validates the scale and geometry and invokes js/pipeline/analysis_v50.js in v53 mode. Inspect src/algorithms/segmentation.js and ridgeSideClassify.js for pixel classification, js/algorithms for spines and junctions, js/v53/network.js for length-weighted measurements and js/v53/depth.js for field readings. js/v53/result.js builds the shared result row from the run snapshot. Changing a slider cannot retroactively change the settings used for an existing result.
+OpenCV.js runs in a Web Worker. js/v53/analysis.js validates the scale and geometry and invokes js/pipeline/analysis_v50.js. Inspect src/algorithms/segmentation.js and ridgeSideClassify.js for pixel classification, js/algorithms for fissure bottoms, ridge tops and junctions, js/v53/network.js for length-weighted measurements and js/v53/depth.js for field readings. js/v53/result.js builds the shared result row from the run snapshot. Changing a slider cannot retroactively change the settings used for an existing result.
 
-src/io/session.js packages a .bark ZIP with session.json, image.png and available masks and geometry. Opening a compatible older session can remeasure stored geometry under the current definitions. Preserve the original photo and original archive separately, and record both version fields. A PNG overlay documents visual choices. A CSV alone cannot reconstruct a segmentation. The browser processes files locally. Preparing an email draft embeds the session, including image and metadata, for disclosure only if the user shares it.
+src/io/session.js packages a .bark ZIP with session.json, image.png and available masks and geometry. Opening a compatible older session can remeasure stored geometry under the current definitions. Preserve the original photo and original archive separately, and record both version fields. A PNG overlay documents visual choices. A CSV alone cannot reconstruct a segmentation. The browser processes files locally. Bug Report opens a mailto link with the application version and a prompt. The user can download and manually attach the .bark file. The link carries no session data.
 
-For a repeatable build use Node 20, npm ci and npm run dev. Run npm test and npm run build. Vite produces the static site. Record the Git revision, dependency lockfile, browser, input dimensions and any overridden spine settings. Compare tests/v53 fixed geometry and CSV fixtures before changing algorithms. Check mask partition, units, missing values, overlapping depths, frame exits and saved-session round trips. Software regression tests establish consistency on those fixtures. Field accuracy requires independent observations.
+For a repeatable build use Node 20, npm ci and npm run dev. Run npm test and npm run build. Vite produces the static site. Record the Git revision, dependency lockfile, browser, input dimensions and any custom line extraction settings. Compare tests/v53 fixed geometry and CSV fixtures before changing algorithms. Check mask partition, units, missing values, overlapping depths, frame exits and saved-session round trips. Software regression tests establish consistency on those fixtures. Field accuracy requires independent observations.
 
 ## 19. Reporting and methodological references
 

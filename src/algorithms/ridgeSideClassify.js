@@ -1,7 +1,7 @@
 import {correctRidge} from '../../js/v53/colour.js';
 /**
  * algorithms/ridgeSideClassify.js — Stage J & Stage K: Ridge/Side Classification,
- * Ridge Spine Extraction & X-Index
+ * Ridge Top Tracing & X-Index
  *
  * Authoritative Python v37 reference:
  *   `_execute_fissure_detection` lines 3088–3270
@@ -14,26 +14,26 @@ import {
   matToUint8Array,
   smoothAndDeislandMask,
 } from './cvUtils.js';
-import { extractPatchSpine } from './spineExtraction.js';
+import { tracePatchLine } from './lineExtraction.js';
 
 /**
- * Draw a global spine polyline onto a CV_8UC1 Mat.
- * Matches Python `pts_cv = np.int32([spine])` (truncation toward zero).
+ * Draw a global line polyline onto a CV_8UC1 Mat.
+ * Matches Python `pts_cv = np.int32([line])` (truncation toward zero).
  *
  * @param {any} cv
  * @param {any} mat
- * @param {Array<[number, number]>} spine
+ * @param {Array<[number, number]>} line
  * @param {number} colorVal
  * @param {number} thickness
  */
-function _drawGlobalPolyline(cv, mat, spine, colorVal, thickness) {
-  if (spine.length < 2) return;
-  const coords = new Int32Array(spine.length * 2);
-  for (let i = 0; i < spine.length; i++) {
-    coords[i * 2] = Math.trunc(spine[i][0]);
-    coords[i * 2 + 1] = Math.trunc(spine[i][1]);
+function _drawGlobalPolyline(cv, mat, line, colorVal, thickness) {
+  if (line.length < 2) return;
+  const coords = new Int32Array(line.length * 2);
+  for (let i = 0; i < line.length; i++) {
+    coords[i * 2] = Math.trunc(line[i][0]);
+    coords[i * 2 + 1] = Math.trunc(line[i][1]);
   }
-  const ptsMat = cv.matFromArray(spine.length, 1, cv.CV_32SC2, coords);
+  const ptsMat = cv.matFromArray(line.length, 1, cv.CV_32SC2, coords);
   const ptsVec = new cv.MatVector();
   ptsVec.push_back(ptsMat);
   try {
@@ -474,7 +474,7 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
 }
 
 /**
- * Stage K: Ridge Spine Extraction & X-Index (lines 3232–3270).
+ * Stage K: Ridge Top Tracing & X-Index (lines 3232–3270).
  *
  * @param {any} cv
  * @param {any} ridgeMaskMat - CV_8UC1 ridge mask
@@ -482,11 +482,11 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
  * @returns {{
  *   ridgeSkeleton: Uint8Array,
  *   ridgeSkelMap: Uint16Array,
- *   ridgeSpinePtsList: Array<Array<[number, number]>>,
+ *   ridgeTopPtsList: Array<Array<[number, number]>>,
  *   xIndex: number,
  * }}
  */
-export function extractRidgeSpinesAndXIndex(cv, ridgeMaskMat, opts) {
+export function extractRidgeTopsAndXIndex(cv, ridgeMaskMat, opts) {
   const { minAreaPx, minLenPx, lineThickPx } = opts;
   const height = ridgeMaskMat.rows;
   const width = ridgeMaskMat.cols;
@@ -496,7 +496,7 @@ export function extractRidgeSpinesAndXIndex(cv, ridgeMaskMat, opts) {
   const tempSkelMat = cv.Mat.zeros(height, width, cv.CV_8UC1);
   const ridgeSkelMap = new Uint16Array(totalPx);
   /** @type {Array<Array<[number, number]>>} */
-  const ridgeSpinePtsList = [];
+  const ridgeTopPtsList = [];
   const zeroScalar = new cv.Scalar(0);
 
   let rLabels = null;
@@ -536,7 +536,7 @@ export function extractRidgeSpinesAndXIndex(cv, ridgeMaskMat, opts) {
           }
         }
 
-        const { segments } = extractPatchSpine(cv, compCrop, rw, rh, minLenPx);
+        const { segments } = tracePatchLine(cv, compCrop, rw, rh, minLenPx);
         for (const seg of segments) {
           /** @type {Array<[number, number]>} */
           const segGlobal = seg.map((pt) => [pt[0] + rx, pt[1] + ry]);
@@ -547,7 +547,7 @@ export function extractRidgeSpinesAndXIndex(cv, ridgeMaskMat, opts) {
           for (let p = 0; p < totalPx; p++) {
             ridgeSkelMap[p] += tData[p];
           }
-          ridgeSpinePtsList.push(segGlobal);
+          ridgeTopPtsList.push(segGlobal);
         }
       }
     }
@@ -576,7 +576,7 @@ export function extractRidgeSpinesAndXIndex(cv, ridgeMaskMat, opts) {
     return {
       ridgeSkeleton: matToUint8Array(ridgeSkeletonMat),
       ridgeSkelMap,
-      ridgeSpinePtsList,
+      ridgeTopPtsList,
       xIndex,
     };
   } finally {

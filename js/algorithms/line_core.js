@@ -1,5 +1,5 @@
 /**
- * js/algorithms/spine_core.js — W1 Shared Tools for v50 Spine Extraction
+ * js/algorithms/line_core.js — W1 Shared Tools for v50 Line Extraction
  *
  * Exact port of:
  *   _spine_dijkstra  (lines 90–223)
@@ -9,7 +9,7 @@
  *   _spine_dt        (lines 529–539)
  * from `microquadrat_analyzer_-_ridge_detection_v50.py`.
  *
- * @module algorithms/spine_core
+ * @module algorithms/line_core
  */
 
 const DIAG_STEP = 1.41421356; // Exact Python constant (NOT Math.SQRT2)
@@ -126,7 +126,7 @@ class TypedMinHeap {
  * @param {boolean} [needParent=true]
  * @returns {{ dist: Float64Array, parent: Int32Array|null }}
  */
-export function spineDijkstra(mask, w, h, cost, sources, target = null, needParent = true) {
+export function lineDijkstra(mask, w, h, cost, sources, target = null, needParent = true) {
   const W2 = w + 2;
   const nPad = (h + 2) * W2;
 
@@ -285,7 +285,7 @@ export function spineDijkstra(mask, w, h, cost, sources, target = null, needPare
  * @param {Array<[number, number]>} sources - Array of [x, y] source points
  * @returns {Float64Array} Row-major w*h distances
  */
-export function spineSweep(mask, w, h, sources) {
+export function lineSweep(mask, w, h, sources) {
   const W2 = w + 2;
   const nPad = (h + 2) * W2;
 
@@ -371,7 +371,7 @@ export function spineSweep(mask, w, h, sources) {
  * @param {[number, number]} endXy
  * @returns {Array<[number, number]>} Points from source to end
  */
-export function spineTrace(parent, w, endXy) {
+export function lineTrace(parent, w, endXy) {
   /** @type {Array<[number, number]>} */
   const path = [];
   let i = Math.trunc(endXy[1]) * w + Math.trunc(endXy[0]);
@@ -391,7 +391,7 @@ export function spineTrace(parent, w, endXy) {
  * @param {number} w
  * @returns {{ point: [number, number], dist: number }}
  */
-export function spineFarthest(dist, w) {
+export function lineFarthest(dist, w) {
   let maxVal = -Infinity;
   let bestIdx = 0;
   for (let i = 0; i < dist.length; i++) {
@@ -421,7 +421,7 @@ export function spineFarthest(dist, w) {
  * @param {[boolean, boolean, boolean, boolean]} flags - [left, top, right, bottom]
  * @returns {Float64Array} Row-major w*h distances
  */
-export function spineDt(cv, mask, w, h, flags) {
+export function lineDt(cv, mask, w, h, flags) {
   const P = Math.min(Math.max(h, w), 256);
   const padL = flags[0] ? P : 0;
   const padT = flags[1] ? P : 0;

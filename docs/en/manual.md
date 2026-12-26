@@ -1,14 +1,14 @@
-# Bark Microquadrat Analyzer · User manual
+# Bark Microquadrat Analyzer 1.0 · User manual
 
 A microquadrat is a small, measured area of bark. Use a photograph to map cracks (fissures), raised strips (ridges) and sloping surfaces (sides). To estimate depth-related features, you will also need measurements from the tree.
 
 ## 1. Try an example
 
-On opening, read the privacy and citation notice. Agree opens the workspace. Cancel goes back. Use Cite to copy the software reference when using the data.
+On opening, read the privacy and citation notice. Agree opens the workspace. Agree and start a guided demo opens the demo chooser. Cancel goes back. Use Cite to copy the software reference when using the data.
 
-Choose the play icon in the header. Each demo opens a separate practice photo. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
+Choose the play icon in the header. Both demos use the same photograph in a separate workspace. Rectification opens the original JPEG and Analysis opens the rectified 10 cm sample. On a phone, follow the moving circle and swipe left on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
 
-Rectification starts with a field photo. Follow the glowing circles from left to right on each ruler. Finish the path, then choose Edit tick marks. Keep one mark per centimetre from 0 to 10. Click to add, right-click to remove. On a phone, turn on Remove ticks to delete and turn it off to add. Load cm marks gives you an editable starting set. Check the marks against the printed ruler and finish editing. Calibrate from 4 to 5 cm and confirm 1 cm. The central interval reduces the influence of lens distortion at the edges. Straighten the image and apply the suggested crop to remove the rulers.
+Rectification starts with a field photo. Follow the glowing circles from left to right on each reference scale. Finish the path, then choose Edit graduation marks. Keep one mark per centimetre from 0 to 10. Click to add, right-click to remove. On a phone, turn on Remove marks to delete and turn it off to add. Load cm marks gives you an editable starting set. Check the marks against the printed scale and finish editing. Calibrate from 4 to 5 cm and confirm 1 cm. The central interval reduces the influence of lens distortion at the edges. Straighten the image and apply the suggested crop to remove the reference scales.
 
 Analysis starts with a rectified 10 cm sample. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders, leave the defaults and side analysis off, then run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics. Each demo ends with the export tools and a link to free samples in test_images on GitHub.
 
@@ -20,9 +20,9 @@ For your own measurements, use a photo without added outlines or coloured labels
 
 ## 2. Open a photo or resume work
 
-For a field photo with rulers, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load pre-rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the ruler step.
+For a field photo with reference scales, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load pre-rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the reference scale step.
 
-Open .bark session restores the saved working picture and available results. You can also drop a .bark file. Open from GitHub browses the main branch. Choose a folder or go up to see other examples. In test_images and its subfolders, files ending in _overlay before the extension open as straightened samples 10 cm wide. Other photos include the frame and open without a scale. In other folders, tick the pre-rectified option before choosing a picture of known width. Sessions use their saved scale.
+Open .bark session restores the saved working picture and available results. You can also drop a .bark file. Open from GitHub browses the main branch. Choose a folder or go up to see other examples. In test_images and its subfolders, files ending in _overlay before the extension open as straightened samples 10 cm wide. Other photos include the frame and open without a scale. In other folders, select the pre-rectified option before choosing a picture of known width. Sessions use their saved scale.
 
 Local images stay in your browser. The GitHub option requests a file listing and downloads the chosen file. If GitHub cannot list files, the app offers examples included with this release.
 
@@ -34,7 +34,7 @@ On a phone, use Workflow for loading, settings, measurements and analysis. Image
 
 Pinch with two fingers to zoom. Drag with one finger to move the picture. When cropping or using Box zoom, drag to draw the rectangle instead. Choose Fit to see the whole picture again. Tap a point to see its coordinates, a junction to see its label or a marked depth to read it. Tap elsewhere to hide the reading or choose Remove reading to delete it. In Patch inspector, tap a strip to highlight it and see its measurements.
 
-Where the instructions mention clicking, tap the screen. To end a ruler path, tap Finish ruler. When editing tick marks, tap along the ruler to add points or switch on Remove ticks and tap the unwanted marks. Use Done or Cancel to leave a tool.
+Where the instructions mention clicking, tap the screen. To end a reference scale path, tap Finish trace. When editing graduation marks, tap along the reference scale to add points or switch on Remove marks and tap the unwanted marks. Use Done or Cancel to leave a tool.
 
 Expand or collapse a panel by clicking its heading. System & Processing shows readiness, the next action, the latest event and the pointer position. After calibration, X increases to the right and Y downwards from the picture’s top-left corner, in centimetres. Dashes mean no scale or a pointer outside the image. If startup fails, choose Retry.
 
@@ -42,35 +42,35 @@ Drag with the left button when no tool is active, or use the middle button. Drag
 
 ## 4. Straighten a field photograph
 
-Open Rectification. Choose Draw ruler path (TOP). Click along the top ruler in order, following any bend, then right-click to finish. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Clear active ruler lets you start that ruler again.
+Open Rectification. Choose Trace upper scale. Click along the upper reference scale in order, following any bend, then right-click to finish. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Clear active scale lets you start that reference scale again.
 
-Choose Edit tick marks. Left-click to add a missing mark and right-click near a wrong one to remove it. Finish editing. Choose Calibrate scale and click two distinct marks with a known separation. Enter the distance in centimetres. Start numbering at 0. For the central 4 and 5 cm marks, enter 1. Repeat for the bottom ruler, following the same direction. Once both are calibrated, execute rectification. Check the green frame against the photograph.
+Choose Edit graduation marks. Left-click to add a missing mark and right-click near a wrong one to remove it. Finish editing. Choose Calibrate scale and click two distinct marks with a known separation. Enter the distance in centimetres. Start numbering at 0. For the central 4 and 5 cm marks, enter 1. Repeat for the lower scale using Trace lower scale, following the same direction. Once both are calibrated, choose Rectify image. Check the green frame against the photograph.
 
 Set image width is also available for an already straight picture. Changing the scale after analysis clears results when confirmed. Save a session first.
 
 ## 5. Crop and record the sample
 
-In Cropping, draw a rectangle around the bark you want to keep. Alternatively, enter top and bottom margins in millimetres and apply them. Undo last crop restores one step. Exclude rulers, labels and background. Crop before measuring because changing the picture clears results.
+In Cropping, draw a rectangle around the bark you want to keep. Alternatively, enter top and bottom margins in millimetres and apply them. Undo last crop restores one step. Exclude reference scales, labels and background. Crop before measuring because changing the picture clears results.
 
-Open Additional metadata to record sample ID, species, circumference, diameter at breast height (DBH), bark thickness, orientation and comments. Follow the units beside the fields. Check orientation when importing older sessions.
+Choose Add metadata to record sample ID, species, circumference, diameter at breast height (DBH), bark thickness, orientation and comments. Follow the units beside the fields. Check orientation when importing older sessions.
 
 ## 6. Run and check the analysis
 
-In Quantitative analysis choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Mixed finds dark and reddish-brown fissures together. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or minimum spine length to exclude short centre lines. Lower a threshold if real features disappear.
+In Quantitative analysis choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Mixed finds dark and reddish-brown fissures together. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or Minimum line length to exclude short lines along fissure bottoms and ridge tops. Lower a threshold if real features disappear.
 
-Enable Analyze sides to distinguish sides from ridges and support surface estimates. Click Run analysis. Keep a copy of your results before repeating the analysis because a new run replaces earlier readings. Changes to the sliders take effect on the next run. Statistics and saved results show the values used for the completed run.
+Enable Side analysis to distinguish sides from ridges and support surface estimates. Click Run analysis. Keep a copy of your results before repeating the analysis because a new run replaces earlier readings. Changes to the sliders take effect on the next run. Statistics and saved results show the values used for the completed run.
 
 Compare the colours with the bark. If no fissures were found, check the tone and crop. For low contrast, a completely filled mask or incomplete results, check the source, lighting and scale and rerun. Missing values appear as N/A or empty cells. A missing measurement is different from zero.
 
 ## 7. View layers and inspect a patch
 
-View & Overlays controls red fissures, green ridges, pink sides, blue fissure spines and orange ridge spines. A spine is a line along the middle of a feature. Show / Hide all switches the layers together. Turn on V / X spine segments to see branches and crossings. Hover near a junction to identify it.
+View & Overlays controls red fissures, green ridges, pink sides, blue fissure bottoms and orange ridge tops. Each line follows the estimated centre of a fissure or ridge. Actual depth must be measured on the tree. Show / Hide all switches the layers together. Turn on V / X segments to see branches and crossings. Hover near a junction to identify it.
 
-Activate Patch inspector. Hover to highlight one connected patch and its available spine. Click to read its class, number, area, width and length. Side measurements describe the rectangle that best fits the patch. Move away to clear the highlight. Click the icon again or press Esc to exit.
+Activate Patch inspector. Hover to highlight one connected patch and its fissure bottom or ridge top, when available. Click to read its class, number, area, width and length. Side measurements describe the rectangle that best fits the patch. Move away to clear the highlight. Click the icon again or press Esc to exit.
 
 ## 8. Add field depths
 
-Show fissure spines. Select Add fissure depth, click near the corresponding blue line and enter the measured depth in millimetres. Repeat at other measured locations. The marked intervals remain visible. Hover over one to read its depth. Right-click the marker and select the removal command to correct a mistake. Press Esc when finished.
+Show fissure bottoms. Select Add fissure depth, click near the corresponding blue line and enter the measured depth in millimetres. Repeat at other measured locations. The marked intervals remain visible. Hover over one to read its depth. Right-click the marker and select the removal command to correct a mistake. Press Esc when finished.
 
 Statistics lists sample details and settings, fissures, ridges, depth readings, side area and finally ecological indices. Check the measured length and the number of excluded readings before comparing samples. For estimates of extra surface area you need both sides and depth readings.
 
@@ -78,7 +78,7 @@ Statistics lists sample details and settings, fissures, ridges, depth readings, 
 
 Save .bark session to resume work later. Keep the original photo separately. Export CSV saves one row for a spreadsheet. CSV merger combines results with the same columns. Check the labels if a merge fails. Save canvas as PNG captures the current view, frame and enabled layers. Hover labels disappear when the pointer leaves.
 
-Clear overlays & masks removes the analysis so you can start again with the same picture. Clear image empties the workspace. Save before clearing, replacing a picture or closing the tab.
+Use Show / Hide all to change the visibility of overlays without losing results. To repeat an analysis, adjust the settings and choose Run analysis. Clear image empties the workspace. Save before clearing, replacing a picture or closing the tab.
 
 ## 10. Process several pictures
 
@@ -90,4 +90,4 @@ With folder access, the app writes a .bark and CSV beside each image. Review the
 
 A Hungarian browser opens the Hungarian interface. Switch languages with EN and HU. Help opens this manual. The book opens Technical details. Both have a section menu. The play icon starts a demo. Info shows the version, author and contact. Cite copies the software reference. Close a reading window with Close, Esc or a click outside.
 
-Choose the bug icon to report a problem. Describe what you did and what went wrong. With a photo open, prepare and download the email draft (.eml). Open it in your mail app. The attached session.bark includes the working image, measurements and notes. Check these before sending. You can also use file sharing where available or attach the downloaded session manually in webmail. Without a photo, open an email with no attachment.
+Choose Bug Report in the top bar to open your default email app. Describe what happened and how to reproduce it. If you have an image open, choose Download .bark in the analyzer and attach the downloaded file to the email. It contains the image, measurements, metadata and notes. Check these before sending. You can also send the report without an attachment.

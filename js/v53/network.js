@@ -166,7 +166,7 @@ export function measureNetwork(cv, a, p) {
   }
   const pooled = [];
   a.fissureMetrics = a.fissureMetrics.map((m) => {
-    const lines = a.fissureSpinePts[m.id];
+    const lines = a.fissureBottomPts[m.id];
     const samples = lines.flatMap((line) => sample(a, line, p));
     for (const point of samples) pooled.push(point);
     return { ...m, ...widths(samples), length_cm: sum(samples, (s) => s.weight) };
@@ -179,7 +179,7 @@ export function measureNetwork(cv, a, p) {
     enclosed,
     edge: edgeLength(f, w) / p,
     length: sum(pooled, (s) => s.weight),
-    ridgeLength: sum(a.ridgeSpinePtsList, (line) => polyline(line, p).length),
+    ridgeLength: sum(a.ridgeTopPtsList, (line) => polyline(line, p).length),
     ...widths(pooled, true),
     ...orientation(pooled),
   };

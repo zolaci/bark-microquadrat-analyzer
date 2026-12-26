@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../../js/config/citation.js';
 import { t } from '../i18n/index.js';
 import { resultRow, usable } from '../../js/v53/result.js';
 
@@ -49,11 +50,11 @@ export function formatStats53(a) {
   for (const [field, key] of [
     ['Kernel_cm', 'params.kernelCm'],
     ['Min_Area_cm2', 'params.minAreaCm2'],
-    ['Min_Spine_cm', 'params.minSpineLengthCm'],
+    ['Min_Line_Length_cm', 'params.minLineLengthCm'],
   ]) {
     lines.push(t(key) + '  ' + (r[field]?.toFixed(2) ?? '—'));
   }
-  if (a.sourceVersion !== '53.0') show('Segmentation_Version', 'source');
+  if (a.sourceVersion !== APP_VERSION) show('Segmentation_Version', 'source');
   if (!usable(a.status)) return lines.join('\n');
 
   section('fissures');

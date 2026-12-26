@@ -1,5 +1,6 @@
+import { APP_VERSION } from '../js/config/citation.js';
 import { openDemo, runDemo } from './ui/demo.js';
-import { initMobile, removeTickActive } from './ui/mobile.js';
+import { compactLayout, initMobile, removeGraduationActive } from './ui/mobile.js';
 import {nearestDepth} from './image/annotations.js';
 import {imageAccept} from './image/formats.js';
 import {chooseRepositoryFile} from './ui/repository.js';
@@ -29,13 +30,13 @@ import { t, setLanguage, applyTranslationsToDOM, onLanguageChange } from './i18n
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
 import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
 import { initCanvasView, setImage, clearImage, clearOverlayCache,
-         clearTransientPreviews, getPreviewTickPoint,
+         clearTransientPreviews, getPreviewGraduationPoint,
          resetView, zoomIn, zoomOut, render } from './image/CanvasView.js';
 import { extractImageData, imageDataToHtmlImage }      from './image/imageUtils.js';
 import { computeInteractiveCropRect, computeMarginCropRows,
          cropRgbaBuffer }                              from './image/cropUtils.js';
 import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
-         runAnalysisPipeline, detectTicksInWorker, rectifyImageInWorker,
+         runAnalysisPipeline, detectGraduationsInWorker, rectifyImageInWorker,
          projectPointOnPolyline, extractSubsegment,
          sortPointsAlongPolyline, getNearestPointIndex, computeCalibratedCmCoords,
          recalculate3dSideGeometry, computeEcologicalIndices } from './algorithms/index.js';
@@ -61,7 +62,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.documentElement.lang = demo ? window.frameElement.lang : /^hu(?:-|$)/i.test(navigator.language) ? 'hu' : 'en';
   setLanguage(document.documentElement.lang);
   _initI18n();
-  if (!demo) await welcome();
+  document.title = 'Bark Microquadrat Analyzer ' + APP_VERSION;
+  let launchDemo = false;
+  if (!demo) {
+    // The consent dialog precedes the workspace and must also respond to rotation.
+    const viewport = compactLayout();
+    const fit = () => document.documentElement.classList.toggle('compact', viewport.matches);
+    fit();
+    viewport.addEventListener('change', fit);
+    launchDemo = (await welcome()) === 'demo';
+    viewport.removeEventListener('change', fit);
+  }
   _initUI();
   _initOpenCVWorker();
   if (!demo) {
@@ -79,7 +90,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (demo) runDemo({load: _loadImage, place: _handleCanvasLeftClick, finish: _handleCanvasRightClick});
 
-  console.info('[BarkAnalyzer] Initialised. Version 53 (Browser Edition)');
+  if (launchDemo) openDemo();
+  console.info('[BarkAnalyzer] Initialised. Version ' + APP_VERSION);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -128,7 +140,6 @@ function _initUI() {
         setState({params, fissureTone, metadata, batch, overlays});
       },
     }),
-    onClearAnalysis:        _handleClearAnalysis,
     onSetScale:             _handleSetScale,
     onRetryOpenCV:          _handleRetryOpenCV,
     onAddDepth:             _handleEnableAddDepth,
@@ -136,7 +147,7 @@ function _initUI() {
     onStartPolyline:        _handleStartPolyline,
     onToggleEditPoints:     _handleToggleEditPoints,
     onStartCalibration:     _handleStartCalibration,
-    onClearActiveRuler:     _handleClearActiveRuler,
+    onClearActiveScale:     _handleClearActiveScale,
     onExecuteRectification: _handleExecuteRectification,
     onEnableInteractiveCrop:_handleEnableInteractiveCrop,
     onCropMargins:          _handleCropMargins,
@@ -321,8 +332,8 @@ function _initStateReactions() {
       state.overlays.fissures,
       state.overlays.ridge,
       state.overlays.side,
-      state.overlays.spines,
-      state.overlays.ridgeSpines,
+      state.overlays.fissureBottoms,
+      state.overlays.ridgeTops,
       state.overlays.vxSegments, state.hoverVx,
 
       state.inspectedPatch?.id, state.inspectedPatch?.kind, state.inspectedPatch?.preview,
@@ -573,7 +584,7 @@ async function _handleSetScale() {
   const pxPerCm = imageInfo.width / widthCm;
   if (getState().analysis.status !== 'not_run' && pxPerCm !== getState().pxPerCm) {
     if (!confirm(t('v53.scaleReset'))) return;
-    _handleClearAnalysis(true);
+    _handleClearAnalysis();
   }
   setState({ pxPerCm });
   setCanvasStatus(() => t('scale.calibrated', { value: pxPerCm.toFixed(2) }));
@@ -637,7 +648,7 @@ async function _handleRunAnalysis() {
       hoverVx: null,
       overlays: {
         fissures: true,
-        spines: true,
+        fissureBottoms: true,
       },
       analysis: result,
     });
@@ -676,8 +687,7 @@ async function _handleRunAnalysis() {
   }
 }
 
-function _handleClearAnalysis(confirmed = false) {
-  if (!confirmed && hasDepths(getState().analysis) && !confirm(t('v53.clear'))) return;
+function _handleClearAnalysis() {
   clearOverlayCache();
   resetAnalysisState();
   render();
@@ -780,8 +790,8 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
   }
 
   if (state.mode === 'EDIT_POINTS' && state.rectification.currentLine) {
-    if (removeTickActive()) return _handleCanvasRightClick(imgX, imgY);
-    const previewPt = extra.previewTickPt ?? getPreviewTickPoint();
+    if (removeGraduationActive()) return _handleCanvasRightClick(imgX, imgY);
+    const previewPt = extra.previewGraduationPt ?? getPreviewGraduationPoint();
     if (previewPt) {
       const curLine = state.rectification.currentLine;
       const updatedPts = sortPointsAlongPolyline(
@@ -835,7 +845,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
 
   for (const m of metrics) {
     const fid = m.id;
-    const segs = state.analysis.fissureSpinePts?.[fid] || [];
+    const segs = state.analysis.fissureBottomPts?.[fid] || [];
     for (let sIdx = 0; sIdx < segs.length; sIdx++) {
       const seg = segs[sIdx];
       if (!seg || seg.length < 2) continue;
@@ -848,7 +858,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
     }
   }
 
-  // Only accept if click is near a spine (within 35 canvas pixels)
+  // Only accept if click is near a fissure bottom (within 35 canvas pixels)
   if (bestFid === null || (bestDist * state.view.scale) > 35) {
     return;
   }
@@ -879,7 +889,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
   }
   const pxcm = latest.pxPerCm ? latest.pxPerCm : 100.0;
   const halfLenPx = 1.0 * pxcm;
-  const targetSeg = latest.analysis.fissureSpinePts?.[bestFid]?.[bestSegIdx];
+  const targetSeg = latest.analysis.fissureBottomPts?.[bestFid]?.[bestSegIdx];
   if (!targetSeg) return;
 
   const { subPts, actualLenPx } = extractSubsegment(targetSeg, clickPt, halfLenPx);
@@ -932,11 +942,11 @@ async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
     const imageData = state.imageData || extractImageData(state.image);
     if (!state.imageData) setState({ imageData });
 
-    setState({ busy: true, progress: { stage: 'ticks', percent: 50, messageKey: 'status.detectingTicks' } });
-    setStatusIndicator('working', t('status.detectingTicks'));
+    setState({ busy: true, progress: { stage: 'graduations', percent: 50, messageKey: 'status.detectingGraduations' } });
+    setStatusIndicator('working', t('status.detectingGraduations'));
 
     try {
-      const { points } = await detectTicksInWorker(
+      const { points } = await detectGraduationsInWorker(
         imageData,
         tempPoly,
         state.rectification.sensitivity ?? 70,
@@ -958,14 +968,14 @@ async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
         },
       });
       setStatusIndicator('ok', t('status.loaded'));
-      const msg = () => t('toast.ticksDetected', { count: points.length });
+      const msg = () => t('toast.graduationsDetected', { count: points.length });
       setCanvasStatus(msg);
       notify.success(msg(), 3000);
     } catch (err) {
-      console.error('[BarkAnalyzer] Tick detection error:', err);
+      console.error('[BarkAnalyzer] Graduation detection error:', err);
       setState({ busy: false });
       setStatusIndicator('error', t('status.error'));
-      notify.error(t('error.ticks'));
+      notify.error(t('error.graduations'));
     }
     return;
   }
@@ -993,7 +1003,7 @@ async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
     return;
   }
 
-  if (!state.overlays.spines) return;
+  if (!state.overlays.fissureBottoms) return;
   const records = state.analysis?.fissureDepthRecords;
   if (!records || records.length === 0) return;
 
@@ -1174,8 +1184,7 @@ function _handleStartPolyline() {
   if (!state.image || state.busy || state.rectification.locked) return;
 
   clearTransientPreviews();
-  const rulerTarget = state.rectification.lines.length === 0 ? 'rect.top' : 'rect.bottom';
-  const rulerNum = state.rectification.lines.length + 1;
+  const scaleTarget = state.rectification.lines.length === 0 ? 'rect.top' : 'rect.bottom';
 
   setState({
     mode: 'DRAW_POLYLINE',
@@ -1186,7 +1195,7 @@ function _handleStartPolyline() {
       calibRef2Idx: null,
     },
   });
-  setCanvasStatus(() => instruction('canvas.drawPolylinePrompt', { target: t(rulerTarget), num: rulerNum }));
+  setCanvasStatus(() => instruction('canvas.drawPolylinePrompt', { target: t(scaleTarget) }));
 }
 
 function _handleToggleEditPoints() {
@@ -1209,7 +1218,7 @@ function _handleStartCalibration() {
   if (!state.image || state.busy) return;
   const pts = state.rectification.currentLine?.points || [];
   if (pts.length < 2) {
-    notify.warn(t('error.needTwoTicks'));
+    notify.warn(t('error.needTwoGraduations'));
     return;
   }
 
@@ -1264,15 +1273,15 @@ async function _executeCalibration(idx1, idx2) {
   });
 
   if (nextLines.length >= 2) {
-    setCanvasStatus(() => t('toast.bothRulersCalibrated'));
-    notify.success(t('toast.bothRulersCalibrated'), 3000);
+    setCanvasStatus(() => t('toast.bothScalesCalibrated'));
+    notify.success(t('toast.bothScalesCalibrated'), 3000);
   } else {
-    setCanvasStatus(() => t('toast.rulerTopCalibrated'));
-    notify.info(t('toast.rulerTopCalibrated'), 3000);
+    setCanvasStatus(() => t('toast.upperScaleCalibrated'));
+    notify.info(t('toast.upperScaleCalibrated'), 3000);
   }
 }
 
-function _handleClearActiveRuler() {
+function _handleClearActiveScale() {
   const state = getState();
   if (!state.image || state.busy) return;
   clearTransientPreviews();
@@ -1285,7 +1294,7 @@ function _handleClearActiveRuler() {
       calibRef2Idx: null,
     },
   });
-  setCanvasStatus(() => t('toast.rulerCleared'));
+  setCanvasStatus(() => t('toast.scaleCleared'));
 }
 
 async function _handleExecuteRectification() {
@@ -1302,7 +1311,7 @@ async function _handleExecuteRectification() {
   const lineA = lines[0];
   const lineB = lines[1];
   if ((lineA.points?.length ?? 0) < 2 || (lineB.points?.length ?? 0) < 2) {
-    notify.error(t('error.rectNeedTwoRulers'));
+    notify.error(t('error.rectNeedTwoScales'));
     return;
   }
 

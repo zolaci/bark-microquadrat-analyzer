@@ -18,11 +18,18 @@ def exercise(browser, url, mobile):
         is_mobile=mobile,
     )
     errors = []
+    samples = []
+    page.on("response", lambda r: samples.append(r.url) if r.ok and "35_2_CS_" in r.url else None)
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(20000)
     page.goto(url)
     assert page.inner_text("#welcome-agree") == ("Elfogadom" if mobile else "Agree")
-    page.click("#welcome-agree")
+    assert "1.0" in page.inner_text(".welcome .modal-header")
+    assert "53" not in page.inner_text(".welcome blockquote")
+    page.click("#welcome-demo")
+    page.locator("[data-demo=analysis]").wait_for()
+    page.click("#demo-exit")
+    page.locator("#demo-dialog").wait_for(state="detached")
     page.wait_for_function(
         "label => document.querySelector('#opencv-status-text').textContent === label",
         arg="Kész" if mobile else "Ready",
@@ -48,6 +55,30 @@ def exercise(browser, url, mobile):
         page.locator("#demo-workspace.ready").wait_for()
         return page.frame_locator("#demo-workspace")
 
+    def introduction(frame):
+        photo = frame.locator("#main-canvas")
+        dimensions = photo.evaluate("el => [el.ownerDocument.documentElement.dataset.page, el.width, el.height]")
+        assert dimensions[0] == "image" and all(dimensions[1:])
+        if not mobile:
+            activate("#demo-next")
+            return
+        cue = frame.locator(".swipe-example")
+        cue.wait_for()
+        assert frame.locator("#phone-nav").is_visible()
+        # Real touch events traverse the iframe and the normal navigation handler.
+        bounds = cue.bounding_box()
+        client = page.context.new_cdp_session(page)
+        for x in [0.8, 0.6, 0.4, 0.2]:
+            client.send("Input.dispatchTouchEvent", {
+                "type": "touchStart" if x == 0.8 else "touchMove",
+                "touchPoints": [{"x": bounds["x"] + x * bounds["width"],
+                                 "y": bounds["y"] + bounds["height"] / 2}],
+            })
+        client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        cue.wait_for(state="detached")
+        assert frame.locator("html").get_attribute("data-page") == "workflow"
+        assert not frame.locator("#phone-nav").is_visible()
+
     def restored():
         page.locator("#demo-dialog").wait_for(state="detached")
         assert page.locator("#stats-content").text_content() == original
@@ -61,14 +92,14 @@ def exercise(browser, url, mobile):
         assert page.get_attribute(".demo-coach a", "href").endswith("/main/test_images")
 
     frame = start("rectification")
-    activate("#demo-next")
-    for ruler in ("top", "bottom"):
+    introduction(frame)
+    for _ in range(2):
         assert frame.locator("#btn-rect-draw-line.demo-target").is_visible()
         assert frame.locator("#btn-clear-image").evaluate("el => !!el.closest('[inert]')")
         activate("#btn-rect-draw-line", frame)
         for cm in [0, 5, 10]:
             activate(f'#demo-pin[value="{cm}"]', frame)
-        activate("#demo-next")  # Finish ruler
+        activate("#demo-next")  # Finish trace
         activate("#btn-rect-edit-points", frame)
         activate("#demo-checked", frame)
         # The tour centres the view at 5 cm. Remove and replace this mark.
@@ -100,7 +131,7 @@ def exercise(browser, url, mobile):
 
     for interrupt in [True, False]:
         frame = start("analysis")
-        activate("#demo-next")
+        introduction(frame)
         frame.locator("#select-fissure-tone").select_option("Mixed (Dark & Reddish-brown)")
         sliders = frame.locator("#default-parameters.demo-target input")
         sliders.first.wait_for()
@@ -123,6 +154,10 @@ def exercise(browser, url, mobile):
             exports(frame, True)
             activate("#demo-next")
         restored()
+    from urllib.parse import unquote
+    files = [unquote(url) for url in samples]
+    assert any("35_2_CS_É (2)" in path and path.endswith(".jpg") for path in files), files
+    assert any("35_2_CS_É (2)_overlay" in path and path.endswith(".png") for path in files), files
     assert not errors, errors
     page.close()
 

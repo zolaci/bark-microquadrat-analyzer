@@ -18,7 +18,7 @@ import {
   SPINE_V_EXCLUDES_X,
   SPINE_VX_SHOW_RADIUS_CM,
   SPINE_X_TOLERANCE_CM,
-} from '../config/spine_settings.js';
+} from '../config/line_settings.js';
 
 /**
  * Nearest point on polyline `poly` (N x 2, N >= 2) to `pt` ([x, y]).
@@ -64,8 +64,8 @@ export function nearestOnPolyline(pt, poly) {
 }
 
 /**
- * Branching points of ONE patch: places where the end of one spine line
- * touches the body of another spine line of the same patch.
+ * Branching points of ONE patch: places where the end of one line line
+ * touches the body of another line line of the same patch.
  * Matches Python `_spine_junctions(segs, attach_tol, merge_px)`.
  *
  * @param {Array<Array<[number, number]>>} segs
@@ -73,7 +73,7 @@ export function nearestOnPolyline(pt, poly) {
  * @param {number} mergePx
  * @returns {Array<{ x: number, y: number, nBranches: number, ids: Set<number> }>}
  */
-export function spineJunctions(segs, attachTol, mergePx) {
+export function lineJunctions(segs, attachTol, mergePx) {
   const pts = segs.filter((s) => s && s.length >= 2);
   /** @type {Array<{ i: number, j: number, point: [number, number] }>} */
   const att = [];
@@ -275,7 +275,7 @@ function _interpAt(x, xp, seg, coordIdx) {
 }
 
 /**
- * Pieces of the spine lines `ids` that lie within `radiusPx` of any of `points`.
+ * Pieces of the line lines `ids` that lie within `radiusPx` of any of `points`.
  * Matches Python `_spine_arms_near(lines, ids, points, radius_px)`.
  *
  * @param {Array<Array<[number, number]>>} lines
@@ -284,7 +284,7 @@ function _interpAt(x, xp, seg, coordIdx) {
  * @param {number} radiusPx
  * @returns {Array<Array<[number, number]>>}
  */
-export function spineArmsNear(lines, ids, points, radiusPx) {
+export function lineArmsNear(lines, ids, points, radiusPx) {
   /** @type {Array<Array<[number, number]>>} */
   const arms = [];
   const sortedIds = Array.from(ids).sort((a, b) => a - b);
@@ -345,7 +345,7 @@ export function spineArmsNear(lines, ids, points, radiusPx) {
 }
 
 /**
- * (V, X, records) of ONE fissure or ridge patch from its spine lines.
+ * (V, X, records) of ONE fissure or ridge patch from its line lines.
  * Matches Python `_patch_vx_items(self, segs)`.
  *
  * @param {Array<Array<[number, number]>>|null} segs
@@ -366,14 +366,14 @@ export function patchVxItems(segs, pxcm, settings = null) {
   const attachTol = Math.max(5.0, 0.08 * pxcmVal);
   const mergePx = Math.max(attachTol, junctionMergeCm * pxcmVal);
   const lines = segs.filter((s) => s && s.length >= 2);
-  const nodes = spineJunctions(lines, attachTol, mergePx);
+  const nodes = lineJunctions(lines, attachTol, mergePx);
   const { nV, nX, items } = vxItems(nodes, xTolCm * pxcmVal, vExcludesX);
   const radius = vxShowRadiusCm * pxcmVal;
 
   const records = items.map((it) => ({
     kind: it.kind,
     points: it.points.map((pt) => [pt[0], pt[1]]),
-    arms: spineArmsNear(lines, it.ids, it.points, radius),
+    arms: lineArmsNear(lines, it.ids, it.points, radius),
   }));
 
   return { nV, nX, records };

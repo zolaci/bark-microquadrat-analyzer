@@ -103,7 +103,7 @@ for (const [key, state] of [
   ['review', { ...calibrated, analysis: { status: 'incomplete' } }],
   ['zoom', { ...calibrated, view: { zoomBoxActive: true } }],
   ['depth', { ...calibrated, mode: 'ADD_DEPTH' }],
-  ['ticks', { ...ready, mode: 'EDIT_POINTS' }],
+  ['graduations', { ...ready, mode: 'EDIT_POINTS' }],
   ['crop', { ...ready, mode: 'CROP_START' }],
   ['crop', { ...ready, mode: 'CROP_DRAG' }],
   ['inspect', { ...calibrated, mode: 'INSPECT' }],
@@ -118,7 +118,7 @@ for (const [key, state] of [
   });
 
 for (const [stage, messageKey] of [
-  ['ticks', 'status.detectingTicks'],
+  ['graduations', 'status.detectingGraduations'],
   ['rectify', 'status.rectifying'],
 ]) {
   test('next step during ' + stage, () => {
@@ -192,10 +192,10 @@ function mask(...rows) {
   };
 }
 const inspect = (analysis, x, y, p = 2) => inspectPatch(cv, patchInput(analysis, [x, y], p));
-test('fissures retain measured ID, dimensions and spine after component relabelling', () => {
+test('fissures retain measured ID, dimensions and fissure bottom after component relabelling', () => {
   const a = {
     fissureMask: mask('010', '010', '010'),
-    fissureSpinePts: {
+    fissureBottomPts: {
       9: [
         [
           [1, 0],
@@ -206,11 +206,11 @@ test('fissures retain measured ID, dimensions and spine after component relabell
     fissureMetrics: [{ id: 9, area_cm2: 1.25, mean_width_cm: 0.12, length_cm: 3.4 }],
   };
   const patch = inspect(a, 1, 1);
-  assert.deepEqual(patch.lines, a.fissureSpinePts[9]);
+  assert.deepEqual(patch.lines, a.fissureBottomPts[9]);
   assert.deepEqual(patchNote(patch), ['Fissure #9', 'Area: 1.25 cm²', 'Width: 0.12 cm', 'Length: 3.40 cm']);
   for (const x of [-1, 0, 2, 3]) assert.equal(inspect(a, x, 1), null);
 });
-test('stored fissure centroids identify patches without saved spines', () => {
+test('stored fissure centroids identify patches without saved fissure bottoms', () => {
   const metrics = [{ id: 7, cx_px: 1, cy_px: 1, area_cm2: 0.75, mean_width_cm: 0.5, length_cm: 1 }];
   const a = { fissureMask: mask('010', '010', '010'), fissureMetrics: metrics };
   assert.equal(inspect(a, 1, 1).id, 7);
@@ -219,7 +219,7 @@ test('stored fissure centroids identify patches without saved spines', () => {
 test('ridge width samples and length are restricted to the clicked component', () => {
   const a = {
     ridgeMask: mask('000000000', '011101110', '011101110', '011101110', '000000000'),
-    ridgeSpinePtsList: [
+    ridgeTopPtsList: [
       [
         [1, 2],
         [2, 2],
@@ -241,7 +241,7 @@ test('ridge width samples and length are restricted to the clicked component', (
     inspect(
       {
         ...a,
-        ridgeSpinePtsList: [
+        ridgeTopPtsList: [
           [
             [1, 2],
             [7, 2],
@@ -308,7 +308,29 @@ test('standalone manuals and technical guides are available in both languages', 
     assert.ok(technical.match(/^## /gm).length >= 16);
     for (const word of ['test_images', 'geometry.bark', 'HEIC', 'Esc', 'CSV', 'ZIP'])
       assert.ok(manual.includes(word));
-    for (const word of ['Kernel_cm', 'Min_Spine_cm', 'RI =', 'R₂', 'CLAHE', 'Depth_Width_Ratio', 'Dice', 'npm test'])
+    for (const word of ['Kernel_cm', 'Min_Line_Length_cm', 'RI =', 'R₂', 'CLAHE', 'Depth_Width_Ratio', 'Dice', 'npm test'])
       assert.ok(technical.includes(word));
+  }
+});
+
+test('release 1.0 uses the same labels in the workspace, demos and help', () => {
+  assert.equal(APP_VERSION, '1.0');
+  for (const [key, label] of Object.entries({
+    'btn.addDepth': 'Add fissure depth',
+    'btn.metadata': 'Add metadata',
+    'params.analyzeSides': 'Side analysis',
+    'rect.editPoints': 'Edit graduation marks',
+    'rect.calibrate': 'Calibrate scale',
+    'overlay.fissureBottoms': 'Fissure bottoms',
+    'overlay.ridgeTops': 'Ridge tops',
+  })) assert.equal(en[key], label);
+  assert.doesNotMatch(html, /btn-clear-analysis/);
+  for (const [lang, labels] of Object.entries({ en, hu })) {
+    const docs = ['manual', 'methodology'].map(doc => read('docs/' + lang + '/' + doc + '.md'));
+    const copy = [html, ...Object.values(labels), ...docs].join('\n');
+    assert.doesNotMatch(copy, /\b(?:spines?|rulers?|ticks?)\b|gerincvonal|vonalzó|\.eml|v53-web|clear overlays|additional metadata|analyze sides/i);
+    for (const key of ['drawTop', 'drawBottom', 'drawDone', 'drawIdle', 'execute', 'editPoints', 'calibrate'])
+      assert.doesNotMatch(labels['rect.' + key], /^\d|[()]/);
+    for (const doc of docs) assert.ok(doc.includes('1.0'));
   }
 });

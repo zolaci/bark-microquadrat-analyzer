@@ -33,7 +33,7 @@ function jaccard(a,b) {
   return union ? intersection/union : 1;
 }
 
-function spines(fissures,ridges,scale) {
+function lines(fissures,ridges,scale) {
   const segments = [...Object.values(fissures).flat(),...ridges];
   let length = 0;
   for (const points of segments) {
@@ -53,7 +53,7 @@ export function difference(field, python, web) {
   if (field.endsWith('_Jaccard')) status = +b < 0.95 ? 'unexpected' : +b === 1 ? 'match' : 'within tolerance';
   else if (a !== b && delta !== 0) {
     if (/^[VX]_Index(_Fissure|_Ridge)?$/.test(field)) status = delta !== null && delta <= 1 ? 'within tolerance' : 'unexpected';
-    else if (field === 'Spine_Length_cm') status = percent !== null && percent <= 2 ? 'within tolerance' : 'unexpected';
+    else if (field === 'Line_Length_cm') status = percent !== null && percent <= 2 ? 'within tolerance' : 'unexpected';
     else status = percent !== null && percent <= 1 ? 'within tolerance' : 'review';
   }
   return [field,a,b,percent === null ? 'n/a' : percent.toFixed(5),status];
@@ -67,7 +67,7 @@ export async function compare(cv, imageData, session, reference, masks) {
     imageData,pxPerCm,fissureTone:s.fissure_tone,
     imageInfo:{filename:s.original_path || reference[9]},
     metadata:fromPythonMetadata(s.extra_metadata),
-    params:{kernelCm:s.slider_kernel,minAreaCm2:s.slider_area,minSpineLengthCm:s.slider_width,
+    params:{kernelCm:s.slider_kernel,minAreaCm2:s.slider_area,minLineLengthCm:s.slider_width,
       analyzeSides:s.analyze_sides,settings:s.spine_settings},
     analysis:{fissureDepths:s.fissure_depths,fissureDepthRecords:s.fissure_depth_records},
   };
@@ -80,9 +80,9 @@ export async function compare(cv, imageData, session, reference, masks) {
   for (const kind of ['fissure','ridge']) {
     rows.push(difference(kind+'_Jaccard',1,jaccard(masks[kind],result[kind+'Mask'].data)));
   }
-  const py = spines(s.fissure_spine_pts,s.ridge_spine_pts,pxPerCm);
-  const web = spines(result.fissureSpinePts,result.ridgeSpinePtsList,pxPerCm);
-  rows.push(difference('Spine_Count',py[0],web[0]),difference('Spine_Length_cm',py[1],web[1]));
+  const py = lines(s.fissure_spine_pts,s.ridge_spine_pts,pxPerCm);
+  const web = lines(result.fissureBottomPts,result.ridgeTopPtsList,pxPerCm);
+  rows.push(difference('Spine_Count',py[0],web[0]),difference('Line_Length_cm',py[1],web[1]));
   return {rows,seconds};
 }
 
@@ -113,7 +113,7 @@ export async function validate(folder, output = 'docs') {
   const header = ['Field','Python','Web','Absolute relative difference (%)','Assessment'];
   const csv = [['Picture',...header]];
   const md = ['# Python v50 comparison — '+date,'',
-    'Small differences from K-means randomness and OpenCV versions are expected. Review other changes. Unexpected results include V or X differing by more than one, mask Jaccard below 0.95, or combined spine length differing by more than 2%. Jaccard is measured against Python (ideal 1). Relative differences with a zero baseline are undefined unless both values are zero.'];
+    'Small differences from K-means randomness and OpenCV versions are expected. Review other changes. Unexpected results include V or X differing by more than one, mask Jaccard below 0.95, or combined line length differing by more than 2%. Jaccard is measured against Python (ideal 1). Relative differences with a zero baseline are undefined unless both values are zero.'];
   const escape = x => String(x).replaceAll('|','&#124;').replace(/[\r\n]/g,' ');
   let failures = 0;
   for (const {name} of pictures) {

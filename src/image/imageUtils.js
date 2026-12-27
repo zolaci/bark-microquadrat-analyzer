@@ -77,38 +77,57 @@ export function maskToOverlayCanvas(maskData, width, height, rgba) {
 }
 
 /**
+ * Encode a temporary canvas and promptly release its backing store. WebKit
+ * can return a null Blob even when the canvas has nonzero dimensions.
+ * Keep the more memory-intensive data URL path exclusive to that case.
+ */
+export async function encodeCanvasPng(canvas) {
+  try {
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (blob?.size) return blob;
+    const url = canvas.toDataURL('image/png');
+    const prefix = 'data:image/png;base64,';
+    if (!url.startsWith(prefix) || url.length === prefix.length) {
+      throw new Error('PNG encoding failed.');
+    }
+    const base64 = url.slice(prefix.length);
+    const bytes = Uint8Array.fromBase64
+      ? Uint8Array.fromBase64(base64)
+      : Uint8Array.from(atob(base64), ch => ch.charCodeAt(0));
+    return new Blob([bytes], {type:'image/png'});
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
+}
+
+/** Encode working pixels without retaining another full-size canvas. */
+export async function encodeImagePng(imageData) {
+  const canvas = document.createElement('canvas');
+  canvas.width = imageData.width;
+  canvas.height = imageData.height;
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  if (!ctx) throw new Error('Failed to create 2D context for PNG encoding.');
+  ctx.putImageData(imageData, 0, 0);
+  return encodeCanvasPng(canvas);
+}
+
+/**
  * Convert an RGBA ImageData buffer into a decoded HTMLImageElement + objectUrl
  * (used after crop or rectification replaces the working image).
  *
  * @param {ImageData} imageData
  * @returns {Promise<{ element: HTMLImageElement, objectUrl: string }>}
  */
-export function imageDataToHtmlImage(imageData) {
-  const offscreen = document.createElement('canvas');
-  offscreen.width = imageData.width;
-  offscreen.height = imageData.height;
-
-  const ctx = offscreen.getContext('2d');
-  if (!ctx) {
-    throw new Error('Failed to create 2D context for image conversion.');
-  }
-  ctx.putImageData(imageData, 0, 0);
-
+export async function imageDataToHtmlImage(imageData) {
+  const blob = await encodeImagePng(imageData);
+  const objectUrl = URL.createObjectURL(blob);
   return new Promise((resolve, reject) => {
-    offscreen.toBlob((blob) => {
-      offscreen.width = offscreen.height = 0;
-      if (!blob) {
-        reject(new Error('Failed to encode working image buffer.'));
-        return;
-      }
-      const objectUrl = URL.createObjectURL(blob);
-      const img = new Image();
-      img.onload = () => resolve({ element: img, objectUrl });
-      img.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        reject(new Error('Failed to decode transformed working image.'));
-      };
-      img.src = objectUrl;
-    }, 'image/png');
+    const img = new Image();
+    img.onload = () => resolve({ element: img, objectUrl });
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Failed to decode transformed working image.'));
+    };
+    img.src = objectUrl;
   });
 }

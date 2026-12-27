@@ -34,7 +34,7 @@ import { loadImageFile, isSupportedFormat }            from './image/ImageLoader
 import { initCanvasView, setImage, clearImage, clearOverlayCache,
          clearTransientPreviews, getPreviewGraduationPoint,
          resetView, zoomIn, zoomOut, render } from './image/CanvasView.js';
-import { extractImageData, imageDataToHtmlImage }      from './image/imageUtils.js';
+import { extractImageData, imageDataToHtmlImage, encodeCanvasPng }      from './image/imageUtils.js';
 import { computeInteractiveCropRect, computeMarginCropRows,
          cropRgbaBuffer }                              from './image/cropUtils.js';
 import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
@@ -1673,7 +1673,7 @@ async function _handleMergeCsvFiles(fileList) {
 // Canvas PNG export
 // ─────────────────────────────────────────────────────────────────────────────
 
-function _exportCanvasAsPng() {
+async function _exportCanvasAsPng() {
   const canvas = document.getElementById('main-canvas');
   if (!canvas) return;
 
@@ -1682,26 +1682,20 @@ function _exportCanvasAsPng() {
     const out = document.createElement('canvas');
     out.width = canvas.width;
     out.height = canvas.height;
-    const ctx = out.getContext('2d');
+    const ctx = out.getContext('2d', {willReadFrequently:true});
     if (!ctx) throw new Error('Failed to create 2D context for PNG export.');
     ctx.fillStyle = '#111820';
     ctx.fillRect(0, 0, out.width, out.height);
     try { render(true); ctx.drawImage(canvas, 0, 0); } finally { render(); }
 
     const {imageInfo} = getState();
-    out.toBlob((blob) => {
-      out.width = out.height = 0;
-      if (!blob) {
-        notify.error(t('error.png'));
-        return;
-      }
-      const basename = (imageInfo?.filename || 'bark_analysis').replace(/\.[^.]+$/, '');
-      downloadBlob(blob, `${basename}_canvas.png`);
-      notify.success(t('toast.canvasExported'));
-    }, 'image/png');
+    const basename = (imageInfo?.filename || 'bark_analysis').replace(/\.[^.]+$/, '');
+    const blob = await encodeCanvasPng(out);
+    downloadBlob(blob, `${basename}_canvas.png`);
+    notify.success(t('toast.canvasExported'));
   } catch (err) {
     console.error('[BarkAnalyzer] Canvas export error:', err);
-    notify.error(t('error.png'));
+    notify.error(t('error.png') + ' ' + err.message);
   }
 }
 

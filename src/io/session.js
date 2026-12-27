@@ -1,3 +1,4 @@
+import { encodeImagePng } from '../image/imageUtils.js';
 import { downloadBlob } from './download.js';
 import { checkDimensions, checkScale, MiB, MAX_ZIP_BYTES } from '../algorithms/limits.js';
 import { APP_VERSION } from '../../js/config/citation.js';
@@ -332,17 +333,7 @@ export function rasterizeRidgeSkeleton(ridgeTopPtsList, width, height, pxPerCm) 
  * @returns {Promise<Uint8Array>}
  */
 async function _encodeImageDataToPng(imageData) {
-  const canvas = document.createElement('canvas');
-  canvas.width = imageData.width;
-  canvas.height = imageData.height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Failed to create 2D context for PNG encoding.');
-  ctx.putImageData(imageData, 0, 0);
-
-  const blob = await new Promise((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG encoding failed.'))), 'image/png');
-  });
-  canvas.width = canvas.height = 0;
+  const blob = await encodeImagePng(imageData);
   return new Uint8Array(await blob.arrayBuffer());
 }
 

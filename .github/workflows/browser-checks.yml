@@ -1,0 +1,59 @@
+name: Browser compatibility
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/browser-checks.yml'
+      - 'tools/check_browsers.py'
+      - 'index.html'
+      - 'src/**'
+      - 'js/**'
+      - 'css/**'
+      - 'vite.config.js'
+      - 'package*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: ${{ matrix.browser }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            os: ubuntu-24.04
+          - browser: edge
+            os: ubuntu-24.04
+          - browser: safari
+            os: macos-15
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build production site
+        run: |
+          npm ci
+          npm run build
+      - name: Install browser test dependencies
+        run: python -m pip install selenium==4.55.0
+      - name: Enable Apple SafariDriver
+        if: matrix.browser == 'safari'
+        run: sudo safaridriver --enable
+      - name: Verify analysis, exports and both guided demos
+        id: check
+        run: python tools/check_browsers.py ${{ matrix.browser }}
+      - name: Record browser version
+        run: echo "::notice::Verified ${{ matrix.browser }} ${{ steps.check.outputs.version }}"

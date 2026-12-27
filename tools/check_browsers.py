@@ -1,0 +1,221 @@
+"""Run after npm run build with Selenium 4 and a native browser driver.
+
+python tools/check_browsers.py firefox|edge|safari
+The local server serves dist only. No user files or external services are used.
+"""
+import base64
+import csv
+import functools
+import http.server
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import threading
+import zipfile
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as conditions
+from selenium.webdriver.support.ui import WebDriverWait
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / 'tests/v53/geometry.bark'
+
+
+def launch(name):
+    if name == 'safari':
+        return webdriver.Safari()
+    if name == 'firefox':
+        options = webdriver.FirefoxOptions()
+        options.add_argument('-headless')
+        if os.getenv('SE_FIREFOX_PATH'):
+            options.binary_location = os.environ['SE_FIREFOX_PATH']
+        return webdriver.Firefox(options=options)
+    if name == 'edge':
+        options = webdriver.EdgeOptions()
+        options.add_argument('--headless=new')
+        return webdriver.Edge(options=options)
+    raise ValueError(name)
+
+
+class Checks:
+    def __init__(self, driver):
+        self.driver = driver
+        self.js = driver.execute_script
+        self.wait = WebDriverWait(driver, 90)
+        self.step = 'startup'
+
+    def until(self, condition):
+        self.step = condition
+        print(self.step, flush=True)
+        return self.wait.until(lambda _: self.js('return ' + condition))
+
+    def click(self, selector):
+        self.step = 'click ' + selector
+        print(self.step, flush=True)
+        el = self.wait.until(conditions.element_to_be_clickable((By.CSS_SELECTOR, selector)))
+        el.click()
+
+    def load(self, name, data):
+        # SafariDriver cannot interact with the platform file picker.
+        self.js("""
+            const input = document.getElementById(arguments[0]), transfer = new DataTransfer();
+            const bytes = Uint8Array.from(atob(arguments[2]), c => c.charCodeAt(0));
+            transfer.items.add(new File([bytes], arguments[1], {type: arguments[3]}));
+            input.files = transfer.files;
+            input.dispatchEvent(new Event('change', {bubbles:true}));
+        """, 'file-input-session' if name.endswith('.bark') else 'file-input', name,
+                base64.b64encode(data).decode(), 'image/png' if name.endswith('.png') else 'application/zip')
+
+    def export(self, button, suffix):
+        self.js('window.saved = null')
+        self.click('#btn-export-' + button)
+        result = self.until('window.saved')
+        assert result['name'].endswith(suffix), result['name']
+        return base64.b64decode(result['content'])
+
+    def row(self):
+        data = self.export('csv-panel', '.csv')
+        row, = csv.DictReader(io.StringIO(data.decode('utf-8-sig')))
+        assert len(row) == 70 and row['Analysis_Status'] == 'ok', row
+        return row
+
+    def sessions(self):
+        # Read the actual export bytes before the OS download dialog.
+        self.js("""
+            document.addEventListener('click', event => {
+                const link = event.target.closest('a[download]');
+                if (!link) return;
+                event.preventDefault();
+                const reader = new FileReader();
+                reader.onload = () => window.saved = {
+                    name:link.download, content:reader.result.split(',')[1]
+                };
+                fetch(link.href).then(r => r.blob()).then(b => reader.readAsDataURL(b));
+            }, true);
+        """)
+        self.load('geometry.bark', FIXTURE.read_bytes())
+        self.until("document.querySelector('#tool-inspect:enabled')")
+        row = self.row()
+        assert row['Measured_Depths_Count'] == '2' and row['Species'] == 'Tölgy', row
+        assert self.export('canvas', '.png').startswith(b'\x89PNG\r\n\x1a\n')
+        archive = self.export('session', '.bark')
+        with zipfile.ZipFile(io.BytesIO(archive)) as saved:
+            assert len(json.loads(saved.read('session.json'))['fissure_depth_records']) == 2
+        self.click('#btn-clear-image')
+        self.load('saved.bark', archive)
+        self.until("document.querySelector('#tool-inspect:enabled')")
+        assert self.row() == row, 'CSV changed on reopen'
+        print('Session, PNG and 70 CSV fields passed', flush=True)
+
+        self.click('#btn-clear-image')
+        with zipfile.ZipFile(FIXTURE) as source:
+            self.load('image.png', source.read('image.png'))
+        self.until("document.querySelector('#btn-set-scale:enabled')")
+        header = '[data-section="rectification"] .section-header'
+        if self.driver.find_element(By.CSS_SELECTOR, header).get_attribute('aria-expanded') == 'false':
+            self.click(header)
+        self.click('#btn-set-scale')
+        self.js("document.querySelector('#modal-width-input').value='3'")
+        self.click('#modal-ok')
+        self.js("""
+            const tone = document.querySelector('#select-fissure-tone');
+            tone.value='Mixed (Dark & Reddish-brown)';
+            tone.dispatchEvent(new Event('change', {bubbles:true}));
+            const sides = document.querySelector('#check-analyze-sides');
+            if (!sides.checked) sides.click();
+        """)
+        self.click('#btn-run-analysis')
+        self.until("document.querySelector('#tool-inspect:enabled')")
+        fresh = self.row()
+        assert fresh['Segmentation_Version'] == '1.0-r2' and fresh['Side_Analysis'] == 'True', fresh
+        assert fresh['Scale_px_per_cm'] == '100' and int(fresh['Total_Fissures']) > 0, fresh
+        print('Calibrated PNG and mixed-tone analysis with sides passed', flush=True)
+
+    def next_step(self):
+        self.driver.switch_to.default_content()
+        self.click('#demo-next')
+        self.driver.switch_to.frame('demo-workspace')
+
+    def demo(self, kind):
+        self.click('#tool-demo')
+        self.click(f'[data-demo="{kind}"]')
+        self.until("document.querySelector('#demo-workspace.ready')")
+        self.next_step()
+        if kind == 'rectification':
+            for _ in range(2):
+                self.click('#btn-rect-draw-line.demo-target')
+                for i in [0,5,10]:
+                    self.click(f'#demo-pin[value="{i}"]')
+                self.next_step()
+                for name in ['btn-rect-edit-points', 'demo-checked', 'demo-edited', 'btn-rect-calibrate']:
+                    self.click('#' + name)
+                for i in [4,5]:
+                    self.click(f'#demo-pin[value="{i}"]')
+                self.until("document.querySelector('#modal-calib-input')?.value === '1'")
+                self.click('#modal-calib-ok')
+            self.click('#btn-rect-execute')
+            self.next_step()
+            self.click('#btn-crop-margins.demo-target')
+            self.until("document.querySelector('#btn-crop-undo:enabled')")
+            self.next_step()
+        else:
+            self.until("document.querySelector('#select-fissure-tone.demo-target')")
+            self.js("""
+                const tone = document.querySelector('#select-fissure-tone');
+                tone.value = 'Mixed (Dark & Reddish-brown)';
+                tone.dispatchEvent(new Event('change', {bubbles:true}));
+            """)
+            self.next_step()
+            self.click('#btn-run-analysis.demo-target')
+            self.next_step()
+            self.click('label:has(#toggle-vx)')
+            self.click('#tool-inspect.demo-target')
+            self.click('#main-canvas.demo-target')
+            self.next_step()
+            self.until("document.querySelector('#stats-content').textContent.includes('_overlay.png')")
+            self.next_step()
+        self.until("document.querySelector('#export-controls.demo-target')")
+        self.driver.switch_to.default_content()
+        self.click('#demo-next')
+        self.until("!document.querySelector('#demo-dialog')")
+        print(kind, 'demo passed', flush=True)
+
+    def run(self, url):
+        self.driver.set_window_size(1366, 880)
+        self.driver.get(url)
+        self.click('#welcome-agree')
+        self.until("document.querySelector('#opencv-status-dot.dot-ok')")
+        self.sessions()
+        before = self.js("return document.querySelector('#stats-content').textContent")
+        for kind in ['rectification', 'analysis']:
+            self.demo(kind)
+            assert self.js("return document.querySelector('#stats-content').textContent") == before
+
+
+def main(name):
+    dist = ROOT / 'dist'
+    assert (dist / 'index.html').is_file(), 'Run npm run build first'
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(dist))
+    with http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, launch(name) as browser:
+        version = browser.capabilities['browserVersion']
+        print(name, version, flush=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        checks = Checks(browser)
+        try:
+            checks.run(f'http://127.0.0.1:{server.server_port}/')
+        except Exception as error:
+            print(f'::error::{name} {version} failed at {checks.step} ({type(error).__name__})', flush=True)
+            print(browser.execute_script("return document.body.innerText.slice(-800)"), flush=True)
+            raise
+        finally:
+            server.shutdown()
+        if os.getenv('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                print(f'version={version}', file=output)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

@@ -194,6 +194,16 @@ class Checks:
     def run(self, url):
         self.driver.set_window_size(1366, 880)
         self.driver.get(url)
+        # Surface errors from the page as well as WebDriver on hosted runners.
+        self.js("""
+            const log = console.error.bind(console);
+            window.pageErrors = [];
+            console.error = (...args) => {
+                pageErrors.push(args.map(String).join(' '));
+                log(...args);
+            };
+            window.addEventListener('error', event => pageErrors.push(event.message));
+        """)
         self.click('#welcome-agree')
         self.until("document.querySelector('#opencv-status-dot.dot-ok')")
         self.sessions()
@@ -216,8 +226,10 @@ def main(name):
             checks.run(f'http://127.0.0.1:{server.server_port}/')
         except Exception as error:
             status = browser.execute_script("""
-                return ['#last-event', '.demo-coach p', '#opencv-status-text', '.toast:last-child']
-                    .map(sel => document.querySelector(sel)?.textContent).filter(Boolean).join(' / ')
+                const canvas = document.querySelector('#main-canvas');
+                return [canvas?.width + 'x' + canvas?.height, ...(window.pageErrors || []).slice(-2),
+                        ...['#last-event', '.demo-coach p', '#opencv-status-text', '.toast:last-child']
+                    .map(sel => document.querySelector(sel)?.textContent)].filter(Boolean).join(' / ')
             """)
             print(f'::error::{name} {version} failed at {checks.step} ({type(error).__name__}) {status[:350]}',
                   flush=True)

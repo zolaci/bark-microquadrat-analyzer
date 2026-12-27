@@ -10,7 +10,21 @@ Use Node 24, run `npm ci`, `npm test` and `npm run build`, then serve the produc
 - [Measurements and sessions](../tests/v53.test.js) covers historical inputs, depth integration, invalid archives, OpenCV clustering and export consistency.
 - [Batch output](../tests/v50_batch.test.js), [image formats](../tests/io_and_formats.test.js) and [worker recovery](../tests/workerClient.test.js) cover simulated write failures, image orientation and worker timeouts.
 
-For the guided tours, run `python tools/check_demo.py http://localhost:4173/` against the preview server with Playwright and Chromium available. The broader browser checks below used Chromium 156 on Linux, including emulated touch and mobile viewports. Repeat on physical devices before drawing conclusions about available memory or other browser engines.
+For the guided tours, run `python tools/check_demo.py http://localhost:4173/` against the preview server with Playwright and Chromium available. The original review used Chromium 156 on Linux, including touch and mobile viewport emulation. Repeat on physical devices before drawing conclusions about available memory.
+
+## Native browser checks
+
+The [compatibility workflow](../.github/workflows/browser-checks.yml) runs [the WebDriver checks](../tools/check_browsers.py) against a local production build on each runner. To repeat them, install Python 3.12 and Selenium with `python -m pip install selenium==4.55.0`. Run the following command for an installed browser with its matching WebDriver available.
+
+| Browser | Command | Hosted runner |
+| --- | --- | --- |
+| Firefox | `python tools/check_browsers.py firefox` | Ubuntu |
+| Microsoft Edge | `python tools/check_browsers.py edge` | Windows |
+| Safari | `python tools/check_browsers.py safari` | macOS with Safari remote automation enabled |
+
+The checks open a saved sample with two depth readings, verify a PNG export, reopen the generated archive and compare all 70 CSV fields. They also import an image, set its width, run mixed-tone classification with side analysis and complete both guided demos. The original workspace must remain intact after each tour.
+
+The tests supply a File object and capture export bytes at the download link. Operating system file pickers, save dialogs and physical touchscreens require separate testing. The desktop Safari check uses Apple's SafariDriver and does not cover iOS.
 
 ## Review checklist
 

@@ -182,7 +182,7 @@ To add a new language:
 
 ## Browser Compatibility
 
-Use a current version of Chrome, Edge, Firefox or Safari. The automated browser checks run in Chromium. Browsers without writable directory access use the ZIP download option.
+Use a current version of Chrome, Edge, Firefox or Safari. The [browser checks](.github/workflows/browser-checks.yml) run the production site in native Firefox, Microsoft Edge and Safari. See [verification](docs/reliability.md) for the test scope and instructions. Browsers without writable directory access use the ZIP download option.
 
 The application does **not** require any browser extensions or plugins.
 

@@ -1,3 +1,4 @@
+import { downloadBlob } from './io/download.js';
 import { APP_VERSION } from '../js/config/citation.js';
 import { openDemo, runDemo } from './ui/demo.js';
 import { compactLayout, initMobile, removeGraduationActive } from './ui/mobile.js';
@@ -1689,21 +1690,13 @@ function _exportCanvasAsPng() {
 
     const {imageInfo} = getState();
     out.toBlob((blob) => {
+      out.width = out.height = 0;
       if (!blob) {
         notify.error(t('error.png'));
         return;
       }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const basename = (imageInfo?.filename ?? 'bark_analysis').replace(/\.[^.]+$/, '');
-      a.href = url;
-      a.download = `${basename}_canvas.png`;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        a.remove();
-        URL.revokeObjectURL(url);
-      }, 100);
+      const basename = (imageInfo?.filename || 'bark_analysis').replace(/\.[^.]+$/, '');
+      downloadBlob(blob, `${basename}_canvas.png`);
       notify.success(t('toast.canvasExported'));
     }, 'image/png');
   } catch (err) {

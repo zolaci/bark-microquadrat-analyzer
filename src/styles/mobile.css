@@ -365,7 +365,6 @@
   bottom: auto;
 }
 .compact .toast {
-  pointer-events: none;
   font-size: 19px;
   width: 100%;
   overflow-wrap: anywhere;

@@ -27,8 +27,13 @@ export function extractImageData(imageEl) {
     throw new Error('Failed to create 2D context for image data extraction.');
   }
 
-  ctx.drawImage(imageEl, 0, 0, width, height);
-  return ctx.getImageData(0, 0, width, height);
+  try {
+    ctx.drawImage(imageEl, 0, 0, width, height);
+    return ctx.getImageData(0, 0, width, height);
+  } finally {
+    // Release the backing store promptly on browsers with a canvas memory cap.
+    offscreen.width = offscreen.height = 0;
+  }
 }
 
 /**

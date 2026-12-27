@@ -70,9 +70,14 @@ class Checks:
                 base64.b64encode(data).decode(), 'image/png' if name.endswith('.png') else 'application/zip')
 
     def export(self, button, suffix):
-        self.js('window.saved = null')
+        self.js("delete document.documentElement.dataset.exported")
         self.click('#btn-export-' + button)
-        result = self.until('window.saved')
+        self.step = f'read {suffix} download'
+        content = WebDriverWait(self.driver, 20).until(
+            lambda _: self.js("return document.documentElement.dataset.exported"))
+        result = json.loads(content)
+        if 'error' in result:
+            raise RuntimeError(result['error'])
         assert result['name'].endswith(suffix), result['name']
         return base64.b64decode(result['content'])
 
@@ -89,11 +94,14 @@ class Checks:
                 const link = event.target.closest('a[download]');
                 if (!link) return;
                 event.preventDefault();
+                const report = result => document.documentElement.dataset.exported = JSON.stringify(result);
                 const reader = new FileReader();
-                reader.onload = () => window.saved = {
+                reader.onload = () => report({
                     name:link.download, content:reader.result.split(',')[1]
-                };
-                fetch(link.href).then(r => r.blob()).then(b => reader.readAsDataURL(b));
+                });
+                reader.onerror = () => report({error:String(reader.error)});
+                fetch(link.href).then(r => r.blob()).then(b => reader.readAsDataURL(b))
+                    .catch(e => report({error:String(e)}));
             }, true);
         """)
         self.load('geometry.bark', FIXTURE.read_bytes())
@@ -207,7 +215,12 @@ def main(name):
         try:
             checks.run(f'http://127.0.0.1:{server.server_port}/')
         except Exception as error:
-            print(f'::error::{name} {version} failed at {checks.step} ({type(error).__name__})', flush=True)
+            status = browser.execute_script("""
+                return ['#last-event', '.demo-coach p', '#opencv-status-text', '.toast:last-child']
+                    .map(sel => document.querySelector(sel)?.textContent).filter(Boolean).join(' / ')
+            """)
+            print(f'::error::{name} {version} failed at {checks.step} ({type(error).__name__}) {status[:350]}',
+                  flush=True)
             print(browser.execute_script("return document.body.innerText.slice(-800)"), flush=True)
             raise
         finally:
@@ -218,4 +231,9 @@ def main(name):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    try:
+        main(sys.argv[1])
+    except Exception as error:
+        detail = str(error).strip().splitlines()
+        print(f'::error::{type(error).__name__} {detail[0][:400] if detail else ""}', flush=True)
+        raise

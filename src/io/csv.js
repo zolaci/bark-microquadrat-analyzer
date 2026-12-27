@@ -1,3 +1,4 @@
+import { downloadBlob } from './download.js';
 /** Python v53 export and merge. V50_HEADERS supports the legacy comparison tool. */
 import { countNonZeroUint8 } from '../algorithms/cvUtils.js';
 import { pyRound } from '../../js/pipeline/analysis_v50.js';
@@ -333,16 +334,7 @@ export async function mergeCsvFiles(fileList) {
 export function downloadCsv(csvString, filename) {
   const withBom = csvString.charCodeAt(0) === 0xFEFF ? csvString : `\uFEFF${csvString}`;
   const blob = new Blob([withBom], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    a.remove();
-    URL.revokeObjectURL(url);
-  }, 100);
+  downloadBlob(blob, filename);
 }
 
 /**

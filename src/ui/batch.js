@@ -1,3 +1,4 @@
+import { downloadBlob } from '../io/download.js';
 import {imageAccept} from '../image/formats.js';
 import { Batch, inventory, outputSink, stem } from '../io/batch.js';
 import { getState, setState } from '../state/AppState.js';
@@ -37,11 +38,8 @@ function lock() {
 
 async function download(batch) {
   const blob = await batch.sink.zip.generateAsync({type:'blob'});
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = batch.phase === 'finished' && !batch.parts ? 'bark-results.zip' : 'bark-results-'+((batch.parts || 0)+1)+'.zip';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  const filename = batch.phase === 'finished' && !batch.parts ? 'bark-results.zip' : 'bark-results-'+((batch.parts || 0)+1)+'.zip';
+  downloadBlob(blob, filename);
 }
 
 function summary(job) {

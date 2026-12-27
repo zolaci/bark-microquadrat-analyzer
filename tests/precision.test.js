@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fineMotion, gripOffset, resolveTip } from '../src/ui/precision.js';
+import { arrowLift, resolveTip } from '../src/ui/precision.js';
+import { valueAtTap } from '../src/ui/tapSliders.js';
+import { cameraError } from '../src/ui/camera.js';
 import { fitWithScale, scaleMarks } from '../src/image/mobileScale.js';
 import en from '../src/i18n/en.js';
 import hu from '../src/i18n/hu.js';
@@ -26,8 +28,9 @@ const state = (mode = null, scale = 2) => ({
   },
 });
 
-test('the mobile camera uses a separate rear-facing capture picker and leaves gallery input intact', () => {
+test('the mobile camera has a live view, a rear camera fallback and a separate gallery input', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<video[^>]+id="camera-preview"[^>]+playsinline/);
   assert.match(html, /<input[^>]+id="camera-input"[^>]+accept="image\/\*" capture="environment"/);
   assert.doesNotMatch(html.match(/<input[^>]+id="file-input"[^>]*>/)[0], /capture/);
   assert.equal((html.match(/capture="/g) || []).length, 1);
@@ -35,7 +38,13 @@ test('the mobile camera uses a separate rear-facing capture picker and leaves ga
     for (const key of [
       'phone.photo',
       'phone.aim',
-      'phone.dismiss',
+      'tool.pointer',
+      'phone.tapRange',
+      'camera.denied',
+      'camera.unavailable',
+      'camera.native',
+      'demo.arrowOn',
+      'demo.arrowOff',
       'demo.aimPatch',
       'demo.aimPath',
       'demo.aimEndpoint',
@@ -44,25 +53,28 @@ test('the mobile camera uses a separate rear-facing capture picker and leaves ga
   }
 });
 
-test('arrow grip clears the finger and stays inside a phone canvas at edges and corners', () => {
-  for (const [w, h] of [
-    [320, 130],
-    [390, 370],
-    [220, 180],
-    [610, 190],
-    [768, 640],
-  ]) {
-    for (const x of [0, 5, w / 2, w - 1])
-      for (const y of [0, 4, h / 2, h - 1]) {
-        const [dx, dy] = gripOffset([x, y], w, h);
-        assert.ok(x + dx >= 35 && x + dx <= w - 35);
-        assert.ok(y + dy >= 35 && y + dy <= h - 35);
-        assert.ok(Math.hypot(dx, dy) >= 80, [w, h, x, y]);
-      }
+test('blocked camera permissions give different advice from hardware problems', () => {
+  for (const name of ['NotAllowedError', 'PermissionDeniedError', 'SecurityError'])
+    assert.equal(cameraError({ name }), 'camera.denied');
+  for (const name of ['NotFoundError', 'NotReadableError', 'AbortError'])
+    assert.equal(cameraError({ name }), 'camera.failed');
+});
+
+test('the precision arrow clears the finger and leaves room to start at the canvas centre', () => {
+  for (const height of [130, 180, 190, 370, 640]) {
+    const gap = arrowLift(height);
+    assert.ok(gap >= 54 && gap <= 84);
+    assert.ok(height / 2 + gap < height);
   }
-  assert.deepEqual(fineMotion(0, 0), [0, 0]);
-  assert.deepEqual(fineMotion(12, -6), [4, -2]);
-  assert.deepEqual(fineMotion(0, 110), [0, 90]);
+});
+
+test('tap positions map to the limits and centre of the slider thumb track', () => {
+  const slider = { min: '0.1', max: '0.9', getBoundingClientRect: () => ({ left: 80, width: 238 }) };
+  assert.equal(valueAtTap(slider, 79), 0.1);
+  assert.equal(valueAtTap(slider, 99), 0.1);
+  assert.equal(valueAtTap(slider, 199), 0.5);
+  assert.equal(valueAtTap(slider, 299), 0.9);
+  assert.equal(valueAtTap(slider, 320), 0.9);
 });
 
 test('trace, inspection, depth and readout use the exact same image coordinates at the tip', () => {

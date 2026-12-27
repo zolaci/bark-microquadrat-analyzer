@@ -679,8 +679,8 @@
 #phone-details .overlay-toggles { row-gap: 2px; }
 #canvas-actions #phone-details [data-section="system-status"] { border-top: 2px solid #48636c; }
 #canvas-actions #phone-details [data-section="system-status"] .section-body { background: #192b35; }
-#canvas-actions:has(#pointer-tools[hidden]) #touch-coords,
-#canvas-actions:has(#pointer-tools:not([hidden])) #touch-buttons:not(:has(#touch-delete:not([hidden]))) { display:none; }
+#canvas-actions:has(#pointer-tools:not([hidden])) :is(#touch-guide,#arrow-hint,#swipe-hint),
+.arrow-active #swipe-hint { display:none; }
 #canvas-actions #touch-marks { order: -1; }
 #canvas-actions #touch-finish { flex-grow: 1.5; }
 
@@ -726,7 +726,8 @@
 }
 @media (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
   .compact #touch-buttons button { padding: 4px; }
-  .compact #touch-marks button { font-size: 20px; }
+  .compact #touch-marks button { font-size: 20px; padding-inline: 2px; }
+  .compact:lang(hu) #touch-marks button { font-size: 19px; }
   .compact #canvas-actions .overlay-toggles { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 380px) {
@@ -795,18 +796,35 @@
   .compact #phone-status .engine-status-label { gap: 4px; }
 }
 
-/* The grip alone accepts pointer input. Dragging elsewhere on the photo can
-   still pan it, replace the pending tip, or begin a pinch. */
+/* Keep the reticle separate from the artwork and never intercept a finger.
+   The hold can continue right into the tools below the canvas. */
+#tools .mobile-pointer, #arrow-hint { display: none; }
+.compact #tools .mobile-pointer { display: block; }
+.compact #tool-pointer[aria-pressed=true] {
+  background: #89efde;
+  color: #0e2d32;
+  border-color: #b6fff4;
+  box-shadow: inset 0 0 0 3px #1f5a5a;
+}
+.compact.arrow-active #arrow-hint {
+  display:block;
+  color:#90f5e1;
+  font-size:var(--text-size);
+  line-height:1.28;
+  font-weight:600;
+}
 .compact #touch-pointer:not([hidden]) {
   display: block;
   position: absolute;
   inset: 0;
   pointer-events: none;
-  color: #ffea59;
+  color: #62f5d9;
   z-index: 11;
 }
-#touch-pointer.invalid { color: #ffa08a; }
-#touch-pointer.waiting :is(#pointer-arrow, #pointer-grip) { display:none; }
+.compact #touch-pointer.deleting { color: #ff8877; }
+.compact #touch-pointer.invalid { color: #ffbd65; }
+#touch-pointer.waiting #pointer-arrow,
+#touch-pointer.direct #pointer-tip { display:none; }
 #pointer-origin {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -824,56 +842,171 @@
   background: #00e3da21;
 }
 #pointer-arrow { position: absolute; inset: 0; stroke-linecap: round; }
-#pointer-grip {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  padding: 10px;
-  border-radius: 50%;
-  border: 4px solid #fff;
-  color: inherit;
-  background: #102731;
-  box-shadow: 0 0 0 3px #091923, 0 4px 10px #0007;
-  touch-action: none;
-  pointer-events: auto;
-  -webkit-touch-callout: none;
-  cursor: move;
+#pointer-tip { filter: drop-shadow(0 2px 3px #00101788); }
+#pointer-nib {
+  fill: currentColor;
+  stroke: #081e27;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
-#pointer-grip:active { background: #25504f; }
-#pointer-grip svg { width: 100%; pointer-events: none; }
 .compact #pointer-tools:not([hidden]) {
   display: grid;
-  grid-template-columns: 66px minmax(0, 1fr);
-  align-content: start;
-  gap: 6px 10px;
+  align-content: center;
   text-align: center;
+  order: -2;
 }
-#pointer-tools button {
-  min-height: 66px;
-  border: 2px solid #57717d;
-  border-radius: 10px;
-  font-weight: 700;
-  touch-action: manipulation;
-}
-#pointer-cancel { background: #283f4b; color: #fff; font-size: 41px; }
-#pointer-apply {
-  color: #102629;
-  font-size: var(--label-size);
-  overflow-wrap: anywhere;
-  background: #80f3df;
-}
-.deleting #pointer-apply { background: #ffb6ab; color: #3a130e; }
-#pointer-apply:disabled { background: #364650; color: #c4d2da; }
 #pointer-help {
   font-size: var(--text-size);
-  color: #e7f2f7;
+  color: #a0ffeb;
+  font-weight: 650;
   line-height: 1.25;
-  grid-column: 1/-1;
 }
-#pointer-help.reading { color: #ffda60; font-weight: 700; }
-#canvas-actions:has(#pointer-tools:not([hidden])) :is(#touch-guide, #swipe-hint, #touch-marks, #touch-finish, #touch-done, #touch-zoom) {
-  display: none;
+#pointer-help.reading { color: #ffda60; }
+#center-panel:has(#touch-pointer.invalid:not([hidden])) #pointer-help { color:#ffd193; }
+#center-panel:has(#touch-pointer.deleting:not([hidden])) #pointer-help { color:#ffb6ab; }
+
+/* The preview keeps the whole frame visible. The device camera fallback is
+   an actual file control, so the OS receives a direct tap. */
+.modal.camera {
+  max-width: 760px;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  --camera-size: clamp(18px, 5vw, 23px);
+  font-size: var(--camera-size);
 }
+.camera .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  flex: none;
+}
+.camera .cancel {
+  color: #e4f2f6;
+  background: #304951;
+  border: 0;
+  border-radius: 50%;
+  font-size: 34px;
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+.camera [hidden] { display: none !important; }
+.camera-view {
+  background: #0e171c;
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.camera:has(.camera-view:not([hidden])) { height: 100%; }
+.camera-view :is(video,img) { width: 100%; height: 100%; object-fit: contain; }
+.camera-controls {
+  display: grid;
+  grid-auto-rows: minmax(max-content, auto);
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 0 1 auto;
+  padding: 12px;
+  max-height: min(60%, 420px);
+  text-align: center;
+  line-height: 1.35;
+}
+.camera .panel-btn {
+  display:flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  font-size: var(--camera-size);
+  white-space: normal;
+  padding: 9px;
+}
+#camera-shutter, #camera-use { background: #89efde; color: #102b30; }
+#camera-shutter::before {
+  content: '';
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #102b30;
+  border-radius: 50%;
+  margin-right: 10px;
+  box-shadow: inset 0 0 0 3px #89efde, inset 0 0 0 14px #102b30;
+}
+#camera-native {
+  position: relative;
+  overflow: hidden;
+  font-size: var(--camera-size);
+  color: #b7fff2;
+  background: #203d47;
+  border: 1px solid #639c9c;
+}
+#camera-native:focus-within { outline: 3px solid #93ffef; }
+#camera-input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+@media (orientation: landscape) and (max-height: 580px) {
+  .modal.camera { --camera-size: clamp(19px, 5.7vh, 23px); }
+  .modal.camera:has(.camera-view:not([hidden])) {
+    display: grid;
+    grid-template: auto minmax(0,1fr) / minmax(0, 1fr) min(48vw, 310px);
+  }
+  .camera-view { grid-area: 1 / 1 / 3 / 2; }
+  .camera .modal-header { padding: 4px 8px; }
+  .camera-controls { padding: 8px; max-height: none; gap: 6px; }
+  .camera .panel-btn { min-height: 54px; }
+}
+
+.tap-range, .tap-bar { display: contents; }
+.tap-range button, .tap-range-hint { display: none; }
+.compact .tap-range-hint {
+  display:block;
+  line-height: 1.35;
+  color: #b6d4df;
+  font-size: var(--text-size);
+}
+.compact .tap-range {
+  display:grid;
+  grid-template-columns: 54px minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: 8px;
+}
+.compact .tap-bar {
+  display:flex;
+  align-items: center;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor:pointer;
+}
+.compact .tap-bar input {
+  appearance: none;
+  pointer-events: none;
+  margin: 0;
+  height: 54px;
+  background: linear-gradient(#809ca9, #809ca9) center / 100% 8px no-repeat;
+}
+.compact .tap-bar input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  border: 3px solid #c0fff3;
+  border-radius: 50%;
+  background: #19afa8;
+}
+.compact .tap-bar input::-moz-range-thumb {
+  box-sizing: border-box;
+  border: 3px solid #c0fff3;
+  border-radius: 50%;
+  background: #19afa8;
+}
+.compact .tap-range button {
+  display:block;
+  height: 54px;
+  background:#243d47;
+  color:#a0f4e5;
+  border:1px solid #61888b;
+  border-radius:10px;
+  font-size:32px;
+  font-weight:600;
+  touch-action: manipulation;
+}
+.compact .tap-range button:active { background: #136859; }

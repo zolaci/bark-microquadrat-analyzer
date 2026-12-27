@@ -2,6 +2,9 @@
 
 ## Browser edition 1.0
 
+- Take a photo in a live camera preview, review it and retake it if needed. The phone’s camera app is also available as a fallback.
+- Toggle the precision arrow on phones, move the tip while holding the image and lift to select. Both guided demos include practice with the arrow.
+- Tap a setting or use − and + for a single step. Swipe across settings to change pages without moving a slider.
 - Start either guided demo from the welcome screen. Both use the same photograph and include swipe practice on phones. Rectification uses the full-resolution original.
 - Use larger controls and text in the mobile layout. Bug Report opens an email draft and offers a separate session download for manual attachment.
 - The English and Hungarian interfaces, demos and guides now use consistent terms for reference scales, graduation marks, fissure bottoms and ridge tops.

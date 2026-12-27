@@ -1,3 +1,4 @@
+import { arrowLift } from './precision.js';
 import { t, getLanguage, setLanguage } from '../i18n/index.js';
 import { getState, setState, subscribe } from '../state/AppState.js';
 import { aimDemoPoint, dismissPointer, imageToCanvas, render, resetView } from '../image/CanvasView.js';
@@ -101,6 +102,11 @@ function waitFor(check, timeout) {
   });
 }
 
+function revealTarget(focus) {
+  const showStart = focus.matches('#stats-panel, .compact #default-parameters');
+  focus.scrollIntoView({ block: showStart ? 'start' : 'center' });
+}
+
 // Keep the actual target interactive, including its label and focus ring.
 // Blurring sibling subtrees avoids a screenshot or a duplicate button.
 function spotlight(target, page = 'image') {
@@ -131,7 +137,7 @@ function spotlight(target, page = 'image') {
   byId('main-canvas').inert = target !== byId('main-canvas');
   if (focus) {
     focus.classList.add('demo-target');
-    focus.scrollIntoView({ block: focus.id === 'stats-panel' ? 'start' : 'center' });
+    revealTarget(focus);
     target.focus({ preventScroll: true });
   }
 }
@@ -157,6 +163,9 @@ function guide(frame) {
       'demo.path': 'demo.aimPath',
       'demo.endpoint': 'demo.aimEndpoint',
       'demo.patch': 'demo.aimPatch',
+      'demo.parameters': 'demo.parametersTouch',
+      'demo.exportRect': 'demo.exportRectTouch',
+      'demo.exportAnalysis': 'demo.exportAnalysisTouch',
     };
     if (root.classList.contains('compact')) key = touchKeys[key] || key;
     next.hidden = true;
@@ -179,6 +188,12 @@ function guide(frame) {
   });
   let wasCompact = document.documentElement.classList.contains('compact');
   layout.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  // The coach and Next button can change the iframe height after spotlight()
+  // scrolls. Keep the first parameter and the selected control visible.
+  window.addEventListener('resize', () => {
+    const focus = document.querySelector('.compact :is(#left-panel, #right-panel) .demo-target');
+    if (focus) revealTarget(focus);
+  });
   async function advance(label = 'demo.next') {
     next.textContent = t(label);
     next.hidden = false;
@@ -197,7 +212,7 @@ function guide(frame) {
     link.href = 'https://github.com/zolaci/bark-microquadrat-analyzer/tree/main/test_images';
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = t('demo.samples');
+    link.textContent = t(document.documentElement.classList.contains('compact') ? 'demo.samplesTouch' : 'demo.samples');
     coach.querySelector('p').append(' ', link);
     await advance('demo.finish');
     dialog.close();
@@ -312,6 +327,10 @@ async function trace(index, ui, tools) {
   let points = reference;
   const wrapper = byId('canvas-wrapper');
   await ui.action(start, index ? 'demo.drawBottom' : 'demo.drawTop', 'btn-rect-draw-line');
+  const compact = () => document.documentElement.classList.contains('compact');
+  if (compact() && !document.documentElement.classList.contains('arrow-active')) {
+    await ui.action(start, 'demo.arrowOn', 'tool-pointer');
+  }
   const pin = document.createElement('button');
   pin.id = 'demo-pin';
   wrapper.append(pin);
@@ -322,31 +341,35 @@ async function trace(index, ui, tools) {
       ? Math.min(wrapper.clientWidth / 540, wrapper.clientHeight / 240)
       : Math.min(wrapper.clientWidth / 1650, wrapper.clientHeight / 560);
     const [x, y] = points[5];
+    const lift = compact() && !pin.hidden ? arrowLift(wrapper.clientHeight) : 0;
     setState({
-      view: { scale, panX: wrapper.clientWidth / 2 - x * scale, panY: wrapper.clientHeight / 2 - y * scale },
+      view: { scale, panX: wrapper.clientWidth / 2 - x * scale, panY: (wrapper.clientHeight - lift) / 2 - y * scale },
     });
     render();
     const center = imageToCanvas(...points[Number(pin.value)]);
     pin.style.left = center.x + 'px';
-    pin.style.top = center.y + 'px';
+    pin.style.top = center.y + lift + 'px';
+    pin.style.setProperty('--lift', lift + 'px');
   }
   const resize = new ResizeObserver(fit);
   resize.observe(wrapper);
   async function mark(cm, key) {
-    ui.show(key === 'demo.path' ? start : start + 3, key, null, { referenceScale, cm });
+    ui.show(key === 'demo.path' ? start : start + 3, key, compact() ? 'main-canvas' : null,
+      { referenceScale, cm });
     pin.value = cm;
     pin.setAttribute('aria-label', t(key, { referenceScale, cm }));
     pin.hidden = false;
     fit();
-    // On phones the glowing pin summons the same movable pointer as a
-    // normal tap. Cancelling or rotating leaves this exercise available.
-    let selected;
-    do {
+    // In a phone tour the glowing disc is a finger-position cue. The
+    // normal canvas gesture, including moving the tip, places the point.
+    let selected = points[cm];
+    if (compact()) {
+      pin.tabIndex = -1;
+      selected = await aimDemoPoint(selected);
+    } else {
       pin.focus({ preventScroll: true });
       await clicked(pin);
-      selected = document.documentElement.classList.contains('compact')
-        ? await aimDemoPoint(points[cm]) : points[cm];
-    } while (!selected);
+    }
     pin.hidden = true;
     return tools.place(...selected);
   }
@@ -381,6 +404,8 @@ async function rectification(ui, tools) {
   await ui.introduction('demo.raw');
   await trace(0, ui, tools);
   await trace(1, ui, tools);
+  if (document.documentElement.classList.contains('arrow-active'))
+    await ui.action(10, 'demo.arrowOff', 'tool-pointer');
   await ui.action(10, 'demo.rectify', 'btn-rect-execute');
   ui.show(10, 'status.rectifying');
   await waitFor((s) => !s.busy);
@@ -409,7 +434,7 @@ async function analysis(ui) {
   for (const option of byId('select-fissure-tone').options) option.disabled = option.value !== mixed;
   ui.show(2, 'demo.tone', 'select-fissure-tone');
   await waitFor((s) => s.fissureTone === mixed);
-  for (const input of byId('default-parameters').querySelectorAll('input')) input.disabled = true;
+  for (const input of byId('default-parameters').querySelectorAll('input,button')) input.disabled = true;
   ui.show(3, 'demo.parameters', 'default-parameters');
   await ui.advance();
   await ui.action(4, 'demo.run', 'btn-run-analysis');
@@ -425,6 +450,8 @@ async function analysis(ui) {
   ui.show(6, 'demo.vx', 'toggle-vx');
   await waitFor((s) => s.overlays.vxSegments);
   await ui.action(7, 'demo.inspect', 'tool-inspect');
+  if (document.documentElement.classList.contains('compact'))
+    await ui.action(8, 'demo.arrowOn', 'tool-pointer');
   ui.show(8, 'demo.patch', 'main-canvas');
   await waitFor((s) => s.inspectedPatch && !s.inspectedPatch.preview);
   // Keep the last reading visible even when the pointer leaves the image
@@ -439,6 +466,8 @@ async function analysis(ui) {
   const stopReport = subscribe(report);
   await ui.advance();
   stopReport();
+  if (document.documentElement.classList.contains('arrow-active'))
+    await ui.action(9, 'demo.arrowOff', 'tool-pointer');
   ui.show(9, 'demo.stats', 'stats-panel');
   await ui.advance();
   await ui.complete();

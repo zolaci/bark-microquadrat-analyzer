@@ -8,24 +8,11 @@ import { patchInput } from './patch.js';
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 const screen = ([x, y], view) => [view.panX + x * view.scale, view.panY + y * view.scale];
 
-// All distances here are CSS pixels. Prefer an offset below the point unless
-// the finger would leave the canvas. Freeze the direction throughout a drag.
-export function gripOffset([x, y], width, height) {
-  const horizontal = x < width / 2 ? 1 : -1;
-  const vertical = height - y >= 118 || y < height / 2 ? 1 : -1;
-  const dy = vertical * clamp((vertical > 0 ? height - y : y) - 36, 0, 84);
-  const dx = horizontal * Math.sqrt(106 ** 2 - dy ** 2);
-  return [clamp(x + dx, 36, width - 36) - x, clamp(y + dy, 36, height - 36) - y];
-}
+// A fixed offset during the gesture gives one-to-one motion, even across
+// the middle of the photo. The finger can travel below the lower edge.
+export const arrowLift = (height) => clamp(Math.round(height * 0.36), 54, 84);
 
-// Small adjustments move the tip at one third speed. For a longer motion
-// keep the grip within the finger pad so the user can still reach the edges.
-export function fineMotion(dx, dy) {
-  const gain = Math.max(1 / 3, 1 - 20 / (Math.hypot(dx, dy) || 1));
-  return [dx * gain, dy * gain];
-}
-
-// The ring, enabled action and committed point must all refer to the same
+// The reticle, preview and committed point must all refer to the same
 // image coordinate, including when a mark is projected or snapped.
 export function resolveTip([x, y], state, removing, corner, guided) {
   const { mode, view, imageInfo, rectification } = state;
@@ -80,220 +67,176 @@ export function resolveTip([x, y], state, removing, corner, guided) {
   return { point, label: label || 'phone.done' };
 }
 
-// The arrow is a separate DOM layer, so a pending operation cannot be drawn
-// into an exported image. Only the confirmation button invokes the tool.
+// SVG is kept outside the analysis canvas and never appears in an export.
+// A gesture owns one target. Only release() may commit a selection.
 export function initPrecisionPointer(canvas, { removing = () => false, preview, commit }) {
   const byId = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const toggle = byId('tool-pointer');
   const pointer = byId('touch-pointer');
-  const arrow = byId('pointer-arrow');
+  const tip = byId('pointer-tip');
+  const segment = byId('pointer-arrow').querySelector('line');
   const box = byId('pointer-box');
   const origin = byId('pointer-origin');
-  const grip = byId('pointer-grip');
   const tools = byId('pointer-tools');
   const help = byId('pointer-help');
-  const apply = byId('pointer-apply');
-  const cancel = byId('pointer-cancel');
   const actions = byId('canvas-actions');
-  let raw, target, drag, guided, corner, offset;
-  let reading = '';
+  let guided,
+    target,
+    corner,
+    lift = 0,
+    selected = false;
+  let reading = '',
+    message = '';
 
-  function updateHint() {
-    const hint = target.reason ? t(target.reason) : reading || t('phone.aim');
-    if (help.textContent !== hint) help.textContent = hint;
-    help.classList.toggle('reading', !!reading && !target.reason);
+  function hint() {
+    let label = message ? t(message) : reading;
+    if (target?.reason) label = t(target.reason);
+    else if (target && (getState().mode || getState().view.zoomBoxActive)) {
+      label = t(target.label) + (target.mark == null ? '' : ' ' + target.mark);
+    } else if (corner) label = t('phone.opposite');
+    else if (!label && target) label = t('phone.aim');
+    if (help.textContent !== label) help.textContent = label;
+    help.classList.toggle('reading', !!reading && !target?.reason);
+    tools.hidden = !label;
   }
 
   function setCorner(point) {
     corner = point;
-    origin.hidden = false;
     const [x, y] = screen(point, getState().view);
+    origin.hidden = false;
     origin.style.left = x + 'px';
     origin.style.top = y + 'px';
   }
 
-  function draw() {
+  function move(x, y) {
     const state = getState();
-    const { view } = state;
+    const raw = [x, y - lift];
     target = resolveTip(raw, state, removing(), corner, guided?.point);
-    const width = canvas.clientWidth,
-      height = canvas.clientHeight;
-    let [x, y] = screen(target.point, view);
-    // At high zoom a nearby mark can be outside the visible photo. Never
-    // confirm a selection that the user cannot see under the ring.
-    if (x < -0.01 || y < -0.01 || x > width + 0.01 || y > height + 0.01) {
-      [x, y] = raw;
-      target.reason = target.mark != null ? 'phone.aimMark' : 'phone.aimScale';
+    let [tx, ty] = screen(target.point, state.view);
+    // A snapped mark can be outside the visible part of a magnified image.
+    const outside = (x, y) =>
+      x < -0.01 || x > canvas.clientWidth + 0.01 || y < -0.01 || y > canvas.clientHeight + 0.01;
+    if ((lift && outside(...raw)) || outside(tx, ty)) {
+      target.reason = 'phone.aimImage';
+      tx = clamp(raw[0], 0, canvas.clientWidth);
+      ty = clamp(raw[1], 0, canvas.clientHeight);
     }
-    // Keep the grip on the same side across small adjustments, even if the
-    // tip crosses the centre of the photo. Reorient only when space runs out.
-    if (
-      !offset ||
-      (!drag &&
-        (x + offset[0] < 34 ||
-          x + offset[0] > width - 34 ||
-          y + offset[1] < 34 ||
-          y + offset[1] > height - 34))
-    ) {
-      offset = gripOffset([x, y], width, height);
-    }
-    const gx = clamp(x + offset[0], 36, width - 36);
-    const gy = clamp(y + offset[1], 36, height - 36);
-    grip.style.left = gx + 'px';
-    grip.style.top = gy + 'px';
-    const angle = Math.atan2(gy - y, gx - x);
-    const ax = Math.cos(angle),
-      ay = Math.sin(angle);
-    // Negative space at the exact tip keeps the underlying photo visible.
-    const tip = (along, across) => x + along * ax - across * ay + ' ' + (y + along * ay + across * ax);
-    const path =
-      'M' + gx + ' ' + gy + 'L' + tip(10, 0) + 'M' + tip(34, 14) + 'L' + tip(10, 0) + 'L' + tip(34, -14);
-    for (const arm of arrow.querySelectorAll('path')) arm.setAttribute('d', path);
-    for (const ring of arrow.querySelectorAll('circle')) {
-      ring.setAttribute('cx', x);
-      ring.setAttribute('cy', y);
-    }
+    tip.setAttribute('transform', 'translate(' + tx + ' ' + ty + ')');
+    pointer.classList.toggle('invalid', !!target.reason);
     const trace = state.mode === 'DRAW_POLYLINE' && state.rectification.tempPolyline.at(-1);
-    const segment = arrow.querySelector('line');
     segment.style.display = trace ? '' : 'none';
     if (trace) {
-      const [x1, y1] = screen(trace, view);
+      const [x1, y1] = screen(trace, state.view);
       segment.setAttribute('x1', x1);
       segment.setAttribute('y1', y1);
-      segment.setAttribute('x2', x);
-      segment.setAttribute('y2', y);
+      segment.setAttribute('x2', tx);
+      segment.setAttribute('y2', ty);
     }
     if (corner) {
-      const [x0, y0] = screen(corner, view);
+      const [x0, y0] = screen(corner, state.view);
       Object.assign(box.style, {
-        left: Math.min(x, x0) + 'px',
-        top: Math.min(y, y0) + 'px',
-        width: Math.abs(x - x0) + 'px',
-        height: Math.abs(y - y0) + 'px',
+        left: Math.min(tx, x0) + 'px',
+        top: Math.min(ty, y0) + 'px',
+        width: Math.abs(tx - x0) + 'px',
+        height: Math.abs(ty - y0) + 'px',
       });
     }
     box.hidden = !corner;
-    apply.disabled = !!target.reason;
-    const label = target.reason
-      ? t('phone.adjust')
-      : '✓ ' + t(target.label) + (target.mark == null ? '' : ' ' + target.mark);
-    if (apply.textContent !== label) apply.textContent = label;
-    updateHint();
-    tools.classList.toggle('deleting', removing());
-    pointer.classList.toggle('invalid', !!target.reason);
-    preview([x, y]);
+    hint();
+    preview(target.reason ? null : [tx, ty]);
   }
 
-  function show(x, y, start) {
+  function begin(x, y, direct = false, start) {
+    selected = false;
+    message = reading = '';
+    lift = direct ? 0 : arrowLift(canvas.clientHeight);
     if (start && !corner) setCorner(resolveTip(start, getState()).point);
+    pointer.hidden = false;
+    pointer.classList.toggle('direct', direct);
+    pointer.classList.toggle('deleting', removing());
     pointer.classList.remove('waiting');
-    raw = [x, y];
-    offset = drag = null;
-    pointer.hidden = tools.hidden = false;
     actions.scrollTop = 0;
-    draw();
+    move(x, y);
   }
 
-  function clear(confirmedPoint = null) {
-    if (!raw && !corner) return;
-    raw = drag = corner = target = null;
-    reading = '';
+  function clear(confirmed = false) {
+    if (target || selected || corner) preview(null, confirmed);
+    selected = false;
+    target = corner = null;
+    message = reading = '';
     pointer.hidden = tools.hidden = origin.hidden = box.hidden = true;
-    preview(null, !!confirmedPoint);
-    guided?.resolve(confirmedPoint);
-    guided = null;
   }
 
-  function confirm() {
-    if (!raw || drag || target.reason || getState().busy) return;
+  function release() {
+    if (!target || getState().busy) return clear();
+    const { point, reason } = target;
     const { mode, view } = getState();
-    const { point } = target;
-    if (!corner && (mode === 'CROP_START' || view.zoomBoxActive)) {
-      setCorner(point);
-      raw = target = null;
+    if (reason) {
+      target = null;
+      message = reason;
+      box.hidden = true;
+      pointer.hidden = !corner;
       pointer.classList.add('waiting');
       preview(null);
-      apply.disabled = true;
-      apply.textContent = t('phone.opposite');
-      help.textContent = t('phone.tapOther');
+      hint();
+      return;
+    }
+    if (!corner && (mode === 'CROP_START' || view.zoomBoxActive)) {
+      setCorner(point);
+      target = null;
+      pointer.classList.add('waiting');
+      preview(null);
+      hint();
+      return;
+    }
+    if (!mode && !view.zoomBoxActive) {
+      // Coordinates, depth and junction readouts outlive the finger. The
+      // next touch, zoom, tab change or tool change clears the selection.
+      target = null;
+      selected = true;
+      pointer.hidden = true;
+      hint();
       return;
     }
     const start = corner;
-    const practice = !!guided;
-    clear(point);
-    if (!practice && (mode || view.zoomBoxActive)) commit(point, start);
+    clear(true);
+    if (guided) {
+      const { resolve } = guided;
+      guided = null;
+      resolve(point);
+    } else commit(point, start);
   }
 
-  // A fast grip drag can start a native fling that consumes the very next
-  // tap on Confirm. Handle this gesture exclusively through pointer capture.
-  grip.addEventListener(
-    'touchstart',
-    (event) => {
-      if (event.cancelable) event.preventDefault();
-    },
-    { passive: false },
-  );
-  grip.onpointerdown = (event) => {
-    if (drag || !raw || event.button !== 0) return;
-    event.preventDefault();
-    grip.setPointerCapture(event.pointerId);
-    drag = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      raw: target.reason ? raw : screen(target.point, getState().view),
-    };
-  };
-  grip.onpointermove = (event) => {
-    if (event.pointerId !== drag?.id) return;
-    const [dx, dy] = fineMotion(event.clientX - drag.x, event.clientY - drag.y);
-    raw = [
-      clamp(drag.raw[0] + dx, 0, canvas.clientWidth - 1),
-      clamp(drag.raw[1] + dy, 0, canvas.clientHeight - 1),
-    ];
-    draw();
-  };
-  grip.onlostpointercapture = (event) => {
-    if (drag?.id !== event.pointerId) return;
-    drag = null;
-    draw();
-  };
-  grip.onkeydown = (event) => {
-    const delta = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[event.key];
-    if (!delta || !raw) return;
-    event.preventDefault();
-    raw = [
-      clamp(raw[0] + delta[0], 0, canvas.clientWidth - 1),
-      clamp(raw[1] + delta[1], 0, canvas.clientHeight - 1),
-    ];
-    draw();
-  };
-  grip.onclick = () => apply.focus({ preventScroll: true });
-  cancel.onclick = () => clear();
-  apply.onclick = confirm;
-  onLanguageChange(() => {
-    grip.setAttribute('aria-label', t('phone.grip'));
-    cancel.setAttribute('aria-label', t('phone.dismiss'));
-    if (raw) draw();
-    else if (corner) {
-      apply.textContent = t('phone.opposite');
-      help.textContent = t('phone.tapOther');
-    }
-  });
+  onLanguageChange(hint);
   return {
-    show,
+    begin,
+    move,
+    release,
     get active() {
-      return !!raw || !!corner;
+      return !!target || !!corner || selected;
+    },
+    get enabled() {
+      return root.classList.contains('arrow-active');
+    },
+    get guided() {
+      return !!guided;
+    },
+    toggle() {
+      clear();
+      const on = root.classList.toggle('arrow-active');
+      toggle.setAttribute('aria-pressed', String(on));
+      actions.scrollTop = 0;
     },
     setReading(value) {
-      if (!raw || value === reading) return;
+      if ((!target && !selected) || reading === value) return;
       reading = value;
-      updateHint();
+      hint();
     },
     dismiss: () => clear(),
     practice(point) {
       return new Promise((resolve) => {
         guided = { point, resolve };
-        show(...screen(point, getState().view));
       });
     },
   };

@@ -68,7 +68,13 @@ let touchPointer = false;
 let aim;
 const compact = () => document.documentElement.classList.contains('compact');
 
+export function togglePrecision() {
+  dismissPointer();
+  aim.toggle();
+}
+
 export function dismissPointer() {
+  if (gesture?.aiming || mouseAim) cancelGesture();
   aim?.dismiss();
 }
 
@@ -92,7 +98,7 @@ function updateCursor() {
       const { vxRecords, fissureDepthRecords } = state.analysis;
       const hoverVx = point && !state.mode && !state.view.zoomBoxActive
         ? findHoveredVx(vxRecords, point[0], point[1], state.view.scale) : null;
-      // The grip must not cover the value. Show it below the image and
+      // Keep values visible below the finger and
       // update both highlights once per frame even on fast touch displays.
       const depth = hoverDepthId != null && fissureDepthRecords.find(r => r.id === hoverDepthId);
       const vx = vxRecords[hoverVx];
@@ -109,7 +115,7 @@ function updateCursor() {
       : 'X: - cm   Y: - cm';
     for (const id of ['cursor-coords','touch-coords']) {
       const output = document.getElementById(id);
-      if (id === 'touch-coords') output.hidden = !cm;
+      if (id === 'touch-coords') output.hidden = !cm || !aiming;
       if (output.textContent !== coords) output.textContent = coords;
     }
   });
@@ -908,20 +914,21 @@ function _attachEventListeners() {
   _canvas.addEventListener('mouseup',    _onMouseUp);
   _canvas.addEventListener('mouseleave', _onMouseLeave);
 
-  // Prevent synthetic mouse clicks after handling touch gestures.
-  // A pinch can start with one finger on the floating grip. Handle both
-  // contacts on their common surface, keeping single-finger grip drags local.
-  const surface = _canvas.parentElement;
-  surface.addEventListener('touchstart', e => {
-    if (e.target === _canvas || (e.touches.length > 1 && e.target.closest('#pointer-grip')))
-      _onTouchStart(e);
-  }, { passive: false });
-  surface.addEventListener('touchmove', _onTouchMove, { passive: false });
-  surface.addEventListener('touchend', _onTouchEnd, { passive: false });
-  surface.addEventListener('touchcancel', () => {
+  // Keep the initiating touch on the canvas, including while its finger
+  // travels past the lower edge to aim at the bottom of the photograph.
+  _canvas.addEventListener('touchstart', _onTouchStart, { passive: false });
+  _canvas.addEventListener('touchmove', _onTouchMove, { passive: false });
+  _canvas.addEventListener('touchend', _onTouchEnd, { passive: false });
+  const interrupt = () => {
+    if (!gesture && !mouseAim) return;
     cancelGesture();
     dismissPointer();
-  });
+  };
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length > 1 && e.target !== _canvas) interrupt();
+  }, {capture:true, passive:true});
+  _canvas.addEventListener('touchcancel', interrupt);
+  window.addEventListener('blur', interrupt);
 
   // Prevent context menu on right-click (used for pan)
   _canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -932,6 +939,7 @@ function _attachEventListeners() {
 function _onWheel(e) {
   if (!_image) return;
   e.preventDefault();
+  if (aim.guided) return;
 
   const factor = e.deltaY < 0 ? ZOOM_FACTOR_WHEEL : ZOOM_OUT_STEP;
   const rect   = _canvas.getBoundingClientRect();
@@ -1025,12 +1033,34 @@ function _finishLeftDrag(touch = false) {
   return false;
 }
 
+// Hardware mouse and stylus fallback for compact layouts.
+let mouseAim = false;
+function moveMouseAim(e) {
+  const rect = _canvas.getBoundingClientRect();
+  aim.move(e.clientX - rect.left, e.clientY - rect.top);
+}
+function stopMouseAim() {
+  mouseAim = false;
+  window.removeEventListener('mousemove', moveMouseAim);
+  window.removeEventListener('mouseup', endMouseAim);
+}
+function endMouseAim(e) {
+  if (e.button !== 0) return;
+  moveMouseAim(e);
+  stopMouseAim();
+  aim.release();
+}
+
 function _onMouseDown(e) {
   if (!_image) return;
 
-  if (compact() && e.button === 0 && !getState().busy) {
+  if (compact() && e.button === 0 && aim.enabled && !getState().busy) {
+    e.preventDefault();
     const rect = _canvas.getBoundingClientRect();
-    aim.show(e.clientX - rect.left, e.clientY - rect.top);
+    mouseAim = true;
+    aim.begin(e.clientX - rect.left, e.clientY - rect.top);
+    window.addEventListener('mousemove', moveMouseAim);
+    window.addEventListener('mouseup', endMouseAim);
     return;
   }
   const idle=!getState().mode && !getState().view.zoomBoxActive;
@@ -1083,7 +1113,7 @@ function _onMouseDown(e) {
 }
 
 function _onMouseMove(e) {
-  if (!_image || aim?.active) return;
+  if (!_image || mouseAim || (aim?.active && aim.enabled)) return;
 
   const rect = _canvas.getBoundingClientRect();
   const cx = e.clientX - rect.left;
@@ -1187,8 +1217,8 @@ function _onMouseLeave() {
 
 // ── Touch support ──────────────────────────────────────────
 
-// Touch previews follow the tip, never the offset grip. Keep these out
-// of the scientific data until the user explicitly confirms a selection.
+// A held touch only previews. The release sends exactly one point to the
+// existing measurement tool, whether the arrow is enabled or not.
 function previewTouch(position, confirmed = false) {
   touchPointer = true;
   pointer = position;
@@ -1221,6 +1251,7 @@ let gesture = null;
 
 function cancelGesture() {
   gesture = null;
+  if (mouseAim) stopMouseAim();
   if (!_isDraggingCrop && !_isDraggingBoxZoom) return;
   clearTransientPreviews();
   if (getState().mode === 'CROP_DRAG') setState({mode:'CROP_START'});
@@ -1233,22 +1264,32 @@ function _onTouchStart(e) {
   if (e.touches.length > 1) {
     cancelGesture();
     dismissPointer();
+    // Keep the guided finger cue aligned to its printed division. Pinching
+    // is still available during free graduation editing and inspection.
+    if (aim.guided) return;
   }
   const { mode, view } = getState();
   const start = touchCentre(e.touches, _canvas.getBoundingClientRect());
   gesture = {
     start, view, mode, image: _image, multi: e.touches.length > 1,
     dragged:false, box: view.zoomBoxActive || mode === 'CROP_START',
+    aiming: compact() && aim.enabled && !getState().busy && e.touches.length === 1,
   };
+  if (gesture.aiming) aim.begin(start.x, start.y);
 }
 
 function moveTouch(touches) {
   if (!gesture || gesture.image !== _image) return;
   const { start, view, multi, box, mode } = gesture;
   const point = touchCentre(touches, _canvas.getBoundingClientRect());
+  if (gesture.aiming) {
+    aim.move(point.x, point.y);
+    return;
+  }
   if (!multi && !gesture.dragged && Math.hypot(point.x-start.x, point.y-start.y) < 7) return;
   if (compact() && !multi && box && !getState().busy) {
-    aim.show(point.x, point.y, [start.x, start.y]);
+    if (gesture.dragged) aim.move(point.x, point.y);
+    else aim.begin(point.x, point.y, true, [start.x, start.y]);
     gesture.dragged = true;
     return;
   }
@@ -1288,16 +1329,19 @@ function _onTouchEnd(e) {
     return;
   }
   moveTouch(e.changedTouches);
-  const { dragged, box, mode } = gesture;
+  if (!gesture) return;
+  const { dragged, box, mode, aiming } = gesture;
   gesture = null;
-  if (dragged) {
-    if (box && !compact()) _finishLeftDrag(true);
+  if (dragged && !compact()) {
+    if (box) _finishLeftDrag(true);
     return;
   }
   if (mode !== getState().mode || getState().busy) return;
   const {x,y} = touchCentre(e.changedTouches, _canvas.getBoundingClientRect());
   if (compact()) {
-    aim.show(x, y);
+    if (dragged && !box) return;
+    if (!aiming && !dragged) aim.begin(x, y, true);
+    aim.release();
     return;
   }
   if (box) return;

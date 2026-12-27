@@ -99,10 +99,35 @@ def exercise(browser, url, mobile):
         assert frame.locator("html").get_attribute("data-page") == "workflow"
         assert not frame.locator("#phone-nav").is_visible()
 
-    def confirm_point(frame):
+    def aim(frame, selector="#main-canvas", cancel=False, count=None):
+        if not mobile:
+            activate(selector, frame)
+            return
+        # A demo disc marks where to place the finger. For free editing
+        # and inspection put the *tip* at the centre of the photo.
+        box = frame.locator(selector).bounding_box()
+        x = box["x"] + box["width"] / 2
+        y = box["y"] + box["height"] / 2
+        if selector == "#main-canvas":
+            y += min(84, max(54, int(0.36 * box["height"] + 0.5)))
+        for action, dx, dy in [("touchStart", -10, -12), ("touchMove", 0, 0)]:
+            client.send("Input.dispatchTouchEvent", {
+                "type": action, "touchPoints": [{"x": x + dx, "y": y + dy}],
+            })
+            assert frame.locator("#pointer-tip").is_visible()
+        if count:
+            assert frame.locator("#mark-count").inner_text() == count
+        client.send("Input.dispatchTouchEvent", {
+            "type": "touchCancel" if cancel else "touchEnd", "touchPoints": [],
+        })
+        assert frame.locator("#pointer-tip").is_hidden()
+        if cancel:
+            assert frame.locator(selector).is_visible()
+
+    def toggle_arrow(frame, enabled):
         if mobile:
-            assert frame.locator("#pointer-grip").is_visible()
-            activate("#pointer-apply", frame)
+            activate("#tool-pointer", frame)
+            assert frame.locator("#tool-pointer").get_attribute("aria-pressed") == str(enabled).lower()
 
     def restored():
         page.locator("#demo-dialog").wait_for(state="detached")
@@ -118,17 +143,17 @@ def exercise(browser, url, mobile):
 
     frame = start("rectification")
     introduction(frame)
-    for _ in range(2):
+    for line in range(2):
         assert frame.locator("#btn-rect-draw-line.demo-target").is_visible()
         assert frame.locator("#btn-clear-image").evaluate("el => !!el.closest('[inert]')")
         activate("#btn-rect-draw-line", frame)
+        if not line:
+            toggle_arrow(frame, True)
         for cm in [0, 5, 10]:
-            activate(f'#demo-pin[value="{cm}"]', frame)
+            pin = f'#demo-pin[value="{cm}"]'
             if mobile and cm == 0:
-                # Discarding an aim should leave the same guided mark available.
-                activate("#pointer-cancel", frame)
-                activate(f'#demo-pin[value="{cm}"]', frame)
-            confirm_point(frame)
+                aim(frame, pin, cancel=True)
+            aim(frame, pin)
         activate("#demo-next")  # Finish trace
         activate("#btn-rect-edit-points", frame)
         activate("#demo-checked", frame)
@@ -148,24 +173,23 @@ def exercise(browser, url, mobile):
                 })
             client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
             assert frame.locator("#mark-count").inner_text() == "11"
-            page.touchscreen.tap(x, y + 12)
-            assert frame.locator("#mark-count").inner_text() == "11"
-            confirm_point(frame)
+            aim(frame, count="11")
             assert frame.locator("#mark-count").inner_text() == "10"
             activate("#touch-mark-add", frame)
         else:
             frame.locator("#main-canvas").click(button="right")
         assert frame.locator("#demo-edited").is_disabled()
-        activate("#main-canvas", frame)
-        confirm_point(frame)
+        aim(frame, count="10")
         assert frame.locator("#demo-edited").is_enabled()
         activate("#demo-edited", frame)
         activate("#btn-rect-calibrate", frame)
         for cm in [4, 5]:
-            activate(f'#demo-pin[value="{cm}"]', frame)
-            confirm_point(frame)
+            aim(frame, f'#demo-pin[value="{cm}"]')
         assert frame.locator("#modal-calib-input").input_value() == "1"
         activate("#modal-calib-ok", frame)
+    toggle_arrow(frame, False)
+    if mobile:
+        assert frame.locator("html").get_attribute("data-page") == "workflow"
     activate("#btn-rect-execute", frame)
     activate("#demo-next")
     assert frame.locator("#input-crop-top").input_value() == "29"
@@ -184,6 +208,11 @@ def exercise(browser, url, mobile):
         sliders = frame.locator("#default-parameters.demo-target input")
         sliders.first.wait_for()
         assert sliders.evaluate_all("els => els.map(el => Number(el.value))") == [0.05, 0.15, 0.05]
+        if mobile:
+            assert frame.locator("#default-parameters.demo-target .tap-range button:disabled").count() == 6
+            page.locator("#demo-next").wait_for()
+            label = frame.locator('label[for="slider-kernel"]')
+            assert label.evaluate("el => el.getBoundingClientRect().top >= 0")
         assert not frame.locator("#check-analyze-sides").is_checked()
         activate("#demo-next")
         activate("#btn-run-analysis", frame)
@@ -193,11 +222,14 @@ def exercise(browser, url, mobile):
             activate("#demo-next")
             activate("#toggle-vx", frame)
             activate("#tool-inspect", frame)
-            activate("#main-canvas", frame)
-            confirm_point(frame)
+            toggle_arrow(frame, True)
+            aim(frame)
             page.locator("#demo-next").wait_for()
             assert "cm²" in page.locator(".demo-coach").inner_text()
             activate("#demo-next")
+            toggle_arrow(frame, False)
+            if mobile:
+                assert frame.locator("html").get_attribute("data-page") == "results"
             assert "_overlay.png" in frame.locator("#stats-content").text_content()
             activate("#demo-next")
             exports(frame, True)

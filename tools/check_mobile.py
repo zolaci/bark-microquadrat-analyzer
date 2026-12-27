@@ -30,45 +30,104 @@ def check(browser, url):
     def tab(name):
         page.tap(f'#phone-nav [data-page="{name}"]')
 
-    def confirm(x, y):
-        page.touchscreen.tap(x, y)
-        page.tap("#pointer-apply")
-
-    def tip():
-        return page.locator("#pointer-arrow circle").first.evaluate(
-            'el => [+el.getAttribute("cx"), +el.getAttribute("cy")]')
+    def contact(action, *points):
+        client.send("Input.dispatchTouchEvent", {
+            "type": action, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(points)],
+        })
 
     def drag(x, y, dx, dy):
         for i in range(6):
-            client.send("Input.dispatchTouchEvent", {
-                "type": "touchMove" if i else "touchStart",
-                "touchPoints": [{"x": x + dx * i / 5, "y": y + dy * i / 5}],
-            })
-        client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            contact("touchMove" if i else "touchStart", (x + dx * i / 5, y + dy * i / 5))
+        contact("touchEnd")
 
-    def fine_tune(dx, dy):
-        grip = page.locator("#pointer-grip").bounding_box()
-        assert min(grip["width"], grip["height"]) >= 60
-        x, y = tip()
-        drag(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2, dx, dy)
-        a, b = tip()
-        assert abs(a - x - dx / 3) < 1 and abs(b - y - dy / 3) < 1, (a, b, x, y)
+    def arrow(on):
+        if page.get_attribute("#tool-pointer", "aria-pressed") != str(on).lower():
+            page.tap("#tool-pointer")
+        assert page.get_attribute("#tool-pointer", "aria-pressed") == str(on).lower()
 
-    def pinch_across_grip():
-        grip = page.locator("#pointer-grip").bounding_box()
-        x, y = grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2
-        # A second contact on the grip should cancel the pending action
-        # and start a pinch, even when the first contact is on the photo.
-        for event, points in [
-            ("touchStart", [(100, 260)]),
-            ("touchStart", [(100, 260), (x, y)]),
-            ("touchMove", [(70, 260), (x + 15, y)]),
-            ("touchEnd", []),
-        ]:
-            client.send("Input.dispatchTouchEvent", {
-                "type": event, "touchPoints": [{"x": a, "y": b, "id": i} for i, (a, b) in enumerate(points)],
-            })
-        assert page.is_hidden("#pointer-grip")
+    def hold(x, y, exact=True):
+        box = page.locator("#main-canvas").bounding_box()
+        lift = min(84, max(54, int(box["height"] * 0.36 + 0.5)))
+        # The finger may need to travel past the bottom edge of the canvas.
+        start_y = min(y + lift - 12, box["y"] + box["height"] - 8)
+        contact("touchStart", (x - 14, start_y))
+        assert page.is_visible("#pointer-tip")
+        contact("touchMove", (x, y + lift))
+        if exact:
+            a, b = page.locator("#pointer-tip").evaluate("""el => {
+                const m = el.transform.baseVal.getItem(0).matrix;
+                return [m.e, m.f];
+            }""")
+            assert abs(a + box["x"] - x) < 1 and abs(b + box["y"] - y) < 1, (a, b, x, y)
+
+    def place(x, y, exact=True):
+        hold(x, y, exact)
+        contact("touchEnd")
+        assert page.is_hidden("#pointer-tip")
+
+    def pinch():
+        contact("touchStart", (100, 260))
+        assert page.is_visible("#pointer-tip")
+        contact("touchStart", (100, 260), (225, 260))
+        contact("touchMove", (70, 260), (250, 260))
+        contact("touchEnd")
+        assert page.is_hidden("#touch-pointer")
+
+    def track(slider):
+        slider.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+        # A previous vertical fling may still be moving the panel. Wait for
+        # stable geometry before sending absolute touch coordinates.
+        slider.scroll_into_view_if_needed()
+        bounds = slider.bounding_box()
+        assert bounds["height"] >= 48
+        return bounds["x"] + bounds["width"]/2, bounds["y"] + bounds["height"]/2
+
+    # Navigation and vertical scrolling must not even send a transient input
+    # event. Some settings are expensive to recalculate on every change.
+    page.evaluate("""() => {
+        window.rangeChanges = [];
+        document.addEventListener('input', e => {
+            if (e.target.type === 'range') window.rangeChanges.push(e.target.id);
+        });
+    }""")
+    for section, names in [("analysis", ["kernel", "min-area", "min-line"]),
+                           ("rectification", ["graduation-sensitivity"])]:
+        header = page.locator(f'[data-section="{section}"] .section-header')
+        if header.get_attribute("aria-expanded") == "false":
+            header.tap()
+        for name in names:
+            slider = page.locator("#slider-" + name)
+            before = slider.input_value()
+            for dx, dy, destination in [(132, 0, "image"), (-132, 0, "results"),
+                                        (42, 0, "workflow"), (2, -60, "workflow")]:
+                drag(*track(slider), dx, dy)
+                assert page.get_attribute("html", "data-page") == destination
+                assert slider.input_value() == before and not page.evaluate("rangeChanges"), name
+                if destination != "workflow":
+                    tab("workflow")
+            x, y = track(slider)
+            # A drag that returns to the start is still a drag. A cancelled
+            # touch must not change the setting or open a neighbouring tab.
+            contact("touchStart", (x, y))
+            contact("touchMove", (x + 80, y))
+            contact("touchMove", (x, y))
+            contact("touchEnd")
+            contact("touchStart", (x, y))
+            contact("touchCancel")
+            assert slider.input_value() == before and not page.evaluate("rangeChanges"), name
+            assert page.get_attribute("html", "data-page") == "workflow"
+            slider.locator("..").tap()
+            tapped = slider.input_value()
+            assert tapped != before and page.evaluate("rangeChanges") == ["slider-" + name], name
+            page.tap(f'button[aria-controls="slider-{name}"]:last-child')
+            assert abs(float(slider.input_value()) - float(tapped) - float(slider.get_attribute("step"))) < 1e-8
+            page.tap(f'button[aria-controls="slider-{name}"]:first-child')
+            assert slider.input_value() == tapped and len(page.evaluate("rangeChanges")) == 3
+            page.evaluate("rangeChanges.length = 0")
+    print("All four settings accept individual taps and steps, and ignore swipes and scrolls")
+    page.reload()
+    page.tap("#welcome-agree")
+    page.wait_for_selector("#phone-status .dot-ok")
 
     def session():
         tab("results")
@@ -83,21 +142,27 @@ def check(browser, url):
     # image and all local work must survive cancellation.
     with zipfile.ZipFile(FIXTURES / "uniform.bark") as fixture:
         photo = {"name": "camera.png", "mimeType": "image/png", "buffer": fixture.read("image.png")}
+    page.context.grant_permissions([], origin=url)
+    page.tap("#btn-take-photo")
+    page.wait_for_selector("#camera-retry")
     with page.expect_file_chooser() as picker:
-        page.tap("#btn-take-photo")
+        page.tap("#camera-native")
     assert picker.value.element.get_attribute("capture") == "environment"
     assert picker.value.element.get_attribute("accept") == "image/*"
     picker.value.set_files(photo)
     page.wait_for_selector("#main-canvas")
-    assert not page.input_value("#camera-input")
+    assert page.is_hidden("#camera-dialog")
     assert page.is_enabled("#btn-rect-draw-line") and page.is_disabled("#btn-run-analysis")
     assert not session()["current_pxcm"]
     tab("workflow")
+    page.tap("#btn-take-photo")
     with page.expect_file_chooser() as cancel:
-        page.tap("#btn-take-photo")
+        page.tap("#camera-native")
     cancel.value.set_files([])
+    page.tap("#camera-dialog .cancel")
     assert page.is_enabled("#btn-rect-draw-line")
     page.tap('[data-section="rectification"] .section-header')
+    assert page.get_attribute("#tool-pointer", "aria-pressed") == "false"
 
     def on_photo(x, y):
         bounds = page.locator("#main-canvas").bounding_box()
@@ -108,32 +173,32 @@ def check(browser, url):
     for level in [25, 175]:
         tab("workflow")
         page.tap("#btn-rect-draw-line")
-        page.tap("#main-canvas")
-        pinch_across_grip()
+        arrow(True)
+        pinch()
         assert page.is_disabled("#touch-finish")
         page.tap("#touch-fit")
-        page.touchscreen.tap(*on_photo(20, level))
-        fine_tune(18, 9)
-        page.tap("#pointer-cancel")
-        confirm(*on_photo(20, level))
+        hold(*on_photo(20, level))
+        contact("touchCancel")
+        assert page.is_hidden("#touch-pointer")
+        place(*on_photo(20, level))
         assert page.is_disabled("#touch-finish")
-        confirm(*on_photo(280, level))
+        place(*on_photo(280, level))
         page.tap("#touch-finish")
         page.wait_for_selector("#touch-mark-add")
         if page.inner_text("#mark-count") == "1":
             page.tap("#touch-mark-delete")
-            page.touchscreen.tap(*on_photo(20, level))
+            hold(*on_photo(20, level), exact=False)
             assert page.inner_text("#mark-count") == "1"
-            page.tap("#pointer-apply")
+            contact("touchEnd")
         assert page.inner_text("#mark-count") == "0"
         page.tap("#touch-mark-add")
         for x in (35, 265):
-            confirm(*on_photo(x, level))
+            place(*on_photo(x, level), exact=False)
         assert page.inner_text("#mark-count") == "2"
         page.tap("#touch-done")
         page.tap("#touch-calibrate")
         for x in (35, 265):
-            confirm(*on_photo(x, level))
+            place(*on_photo(x, level), exact=False)
         page.fill("#modal-calib-input", "10")
         page.tap("#modal-calib-ok")
 
@@ -142,68 +207,78 @@ def check(browser, url):
     page.wait_for_function("""document.querySelector('#btn-rect-draw-line').disabled &&
         !document.querySelector('#btn-crop-interactive').disabled""")
     assert abs(session()["current_pxcm"] - 23) < 0.2
-    print("Capture, cancellation, fine adjustment, graduation editing, calibration and rectification passed")
+    print("Capture, cancellation, aiming, graduation editing, calibration and rectification passed")
 
     page.set_input_files("#file-input-session", FIXTURES / "geometry.bark")
     page.wait_for_selector("#tool-inspect:enabled")
+    arrow(True)
     page.tap("#tool-inspect")
-    page.tap("#main-canvas")
-    fine_tune(27, 0)
-    # A rapid confirmation after dragging must not be eaten by a native fling.
-    page.tap("#pointer-apply")
+    hold(204, 312)
+    assert "Fissure #1" not in page.inner_text("#last-event")
+    contact("touchEnd")
     page.wait_for_function("document.querySelector('#last-event').textContent.includes('Fissure #1')")
     page.tap("#touch-done")
     tab("workflow")
     page.tap("#btn-add-depth")
-    page.tap("#main-canvas")
-    fine_tune(27, 0)
-    page.tap("#pointer-apply")
+    hold(204, 312)
+    assert page.is_hidden("#modal-depth-input")
+    contact("touchEnd")
     page.fill("#modal-depth-input", "5.8")
     page.tap("#modal-depth-ok")
     page.tap("#touch-done")
     assert len(session()["fissure_depth_records"]) == 3
-    page.tap("#main-canvas")
+    place(204, 312)
     page.wait_for_selector("#pointer-help.reading")
     assert "mm" in page.inner_text("#pointer-help")
     page.tap("#touch-delete")
-    assert page.is_hidden("#pointer-grip")
+    assert page.is_hidden("#touch-pointer")
     assert len(session()["fissure_depth_records"]) == 2
 
     page.tap("#touch-zoom")
-    drag(140, 261, 110, 100)
-    assert page.is_visible("#pointer-box")
-    page.tap("#pointer-cancel")
-    assert page.is_hidden("#pointer-origin")
-    confirm(140, 261)
+    place(140, 261)
     assert page.is_visible("#pointer-origin")
-    page.touchscreen.tap(254, 367)
-    fine_tune(-18, -18)
+    place(142, 263)
+    assert page.is_visible("#pointer-origin") and page.is_hidden("#pointer-box")
+    hold(254, 367)
     assert page.is_visible("#pointer-box")
-    page.tap("#pointer-apply")
+    contact("touchEnd")
+    assert page.is_hidden("#pointer-origin")
+    page.tap("#touch-fit")
+    arrow(False)
+    page.tap("#touch-zoom")
+    drag(140, 261, 110, 100)
+    assert page.is_hidden("#touch-pointer") and page.is_hidden("#touch-done")
     page.tap("#touch-fit")
     tab("workflow")
     page.tap('[data-section="cropping"] .section-header')
     page.tap("#btn-crop-interactive")
-    page.touchscreen.tap(78, 202)
-    assert page.is_visible("#pointer-grip")
-    page.tap("#pointer-cancel")
+    arrow(True)
+    hold(78, 202)
+    contact("touchCancel")
     assert page.is_disabled("#btn-crop-undo")
-    confirm(78, 202)
-    confirm(292, 423)
+    place(78, 202)
+    place(292, 423)
     page.wait_for_function("!document.querySelector('#btn-crop-undo').disabled")
     tab("workflow")
     page.tap("#btn-crop-undo")
     page.wait_for_selector("#tool-inspect:enabled")
+    arrow(False)
+    page.tap("#tool-inspect")
     page.tap("#main-canvas")
+    page.wait_for_function("document.querySelector('#last-event').textContent.includes('#')")
+    assert page.is_hidden("#touch-pointer")
+    page.tap("#touch-done")
+    arrow(True)
+    hold(204, 312)
     page.set_viewport_size({"width": 844, "height": 390})
-    page.wait_for_selector("#pointer-grip", state="hidden")
+    page.wait_for_selector("#touch-pointer", state="hidden")
+    contact("touchEnd")
     assert page.is_visible("#canvas-actions #next-step")
     assert page.is_visible("#canvas-actions #toggle-fissures")
     page.set_viewport_size({"width": 480, "height": 320})
     page.wait_for_function("document.querySelector('#main-canvas').clientHeight >= 150")
-    page.tap("#main-canvas")
-    assert page.locator("#pointer-grip").bounding_box()["height"] >= 60
-    page.tap("#pointer-cancel")
+    place(140, 150)
+    arrow(False)
     assert not errors, errors
     page.close()
     print("Inspector, depth entry and removal, box zoom, crop, undo and rotation passed")

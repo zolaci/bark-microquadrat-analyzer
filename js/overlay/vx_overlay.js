@@ -1,5 +1,6 @@
 import { pyRound } from '../pipeline/analysis_v50.js';
 
+const labelOffset = 9;
 export const shortLabel = r => r.cls[0].toUpperCase() + '-' + r.kind + r.id;
 export const longLabel = r => r.label || (r.cls === 'ridge' ? 'Ridge' : 'Fissure') + ' ' + r.kind + ' #' + r.id;
 export const blocksHover = mode => ['DRAW_POLYLINE', 'CROP_DRAG', 'EDIT_POINTS', 'ADD_DEPTH'].includes(mode);
@@ -43,7 +44,7 @@ export function buildVxDrawCommands(records, show, hover, {scale, panX, panY}, p
         {type:'text', x:x+3, y:y+10, text, color, size:9});
     } else {
       const [x,y] = points[0];
-      commands.push({type:'text', x:png ? pyRound(x)+8 : x+9, y:png ? pyRound(y)-8 : y-9,
+      commands.push({type:'text', x:png ? pyRound(x)+8 : x+labelOffset, y:png ? pyRound(y)-8 : y-labelOffset,
         text:shortLabel(rec), color, size:8});
     }
   }
@@ -57,6 +58,7 @@ export function paintVx(ctx, commands, largeLabels = false) {
   ctx.lineJoin = ctx.lineCap = 'round';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
+  const w = largeLabels && ctx.canvas.clientWidth, h = largeLabels && ctx.canvas.clientHeight;
   for (const c of commands) {
     ctx.fillStyle = c.color;
     ctx.lineWidth = c.width ?? 1;
@@ -79,14 +81,23 @@ export function paintVx(ctx, commands, largeLabels = false) {
         ctx.fillRect(c.x,c.y,c.w,c.h);
         ctx.strokeRect(c.x,c.y,c.w,c.h);
         break;
-      case 'text':
+      case 'text': {
+        let {x, y} = c;
         ctx.font = 'bold ' + (largeLabels ? 16 : c.size) + 'px sans-serif';
         if (largeLabels) {
+          // Flip short labels inwards near a phone viewport edge.
+          const px = x - labelOffset, py = y + labelOffset;
+          if (px < 0 || px > w || py < 0 || py > h) break;
+          const width = ctx.measureText(c.text).width;
+          if (x + width + 2 > w) x = px - labelOffset - width;
+          if (y < 12) y = py + 12;
           ctx.strokeStyle = '#091923';
           ctx.lineWidth = 4;
-          ctx.strokeText(c.text, c.x, c.y);
+          ctx.strokeText(c.text, x, y);
         }
-        ctx.fillText(c.text,c.x,c.y);
+        ctx.fillText(c.text,x,y);
+        break;
+      }
     }
   }
   ctx.restore();

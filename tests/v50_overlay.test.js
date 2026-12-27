@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {findHoveredVx, longLabel, shortLabel, buildVxDrawCommands as draw, blocksHover} from '../js/overlay/vx_overlay.js';
+import {findHoveredVx, longLabel, shortLabel, buildVxDrawCommands as draw, blocksHover, paintVx} from '../js/overlay/vx_overlay.js';
 import {getState,setState,resetState,resetAnalysisState} from '../src/state/AppState.js';
 
 const arms = [[[1,2],[3,4]]];
@@ -40,4 +40,18 @@ test('clear and unload discard hover and records', () => {
     assert.equal(getState().hoverVx,null);
     assert.deepEqual(getState().analysis.vxRecords,[]);
   }
+});
+
+test('phone labels stay inside the photo viewport without changing export coordinates', () => {
+  const labels = [];
+  const ctx = {
+    canvas: {clientWidth:320, clientHeight:180},
+    save() {}, restore() {}, beginPath() {}, strokeText() {},
+    measureText: () => ({width:42}),
+    fillText: (...args) => labels.push(args),
+  };
+  const commands = [{type:'text', text:'F-V3', x:322, y:-6, size:8}];
+  paintVx(ctx, commands, true);
+  paintVx(ctx, commands);
+  assert.deepEqual(labels, [['F-V3',262,15], ['F-V3',322,-6]]);
 });

@@ -1,6 +1,7 @@
 import { downloadBlob } from './io/download.js';
 import { APP_VERSION } from '../js/config/citation.js';
 import { openDemo, runDemo } from './ui/demo.js';
+import { takePhoto } from './ui/camera.js';
 import { compactLayout, initMobile, removeGraduationActive } from './ui/mobile.js';
 import {checkScale} from './algorithms/limits.js';
 import {nearestDepth} from './image/annotations.js';
@@ -32,7 +33,7 @@ import { t, setLanguage, applyTranslationsToDOM, onLanguageChange } from './i18n
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
 import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
 import { initCanvasView, setImage, clearImage, clearOverlayCache,
-         clearTransientPreviews, getPreviewGraduationPoint, dismissPointer,
+         clearTransientPreviews, getPreviewGraduationPoint, dismissPointer, togglePrecision,
          resetView, zoomIn, zoomOut, render } from './image/CanvasView.js';
 import { extractImageData, imageDataToHtmlImage, encodeCanvasPng }      from './image/imageUtils.js';
 import { computeInteractiveCropRect, computeMarginCropRows,
@@ -115,7 +116,7 @@ function _initI18n() {
 
 function _initUI() {
   // Top bar
-  initTopBar({zoomIn, zoomOut, inspect:_toggleInspector, demo:openDemo,
+  initTopBar({zoomIn, zoomOut, pointer:togglePrecision, inspect:_toggleInspector, demo:openDemo,
     help:showHelpModal, about:showAboutModal});
 
   // Panels (left & right)
@@ -239,13 +240,8 @@ function _initFileInputs() {
     if (file) _loadImage(file);
   });
 
-  // Keep the gallery picker unrestricted. Mobile browsers can open the rear
-  // camera directly from this separate, user-initiated capture request.
-  const camera = document.getElementById('camera-input');
-  document.getElementById('btn-take-photo').onclick = () => camera.click();
-  camera.onchange = () => {
-    const file = camera.files?.[0];
-    camera.value = '';
+  document.getElementById('btn-take-photo').onclick = async () => {
+    const file = await takePhoto();
     if (file) _loadImage(file);
   };
 

@@ -8,7 +8,9 @@ On opening, read the privacy and citation notice. Agree opens the workspace. Agr
 
 Choose the play icon in the header. Both demos use the same photograph in a separate workspace. Rectification opens the original JPEG and Analysis opens the rectified 10 cm sample. On a phone, follow the moving circle and swipe left on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
 
-Rectification starts with a field photo. Follow the glowing circles from left to right on each reference scale. Finish the path, then choose Edit graduation marks. Keep one mark per centimetre from 0 to 10. Click to add, right-click to remove. On a phone, pinch to zoom, choose Add or Delete under Mark modification and tap the scale. Drag the round grip to aim the arrow, then tap ✓ to confirm. Load cm marks gives you an editable starting set. Check the marks against the printed scale and finish editing. Calibrate from 4 to 5 cm and confirm 1 cm. The central interval reduces the influence of lens distortion at the edges. Straighten the image and apply the suggested crop to remove the reference scales.
+Both phone demos ask you to switch on the precision arrow. Hold your finger below the point you want. Slide until the small ring at the tip reaches the target, then lift. In Rectification the large glowing circle shows where to put your finger. The smaller circle marks the printed division. In Analysis, aim at a coloured patch and lift to measure it. Tap the arrow icon again when prompted to return to direct touch.
+
+Rectification starts with a field photo. Follow each reference scale from left to right. Finish the trace and choose Edit graduation marks. Keep one mark per centimetre from 0 to 10. On a computer, click to add and right-click to remove. On a phone, pinch to zoom, choose Add or Delete under Mark modification and use the arrow. Load cm marks gives you an editable starting set. Check the marks against the printed divisions and finish editing. Calibrate from 4 to 5 cm and confirm 1 cm. This central interval reduces the influence of lens distortion at the edges. Rectify the image and apply the suggested crop to remove the reference scales.
 
 Analysis starts with a rectified 10 cm sample. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders, leave the defaults and side analysis off, then run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics. Each demo ends with the export tools and a link to free samples in test_images on GitHub.
 
@@ -20,7 +22,11 @@ For your own measurements, use a photo without added outlines or coloured labels
 
 ## 2. Open a photo or resume work
 
-On a phone, open Workflow → Image loading → Take photo. If the phone asks, choose the rear camera. Fit the bark and both reference scales in the frame and focus on the printed divisions. Accept the photo to open it without a preset width. Cancel to keep working on the current picture. If your browser offers only a file picker, take the picture in the phone’s camera app and choose Load image. Use Rectification to calibrate the photo before analysis. The app accepts images up to 25 megapixels and analyzes up to 13 megapixels. If a capture is too large, use the standard camera resolution or crop the photo while keeping both scales in view.
+On a phone, choose Workflow → Image loading → Take photo. Allow access to the camera. The app requests the rear camera and shows a live preview. It uses no microphone. Include the bark and both reference scales. Choose Capture photo, then check that the printed divisions are sharp. Retake lets you try again. Use photo opens the picture locally without a preset width. Close with × to keep your current work.
+
+If the live preview is blocked in Chrome on Android, tap the site controls beside the address and check Permissions → Camera. Also check Android Settings → Apps → Chrome → Permissions → Camera. Allow access and choose Try again. If a browser cannot show a live preview, choose Use phone camera app. Depending on the phone, this can open a camera or a file chooser. You can also take a photo separately and choose Load image to select it from the gallery.
+
+Use Rectification to calibrate a new photo before analysis. The app opens images up to 25 megapixels and analyzes up to 13 megapixels. If a capture is too large, use the standard camera resolution or crop the photo while keeping both scales in view.
 
 For a field photo with reference scales, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load pre-rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the reference scale step.
 
@@ -32,15 +38,21 @@ PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC and HEIF are supported. Use a 
 
 ## 3. Find your way around
 
-On a phone, use Workflow for loading and analysis, Image for the photo and Results for layers, statistics and exports. Swipe left from the fitted image for Workflow and left again for Results. Swipe right to return. Use the bottom tabs while zoomed or using a tool. The three dots at the top open Technical details, Bug report, Info and Cite.
+On a phone, use Workflow for loading and analysis, Image for the photo and Results for layers, statistics and exports. Swipe left from the fitted image for Workflow and left again for Results. Swipe right to return. Use the bottom tabs while zoomed or using a tool. The three dots at the top open Help, Technical details, Bug report, Info and Cite.
+
+To change graduation sensitivity or an analysis setting, tap the bar once at the value you want. Use − or + to adjust it by one step. A sideways swipe across a bar changes pages and leaves the value alone. You can also scroll vertically across the bars.
 
 The bottom bar shows status and progress on every page. On Image, scroll below the photo to see View & Overlays and System & Processing. Both stay open while you work. Tap either shortcut in the bottom bar to reach that section. Tap it again to return to the image tools. Turn the phone sideways to put the controls beside the image.
 
-Tap the photo to show the yellow arrow. The small ring at its tip marks the position. Drag the round handle to fine-tune the tip while keeping your finger clear of the point. Small movements give finer control. Tap elsewhere to reposition the arrow. Tap ✓ to apply the selected action or × beside it to discard the point. While viewing the photo, move the tip to read coordinates, a depth or a junction. Choose Remove reading to delete the displayed depth. In Patch inspector, tap ✓ Measure patch to see the measurements.
+The precision arrow is off by default. Tap the photo directly to select a point, or drag with one finger to pan a magnified image. To aim more precisely, tap the arrow icon between Patch inspector and the play icon. The button lights up. Hold a finger below your target and move it until the ring at the tip is in the right place. Lift your finger to apply the action once. To cancel before lifting, place a second finger on the image. Tap the arrow icon again to turn it off.
 
-Spread two fingers to zoom in, pinch to zoom out and drag the photo with one finger to pan. Fit restores the whole picture. For cropping or Box zoom, tap the first corner, adjust the arrow and confirm. Do the same at the opposite corner. You can also drag a rectangle, adjust the final corner and confirm.
+To reach the bottom edge, start on the photo and slide your finger below it while watching the tip. An amber arrow means the point cannot be used. Move to a valid point before lifting. The arrow turns red when Delete is selected.
 
-When tracing a reference scale, confirm each point and choose Finish trace at the end. Mark modification shows the number of detected marks. Zoom in to separate them. Choose Add and aim at the reference scale or Delete and aim at an existing mark. Check the ring and the mark number before confirming a deletion. The selected tool stays active for repeated edits. Choose Done, then Calibrate scale and confirm two different marks.
+Spread two fingers to zoom in or pinch to zoom out. To pan with the arrow on, slide both fingers together. Fit restores the whole picture. For cropping or Box zoom, select the first corner and then the opposite corner. With the arrow on, aim and lift once per corner. With it off, you can also drag a rectangle.
+
+To read coordinates, a depth or a junction, aim at the point and lift. Tap another point to clear the reading. Choose Remove reading and confirm to delete a displayed depth. In Patch inspector, hold and move the arrow to highlight a patch. Lift to see the measurements. Choose Done to leave the tool.
+
+When tracing a reference scale, place each point in order and choose Finish trace at the end. Mark modification shows the number of detected marks. Zoom in to separate them. Choose Add and aim at the reference scale, or Delete and aim at an existing mark. Check the ring and the mark number before lifting to delete. The selected tool stays active for repeated edits. Choose Done, then Calibrate scale and select two different marks.
 
 Expand or collapse a panel by clicking its heading. System & Processing shows readiness, the next action, the latest event and the pointer position. After calibration, X increases to the right and Y downwards from the picture’s top-left corner, in centimetres. Dashes mean no scale or a pointer outside the image. If startup fails, choose Retry.
 
@@ -49,6 +61,8 @@ Drag with the left button when no tool is active, or use the middle button. Drag
 ## 4. Straighten a field photograph
 
 Open Rectification. Choose Trace upper scale. Click along the upper reference scale in order, following any bend, then right-click to finish. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Clear active scale lets you start that reference scale again.
+
+On a sharp phone photo the detector may pick up the small millimetre divisions too. The numbers beside the marks show their order. Each gap must represent the same physical distance. For centimetre marks, trace across the long divisions where the shorter lines end. If there are still too many marks, tap a lower sensitivity and trace again. Check both scales for missing or extra marks before calibration.
 
 Choose Edit graduation marks. Left-click to add a missing mark and right-click near a wrong one to remove it. Finish editing. Choose Calibrate scale and click two distinct marks with a known separation. Enter the distance in centimetres. Start numbering at 0. For the central 4 and 5 cm marks, enter 1. Repeat for the lower scale using Trace lower scale, following the same direction. Once both are calibrated, choose Rectify image. Check the green frame against the photograph.
 

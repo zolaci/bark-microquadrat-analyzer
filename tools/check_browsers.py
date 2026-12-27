@@ -203,18 +203,33 @@ class Checks:
         self.click('#phone-status')
         self.until("document.querySelector('#canvas-actions #toggle-fissures').getClientRects().length > 0")
         self.click('#tool-inspect')
-        self.click('#main-canvas')
-        self.until("document.querySelector('#pointer-grip').offsetWidth >= 60")
-        self.click('#pointer-cancel')
-        self.click('#main-canvas')
-        self.click('#pointer-apply')
+        self.click('#tool-pointer')
+        self.until("document.querySelector('#tool-pointer').getAttribute('aria-pressed') === 'true'")
+        self.js("""
+            const canvas = document.querySelector('#main-canvas');
+            const r = canvas.getBoundingClientRect();
+            const y = r.top + r.height / 2 + Math.min(84, Math.max(54, Math.round(r.height * .36)));
+            window.aim = {clientX:r.left + r.width / 2, clientY:y, bubbles:true};
+            canvas.dispatchEvent(new MouseEvent('mousedown', window.aim));
+        """)
+        self.until("!document.querySelector('#touch-pointer').hidden")
+        self.js("window.dispatchEvent(new MouseEvent('mouseup', window.aim))")
+        self.until("document.querySelector('#touch-pointer').hidden")
         self.until("document.querySelector('#last-event').textContent.includes('#')")
+        self.click('#tool-pointer')
+        self.until("document.querySelector('#tool-pointer').getAttribute('aria-pressed') === 'false'")
         self.click('#touch-done')
         self.click('#phone-nav [data-page="workflow"]')
         self.until("document.querySelector('#btn-take-photo').offsetHeight >= 60")
+        # No platform camera or permission dialog on hosted runners.
+        self.js("Object.defineProperty(navigator, 'mediaDevices', {configurable:true, value:undefined})")
+        self.click('#btn-take-photo')
+        self.until("document.querySelector('#camera-native').offsetHeight >= 44")
         self.until("document.querySelector('#camera-input').getAttribute('capture') === 'environment'")
         with zipfile.ZipFile(FIXTURE) as source:
             self.load('camera.png', source.read('image.png'), 'camera-input')
+        self.js("delete navigator.mediaDevices")
+        self.until("!document.querySelector('#camera-dialog')")
         self.until("document.querySelector('#btn-rect-draw-line:enabled')")
         self.until("document.documentElement.dataset.page === 'image'")
         self.until("document.querySelector('#btn-run-analysis').disabled")

@@ -8,11 +8,13 @@ Choose **Agree and start a guided demo** on the welcome screen or use the **play
 
 Choose **Open from GitHub** to browse `test_images` on `main`. Photos ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Sessions keep their saved calibration. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
-On a phone, choose **Workflow → Image loading → Take photo** to request the rear camera. Include both reference scales. The accepted picture opens locally, ready for calibration. If the browser opens a file picker, **Load image** also accepts photos from the phone’s gallery.
+On a phone, choose **Workflow → Image loading → Take photo**. Allow camera access, frame both reference scales and tap **Capture photo**. Check the focus and choose **Retake** or **Use photo**. The picture opens locally, ready for calibration. If the live preview is unavailable, choose **Use phone camera app** or select a picture from the gallery with **Load image**.
 
 Swipe left from the fitted **Image** for **Workflow**, then **Results**. Swipe right to return. Status and progress stay at the bottom of every page. Scroll below the photo to use **View & Overlays** and **System & Processing** together. In landscape the controls sit beside the image.
 
-Tap the photo to show the arrow. Drag its round grip for precise placement and confirm with **✓** or cancel with **×**. This works for reference scales, **Add** and **Delete** under **Mark modification**, calibration, crop and zoom corners, depth measurements and patch inspection. Pinch to zoom and drag the background to pan. Both phone demos let you practise with the arrow.
+Tap a settings bar once to set its value or use **−** and **+** for single steps. Swipe across the bar to change pages without altering the setting.
+
+Tap the **arrow icon** in the header to turn on precision aiming. Hold your finger below the target, slide the ring into place and lift to select. A second finger cancels the pending selection. Tap the icon again to return to direct taps and one-finger panning. Both phone demos let you practise. Open **… → Help** for the full manual.
 
 The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** opens the default email client. On phones it is in the **…** menu. With an image open, the analyzer also offers a .bark download. Check the image, notes and measurements before attaching the file yourself.
 

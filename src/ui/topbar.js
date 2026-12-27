@@ -10,6 +10,7 @@ const icons = {
   zoomOut: glass,
   inspect:
     '<path stroke-dasharray="3 3" d="M4 8Q3 2 10 3L17 5Q23 6 20 12L19 17Q18 23 12 20L5 19Q1 17 4 8Z"/>',
+  pointer: '<path d="m3 2 17 10-7 1.5 4 7-3.5 2-4-7L5 21Z" fill="currentColor" fill-opacity=".26"/>',
   demo: '<rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M10 8l6 4-6 4z"/>',
   help: ring + '<path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 17v.1"/>',
   methods: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
@@ -46,6 +47,10 @@ export function initTopBar(callbacks) {
     const wrap = document.createElement('span');
     const el = document.createElement('button');
     el.id = 'tool-' + name;
+    if (name === 'pointer') {
+      wrap.className = 'mobile-pointer';
+      el.setAttribute('aria-pressed', 'false');
+    }
     el.innerHTML =
       '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
       svg +

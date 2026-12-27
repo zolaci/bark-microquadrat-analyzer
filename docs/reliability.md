@@ -12,12 +12,13 @@ Use Node 24, run `npm ci`, `npm test` and `npm run build`, then serve the produc
 
 ## Phone checks
 
-With Python Playwright installed and Chromium on the system path, run both commands against the production preview.
+With Python Playwright installed and Chromium on the system path, run these checks against the production preview on localhost.
 
-- [Phone controls](../tools/check_mobile.py) with `python tools/check_mobile.py http://localhost:4173/` checks the camera picker, cancellation, fine movement, pinching across the grip, scale tracing and calibration, rectification, patch and depth tools, crop, box zoom and rotation. It supplies a fixture to the file chooser and checks the exported session after edits.
+- [Live camera](../tools/check_camera.py) with `python tools/check_camera.py http://localhost:4173/` uses Chromium’s simulated camera. It checks video-only access, permission denial and retry, cleanup after cancellation or a late response, capture, review, retake, video-frame fallback and preservation of the session until acceptance. It then uses the 3060 × 4080 reference photo as a camera frame in an emulated Pixel 7 viewport to check portrait framing.
+- [Phone controls](../tools/check_mobile.py) with `python tools/check_mobile.py http://localhost:4173/` exercises taps and swipes across all four settings, the native camera picker, cancellation, one-finger aiming, direct touch, pinching, calibration, rectification, patch and depth tools, crop, box zoom and rotation. It supplies a fixture to the file chooser and checks the exported session after edits.
 - [Guided demos](../tools/check_demo.py) with `python tools/check_demo.py http://localhost:4173/` exercises both tours on desktop and a touch viewport. It checks swipe navigation, canceling and retrying an arrow selection, editing graduation marks, analysis, exports and preservation of the original session.
 
-Use a physical device to check camera permissions, the rear camera or system picker, photo orientation and available memory. Cancel a capture with a session open, then accept a fresh photo. Verify that only accepting a new photo replaces the session and that the photo has no preset scale. Check the ring at each image edge and confirm that the tip stays visible while dragging the grip.
+Use a physical device over HTTPS to check camera permissions, the rear camera or system picker, photo orientation and available memory. Cancel a capture with a session open, then accept a fresh photo. Verify that only accepting a new photo replaces the session and that the photo has no preset scale. Activate the arrow and move the tip to each image edge. Check that lifting makes a single selection and that adding a second finger cancels it. Switch the arrow off and check direct taps and panning.
 
 ## Native browser checks
 

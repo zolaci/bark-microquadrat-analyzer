@@ -1,3 +1,4 @@
+import { initTapSliders, tapSlider } from './tapSliders.js';
 import { getState, subscribe } from '../state/AppState.js';
 import { t, onLanguageChange } from '../i18n/index.js';
 import { instruction, nextStep, updateGuide } from './guide.js';
@@ -162,7 +163,7 @@ function initMoreTools() {
   };
   return enabled => {
     if (enabled) {
-      for (const id of ['methods', 'bug', 'about', 'cite']) items.append(document.getElementById('tool-' + id).parentElement);
+      for (const id of ['help', 'methods', 'bug', 'about', 'cite']) items.append(document.getElementById('tool-' + id).parentElement);
       tools.append(menu);
     } else if (menu.isConnected) {
       menu.open = false;
@@ -178,6 +179,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
   const tabs = [...nav.querySelectorAll('button')];
   const control = (key) => document.getElementById('touch-' + key);
   const dock = initDock();
+  initTapSliders();
   const moreTools = initMoreTools();
   const editing = () => getState().mode === 'EDIT_POINTS';
   const edit = () => document.getElementById('btn-rect-edit-points').click();
@@ -198,12 +200,12 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
         event.touches.length !== 1 ||
         nav.inert ||
         (root.classList.contains('demo-running') && !root.classList.contains('demo-swipe')) ||
-        state.mode ||
-        state.view.zoomBoxActive ||
+        (root.dataset.page === 'image' && (state.mode || state.view.zoomBoxActive)) ||
         event.target.closest('input,select,textarea,.modal-overlay,dialog,#touch-pointer,#pointer-tools')
       )
         return;
       const canvas = event.target.id === 'main-canvas';
+      if (canvas && root.classList.contains('arrow-active')) return;
       if (
         canvas &&
         (!state.imageInfo ||
@@ -212,20 +214,36 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
       )
         return;
       const { clientX, clientY } = event.touches[0];
-      swipe = { x: clientX, y: clientY, canvas, page: root.dataset.page };
+      const bar = event.target.closest('.tap-bar');
+      swipe = { x: clientX, y: clientY, canvas, bar, page: root.dataset.page, moved: false };
     },
     { capture: true, passive: true },
   );
   document.addEventListener('touchcancel', cancelSwipe);
+  document.addEventListener('touchmove', event => {
+    if (!swipe) return;
+    const touch = event.touches[0];
+    const dx = Math.abs(touch.clientX - swipe.x), dy = Math.abs(touch.clientY - swipe.y);
+    if (Math.hypot(dx, dy) > 8) swipe.moved = true;
+    // Keep vertical scrolling native. Cancel horizontal flings before the
+    // browser can consume the next tap on the destination page.
+    if (event.cancelable && dx > 6 && dx > dy * 1.6) event.preventDefault();
+  }, {passive:false});
   document.addEventListener(
     'touchend',
     (event) => {
       if (!swipe || event.touches.length) return;
-      const { page, x, y, canvas } = swipe;
+      const { page, x, y, canvas, bar, moved } = swipe;
       cancelSwipe();
       const touch = event.changedTouches[0];
-      const dest = swipeDestination(page, touch.clientX - x, touch.clientY - y);
-      if (!dest || page !== root.dataset.page || nav.inert) return;
+      if (page !== root.dataset.page || nav.inert) return;
+      const dx = touch.clientX - x, dy = touch.clientY - y;
+      if (bar) {
+        if (event.cancelable) event.preventDefault();
+        if (!moved && Math.hypot(dx, dy) <= 8) tapSlider(bar, x);
+      }
+      const dest = swipeDestination(page, dx, dy);
+      if (!dest) return;
       if (event.cancelable) event.preventDefault();
       if (canvas) resetView();
       select(dest);
@@ -257,9 +275,11 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
   }
 
   for (const tab of tabs) tab.onclick = () => select(tab.dataset.page);
+  // Show the image before the tool runs. A guided click can immediately
+  // advance to a different panel, which must stay in view.
   document.getElementById('tools').addEventListener('click', (event) => {
-    if (compact.matches && event.target.closest('#tool-zoomIn,#tool-zoomOut,#tool-inspect')) select('image');
-  });
+    if (compact.matches && event.target.closest('#tool-zoomIn,#tool-zoomOut,#tool-inspect,#tool-pointer')) select('image');
+  }, {capture: true});
   control('fit').onclick = resetView;
   control('zoom').onclick = zoom;
   control('done').onclick = () => editing() ? edit() : cancel();
@@ -286,6 +306,12 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
     if (state.mode !== prev.mode || state.image !== prev.image || state.busy !== prev.busy ||
         state.view.zoomBoxActive !== prev.view.zoomBoxActive) dismissPointer();
     if (!compact.matches || state.mode !== 'EDIT_POINTS') removing = false;
+    const arrow = document.getElementById('tool-pointer');
+    arrow.disabled = !state.image || !!state.busy;
+    if ((!compact.matches || !state.image) && arrow.getAttribute('aria-pressed') === 'true') {
+      arrow.setAttribute('aria-pressed', 'false');
+      root.classList.remove('arrow-active');
+    }
     if (!compact.matches) return;
     dock.update(state);
     if (state.batch) {

@@ -18,7 +18,11 @@ With Python Playwright installed and Chromium on the system path, run these chec
 - [Phone controls](../tools/check_mobile.py) with `python tools/check_mobile.py http://localhost:4173/` exercises taps and swipes across all four settings, the native camera picker, cancellation, one-finger aiming, direct touch, pinching, calibration, rectification, patch and depth tools, crop, box zoom and rotation. It supplies a fixture to the file chooser and checks the exported session after edits.
 - [Guided demos](../tools/check_demo.py) with `python tools/check_demo.py http://localhost:4173/` exercises both tours on desktop and a touch viewport. It checks swipe navigation, canceling and retrying an arrow selection, editing graduation marks, analysis, exports and preservation of the original session.
 
-Use a physical device over HTTPS to check camera permissions, the rear camera or system picker, photo orientation and available memory. Cancel a capture with a session open, then accept a fresh photo. Verify that only accepting a new photo replaces the session and that the photo has no preset scale. Activate the arrow and move the tip to each image edge. Check that lifting makes a single selection and that adding a second finger cancels it. Switch the arrow off and check direct taps and panning.
+Use a physical device over HTTPS to check camera permissions, the rear camera or system picker, photo orientation and available memory. Cancel a capture with a session open, then accept a fresh photo. Verify that only accepting a new photo replaces the session and that the photo has no preset scale.
+
+Check the phone tabs in order from left to right (Workflow → Image → Results). Loading a photo should open Image. Swipe right on the fitted photo to return to Workflow. Swipe left across each slider and verify that Image opens with the setting unchanged. Test a tap, a rightward drag followed by a reversal, and a brief hold on the knob followed by a leftward drag. Each should adjust the setting and leave Workflow open. Check that vertical scrolling preserves the value. Swipe left twice from Workflow to reach Results.
+
+Activate the arrow and check that its tip remains visible above your thumb as you move it to each image edge. Check that lifting makes a single selection and that adding a second finger cancels it. Switch the arrow off and check direct taps and panning.
 
 ## Native browser checks
 

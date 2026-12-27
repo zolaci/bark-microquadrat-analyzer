@@ -229,9 +229,9 @@ function guide(frame) {
     cue.setAttribute('aria-hidden', 'true');
     cue.innerHTML = `<svg viewBox="0 0 160 60" fill="none" stroke="currentColor"
       stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
-      <path d="M22 30h106M36 16 22 30l14 14"/>
-      <g><circle cx="125" cy="30" r="13" fill="#13333b"/>
-      <circle cx="125" cy="30" r="6" fill="currentColor"/></g></svg>`;
+      <path d="M32 30h106M124 16l14 14-14 14"/>
+      <g><circle cx="35" cy="30" r="13" fill="#13333b"/>
+      <circle cx="35" cy="30" r="6" fill="currentColor"/></g></svg>`;
     // Prevent a fast practice swipe from starting a native fling that eats the next tap.
     cue.addEventListener('touchstart', event => {
       if (event.cancelable && event.touches.length === 1) event.preventDefault();
@@ -434,7 +434,7 @@ async function analysis(ui) {
   for (const option of byId('select-fissure-tone').options) option.disabled = option.value !== mixed;
   ui.show(2, 'demo.tone', 'select-fissure-tone');
   await waitFor((s) => s.fissureTone === mixed);
-  for (const input of byId('default-parameters').querySelectorAll('input,button')) input.disabled = true;
+  for (const input of byId('default-parameters').querySelectorAll('input')) input.disabled = true;
   ui.show(3, 'demo.parameters', 'default-parameters');
   await ui.advance();
   await ui.action(4, 'demo.run', 'btn-run-analysis');

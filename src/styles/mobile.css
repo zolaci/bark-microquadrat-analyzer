@@ -239,7 +239,7 @@
   padding-bottom: var(--safe-bottom);
 }
 .compact:lang(hu) #phone-nav {
-  grid-template-columns: .8fr 1fr 1.2fr;
+  grid-template-columns: 1fr .8fr 1.2fr;
 }
 #phone-nav button {
   display: flex;
@@ -787,10 +787,10 @@
   .compact #brand { display: none; }
   .compact #tools { grid-area: 1 / 1; }
   .compact:not(.demo-running) #phone-nav {
-    grid-template-columns: .8fr 1.15fr 1.05fr;
+    grid-template-columns: 1.15fr .8fr 1.05fr;
   }
   .compact:not(.demo-running):lang(hu) #phone-nav {
-    grid-template-columns: .63fr .96fr 1.41fr;
+    grid-template-columns: .96fr .63fr 1.41fr;
   }
   .compact #phone-dock > button { padding: 2px; gap: 3px; }
   .compact #phone-status .engine-status-label { gap: 4px; }
@@ -958,55 +958,37 @@
   .camera .panel-btn { min-height: 54px; }
 }
 
-.tap-range, .tap-bar { display: contents; }
-.tap-range button, .tap-range-hint { display: none; }
-.compact .tap-range-hint {
+.slider-track { display: contents; }
+.slider-hint { display: none; }
+.compact .slider-hint {
   display:block;
   line-height: 1.35;
   color: #b6d4df;
   font-size: var(--text-size);
 }
-.compact .tap-range {
-  display:grid;
-  grid-template-columns: 54px minmax(0, 1fr) 54px;
-  align-items: center;
-  gap: 8px;
-}
-.compact .tap-bar {
+.compact .slider-track {
   display:flex;
   align-items: center;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   cursor:pointer;
 }
-.compact .tap-bar input {
+.compact .slider-track input {
   appearance: none;
   pointer-events: none;
   margin: 0;
   height: 54px;
   background: linear-gradient(#809ca9, #809ca9) center / 100% 8px no-repeat;
 }
-.compact .tap-bar input::-webkit-slider-thumb {
+.compact .slider-track input::-webkit-slider-thumb {
   -webkit-appearance: none;
   border: 3px solid #c0fff3;
   border-radius: 50%;
   background: #19afa8;
 }
-.compact .tap-bar input::-moz-range-thumb {
+.compact .slider-track input::-moz-range-thumb {
   box-sizing: border-box;
   border: 3px solid #c0fff3;
   border-radius: 50%;
   background: #19afa8;
 }
-.compact .tap-range button {
-  display:block;
-  height: 54px;
-  background:#243d47;
-  color:#a0f4e5;
-  border:1px solid #61888b;
-  border-radius:10px;
-  font-size:32px;
-  font-weight:600;
-  touch-action: manipulation;
-}
-.compact .tap-range button:active { background: #136859; }

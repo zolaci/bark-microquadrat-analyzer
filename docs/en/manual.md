@@ -6,7 +6,7 @@ A microquadrat is a small, measured area of bark. Use a photograph to map cracks
 
 On opening, read the privacy and citation notice. Agree opens the workspace. Agree and start a guided demo opens the demo chooser. Cancel goes back. Use Cite to copy the software reference when using the data.
 
-Choose the play icon in the header. Both demos use the same photograph in a separate workspace. Rectification opens the original JPEG and Analysis opens the rectified 10 cm sample. On a phone, follow the moving circle and swipe left on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
+Choose the play icon in the header. Both demos use the same photograph in a separate workspace. Rectification opens the original JPEG and Analysis opens the rectified 10 cm sample. On a phone, follow the moving circle and swipe right on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
 
 Both phone demos ask you to switch on the precision arrow. Hold your finger below the point you want. Slide until the small ring at the tip reaches the target, then lift. In Rectification the large glowing circle shows where to put your finger. The smaller circle marks the printed division. In Analysis, aim at a coloured patch and lift to measure it. Tap the arrow icon again when prompted to return to direct touch.
 
@@ -38,13 +38,15 @@ PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC and HEIF are supported. Use a 
 
 ## 3. Find your way around
 
-On a phone, use Workflow for loading and analysis, Image for the photo and Results for layers, statistics and exports. Swipe left from the fitted image for Workflow and left again for Results. Swipe right to return. Use the bottom tabs while zoomed or using a tool. The three dots at the top open Help, Technical details, Bug report, Info and Cite.
+On a phone, swipe left to move through Workflow → Image → Results and right to go back. A photo loaded in Workflow opens on Image. From the fitted photo, swipe right to return to Workflow for settings and analysis, or left to see layers, statistics and exports in Results. Use the bottom tabs while zoomed or using a tool. The three dots at the top open Help, Technical details, Bug report, Info and Cite.
 
-To change graduation sensitivity or an analysis setting, tap the bar once at the value you want. Use − or + to adjust it by one step. A sideways swipe across a bar changes pages and leaves the value alone. You can also scroll vertically across the bars.
+Swipe left from Workflow to Image, even across a slider. The value stays the same. You can scroll vertically over the sliders too.
+
+To change graduation sensitivity or an analysis setting, tap the value you want on the slider. You can also drag right, then move in either direction to fine-tune the value. To drag left from the start, hold the slider knob briefly before moving.
 
 The bottom bar shows status and progress on every page. On Image, scroll below the photo to see View & Overlays and System & Processing. Both stay open while you work. Tap either shortcut in the bottom bar to reach that section. Tap it again to return to the image tools. Turn the phone sideways to put the controls beside the image.
 
-The precision arrow is off by default. Tap the photo directly to select a point, or drag with one finger to pan a magnified image. To aim more precisely, tap the arrow icon between Patch inspector and the play icon. The button lights up. Hold a finger below your target and move it until the ring at the tip is in the right place. Lift your finger to apply the action once. To cancel before lifting, place a second finger on the image. Tap the arrow icon again to turn it off.
+The precision arrow is off by default. Tap the photo directly to select a point, or drag with one finger to pan a magnified image. To aim more precisely, tap the arrow icon between Patch inspector and the play icon. The button lights up. Touch the photo below your target. The ring at the tip of the long arrow appears well above your thumb. Slide your finger until the ring is over the target. Lift your finger to apply the action once. To cancel before lifting, place a second finger on the image. Tap the arrow icon again to turn it off.
 
 To reach the bottom edge, start on the photo and slide your finger below it while watching the tip. An amber arrow means the point cannot be used. Move to a valid point before lifting. The arrow turns red when Delete is selected.
 

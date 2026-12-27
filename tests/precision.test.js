@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { arrowLift, resolveTip } from '../src/ui/precision.js';
-import { valueAtTap } from '../src/ui/tapSliders.js';
+import { valueAtTap } from '../src/ui/mobileSliders.js';
 import { cameraError } from '../src/ui/camera.js';
 import { fitWithScale, scaleMarks } from '../src/image/mobileScale.js';
 import en from '../src/i18n/en.js';
@@ -39,7 +39,7 @@ test('the mobile camera has a live view, a rear camera fallback and a separate g
       'phone.photo',
       'phone.aim',
       'tool.pointer',
-      'phone.tapRange',
+      'phone.sliderHint',
       'camera.denied',
       'camera.unavailable',
       'camera.native',
@@ -60,12 +60,12 @@ test('blocked camera permissions give different advice from hardware problems', 
     assert.equal(cameraError({ name }), 'camera.failed');
 });
 
-test('the precision arrow clears the finger and leaves room to start at the canvas centre', () => {
-  for (const height of [130, 180, 190, 370, 640]) {
-    const gap = arrowLift(height);
-    assert.ok(gap >= 54 && gap <= 84);
-    assert.ok(height / 2 + gap < height);
-  }
+test('the precision arrow clears a thumb and adapts to short canvases', () => {
+  assert.equal(arrowLift(121), 80);
+  assert.equal(arrowLift(247), 114);
+  assert.equal(arrowLift(369), 148);
+  assert.equal(arrowLift(640), 148);
+  for (const height of [172, 190, 280, 370, 640]) assert.ok(height / 2 + arrowLift(height) < height);
 });
 
 test('tap positions map to the limits and centre of the slider thumb track', () => {

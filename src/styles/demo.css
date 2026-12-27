@@ -320,7 +320,7 @@
     0%, 90%, 100% { opacity: 0; }
     15%, 70% { opacity: 1; }
     0%, 15% { transform: translateX(0); }
-    70%, 100% { transform: translateX(-82px); }
+    70%, 100% { transform: translateX(82px); }
   }
 }
 .compact .demo-menu :is(p, span) { font-size: var(--text-size); }
@@ -354,7 +354,7 @@
   max-height: 32dvh;
   overflow-y: auto;
 }
-.compact.demo-running .tap-range-hint { display: none; }
+.compact.demo-running .slider-hint { display: none; }
 @media (min-width: 441px) {
   .compact #demo-next { flex: none; max-width: 34vw; overflow-wrap: normal; }
 }

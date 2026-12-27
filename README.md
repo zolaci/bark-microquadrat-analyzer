@@ -10,11 +10,11 @@ Choose **Open from GitHub** to browse `test_images` on `main`. Photos ending in 
 
 On a phone, choose **Workflow → Image loading → Take photo**. Allow camera access, frame both reference scales and tap **Capture photo**. Check the focus and choose **Retake** or **Use photo**. The picture opens locally, ready for calibration. If the live preview is unavailable, choose **Use phone camera app** or select a picture from the gallery with **Load image**.
 
-Swipe left from the fitted **Image** for **Workflow**, then **Results**. Swipe right to return. Status and progress stay at the bottom of every page. Scroll below the photo to use **View & Overlays** and **System & Processing** together. In landscape the controls sit beside the image.
+Swipe left to move through **Workflow → Image → Results** and right to go back. Loading a photo opens **Image**. Swipe right on the fitted photo for **Workflow** or left for **Results**. Status and progress stay at the bottom of every page. Scroll below the photo to use **View & Overlays** and **System & Processing** together. In landscape the controls sit beside the image.
 
-Tap a settings bar once to set its value or use **−** and **+** for single steps. Swipe across the bar to change pages without altering the setting.
+Swipe left across a slider in **Workflow** to open **Image** without changing the setting. To adjust it, tap the desired position or start dragging right and then move either way. Hold the slider knob briefly to drag left from the start.
 
-Tap the **arrow icon** in the header to turn on precision aiming. Hold your finger below the target, slide the ring into place and lift to select. A second finger cancels the pending selection. Tap the icon again to return to direct taps and one-finger panning. Both phone demos let you practise. Open **… → Help** for the full manual.
+Tap the **arrow icon** in the header to turn on precision aiming. Touch below the target so the long arrow extends above your thumb. Slide the ring at the tip into place and lift to select. A second finger cancels the pending selection. Tap the icon again to return to direct taps and one-finger panning. Both phone demos let you practise. Open **… → Help** for the full manual.
 
 The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** opens the default email client. On phones it is in the **…** menu. With an image open, the analyzer also offers a .bark download. Check the image, notes and measurements before attaching the file yourself.
 

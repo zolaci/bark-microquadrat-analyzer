@@ -8,9 +8,8 @@ import { patchInput } from './patch.js';
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 const screen = ([x, y], view) => [view.panX + x * view.scale, view.panY + y * view.scale];
 
-// A fixed offset during the gesture gives one-to-one motion, even across
-// the middle of the photo. The finger can travel below the lower edge.
-export const arrowLift = (height) => clamp(Math.round(height * 0.36), 54, 84);
+// The gap is in CSS pixels, independent of photo zoom and pixel density.
+export const arrowLift = (height) => clamp(Math.round(height * 0.46), 80, 148);
 
 // The reticle, preview and committed point must all refer to the same
 // image coordinate, including when a mark is projected or snapped.
@@ -75,6 +74,7 @@ export function initPrecisionPointer(canvas, { removing = () => false, preview, 
   const toggle = byId('tool-pointer');
   const pointer = byId('touch-pointer');
   const tip = byId('pointer-tip');
+  const nib = byId('pointer-nib');
   const segment = byId('pointer-arrow').querySelector('line');
   const box = byId('pointer-box');
   const origin = byId('pointer-origin');
@@ -85,6 +85,7 @@ export function initPrecisionPointer(canvas, { removing = () => false, preview, 
     target,
     corner,
     lift = 0,
+    belowCanvasGain = 0,
     selected = false;
   let reading = '',
     message = '';
@@ -111,7 +112,9 @@ export function initPrecisionPointer(canvas, { removing = () => false, preview, 
 
   function move(x, y) {
     const state = getState();
-    const raw = [x, y - lift];
+    // Keep motion one-to-one on the canvas. In landscape the space below it
+    // can be shorter than the arrow. Use that space to reach the last row.
+    const raw = [x, y - lift + Math.max(0, y - canvas.clientHeight) * belowCanvasGain];
     target = resolveTip(raw, state, removing(), corner, guided?.point);
     let [tx, ty] = screen(target.point, state.view);
     // A snapped mark can be outside the visible part of a magnified image.
@@ -151,6 +154,14 @@ export function initPrecisionPointer(canvas, { removing = () => false, preview, 
     selected = false;
     message = reading = '';
     lift = direct ? 0 : arrowLift(canvas.clientHeight);
+    belowCanvasGain = 0;
+    if (lift) {
+      const clearance = Math.max(64, window.innerHeight - canvas.getBoundingClientRect().bottom - 14);
+      belowCanvasGain = Math.max(0, lift / clearance - 1);
+      // Shorten only the shaft on small screens. Keep the head and sight full size.
+      const end = lift - 14;
+      nib.setAttribute('d', `M0 10 -21 58 -6 51 -4 ${end} q4 7 8 0 L6 51 21 58 Z`);
+    }
     if (start && !corner) setCorner(resolveTip(start, getState()).point);
     pointer.hidden = false;
     pointer.classList.toggle('direct', direct);

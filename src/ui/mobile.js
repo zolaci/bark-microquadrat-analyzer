@@ -1,4 +1,4 @@
-import { initTapSliders, tapSlider } from './tapSliders.js';
+import { initMobileSliders, sliderGesture } from './mobileSliders.js';
 import { getState, subscribe } from '../state/AppState.js';
 import { t, onLanguageChange } from '../i18n/index.js';
 import { instruction, nextStep, updateGuide } from './guide.js';
@@ -30,9 +30,9 @@ export function mobileHint(state, removing = false) {
 }
 
 // Horizontal gestures move across the tabs in their visual order. A zoomed
-// image, range slider, active measurement or pinch keeps its own gestures.
+// image, active measurement or pinch keeps its own gestures.
 export function swipeDestination(page, dx, dy) {
-  const pages = ['image', 'workflow', 'results'];
+  const pages = ['workflow', 'image', 'results'];
   if (Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.6) return null;
   return pages[pages.indexOf(page) - Math.sign(dx)] ?? null;
 }
@@ -179,7 +179,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
   const tabs = [...nav.querySelectorAll('button')];
   const control = (key) => document.getElementById('touch-' + key);
   const dock = initDock();
-  initTapSliders();
+  initMobileSliders();
   const moreTools = initMoreTools();
   const editing = () => getState().mode === 'EDIT_POINTS';
   const edit = () => document.getElementById('btn-rect-edit-points').click();
@@ -187,6 +187,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
   const swipeHint = document.getElementById('swipe-hint');
   let swipe;
   const cancelSwipe = () => {
+    swipe?.slider?.cancel();
     swipe = null;
   };
   document.addEventListener(
@@ -207,24 +208,25 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
       const canvas = event.target.id === 'main-canvas';
       if (canvas && root.classList.contains('arrow-active')) return;
       if (
-        canvas &&
-        (!state.imageInfo ||
-          state.view.scale * state.imageInfo.width > event.target.clientWidth ||
+        canvas && state.imageInfo &&
+        (state.view.scale * state.imageInfo.width > event.target.clientWidth ||
           state.view.scale * state.imageInfo.height > event.target.clientHeight)
       )
         return;
-      const { clientX, clientY } = event.touches[0];
-      const bar = event.target.closest('.tap-bar');
-      swipe = { x: clientX, y: clientY, canvas, bar, page: root.dataset.page, moved: false };
+      const { clientX: x, clientY: y } = event.touches[0];
+      const input = event.target.closest('.slider-track')?.querySelector('input');
+      const slider = input && sliderGesture(input, x, y, event.timeStamp);
+      swipe = { x, y, canvas, slider, page: root.dataset.page };
     },
     { capture: true, passive: true },
   );
   document.addEventListener('touchcancel', cancelSwipe);
   document.addEventListener('touchmove', event => {
     if (!swipe) return;
+    if (event.touches.length !== 1 || swipe.page !== root.dataset.page || nav.inert) return cancelSwipe();
     const touch = event.touches[0];
     const dx = Math.abs(touch.clientX - swipe.x), dy = Math.abs(touch.clientY - swipe.y);
-    if (Math.hypot(dx, dy) > 8) swipe.moved = true;
+    swipe.slider?.move(touch, event.timeStamp);
     // Keep vertical scrolling native. Cancel horizontal flings before the
     // browser can consume the next tap on the destination page.
     if (event.cancelable && dx > 6 && dx > dy * 1.6) event.preventDefault();
@@ -233,14 +235,14 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
     'touchend',
     (event) => {
       if (!swipe || event.touches.length) return;
-      const { page, x, y, canvas, bar, moved } = swipe;
-      cancelSwipe();
+      const { page, x, y, canvas, slider } = swipe;
+      if (page !== root.dataset.page || nav.inert) return cancelSwipe();
+      swipe = null;
       const touch = event.changedTouches[0];
-      if (page !== root.dataset.page || nav.inert) return;
       const dx = touch.clientX - x, dy = touch.clientY - y;
-      if (bar) {
+      if (slider) {
         if (event.cancelable) event.preventDefault();
-        if (!moved && Math.hypot(dx, dy) <= 8) tapSlider(bar, x);
+        if (slider.end(touch, event.timeStamp)) return;
       }
       const dest = swipeDestination(page, dx, dy);
       if (!dest) return;
@@ -361,6 +363,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
   }
 
   function layout() {
+    cancelSwipe();
     root.classList.toggle('compact', compact.matches);
     dock.layout(compact.matches && window.frameElement?.id !== 'demo-workspace');
     moreTools(compact.matches);

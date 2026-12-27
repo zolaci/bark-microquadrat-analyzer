@@ -47,7 +47,7 @@ def check(browser, url):
 
     def hold(x, y, exact=True):
         box = page.locator("#main-canvas").bounding_box()
-        lift = min(84, max(54, int(box["height"] * 0.36 + 0.5)))
+        lift = min(148, max(80, int(box["height"] * 0.46 + 0.5)))
         # The finger may need to travel past the bottom edge of the canvas.
         start_y = min(y + lift - 12, box["y"] + box["height"] - 8)
         contact("touchStart", (x - 14, start_y))
@@ -82,6 +82,13 @@ def check(browser, url):
         assert bounds["height"] >= 48
         return bounds["x"] + bounds["width"]/2, bounds["y"] + bounds["height"]/2
 
+    order = page.locator("#phone-nav button").evaluate_all("tabs => tabs.map(t => t.dataset.page)")
+    assert order == ["workflow", "image", "results"]
+    assert page.get_attribute("html", "data-page") == "workflow"
+    for dx, destination in [(-132, "image"), (-132, "results"), (132, "image"), (132, "workflow")]:
+        drag(194, 792, dx, 0)
+        assert page.get_attribute("html", "data-page") == destination
+
     # Navigation and vertical scrolling must not even send a transient input
     # event. Some settings are expensive to recalculate on every change.
     page.evaluate("""() => {
@@ -98,18 +105,16 @@ def check(browser, url):
         for name in names:
             slider = page.locator("#slider-" + name)
             before = slider.input_value()
-            for dx, dy, destination in [(132, 0, "image"), (-132, 0, "results"),
-                                        (42, 0, "workflow"), (2, -60, "workflow")]:
+            for dx, dy, destination in [(-132, 0, "image"), (-42, 0, "workflow"), (2, -60, "workflow")]:
                 drag(*track(slider), dx, dy)
                 assert page.get_attribute("html", "data-page") == destination
                 assert slider.input_value() == before and not page.evaluate("rangeChanges"), name
                 if destination != "workflow":
                     tab("workflow")
             x, y = track(slider)
-            # A drag that returns to the start is still a drag. A cancelled
-            # touch must not change the setting or open a neighbouring tab.
+            # Reversing a swipe must not turn it into an edit.
             contact("touchStart", (x, y))
-            contact("touchMove", (x + 80, y))
+            contact("touchMove", (x - 80, y))
             contact("touchMove", (x, y))
             contact("touchEnd")
             contact("touchStart", (x, y))
@@ -119,12 +124,25 @@ def check(browser, url):
             slider.locator("..").tap()
             tapped = slider.input_value()
             assert tapped != before and page.evaluate("rangeChanges") == ["slider-" + name], name
-            page.tap(f'button[aria-controls="slider-{name}"]:last-child')
-            assert abs(float(slider.input_value()) - float(tapped) - float(slider.get_attribute("step"))) < 1e-8
-            page.tap(f'button[aria-controls="slider-{name}"]:first-child')
-            assert slider.input_value() == tapped and len(page.evaluate("rangeChanges")) == 3
+            # A drag that starts to the right adjusts live. It can reverse
+            # past the starting point without turning into a page swipe.
+            contact("touchStart", (x, y))
+            contact("touchMove", (x + 70, y))
+            assert float(slider.input_value()) > float(tapped)
+            contact("touchMove", (x - 70, y))
+            contact("touchEnd")
+            assert float(slider.input_value()) < float(tapped)
+            assert page.get_attribute("html", "data-page") == "workflow"
+            drag(x - 70, y, 70, 0)
+            raised = slider.input_value()
+            contact("touchStart", (x, y))
+            page.wait_for_timeout(400)
+            contact("touchMove", (x - 80, y))
+            contact("touchEnd")
+            assert float(slider.input_value()) < float(raised)
+            assert page.get_attribute("html", "data-page") == "workflow"
             page.evaluate("rangeChanges.length = 0")
-    print("All four settings accept individual taps and steps, and ignore swipes and scrolls")
+    print("All four sliders distinguish left swipes and scrolling from taps, drags and holds")
     page.reload()
     page.tap("#welcome-agree")
     page.wait_for_selector("#phone-status .dot-ok")
@@ -153,6 +171,10 @@ def check(browser, url):
     page.wait_for_selector("#main-canvas")
     assert page.is_hidden("#camera-dialog")
     assert page.is_enabled("#btn-rect-draw-line") and page.is_disabled("#btn-run-analysis")
+    assert "right" in page.inner_text("#swipe-hint")
+    for dx, destination in [(132, "workflow"), (-132, "image"), (-132, "results")]:
+        drag(194, 300 if destination != "image" else 792, dx, 0)
+        assert page.get_attribute("html", "data-page") == destination
     assert not session()["current_pxcm"]
     tab("workflow")
     page.tap("#btn-take-photo")
@@ -275,6 +297,14 @@ def check(browser, url):
     contact("touchEnd")
     assert page.is_visible("#canvas-actions #next-step")
     assert page.is_visible("#canvas-actions #toggle-fissures")
+    # Even with just a footer below the photo the tip must reach its bottom.
+    box = page.locator("#main-canvas").bounding_box()
+    x = box["x"] + box["width"] / 2
+    contact("touchStart", (x, box["y"] + box["height"] - 10))
+    contact("touchMove", (x, 374))
+    tip_y = page.locator("#pointer-tip").evaluate("el => el.transform.baseVal.getItem(0).matrix.f")
+    assert box["height"] - 6 <= tip_y < box["height"], (box, tip_y)
+    contact("touchCancel")
     page.set_viewport_size({"width": 480, "height": 320})
     page.wait_for_function("document.querySelector('#main-canvas').clientHeight >= 150")
     place(140, 150)

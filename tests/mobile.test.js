@@ -58,13 +58,13 @@ test('mobile guidance follows reference scale, inspection, and depth tools in bo
 });
 
 test('swipes follow tab order without wrapping or interfering with vertical scroll', () => {
-  assert.equal(swipeDestination('image', -80, 5), 'workflow');
-  assert.equal(swipeDestination('workflow', -80, -10), 'results');
-  assert.equal(swipeDestination('results', 80, 5), 'workflow');
-  assert.equal(swipeDestination('workflow', 80, 5), 'image');
-  assert.equal(swipeDestination('image', 110, 0), null);
+  assert.equal(swipeDestination('workflow', -80, 5), 'image');
+  assert.equal(swipeDestination('image', -80, -10), 'results');
+  assert.equal(swipeDestination('results', 80, 5), 'image');
+  assert.equal(swipeDestination('image', 80, 5), 'workflow');
+  assert.equal(swipeDestination('workflow', 110, 0), null);
   assert.equal(swipeDestination('results', -110, 0), null);
-  assert.equal(swipeDestination('workflow', 30, 0), null);
+  assert.equal(swipeDestination('workflow', -30, 0), null);
   assert.equal(swipeDestination('workflow', -100, 100), null);
 });
 

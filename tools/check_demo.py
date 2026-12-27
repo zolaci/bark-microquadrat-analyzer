@@ -88,9 +88,9 @@ def exercise(browser, url, mobile):
         assert frame.locator("#phone-nav").is_visible()
         # Real touch events traverse the iframe and the normal navigation handler.
         bounds = cue.bounding_box()
-        for x in [0.8, 0.6, 0.4, 0.2]:
+        for x in [0.2, 0.4, 0.6, 0.8]:
             client.send("Input.dispatchTouchEvent", {
-                "type": "touchStart" if x == 0.8 else "touchMove",
+                "type": "touchStart" if x == 0.2 else "touchMove",
                 "touchPoints": [{"x": bounds["x"] + x * bounds["width"],
                                  "y": bounds["y"] + bounds["height"] / 2}],
             })
@@ -109,7 +109,7 @@ def exercise(browser, url, mobile):
         x = box["x"] + box["width"] / 2
         y = box["y"] + box["height"] / 2
         if selector == "#main-canvas":
-            y += min(84, max(54, int(0.36 * box["height"] + 0.5)))
+            y += min(148, max(80, int(0.46 * box["height"] + 0.5)))
         for action, dx, dy in [("touchStart", -10, -12), ("touchMove", 0, 0)]:
             client.send("Input.dispatchTouchEvent", {
                 "type": action, "touchPoints": [{"x": x + dx, "y": y + dy}],
@@ -209,7 +209,7 @@ def exercise(browser, url, mobile):
         sliders.first.wait_for()
         assert sliders.evaluate_all("els => els.map(el => Number(el.value))") == [0.05, 0.15, 0.05]
         if mobile:
-            assert frame.locator("#default-parameters.demo-target .tap-range button:disabled").count() == 6
+            assert frame.locator("#default-parameters.demo-target .slider-track input:disabled").count() == 3
             page.locator("#demo-next").wait_for()
             label = frame.locator('label[for="slider-kernel"]')
             assert label.evaluate("el => el.getBoundingClientRect().top >= 0")

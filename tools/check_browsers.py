@@ -208,7 +208,7 @@ class Checks:
         self.js("""
             const canvas = document.querySelector('#main-canvas');
             const r = canvas.getBoundingClientRect();
-            const y = r.top + r.height / 2 + Math.min(84, Math.max(54, Math.round(r.height * .36)));
+            const y = r.top + r.height / 2 + Math.min(148, Math.max(80, Math.round(r.height * .46)));
             window.aim = {clientX:r.left + r.width / 2, clientY:y, bubbles:true};
             canvas.dispatchEvent(new MouseEvent('mousedown', window.aim));
         """)

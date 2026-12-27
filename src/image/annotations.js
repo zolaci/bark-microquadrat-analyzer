@@ -28,13 +28,17 @@ export function paintNote(ctx, lines, point, { scale, panX, panY }, active = fal
   const { clientWidth: w, clientHeight: h } = ctx.canvas;
   if (x < 0 || y < 0 || x > w || y > h) return;
   ctx.save();
-  ctx.font = 'bold 12px sans-serif';
+  const mobile = ctx.canvas.ownerDocument.documentElement.classList.contains('compact');
+  const lineHeight = mobile ? 24 : 17;
+  ctx.font = mobile ? 'bold 18px sans-serif' : 'bold 12px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const width = Math.ceil(Math.max(...lines.map((s) => ctx.measureText(s).width))) + 18;
-  const height = lines.length * 17 + 10;
+  const desired = Math.ceil(Math.max(...lines.map((s) => ctx.measureText(s).width))) + 18;
+  const width = mobile ? Math.min(w - 4, desired) : desired;
+  const height = lines.length * lineHeight + 10;
   const left = Math.max(2, x + width + 12 < w ? x + 10 : x - width - 10);
-  const top = Math.max(2, Math.min(h - height - 2, y - height - 7));
+  const above = y - height - 7;
+  const top = Math.max(2, Math.min(h - height - 2, mobile && above < 2 ? y + 10 : above));
   ctx.fillStyle = '#192832';
   ctx.strokeStyle = '#ffda60';
   ctx.lineWidth = active ? 2 : 1;
@@ -42,7 +46,8 @@ export function paintNote(ctx, lines, point, { scale, panX, panY }, active = fal
   ctx.strokeRect(left, top, width, height);
   lines.forEach((text, i) => {
     ctx.fillStyle = i ? '#eef6fa' : '#ffda60';
-    ctx.fillText(text, left + 9, top + 14 + i * 17);
+    if (mobile) ctx.fillText(text, left + 9, top + 17 + i * lineHeight, Math.max(1, width - 18));
+    else ctx.fillText(text, left + 9, top + 14 + i * 17);
   });
   ctx.restore();
 }

@@ -47,6 +47,14 @@
           </button>
           <div class="section-body">
             <div class="btn-group vertical" id="import-controls">
+              <button id="btn-take-photo" class="panel-btn primary" aria-describedby="photo-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h4l2-3h6l2 3h4q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1Z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span data-i18n="phone.photo"></span>
+              </button>
+              <p id="photo-hint" data-i18n="phone.photoHint"></p>
               <button id="btn-load-raw-panel" class="panel-btn primary" data-i18n="btn.loadRaw">Load image…</button>
               <button id="btn-load-rectified-panel" class="panel-btn" data-i18n="btn.loadRectified">Load pre-rectified…</button>
               <button id="btn-load-session-panel" class="panel-btn" data-i18n="btn.loadSession">Open .bark session…</button>
@@ -202,10 +210,31 @@
 
         <!-- The actual canvas -->
         <canvas id="main-canvas"></canvas>
+        <div id="touch-pointer" hidden>
+          <div id="pointer-box" hidden></div>
+          <div id="pointer-origin" hidden></div>
+          <svg id="pointer-arrow" aria-hidden="true" width="100%" height="100%">
+            <line stroke="#ffea59" stroke-width="3" stroke-dasharray="6 4"/>
+            <path stroke="#091923" stroke-width="11" stroke-linejoin="round" fill="none"/>
+            <path stroke="currentColor" stroke-width="6" stroke-linejoin="round" fill="none"/>
+            <circle r="8" stroke="#091923" stroke-width="5" fill="none"/>
+            <circle r="8" stroke="#fff" stroke-width="2.5" fill="none"/>
+          </svg>
+          <button id="pointer-grip" type="button" aria-describedby="pointer-help">
+            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" aria-hidden="true">
+              <path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/>
+            </svg>
+          </button>
+        </div>
       </div>
       <div id="pan-x" class="pan-track" role="scrollbar" aria-controls="main-canvas" aria-orientation="horizontal" tabindex="0"><div></div></div>
       <div id="pan-y" class="pan-track" role="scrollbar" aria-controls="main-canvas" aria-orientation="vertical" tabindex="0"><div></div></div>
       <div id="canvas-actions">
+        <div id="pointer-tools" hidden>
+          <button id="pointer-cancel" type="button">×</button>
+          <button id="pointer-apply" type="button"></button>
+          <p id="pointer-help" role="status"></p>
+        </div>
         <div id="swipe-hint" hidden data-i18n="phone.swipe"></div>
         <div id="touch-guide" role="status"></div>
         <output id="touch-coords" aria-live="off"></output>
@@ -334,11 +363,12 @@
   </main>
 
   <div id="phone-dock">
+    <div id="phone-track" hidden><div></div></div>
     <button id="phone-status" aria-controls="phone-details" aria-expanded="false">
       <span data-i18n="phone.status"></span>
       <span id="phone-progress"></span>
     </button>
-    <button id="phone-overlays" aria-controls="phone-details" aria-expanded="false">
+    <button id="phone-overlays" aria-controls="phone-details">
       <span data-i18n="section.viewOverlays"></span>
     </button>
     <div id="phone-details" hidden></div>
@@ -359,6 +389,7 @@
   </nav>
 
   <!-- Hidden file input (triggered programmatically) -->
+  <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
   <input type="file" id="file-input" style="display:none" />
   <input type="file" id="file-input-session" accept=".bark" style="display:none" />
   <input type="file" id="file-input-csv-merge" accept=".csv,.CSV" multiple style="display:none" />

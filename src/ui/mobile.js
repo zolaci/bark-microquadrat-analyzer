@@ -1,6 +1,6 @@
 import { getState, subscribe } from '../state/AppState.js';
 import { t, onLanguageChange } from '../i18n/index.js';
-import { nextStep, updateGuide } from './guide.js';
+import { instruction, nextStep, updateGuide } from './guide.js';
 
 export function mobileHint(state, removing = false) {
   if (state.busy || state.batch) return nextStep(state);
@@ -43,63 +43,103 @@ export const compactLayout = () => matchMedia(
 let removing = false;
 export const removeGraduationActive = () => removing;
 
-// Reuse the live controls so panel changes and progress always match Results.
-// The details open above the bar without resizing a zoomed canvas.
+// Keep one copy of each live section. On Image both sit in the scrollable
+// space below the photo. The fixed shortcuts reveal a section without
+// dismissing its neighbour. Other pages use a popover for status only.
 function initDock() {
   const dock = document.getElementById('phone-dock');
   const status = document.getElementById('phone-status');
   const layers = document.getElementById('phone-overlays');
   const details = document.getElementById('phone-details');
   const results = document.getElementById('right-panel');
+  const actions = document.getElementById('canvas-actions');
   const system = results.querySelector('[data-section="system-status"]');
   const overlays = results.querySelector('[data-section="view-overlays"]');
   const engine = system.querySelector('.engine-status-label');
   const progress = document.getElementById('phone-progress');
-  let open = null;
+  const track = document.getElementById('phone-track');
+  const processing = document.getElementById('analysis-progress-wrap');
+  const systemBody = system.querySelector('.section-body');
+  let enabled = false;
 
-  function show(button) {
-    if (open === button) return;
-    if (open === layers) results.prepend(overlays);
-    open = button;
-    if (open === layers) details.append(overlays);
-    status.setAttribute('aria-expanded', String(open === status));
-    layers.setAttribute('aria-expanded', String(open === layers));
-    details.hidden = !open;
-    system.hidden = open === layers;
-    details.scrollTop = 0;
+  function popover(show) {
+    details.hidden = !show;
+    status.setAttribute('aria-expanded', String(show));
+    if (show) details.scrollTop = 0;
   }
-  for (const button of [status, layers]) {
-    button.onclick = () => show(open === button ? null : button);
+  function sectionTop(section) {
+    const offset = section.getBoundingClientRect().top - actions.getBoundingClientRect().top;
+    return Math.min(actions.scrollHeight - actions.clientHeight, actions.scrollTop + offset);
   }
+  const atSection = section => Math.abs(sectionTop(section) - actions.scrollTop) < 2;
+  function reveal(section) {
+    actions.scrollTop = atSection(section) ? 0 : sectionTop(section);
+  }
+  actions.addEventListener('scroll', () => {
+    if (details.parentElement !== actions) return;
+    status.classList.toggle('at-section', atSection(system));
+    layers.classList.toggle('at-section', atSection(overlays));
+  });
+  status.onclick = () => details.parentElement === actions ? reveal(system) : popover(details.hidden);
+  layers.onclick = () => reveal(overlays);
   document.addEventListener('pointerdown', event => {
-    if (open && !dock.contains(event.target)) show(null);
+    if (details.parentElement === dock && !details.hidden && !dock.contains(event.target)) popover(false);
   });
   document.addEventListener('keydown', event => {
-    if (!open || event.key !== 'Escape') return;
+    if (details.parentElement !== dock || details.hidden || event.key !== 'Escape') return;
     event.stopImmediatePropagation();
-    open.focus();
-    show(null);
+    status.focus();
+    popover(false);
   }, true);
   return {
-    close: () => show(null),
-    layout(enabled) {
-      show(null);
+    layout(active) {
+      enabled = active;
       if (enabled) {
         details.append(system);
         status.insertBefore(engine, progress);
       } else if (system.parentElement !== results) {
         system.querySelector('.engine-status-row').prepend(engine);
-        results.prepend(system);
+        systemBody.append(processing);
+        results.prepend(system, overlays);
+        dock.append(details);
+        popover(false);
+      }
+    },
+    select(page) {
+      if (!enabled) return;
+      if (page === 'image' && getState().image) {
+        if (details.parentElement !== actions) {
+          details.prepend(overlays);
+          // Keep the live processing stage directly above the layer toggles.
+          actions.prepend(processing);
+          actions.append(details);
+        }
+        status.removeAttribute('aria-expanded');
+        status.classList.remove('at-section');
+        layers.classList.remove('at-section');
+        details.hidden = false;
+        actions.scrollTop = 0;
+      } else {
+        if (details.parentElement === actions) {
+          results.prepend(overlays);
+          systemBody.append(processing);
+          dock.append(details);
+        }
+        popover(false);
       }
     },
     update(state) {
-      const percent = state.busy ? Math.round(state.progress?.percent ?? 0) + '%' : '';
-      if (progress.textContent !== percent) progress.textContent = percent;
+      const percent = state.busy ? Math.round(Math.max(0, Math.min(100, state.progress?.percent ?? 0))) + '%' : '';
+      if (progress.textContent !== percent) {
+        progress.textContent = percent;
+        track.hidden = !percent;
+        track.firstElementChild.style.width = percent;
+      }
     },
   };
 }
 
-// Seven large targets fit across even a narrow phone. Keep the remaining
+// Six large targets fit across even a narrow phone. Keep the remaining
 // reference actions in a labeled list, preserving their normal event handlers.
 function initMoreTools() {
   const tools = document.getElementById('tools');
@@ -122,7 +162,7 @@ function initMoreTools() {
   };
   return enabled => {
     if (enabled) {
-      for (const id of ['methods', 'about', 'cite']) items.append(document.getElementById('tool-' + id).parentElement);
+      for (const id of ['methods', 'bug', 'about', 'cite']) items.append(document.getElementById('tool-' + id).parentElement);
       tools.append(menu);
     } else if (menu.isConnected) {
       menu.open = false;
@@ -131,7 +171,7 @@ function initMoreTools() {
   };
 }
 
-export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
+export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismissPointer }) {
   const root = document.documentElement;
   const compact = compactLayout();
   const nav = document.getElementById('phone-nav');
@@ -160,7 +200,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
         (root.classList.contains('demo-running') && !root.classList.contains('demo-swipe')) ||
         state.mode ||
         state.view.zoomBoxActive ||
-        event.target.closest('input,select,textarea,.modal-overlay,dialog')
+        event.target.closest('input,select,textarea,.modal-overlay,dialog,#touch-pointer,#pointer-tools')
       )
         return;
       const canvas = event.target.id === 'main-canvas';
@@ -199,7 +239,11 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
   );
 
   function select(page) {
-    dock.close();
+    if (page !== 'image' || !compact.matches) dismissPointer();
+    if (compact.matches && root.dataset.page !== page) {
+      document.querySelectorAll('#toast-container :is(.info, .success)').forEach(el => el.remove());
+    }
+    dock.select(page);
     root.dataset.page = page;
     if (page !== 'image') swipeHint.hidden = true;
     for (const tab of tabs) {
@@ -223,18 +267,24 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
   control('finish').onclick = finish;
   for (const action of ['add', 'delete']) {
     control('mark-' + action).onclick = () => {
+      dismissPointer();
       if (!editing()) edit();
       removing = action === 'delete';
       sync(getState());
     };
   }
   control('delete').onclick = () => {
-    if (getState().hoverDepthId != null && confirm(t('phone.confirmDelete'))) removeDepth();
+    if (getState().hoverDepthId != null && confirm(t('phone.confirmDelete'))) {
+      removeDepth();
+      dismissPointer();
+    }
   };
 
   function sync(state) {
     const prev = previous;
     previous = state;
+    if (state.mode !== prev.mode || state.image !== prev.image || state.busy !== prev.busy ||
+        state.view.zoomBoxActive !== prev.view.zoomBoxActive) dismissPointer();
     if (!compact.matches || state.mode !== 'EDIT_POINTS') removing = false;
     if (!compact.matches) return;
     dock.update(state);
@@ -279,7 +329,7 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth }) {
     if (control('done').textContent !== done) control('done').textContent = done;
     const key = mobileHint(state, removing);
     const guide = control('guide');
-    const hint = state.image && key ? t(key, state.batch) : '';
+    const hint = state.image && key ? instruction(key, state.batch) : '';
     if (guide.textContent !== hint) guide.textContent = hint;
     root.classList.toggle('has-picture', !!state.image);
   }

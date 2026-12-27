@@ -32,7 +32,7 @@ import { t, setLanguage, applyTranslationsToDOM, onLanguageChange } from './i18n
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
 import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
 import { initCanvasView, setImage, clearImage, clearOverlayCache,
-         clearTransientPreviews, getPreviewGraduationPoint,
+         clearTransientPreviews, getPreviewGraduationPoint, dismissPointer,
          resetView, zoomIn, zoomOut, render } from './image/CanvasView.js';
 import { extractImageData, imageDataToHtmlImage, encodeCanvasPng }      from './image/imageUtils.js';
 import { computeInteractiveCropRect, computeMarginCropRows,
@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   _initStateReactions();
   _initPanelButtons();
   initMobile({
-    resetView, cancel: cancelTool, zoom: _handleToggleBoxZoom,
+    resetView, dismissPointer, cancel: cancelTool, zoom: _handleToggleBoxZoom,
     finish: () => _handleCanvasRightClick(),
     removeDepth: () => _cancelFissureDepth(getState().hoverDepthId),
   });
@@ -161,6 +161,7 @@ function _initUI() {
   const canvas = document.getElementById('main-canvas');
   initCanvasView(canvas, {
     onLeftClick:    _handleCanvasLeftClick,
+    removing:       removeGraduationActive,
     onInspectHover: _hoverPatch,
     onRightClick:   _handleCanvasRightClick,
     onCropComplete: _handleInteractiveCropComplete,
@@ -237,6 +238,16 @@ function _initFileInputs() {
     const file = rawInput.files?.[0];
     if (file) _loadImage(file);
   });
+
+  // Keep the gallery picker unrestricted. Mobile browsers can open the rear
+  // camera directly from this separate, user-initiated capture request.
+  const camera = document.getElementById('camera-input');
+  document.getElementById('btn-take-photo').onclick = () => camera.click();
+  camera.onchange = () => {
+    const file = camera.files?.[0];
+    camera.value = '';
+    if (file) _loadImage(file);
+  };
 
   sessInput?.addEventListener('change', () => {
     const file = sessInput.files?.[0];
@@ -869,6 +880,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
 
   // Only accept if click is near a fissure bottom (within 35 canvas pixels)
   if (bestFid === null || (bestDist * state.view.scale) > 35) {
+    if (compactLayout().matches) notify.warn(t('phone.aimDepth'));
     return;
   }
 

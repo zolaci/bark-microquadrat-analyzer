@@ -8,9 +8,13 @@ Choose **Agree and start a guided demo** on the welcome screen or use the **play
 
 Choose **Open from GitHub** to browse `test_images` on `main`. Photos ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Sessions keep their saved calibration. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
-On a phone, use **Workflow** to open and analyze pictures, **Image** to measure them and **Results** for layers, statistics and exports. Swipe left from a fitted image to reach Workflow, then Results. Swipe right to return. Tap the status above the tabs for progress and guidance. Use **View & Overlays** on Image to change layers in place. Pinch to zoom, drag to pan and tap to inspect. After tracing a reference scale, use **Mark modification** on the image to **Add** or **Delete** graduation marks. Choose **Done** to finish editing. Choose **Fit** to see the whole image.
+On a phone, choose **Workflow → Image loading → Take photo** to request the rear camera. Include both reference scales. The accepted picture opens locally, ready for calibration. If the browser opens a file picker, **Load image** also accepts photos from the phone’s gallery.
 
-The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** opens the default email client. With an image open, the analyzer also offers a .bark download. Check the image, notes and measurements before attaching the file yourself.
+Swipe left from the fitted **Image** for **Workflow**, then **Results**. Swipe right to return. Status and progress stay at the bottom of every page. Scroll below the photo to use **View & Overlays** and **System & Processing** together. In landscape the controls sit beside the image.
+
+Tap the photo to show the arrow. Drag its round grip for precise placement and confirm with **✓** or cancel with **×**. This works for reference scales, **Add** and **Delete** under **Mark modification**, calibration, crop and zoom corners, depth measurements and patch inspection. Pinch to zoom and drag the background to pan. Both phone demos let you practise with the arrow.
+
+The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** opens the default email client. On phones it is in the **…** menu. With an image open, the analyzer also offers a .bark download. Check the image, notes and measurements before attaching the file yourself.
 
 Local inputs include HEIC/HEIF, AVIF, WebP, GIF and JFIF alongside PNG, JPEG, BMP and TIFF. The optional [heic-to decoder](https://github.com/hoppergee/heic-to) loads on demand. See the [decoder license](public/licenses/heic-to.txt).
 

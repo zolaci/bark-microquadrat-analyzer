@@ -238,7 +238,7 @@
   display: none;
 }
 .demo-running #center-panel,
-.demo-running.compact #center-panel {
+.demo-running.compact.has-picture #center-panel {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 .demo-running.compact body {
@@ -323,47 +323,96 @@
     70%, 100% { transform: translateX(-82px); }
   }
 }
-.compact .demo-menu :is(p, span) { font-size: 17px; }
-.compact .demo-menu button { font-size: 19px; }
-.compact .demo-menu svg { width: 38px; }
-.compact .demo-coach strong { font-size: 14px; }
-.compact .demo-coach p { font-size: 16px; }
+.compact .demo-menu :is(p, span) { font-size: var(--text-size); }
+.compact .demo-menu h2,
+.compact .demo-menu button { font-size: var(--label-size); }
+.compact .demo-menu button {
+  min-width: 0;
+  grid-template-columns: 42px minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  padding: 12px;
+}
+.compact .demo-menu svg { width: 42px; }
+.compact .demo-coach strong { font-size: 18px; letter-spacing: .03em; }
+.compact .demo-coach p { font-size: var(--text-size); }
 .compact #demo-next, .compact .demo-graduations button {
-  font-size: 17px;
-  min-height: 50px;
+  font-size: 21px;
+  min-height: 64px;
   overflow-wrap: anywhere;
 }
-.compact #demo-exit { font-size: 34px; }
-.compact #demo-pin { width: 48px; height: 48px; }
+.compact #demo-exit {
+  width: 54px;
+  height: 54px;
+  font-size: 40px;
+  right: env(safe-area-inset-right);
+  top: env(safe-area-inset-top);
+}
+.compact #demo-pin { width: 56px; height: 56px; }
+.compact .demo-coach { padding-right: 58px; }
 .compact .demo-coach div {
   min-width: 0;
   max-height: 32dvh;
   overflow-y: auto;
 }
-@media (orientation: landscape) and (max-height: 580px) {
+@media (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
   .compact .demo-coach { padding-block: 4px 7px; }
-  .compact .demo-coach p { line-height: 1.25; }
+  .compact .demo-coach p { line-height: 1.25; font-size: 20px; }
 }
-
+@media (max-width: 440px) {
+  .compact .demo-coach { padding-right: 12px; }
+  .compact .demo-coach strong {
+    display: flex;
+    align-items: center;
+    max-width: calc(100% - 44px);
+    min-height: 40px;
+  }
+  .compact .demo-coach p { line-height: 1.25; font-size: 20px; }
+}
 .demo-running #center-panel { position: relative; }
-.compact .demo-coach strong { font-size: 16px; }
-.compact .demo-coach p { font-size: 18px; }
-.compact #demo-next, .compact .demo-graduations button { font-size: 19px; min-height: 56px; }
-.demo-running.compact #center-panel:has(.demo-graduations) {
-  grid-template-rows: minmax(0, 1fr) auto;
+#demo-aim-hint { display: none; }
+
+/* Allocate the action row before a tap, so showing the grip never shifts
+   the sample under the user's finger. The editing controls use the same row. */
+.demo-running.compact.demo-aim #center-panel {
+  grid-template-rows: minmax(0, 1fr) min(108px, 30dvh);
+}
+.demo-running.compact.demo-aim #center-panel:has(.demo-graduations) {
+  grid-template-rows: minmax(0, 1fr) min(230px, 47dvh);
+}
+.compact.demo-aim #demo-aim-hint,
+.compact.demo-aim #pointer-tools,
+.compact .demo-graduations {
+  grid-area: 2 / 1;
+  background: #1b2b35;
+  padding: 8px;
+  overflow-y: auto;
+  align-content: safe center;
+}
+.compact.demo-aim #demo-aim-hint {
+  display: grid;
+  font-size: var(--text-size);
+  color: #bdece7;
+  text-align: center;
 }
 .compact .demo-graduations {
   position: static;
   display: grid;
+  grid-template-rows: max-content max-content;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  background: #1b2b35;
-  padding: 8px;
 }
 .demo-graduations #touch-marks { grid-column: span 2; }
-@media (orientation: landscape) and (max-height: 580px) {
-  .demo-running.compact #center-panel:has(.demo-graduations) {
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr) min(45vw, 340px);
+.compact #center-panel:has(#pointer-tools:not([hidden])) :is(#demo-aim-hint,.demo-graduations),
+.compact #center-panel:has(.demo-graduations) #demo-aim-hint { display: none; }
+.compact #touch-pointer:not([hidden]) ~ #demo-pin { opacity: .5; pointer-events: none; }
+.compact.demo-aim #pointer-tools:not([hidden]) { align-content: safe center; }
+.compact.demo-aim #pointer-tools:has(#pointer-apply:enabled) #pointer-help { display: none; }
+@media (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
+  .demo-running.compact.demo-aim #center-panel,
+  .demo-running.compact.demo-aim #center-panel:has(.demo-graduations) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) min(49vw, 340px);
   }
-  .compact .demo-graduations { align-content: safe center; overflow-y: auto; }
-  .compact .demo-graduations button { font-size: 17px; min-height: 48px; }
+  .compact.demo-aim #demo-aim-hint,
+  .compact.demo-aim #pointer-tools,
+  .compact .demo-graduations { grid-area: 1 / 2; }
+  .compact .demo-graduations button { font-size: 20px; min-height: 58px; }
 }

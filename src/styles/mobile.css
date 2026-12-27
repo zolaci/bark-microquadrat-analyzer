@@ -1,5 +1,9 @@
 #phone-nav,
 #phone-dock,
+#btn-take-photo,
+#photo-hint,
+#touch-pointer,
+#pointer-tools,
 #touch-marks,
 #canvas-actions,
 .repository [hidden] {
@@ -19,9 +23,12 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --top-bar-height: calc(110px + var(--safe-top));
-  --nav-height: calc(78px + var(--safe-bottom));
-  --dock-height: 52px;
+  --top-bar-height: calc(128px + var(--safe-top));
+  --nav-height: calc(88px + var(--safe-bottom));
+  --dock-height: 60px;
+  --control-size: 72px;
+  --label-size: clamp(23px, 6vw, 26px);
+  --text-size: clamp(20px, 5.4vw, 23px);
   -webkit-text-size-adjust: 100%;
 }
 .compact body {
@@ -42,31 +49,31 @@
 .compact #top-bar {
   padding-top: var(--safe-top);
   grid-template-columns: 1fr auto;
-  grid-template-rows: 52px 58px;
+  grid-template-rows: 60px 68px;
   gap: 0;
 }
 .compact #brand {
   padding: 0 6px 0 12px;
-  font-size: clamp(15px, 4.3vw, 20px);
+  font-size: clamp(18px, 5.3vw, 23px);
   gap: 7px;
 }
 .compact #brand img {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
 }
 .compact #lang-selector {
   margin-right: 9px;
 }
 .compact .lang-btn {
-  min-width: 48px;
-  min-height: 48px;
+  min-width: 54px;
+  min-height: 54px;
   padding: 4px;
-  font-size: 19px;
+  font-size: var(--text-size);
 }
 .compact #tools {
   grid-area: 2/1/3/3;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   justify-self: center;
   width: min(100%, 520px);
   gap: 0;
@@ -77,12 +84,13 @@
 }
 .compact #tools :is(button, a) {
   width: 100%;
-  height: 54px;
+  height: 64px;
   touch-action: manipulation;
 }
 .compact #tools svg {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  flex: none;
 }
 .compact #tools span:first-child::after {
   left: 0;
@@ -124,9 +132,11 @@
   scroll-padding: 10px;
 }
 .compact .section-header {
-  min-height: 64px;
-  font-size: 20px;
-  letter-spacing: .025em;
+  min-height: var(--control-size);
+  font-size: var(--label-size);
+  text-transform: none;
+  overflow-wrap: anywhere;
+  letter-spacing: .01em;
   padding: 10px 16px;
 }
 .compact .section-body {
@@ -139,9 +149,9 @@
 .compact .panel-btn,
 .compact .modal-btn,
 .compact .retry-btn {
-  min-height: 64px;
-  padding: 9px;
-  font-size: 21px;
+  min-height: var(--control-size);
+  padding: 11px;
+  font-size: var(--label-size);
   line-height: 1.3;
   white-space: normal;
   touch-action: manipulation;
@@ -150,32 +160,52 @@
 .compact .param-value,
 .compact .toggle-row,
 .compact .modal label {
-  font-size: 21px;
+  font-size: var(--label-size);
 }
 .compact .panel-select,
 .compact input:not([type='checkbox']),
 .compact .modal select,
 .compact textarea {
   min-width: 0;
-  min-height: 64px;
-  font-size: 21px;
+  min-height: var(--control-size);
+  font-size: var(--label-size);
+}
+.compact #btn-take-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #89efde;
+  color: #102b30;
+}
+.compact #btn-take-photo svg {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.compact #photo-hint {
+  display: block;
+  line-height: 1.35;
+  font-size: var(--text-size);
+  color: #ccdee7;
+  margin-bottom: 5px;
 }
 .compact .param-slider {
   touch-action: pan-y;
 }
 .compact .param-slider::-webkit-slider-thumb {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
 }
 .compact .toggle-row {
-  min-height: 64px;
+  min-height: var(--control-size);
   padding: 4px 0;
   gap: 5px;
 }
 .compact .toggle-row input[type='checkbox'],
 .compact .repository input {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   flex: none;
 }
 .compact .overlay-toggles {
@@ -183,7 +213,7 @@
   gap: 4px 10px;
 }
 .compact .overlay-toggles .toggle-row {
-  font-size: 19px;
+  font-size: var(--text-size);
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -191,15 +221,15 @@
 .compact #right-panel [data-section='system-status'] .engine-status-row,
 .compact .progress-label,
 .compact #cursor-coords {
-  font-size: 18px;
+  font-size: var(--text-size);
 }
 .compact #stats-content {
-  font-size: 19px;
+  font-size: var(--text-size);
   line-height: 1.6;
 }
 .compact #right-panel [data-section='export'] .panel-btn {
-  min-height: 64px;
-  font-size: 19px;
+  min-height: var(--control-size);
+  font-size: var(--text-size);
 }
 .compact #phone-nav {
   background: #19242d;
@@ -208,13 +238,18 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding-bottom: var(--safe-bottom);
 }
+.compact:lang(hu) #phone-nav {
+  grid-template-columns: .8fr 1fr 1.2fr;
+}
 #phone-nav button {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   gap: 3px;
-  font-size: clamp(17px, 5vw, 20px);
+  font-size: clamp(19px, 5.8vw, 24px);
+  padding: 0 2px;
+  min-width: 0;
   font-weight: 600;
   color: #bed1dc;
   border: 0;
@@ -226,8 +261,8 @@
   box-shadow: inset 0 3px #58d1c1;
 }
 #phone-nav svg {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
@@ -236,7 +271,12 @@
 }
 .compact #center-panel {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+}
+/* Pin the image while scrolling its tools. Panel state never changes the
+   viewport, even while zoomed into a graduation mark. */
+.compact.has-picture #center-panel {
+  grid-template-rows: min(100vw, 65%) minmax(0, 1fr);
 }
 .compact .pan-track {
   display: none;
@@ -256,24 +296,28 @@
 .compact.has-picture #canvas-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  padding: 6px 10px 10px;
-  gap: 4px;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  overflow-anchor: none;
+  padding: 8px 10px 0;
+  gap: 8px;
   background: #1b2b35;
   border-top: 1px solid #354952;
   text-align: center;
 }
 #touch-guide {
-  font-size: 19px;
+  font-size: var(--text-size);
   color: #e7f2f7;
   line-height: 1.4;
-  max-height: 5.6em;
-  overflow: auto;
+  overflow-wrap: anywhere;
 }
 #touch-coords {
-  font: 17px var(--font-mono);
+  font: 600 clamp(18px, 5vw, 22px) var(--font-mono);
   color: #a0bfcd;
-  white-space: pre;
+  white-space: pre-line;
+  text-wrap: balance;
 }
 #touch-buttons {
   display: flex;
@@ -285,9 +329,11 @@
   border-radius: 7px;
   background: #2c414b;
   color: #e2eef2;
-  min-height: 64px;
-  padding: 6px 10px;
-  font-size: 19px;
+  min-height: var(--control-size);
+  padding: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-size);
   font-weight: 600;
   flex: 1 1 0;
   max-width: 192px;
@@ -306,7 +352,7 @@
   opacity: 0.5;
 }
 
-.compact body:has(.modal-overlay, #phone-details:not([hidden]), #phone-more[open]) #toast-container {
+.compact body:has(.modal-overlay, #phone-dock > #phone-details:not([hidden]), #phone-more[open], #touch-pointer:not([hidden])) #toast-container {
   display: none;
 }
 .compact .modal-overlay {
@@ -365,7 +411,7 @@
   bottom: auto;
 }
 .compact .toast {
-  font-size: 19px;
+  font-size: var(--text-size);
   width: 100%;
   overflow-wrap: anywhere;
 }
@@ -373,39 +419,39 @@
   display: none;
 }
 .compact .depth-context-item {
-  min-height: 64px;
+  min-height: var(--control-size);
 }
 .compact .depth-context-menu {
   max-width: 95vw;
 }
 
 /* Short, wide phones keep the full height of the photo beside its actions. */
-@media (min-width: 700px), (orientation: landscape) and (max-height: 580px) {
+@media (min-width: 700px), (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
   .compact {
-    --top-bar-height: calc(54px + var(--safe-top));
-    --nav-height: calc(54px + var(--safe-bottom));
-    --dock-height: 48px;
+    --top-bar-height: calc(66px + var(--safe-top));
+    --nav-height: calc(66px + var(--safe-bottom));
+    --dock-height: 56px;
   }
   .compact #top-bar {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-rows: 54px;
+    grid-template-rows: 66px;
   }
   .compact #tools {
     grid-area: 1/2;
-    width: min(44vw, 430px);
+    width: min(50vw, 495px);
   }
   .compact #brand {
-    font-size: 17px;
+    font-size: 20px;
   }
   .compact #phone-nav button {
     flex-direction: row;
     gap: 8px;
-    font-size: 21px;
+    font-size: var(--label-size);
   }
 }
-@media (orientation: landscape) and (max-height: 580px) {
-  .compact #center-panel {
-    grid-template-columns: minmax(0, 1fr) clamp(248px, 34vw, 320px);
+@media (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
+  .compact.has-picture #center-panel {
+    grid-template-columns: minmax(0, 1fr) var(--side-width);
     grid-template-rows: minmax(0, 1fr);
   }
   .compact:not(.has-picture) #center-panel {
@@ -413,7 +459,6 @@
   }
   .compact.has-picture #canvas-actions {
     grid-template-rows: none;
-    align-content: safe center;
     gap: 8px;
     padding: 6px;
     border-left: 1px solid #354952;
@@ -429,10 +474,9 @@
   }
   .compact #touch-coords {
     white-space: pre-line;
-    font-size: 16px;
+    font-size: 19px;
   }
   .compact #touch-guide {
-    max-height: 92px;
     overflow-wrap: anywhere;
   }
   .compact #drop-zone-inner {
@@ -446,7 +490,7 @@
     width: min(100%, 450px);
   }
 }
-@media (max-width: 810px) and (orientation: landscape) {
+@media (max-width: 900px) and (orientation: landscape) {
   .compact #brand {
     font-size: 0;
     gap: 0;
@@ -463,47 +507,28 @@
   }
 }
 
-.compact #canvas-actions {
-  position: relative;
-}
 #swipe-hint {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
   color: #90f6de;
-  background: #142c35f5;
+  background: #142c35;
   border: 1px solid #47766f;
   border-radius: 20px;
-  font-size: 19px;
+  font-size: var(--text-size);
   font-weight: 600;
-  padding: 7px 12px;
-  width: max-content;
-  max-width: 98%;
-  pointer-events: none;
+  padding: 8px;
 }
-@media (orientation: landscape) and (max-height: 580px) {
-  .compact #swipe-hint {
-    position: static;
-    transform: none;
-    font-size: 17px;
-  }
-  .compact #touch-buttons button {
-    min-height: 52px;
-    font-size: 18px;
-  }
-}
+#canvas-actions:has(#swipe-hint:not([hidden])) #touch-guide { display: none; }
 @media (max-width: 365px) {
-  .compact .overlay-toggles .toggle-row,
-  #touch-buttons button,
-  #swipe-hint {
-    font-size: 18px;
-  }
-  .compact #touch-buttons button {
-    padding: 4px;
-  }
-  .compact #touch-guide {
-    font-size: 17px;
+  .compact #brand img { display: none; }
+  .compact #touch-buttons button { padding: 4px; }
+}
+@media (max-height: 700px) {
+  .compact { --control-size: 64px; --dock-height: 54px; }
+  .compact.has-picture #canvas-actions { padding: 6px; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .compact { --nav-height: calc(78px + var(--safe-bottom)); }
+  .compact.has-picture #center-panel {
+    grid-template-rows: min(100vw, 65%, max(55%, 100% - 122px)) minmax(0, 1fr);
   }
 }
 
@@ -515,20 +540,20 @@
 .compact .rect-cal-status,
 .compact .intro-demo,
 .compact .rect-pt-list {
-  font-size: 19px;
+  font-size: var(--text-size);
 }
-.compact .modal .modal-btn { min-height: 60px; }
+.compact .modal .modal-btn, .compact .intro-demo { min-height: 66px; font-size: 22px; }
 .compact .intro-demo { margin-inline:12px; }
-.compact .modal .modal-header { font-size: 20px; }
+.compact .modal .modal-header { font-size: var(--label-size); }
 .compact .param-value { flex: none; }
 .compact .panel-btn { overflow-wrap: anywhere; }
-.compact .param-slider::-moz-range-thumb { width: 32px; height: 32px; }
+.compact .param-slider::-moz-range-thumb { width: 38px; height: 38px; }
 
 /* Keep controls comfortably spaced, even on phones less than 360px wide. */
 .compact .btn-group.vertical { gap: 7px; }
-.compact .section-arrow { font-size: 14px; }
+.compact .section-arrow { font-size: 18px; }
 .compact .drop-title { font-size: 22px; }
-.compact .drop-hint, .compact .param-hint, .compact #stats-empty { font-size: 18px; }
+.compact .drop-hint, .compact .param-hint, .compact #stats-empty { font-size: var(--text-size); }
 .compact .drop-formats { font-size: 16px; letter-spacing: normal; }
 .compact .toggle-row { line-height: 1.25; }
 .compact .param-header { align-items: baseline; gap: 10px; }
@@ -536,8 +561,8 @@
 .compact #tools #phone-more summary {
   display: grid;
   place-items: center;
-  font-size: 25px;
-  min-height: 54px;
+  font-size: 30px;
+  min-height: 64px;
   letter-spacing: 2px;
   cursor: pointer;
 }
@@ -546,6 +571,7 @@
 #phone-more > div {
   position: absolute;
   right: max(8px, var(--safe-right));
+  max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 16px);
   top: 100%;
   max-height: calc(100dvh - var(--top-bar-height));
   overflow-y: auto;
@@ -558,12 +584,16 @@
   display: flex;
   padding: 8px 18px;
   gap: 12px;
-  font-size: 20px;
+  font-size: 22px;
+  text-align: left;
+  min-height: var(--control-size);
+  height: auto;
 }
+.compact #tools #phone-more span { display:block; border:0; }
 #phone-more button::after { content: attr(aria-label); }
 .compact #tools #phone-more span::after { display: none; }
 
-/* The status and overlays share one fixed-height strip above the tabs. */
+/* Live system status, progress and shortcuts remain in reach on every page. */
 .compact:not(.demo-running) #phone-dock {
   display: flex;
   position: relative;
@@ -581,20 +611,29 @@
   color: #c9e6ef;
   background: none;
   border: none;
-  font-size: 18px;
+  font-size: var(--text-size);
   font-weight: 600;
   touch-action: manipulation;
 }
 #phone-status { flex: 1; }
 #phone-progress:empty,
-[data-page='image'] #phone-status > [data-i18n],
+.has-picture[data-page='image'] #phone-status > [data-i18n],
 #phone-dock > #phone-overlays { display:none; }
-[data-page='image'] #phone-dock > #phone-overlays {
+.has-picture[data-page='image'] #phone-dock > #phone-overlays {
   display: flex;
   flex: 1.5;
   border-left: 1px solid #425762;
 }
-#phone-status .dot { width: 12px; height: 12px; }
+#phone-status .dot { width: 15px; height: 15px; }
+#phone-track {
+  position: absolute;
+  inset: -6px 0 auto;
+  height: 8px;
+  background: #11242c;
+}
+#phone-track div { background: #80f3df; height: 100%; }
+#phone-status:has(#phone-progress:not(:empty)) #opencv-status-text { display:none; }
+#phone-dock > button:not([aria-expanded], .at-section)::after { transform: translateY(-2px) rotate(225deg); }
 #phone-status .engine-status-label { gap: 7px; }
 #phone-status:has(#phone-progress:not(:empty)) > [data-i18n] { display: none; }
 #phone-status:has(#phone-progress:not(:empty)) { flex-wrap: wrap; gap: 2px 6px; }
@@ -609,7 +648,7 @@
   transform: translateY(3px) rotate(45deg);
 }
 #phone-dock > button[aria-expanded=true]::after { transform: translateY(-2px) rotate(225deg); }
-#phone-details {
+#phone-dock > #phone-details {
   position: absolute;
   bottom: 100%;
   left: var(--safe-left);
@@ -619,14 +658,31 @@
   overscroll-behavior: contain;
   box-shadow: 0 -8px 24px #0006;
   border-block: 1px solid #57717d;
-  font-size: 18px;
+  font-size: var(--text-size);
   line-height: 1.4;
 }
 #phone-details .section-header,
-#phone-details .engine-status-row:has(.hidden) { display:none; }
+#phone-details .engine-status-row:has(.hidden),
+#canvas-actions #cursor-coords { display:none; }
 #phone-details .section-body { display:flex !important; }
-#phone-details .toggle-row { min-height: 52px; }
-#phone-details .panel-btn { min-height: 56px; }
+#canvas-actions #phone-details { text-align: left; margin-inline: -6px; }
+#phone-details .section-body {
+  padding: 6px 10px;
+  font-size: var(--text-size);
+  line-height: 1.35;
+}
+#canvas-actions #analysis-progress-wrap { text-align: left; gap: 6px; }
+#canvas-actions #analysis-progress-text { font: 600 var(--text-size)/1.3 var(--font-family); }
+#canvas-actions .progress-track, #phone-details .progress-track { height: 12px; }
+#canvas-actions:has(#analysis-progress-wrap:not(.hidden)) :is(#touch-guide, #touch-buttons) { display:none; }
+#phone-details .toggle-row { min-height: 62px; }
+#phone-details .overlay-toggles { row-gap: 2px; }
+#canvas-actions #phone-details [data-section="system-status"] { border-top: 2px solid #48636c; }
+#canvas-actions #phone-details [data-section="system-status"] .section-body { background: #192b35; }
+#canvas-actions:has(#pointer-tools[hidden]) #touch-coords,
+#canvas-actions:has(#pointer-tools:not([hidden])) #touch-buttons:not(:has(#touch-delete:not([hidden]))) { display:none; }
+#canvas-actions #touch-marks { order: -1; }
+#canvas-actions #touch-finish { flex-grow: 1.5; }
 
 /* Add and Delete stay selected for multiple edits, with distinct active colors. */
 .compact #touch-marks:not([hidden]) {
@@ -634,18 +690,19 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   text-align: center;
-  font-size: 19px;
+  font-size: var(--text-size);
   color: #d3ebe9;
 }
 #touch-marks > div { grid-column: 1 / -1; }
 #touch-marks button {
   background: #243944;
   color: #e2eef2;
-  min-height: 58px;
+  min-height: 66px;
   padding: 5px;
   border: 2px solid #57717d;
   border-radius: 8px;
-  font-size: 20px;
+  font-size: 22px;
+  overflow-wrap: anywhere;
   font-weight: 700;
   touch-action: manipulation;
 }
@@ -664,38 +721,159 @@
 #canvas-actions:has(#touch-marks:not([hidden])) #touch-coords { display:none; }
 .compact #canvas-actions:has(#touch-marks:not([hidden])) { gap: 6px; }
 @media (max-width: 360px) {
-  #phone-dock > button { font-size: 17px; gap: 5px; }
-  .compact #touch-marks:not([hidden]) { font-size: 18px; }
+  #phone-dock > button { font-size: 19px; gap: 5px; }
   .compact #phone-nav button { padding: 0; }
 }
-@media (max-height: 700px) {
-  .compact #touch-buttons button, .compact #touch-marks button { min-height: 50px; }
-  .compact #canvas-actions:has(#touch-marks:not([hidden])) #touch-guide { display: none; }
+@media (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
+  .compact #touch-buttons button { padding: 4px; }
+  .compact #touch-marks button { font-size: 20px; }
+  .compact #canvas-actions .overlay-toggles { grid-template-columns: minmax(0, 1fr); }
 }
-@media (orientation: landscape) and (max-height: 580px) {
-  .compact #touch-marks button { font-size: 18px; padding: 2px; overflow-wrap: anywhere; }
-  .compact #touch-marks:not([hidden]) { font-size: 17px; }
-  .compact #touch-buttons button { padding: 3px; }
-}
-
 @media (max-width: 380px) {
   .compact .overlay-toggles, .compact [data-section='export'] .btn-group { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 450px) {
   .compact:lang(hu) .overlay-toggles { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-height: 700px) {
-  .compact.has-picture #canvas-actions { padding: 5px 6px; }
-  .compact #swipe-hint { position: static; transform: none; width: auto; }
-  .compact #canvas-actions:has(#swipe-hint:not([hidden])) #touch-guide { display: none; }
-}
 
-@media (orientation: landscape) and (max-height: 580px) {
-  #phone-details {
+@media (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
+  #phone-dock > #phone-details {
     left: auto;
     max-height: calc(100dvh - var(--top-bar-height) - var(--nav-height) - var(--dock-height));
     width: min(48vw, 380px);
   }
   #phone-details .overlay-toggles { grid-template-columns: minmax(0, 1fr); }
   #phone-details .section-body { padding-inline: 12px; }
+}
+
+/* In landscape, share one footer between navigation and status. This gives
+   the photo more height without reducing any of the touch targets. */
+@media (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
+  .compact:not(.demo-running) {
+    --nav-height: calc(82px + var(--safe-bottom));
+    --dock-height: 0px;
+    --side-width: clamp(246px, 38vw, 368px);
+  }
+  .compact:not(.demo-running) body {
+    grid-template-columns: minmax(0, 1fr) calc(var(--side-width) + var(--safe-right));
+    grid-template-rows: var(--top-bar-height) minmax(0, 1fr) var(--nav-height);
+  }
+  .compact:not(.demo-running) :is(#top-bar, #app-layout) { grid-column: 1 / -1; }
+  .compact:not(.demo-running) #phone-nav {
+    grid-area: 3 / 1;
+    padding-right: 0;
+  }
+  .compact:not(.demo-running) #phone-nav button {
+    flex-direction: column;
+    gap: 2px;
+    font-size: clamp(19px, 3vw, 24px);
+  }
+  .compact:not(.demo-running) #phone-dock {
+    grid-area: 3 / 2;
+    padding: 0 var(--safe-right) var(--safe-bottom) 0;
+    border-left: 1px solid #425762;
+  }
+  .compact #phone-dock > button {
+    font-size: clamp(19px, 2.7vw, 23px);
+    gap: 5px;
+    padding-inline: 4px;
+  }
+  #phone-status > [data-i18n] { display: none; }
+}
+@media (min-width: 460px) and (max-width: 559px) and (orientation: landscape) {
+  .compact:not(.demo-running) { --side-width: clamp(210px, 44vw, 246px); }
+  .compact #top-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .compact #brand { display: none; }
+  .compact #tools { grid-area: 1 / 1; }
+  .compact:not(.demo-running) #phone-nav {
+    grid-template-columns: .8fr 1.15fr 1.05fr;
+  }
+  .compact:not(.demo-running):lang(hu) #phone-nav {
+    grid-template-columns: .63fr .96fr 1.41fr;
+  }
+  .compact #phone-dock > button { padding: 2px; gap: 3px; }
+  .compact #phone-status .engine-status-label { gap: 4px; }
+}
+
+/* The grip alone accepts pointer input. Dragging elsewhere on the photo can
+   still pan it, replace the pending tip, or begin a pinch. */
+.compact #touch-pointer:not([hidden]) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #ffea59;
+  z-index: 11;
+}
+#touch-pointer.invalid { color: #ffa08a; }
+#touch-pointer.waiting :is(#pointer-arrow, #pointer-grip) { display:none; }
+#pointer-origin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: #136859;
+  box-shadow: 0 0 0 3px #091923;
+}
+#pointer-box {
+  position: absolute;
+  border: 3px dashed #9affee;
+  box-shadow: 0 0 0 2px #122434;
+  background: #00e3da21;
+}
+#pointer-arrow { position: absolute; inset: 0; stroke-linecap: round; }
+#pointer-grip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding: 10px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  color: inherit;
+  background: #102731;
+  box-shadow: 0 0 0 3px #091923, 0 4px 10px #0007;
+  touch-action: none;
+  pointer-events: auto;
+  -webkit-touch-callout: none;
+  cursor: move;
+}
+#pointer-grip:active { background: #25504f; }
+#pointer-grip svg { width: 100%; pointer-events: none; }
+.compact #pointer-tools:not([hidden]) {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-content: start;
+  gap: 6px 10px;
+  text-align: center;
+}
+#pointer-tools button {
+  min-height: 66px;
+  border: 2px solid #57717d;
+  border-radius: 10px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+#pointer-cancel { background: #283f4b; color: #fff; font-size: 41px; }
+#pointer-apply {
+  color: #102629;
+  font-size: var(--label-size);
+  overflow-wrap: anywhere;
+  background: #80f3df;
+}
+.deleting #pointer-apply { background: #ffb6ab; color: #3a130e; }
+#pointer-apply:disabled { background: #364650; color: #c4d2da; }
+#pointer-help {
+  font-size: var(--text-size);
+  color: #e7f2f7;
+  line-height: 1.25;
+  grid-column: 1/-1;
+}
+#pointer-help.reading { color: #ffda60; font-weight: 700; }
+#canvas-actions:has(#pointer-tools:not([hidden])) :is(#touch-guide, #swipe-hint, #touch-marks, #touch-finish, #touch-done, #touch-zoom) {
+  display: none;
 }

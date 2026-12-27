@@ -1,6 +1,6 @@
 import { t, getLanguage, setLanguage } from '../i18n/index.js';
 import { getState, setState, subscribe } from '../state/AppState.js';
-import { imageToCanvas, render, resetView } from '../image/CanvasView.js';
+import { aimDemoPoint, dismissPointer, imageToCanvas, render, resetView } from '../image/CanvasView.js';
 import { patchNote } from '../image/annotations.js';
 import { demoSample } from './repository.js';
 
@@ -142,14 +142,27 @@ function guide(frame) {
   const next = coach.querySelector('button');
   const message = (text) => {
     coach.querySelector('p').textContent = text;
+    coach.querySelector('div').scrollTop = 0;
   };
   const kind = frame.dataset.kind;
   const total = kind === 'analysis' ? 10 : 13;
   let active;
   function show(step, key, id, vars) {
+    dismissPointer();
+    const root = document.documentElement;
+    const mark = key === 'demo.path' || key === 'demo.endpoint';
+    root.classList.toggle('demo-aim', mark || id === 'main-canvas');
+    byId('demo-aim-hint').textContent = t(mark ? 'demo.tapMark' : 'demo.tapImage');
+    const touchKeys = {
+      'demo.path': 'demo.aimPath',
+      'demo.endpoint': 'demo.aimEndpoint',
+      'demo.patch': 'demo.aimPatch',
+    };
+    if (root.classList.contains('compact')) key = touchKeys[key] || key;
     next.hidden = true;
     const name = t('demo.' + kind);
-    coach.querySelector('strong').textContent = t('demo.progress', { name, step, total });
+    const progress = root.classList.contains('compact') ? 'demo.progressTouch' : 'demo.progress';
+    coach.querySelector('strong').textContent = t(progress, { name, step, total });
     message(t(key, vars));
     coach.querySelector('progress').value = step / total;
     active = id;
@@ -195,7 +208,7 @@ function guide(frame) {
     if (!root.classList.contains('compact')) return advance();
 
     // Let the user practice the real Image → Workflow gesture before tools take over.
-    message(t(key) + ' ' + t('demo.swipe'));
+    message(t('demo.swipe') + ' ' + t(key === 'demo.raw' ? 'demo.rawTouch' : 'demo.readyTouch'));
     const cue = document.createElement('div');
     cue.className = 'swipe-example';
     cue.setAttribute('aria-hidden', 'true');
@@ -266,6 +279,7 @@ async function editGraduations(reference) {
   toolbar.prepend(marks);
   byId('center-panel').append(toolbar);
   byId('demo-checked').onclick = () => {
+    dismissPointer();
     const currentLine = getState().rectification.currentLine;
     setState({ rectification: { currentLine: { ...currentLine, points: reference } } });
     render();
@@ -277,11 +291,14 @@ async function editGraduations(reference) {
       points.length === reference.length &&
       points.every(([x, y], i) => Math.hypot(x - reference[i][0], y - reference[i][1]) < 48);
     done.disabled = !ready;
-    done.textContent = ready ? t('demo.marksReady') : t('demo.markCount', { count: points.length });
+    done.textContent = document.documentElement.classList.contains('compact')
+      ? t(ready ? 'demo.finishTouch' : 'demo.checkTouch')
+      : ready ? t('demo.marksReady') : t('demo.markCount', { count: points.length });
   };
   sync(getState());
   const stop = subscribe(sync);
   await clicked(done);
+  dismissPointer();
   stop();
   byId('touch-buttons').before(marks);
   toolbar.remove();
@@ -321,10 +338,17 @@ async function trace(index, ui, tools) {
     pin.setAttribute('aria-label', t(key, { referenceScale, cm }));
     pin.hidden = false;
     fit();
-    pin.focus();
-    await clicked(pin);
+    // On phones the glowing pin summons the same movable pointer as a
+    // normal tap. Cancelling or rotating leaves this exercise available.
+    let selected;
+    do {
+      pin.focus({ preventScroll: true });
+      await clicked(pin);
+      selected = document.documentElement.classList.contains('compact')
+        ? await aimDemoPoint(points[cm]) : points[cm];
+    } while (!selected);
     pin.hidden = true;
-    return tools.place(...points[cm]);
+    return tools.place(...selected);
   }
   for (const cm of [0, 5, 10]) await mark(cm, 'demo.path');
   ui.show(start + 1, 'demo.trace');
@@ -425,6 +449,9 @@ export async function runDemo(tools) {
   const dialog = frame.closest('dialog');
   setLanguage(frame.lang);
   document.documentElement.classList.add('demo-running');
+  const hint = document.createElement('p');
+  hint.id = 'demo-aim-hint';
+  byId('center-panel').append(hint, byId('pointer-tools'));
   document.addEventListener(
     'keydown',
     (event) => {

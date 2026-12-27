@@ -74,7 +74,7 @@ test('phone graduation marks grow from Fit and remain bounded for dense and spar
   assert.ok(zoom.radius > fit.radius && zoom.font > fit.font);
   assert.ok(graduationStyle(4, 6).radius > graduationStyle(1, 1.5).radius);
   assert.ok(graduationStyle(4, 16).radius < 8);
-  assert.deepEqual(graduationStyle(100, Infinity), { radius: 19, font: 25 });
+  assert.deepEqual(graduationStyle(100, Infinity), { radius: 22, font: 29 });
 });
 
 test('both phone languages describe separate add and delete actions', () => {

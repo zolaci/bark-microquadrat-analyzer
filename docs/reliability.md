@@ -10,7 +10,14 @@ Use Node 24, run `npm ci`, `npm test` and `npm run build`, then serve the produc
 - [Measurements and sessions](../tests/v53.test.js) covers historical inputs, depth integration, invalid archives, OpenCV clustering and export consistency.
 - [Batch output](../tests/v50_batch.test.js), [image formats](../tests/io_and_formats.test.js) and [worker recovery](../tests/workerClient.test.js) cover simulated write failures, image orientation and worker timeouts.
 
-For the guided tours, run `python tools/check_demo.py http://localhost:4173/` against the preview server with Playwright and Chromium available. The original review used Chromium 156 on Linux, including touch and mobile viewport emulation. Repeat on physical devices before drawing conclusions about available memory.
+## Phone checks
+
+With Python Playwright installed and Chromium on the system path, run both commands against the production preview.
+
+- [Phone controls](../tools/check_mobile.py) with `python tools/check_mobile.py http://localhost:4173/` checks the camera picker, cancellation, fine movement, pinching across the grip, scale tracing and calibration, rectification, patch and depth tools, crop, box zoom and rotation. It supplies a fixture to the file chooser and checks the exported session after edits.
+- [Guided demos](../tools/check_demo.py) with `python tools/check_demo.py http://localhost:4173/` exercises both tours on desktop and a touch viewport. It checks swipe navigation, canceling and retrying an arrow selection, editing graduation marks, analysis, exports and preservation of the original session.
+
+Use a physical device to check camera permissions, the rear camera or system picker, photo orientation and available memory. Cancel a capture with a session open, then accept a fresh photo. Verify that only accepting a new photo replaces the session and that the photo has no preset scale. Check the ring at each image edge and confirm that the tip stays visible while dragging the grip.
 
 ## Native browser checks
 
@@ -22,7 +29,7 @@ The [compatibility workflow](../.github/workflows/browser-checks.yml) runs [the 
 | Microsoft Edge | `python tools/check_browsers.py edge` | Windows |
 | Safari | `python tools/check_browsers.py safari` | macOS with Safari remote automation enabled |
 
-The checks open a saved sample with two depth readings, verify a PNG export, reopen the generated archive and compare all 70 CSV fields. They also import an image, set its width, run mixed-tone classification with side analysis and complete both guided demos. The original workspace must remain intact after each tour.
+The checks open a saved sample with two depth readings, verify a PNG export, reopen the generated archive and compare all 70 CSV fields. They also import an image, set its width, run mixed-tone classification with side analysis and complete both guided demos. The original workspace must remain intact after each tour. A narrow-window check then exercises the arrow, camera input, status and overlay controls before restoring the desktop layout.
 
 The tests supply a File object and capture export bytes at the download link. Operating system file pickers, save dialogs and physical touchscreens require separate testing. The desktop Safari check uses Apple's SafariDriver and does not cover iOS.
 

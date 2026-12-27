@@ -1,3 +1,5 @@
+import { fitWithScale, paintMobileScale } from './mobileScale.js';
+import { initPrecisionPointer } from '../ui/precision.js';
 import {cursorCm,scrollAxis,panAt,attachScrollbars,gestureView,touchCentre,graduationStyle} from '../ui/viewport.js';
 import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotations.js';
 /**
@@ -22,7 +24,7 @@ import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotati
  */
 
 import { getLanguage, t } from '../i18n/index.js';
-import { blocksHover, findHoveredVx, buildVxDrawCommands, paintVx } from '../../js/overlay/vx_overlay.js';
+import { blocksHover, findHoveredVx, buildVxDrawCommands, paintVx, longLabel } from '../../js/overlay/vx_overlay.js';
 import { getState, setState } from '../state/AppState.js';
 import { projectPointOnPolyline } from '../algorithms/geometry.js';
 import { computeBoxZoomView } from './cropUtils.js';
@@ -63,6 +65,16 @@ let _rightDownY = 0;
 let syncScrollbars;
 let pointer = null, cursorFrame = null;
 let touchPointer = false;
+let aim;
+const compact = () => document.documentElement.classList.contains('compact');
+
+export function dismissPointer() {
+  aim?.dismiss();
+}
+
+export function aimDemoPoint(point) {
+  return aim.practice(point);
+}
 
 function updateCursor() {
   if (cursorFrame!==null) return;
@@ -72,16 +84,32 @@ function updateCursor() {
     const cm = _image && pointer && cursorCm(...pointer,state);
     const img = _image && pointer && canvasToImage(...pointer);
     const point = img && [img.x,img.y];
-    const hoverDepthId = state.overlays.fissureBottoms && !_isPanning && !(touchPointer && state.mode)
+    const aiming = touchPointer && compact();
+    const hoverDepthId = state.overlays.fissureBottoms && !_isPanning && !(touchPointer && state.mode) &&
+      !(aiming && state.view.zoomBoxActive)
       ? nearestDepth(state.analysis.fissureDepthRecords ?? [], point, state.view.scale) : null;
-    if (hoverDepthId !== state.hoverDepthId) setState({hoverDepthId});
-    // A tap requests full measurements directly. A hover preview could replace them.
-    if (state.mode === 'INSPECT' && (!touchPointer || !point)) _onInspectHover?.(_isPanning ? null : point);
+    if (aiming) {
+      const { vxRecords, fissureDepthRecords } = state.analysis;
+      const hoverVx = point && !state.mode && !state.view.zoomBoxActive
+        ? findHoveredVx(vxRecords, point[0], point[1], state.view.scale) : null;
+      // The grip must not cover the value. Show it below the image and
+      // update both highlights once per frame even on fast touch displays.
+      const depth = hoverDepthId != null && fissureDepthRecords.find(r => r.id === hoverDepthId);
+      const vx = vxRecords[hoverVx];
+      aim.setReading([depth && depthNote(depth), vx && (getLanguage() === 'hu'
+        ? t('note.' + vx.cls) + ' ' + vx.kind + ' #' + vx.id : longLabel(vx))].filter(Boolean).join(' · '));
+      if (hoverDepthId !== state.hoverDepthId || hoverVx !== state.hoverVx) setState({hoverDepthId, hoverVx});
+    } else if (hoverDepthId !== state.hoverDepthId) setState({hoverDepthId});
+    // Preview the patch under the moving tip. Once confirmed, keep its
+    // measurements visible until the next selection.
+    const hover = !touchPointer || (compact() ? point && aim.active : !point);
+    if (state.mode === 'INSPECT' && hover) _onInspectHover?.(_isPanning ? null : point);
     const coords=cm
       ? 'X: '+cm[0].toFixed(2)+' cm   Y: '+cm[1].toFixed(2)+' cm'
       : 'X: - cm   Y: - cm';
     for (const id of ['cursor-coords','touch-coords']) {
       const output = document.getElementById(id);
+      if (id === 'touch-coords') output.hidden = !cm;
       if (output.textContent !== coords) output.textContent = coords;
     }
   });
@@ -141,6 +169,11 @@ export function initCanvasView(canvasEl, opts = {}) {
   _onRightClick   = opts.onRightClick ?? null;
   _onCropComplete = opts.onCropComplete ?? null;
 
+  aim = initPrecisionPointer(_canvas, {
+    removing: opts.removing,
+    preview: previewTouch,
+    commit: commitTouch,
+  });
   _attachEventListeners();
   _startResizeObserver();
 }
@@ -177,6 +210,7 @@ export function clearImage() {
 }
 
 export function clearTransientPreviews() {
+  dismissPointer();
   gesture = null;
   _isDraggingBoxZoom = false;
   _zoomBoxStart = null;
@@ -212,6 +246,7 @@ function _clearOverlayCaches() {
  * Fit the image to the canvas and centre it (Python: reset_view).
  */
 export function resetView() {
+  dismissPointer();
   if (!_image || !_canvas) return;
 
   const wrapper = _canvas.parentElement;
@@ -220,6 +255,11 @@ export function resetView() {
   const iw = _image.naturalWidth;
   const ih = _image.naturalHeight;
 
+  if (compact() && getState().pxPerCm) {
+    setState({ view: fitWithScale(cw, ch, iw, ih) });
+    render();
+    return;
+  }
   const scale = Math.min(cw / iw, ch / ih) * 0.90;
   const panX  = (cw - iw * scale) / 2;
   const panY  = (ch - ih * scale) / 2;
@@ -329,17 +369,23 @@ export function render(png = false) {
   const tip=commands.findIndex(c=>c.type==='box');
   paintLayers({
     frameAndPreviews:()=>_drawGuides(iw,ih,view,mode,rectification),
-    junctions:()=>paintVx(_ctx,tip<0?commands:commands.slice(0,tip)),
+    junctions:()=>paintVx(_ctx,tip<0?commands:commands.slice(0,tip),compact() && !png),
     depths:()=>{
       const note=r=>paintNote(_ctx,[depthNote(r)],r.projected_pt??r.click_pt,view,r.id===hoverDepthId);
-      if (png || hoverDepthId == null) return;
+      if (png || hoverDepthId == null || aim.active) return;
       const hovered=depths.find(r=>r.id===hoverDepthId);
       if(hovered) note(hovered);
     },
     patch:()=>{
       if(inspectedPatch && !inspectedPatch.preview) paintNote(_ctx,patchNote(inspectedPatch),inspectedPatch.click,view,true);
     },
-    tooltip:()=>{if(tip>=0) paintVx(_ctx,commands.slice(tip));},
+    tooltip:()=>{
+      if (tip < 0 || aim.active) return;
+      if (compact() && pointer) {
+        const {x,y} = canvasToImage(...pointer);
+        paintNote(_ctx, [commands[tip+1].text], [x,y], view, true);
+      } else paintVx(_ctx,commands.slice(tip));
+    },
   });
 }
 
@@ -450,9 +496,11 @@ function _drawSelectedPatchHighlight(metric, scale, panX, panY) {
     ctx.strokeRect(bx, by, bw, bh);
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#ffd740';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText(`#${metric.id}`, bx, Math.max(12, by - 4));
+    if (!compact()) {
+      ctx.fillStyle = '#ffd740';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(`#${metric.id}`, bx, Math.max(12, by - 4));
+    }
   }
 
   const patchLines = metric.lines;
@@ -763,6 +811,7 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
   const { pxPerCm } = getState();
   if (!pxPerCm) return;
 
+  if (compact()) return paintMobileScale(_ctx, iw, ih, pxPerCm, scale, panX, panY);
   const ctx = _ctx;
   const x0 = panX, y0 = panY;
   const x1 = panX + iw * scale;
@@ -777,7 +826,7 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
   // Horizontal graduations (every 0.5 cm)
   const wCm = iw / pxPerCm;
   const hCm = ih / pxPerCm;
-  // On narrow phone canvases the default fit leaves only 15–20 px for the axes.
+  // On narrow canvases the default fit leaves only 15–20 px for the axes.
   const shortTop = y0 < 25;
   const shortLeft = x0 < 46;
   const halfStepPx = pxPerCm * scale / 2;
@@ -860,10 +909,19 @@ function _attachEventListeners() {
   _canvas.addEventListener('mouseleave', _onMouseLeave);
 
   // Prevent synthetic mouse clicks after handling touch gestures.
-  _canvas.addEventListener('touchstart', _onTouchStart, { passive: false });
-  _canvas.addEventListener('touchmove',  _onTouchMove,  { passive: false });
-  _canvas.addEventListener('touchend', _onTouchEnd, { passive: false });
-  _canvas.addEventListener('touchcancel', cancelGesture);
+  // A pinch can start with one finger on the floating grip. Handle both
+  // contacts on their common surface, keeping single-finger grip drags local.
+  const surface = _canvas.parentElement;
+  surface.addEventListener('touchstart', e => {
+    if (e.target === _canvas || (e.touches.length > 1 && e.target.closest('#pointer-grip')))
+      _onTouchStart(e);
+  }, { passive: false });
+  surface.addEventListener('touchmove', _onTouchMove, { passive: false });
+  surface.addEventListener('touchend', _onTouchEnd, { passive: false });
+  surface.addEventListener('touchcancel', () => {
+    cancelGesture();
+    dismissPointer();
+  });
 
   // Prevent context menu on right-click (used for pan)
   _canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -970,6 +1028,11 @@ function _finishLeftDrag(touch = false) {
 function _onMouseDown(e) {
   if (!_image) return;
 
+  if (compact() && e.button === 0 && !getState().busy) {
+    const rect = _canvas.getBoundingClientRect();
+    aim.show(e.clientX - rect.left, e.clientY - rect.top);
+    return;
+  }
   const idle=!getState().mode && !getState().view.zoomBoxActive;
   if (e.button === 0 && !idle) {
     const rect = _canvas.getBoundingClientRect();
@@ -1020,7 +1083,7 @@ function _onMouseDown(e) {
 }
 
 function _onMouseMove(e) {
-  if (!_image) return;
+  if (!_image || aim?.active) return;
 
   const rect = _canvas.getBoundingClientRect();
   const cx = e.clientX - rect.left;
@@ -1113,6 +1176,7 @@ function _onMouseUp(e) {
 }
 
 function _onMouseLeave() {
+  if (aim?.active) return;
   if (getState().hoverVx !== null) setState({ hoverVx: null });
   _isPanning = false;
   _canvas.classList.remove('panning');
@@ -1123,8 +1187,36 @@ function _onMouseLeave() {
 
 // ── Touch support ──────────────────────────────────────────
 
-// A tap commits only on release. A second finger cancels any pending
-// measurement or crop so pinching never leaves a stray point.
+// Touch previews follow the tip, never the offset grip. Keep these out
+// of the scientific data until the user explicitly confirms a selection.
+function previewTouch(position, confirmed = false) {
+  touchPointer = true;
+  pointer = position;
+  updateCursor();
+  const state = getState();
+  if (state.mode === 'INSPECT' && !position && !confirmed) _onInspectHover?.(null);
+}
+
+function commitTouch(point, corner) {
+  const { view, mode } = getState();
+  if (view.zoomBoxActive && corner) {
+    const a = imageToCanvas(...corner);
+    const b = imageToCanvas(...point);
+    const result = computeBoxZoomView(a.x, a.y, b.x, b.y, _canvas.clientWidth, _canvas.clientHeight,
+      view, _image.naturalWidth, _image.naturalHeight);
+    if (result.applied) {
+      const {scale, panX, panY} = result;
+      setState({view: {scale, panX, panY, zoomBoxActive:false}});
+      render();
+    }
+  } else if (mode === 'CROP_START' && corner) {
+    _onCropComplete?.(corner, point);
+  } else {
+    _onLeftClick?.(...point, {previewGraduationPt: mode === 'EDIT_POINTS' ? point : undefined});
+  }
+}
+
+// A second finger cancels pending placement so pinching cannot add a point.
 let gesture = null;
 
 function cancelGesture() {
@@ -1138,7 +1230,10 @@ function cancelGesture() {
 function _onTouchStart(e) {
   if (!_image) return;
   e.preventDefault();
-  if (e.touches.length > 1) cancelGesture();
+  if (e.touches.length > 1) {
+    cancelGesture();
+    dismissPointer();
+  }
   const { mode, view } = getState();
   const start = touchCentre(e.touches, _canvas.getBoundingClientRect());
   gesture = {
@@ -1152,6 +1247,12 @@ function moveTouch(touches) {
   const { start, view, multi, box, mode } = gesture;
   const point = touchCentre(touches, _canvas.getBoundingClientRect());
   if (!multi && !gesture.dragged && Math.hypot(point.x-start.x, point.y-start.y) < 7) return;
+  if (compact() && !multi && box && !getState().busy) {
+    aim.show(point.x, point.y, [start.x, start.y]);
+    gesture.dragged = true;
+    return;
+  }
+  if (!gesture.dragged) dismissPointer();
   pointer = null;
   if (getState().hoverVx != null) setState({hoverVx:null});
   if (multi || !box) {
@@ -1190,11 +1291,16 @@ function _onTouchEnd(e) {
   const { dragged, box, mode } = gesture;
   gesture = null;
   if (dragged) {
-    if (box) _finishLeftDrag(true);
+    if (box && !compact()) _finishLeftDrag(true);
     return;
   }
-  if (box || mode !== getState().mode) return;
+  if (mode !== getState().mode || getState().busy) return;
   const {x,y} = touchCentre(e.changedTouches, _canvas.getBoundingClientRect());
+  if (compact()) {
+    aim.show(x, y);
+    return;
+  }
+  if (box) return;
   touchPointer = true;
   pointer = [x,y];
   updateCursor();
@@ -1232,6 +1338,7 @@ function _onTouchEnd(e) {
  * @param {number} cy
  */
 function _applyZoom(factor, cx, cy) {
+  dismissPointer();
   const { view } = getState();
   const oldScale  = view.scale;
   const newScale  = Math.min(MAX_SCALE, Math.max(MIN_SCALE, oldScale * factor));
@@ -1285,6 +1392,7 @@ function _startResizeObserver() {
     _syncCanvasSize();
     if (_image && resized && document.documentElement.classList.contains('compact')) {
       cancelGesture();
+      dismissPointer();
       pointer = null;
       const { view, rectification } = getState();
       const oldFit = 0.9 * Math.min(oldWidth / _image.naturalWidth, oldHeight / _image.naturalHeight);

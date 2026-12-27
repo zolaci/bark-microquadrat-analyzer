@@ -52,7 +52,7 @@ export function buildVxDrawCommands(records, show, hover, {scale, panX, panY}, p
   return commands;
 }
 
-export function paintVx(ctx, commands) {
+export function paintVx(ctx, commands, largeLabels = false) {
   ctx.save();
   ctx.lineJoin = ctx.lineCap = 'round';
   ctx.textAlign = 'left';
@@ -80,7 +80,12 @@ export function paintVx(ctx, commands) {
         ctx.strokeRect(c.x,c.y,c.w,c.h);
         break;
       case 'text':
-        ctx.font = 'bold ' + c.size + 'px sans-serif';
+        ctx.font = 'bold ' + (largeLabels ? 16 : c.size) + 'px sans-serif';
+        if (largeLabels) {
+          ctx.strokeStyle = '#091923';
+          ctx.lineWidth = 4;
+          ctx.strokeText(c.text, c.x, c.y);
+        }
         ctx.fillText(c.text,c.x,c.y);
     }
   }

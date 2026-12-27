@@ -48,8 +48,11 @@ def exercise(browser, url, mobile):
     if mobile:
         assert page.is_visible("#swipe-hint")
         # Use the canvas controls, then confirm Results shows the same state.
+        assert page.is_visible("#canvas-actions #next-step")
+        assert page.is_visible("#canvas-actions #toggle-fissures")
         page.tap("#phone-overlays")
         page.tap("#phone-details #toggle-fissures")
+        assert page.is_visible("#canvas-actions #next-step")
         page.tap("#phone-overlays")
         for tab in ["results", "workflow", "image"]:
             page.tap(f"#phone-nav [data-page={tab}]")
@@ -96,6 +99,11 @@ def exercise(browser, url, mobile):
         assert frame.locator("html").get_attribute("data-page") == "workflow"
         assert not frame.locator("#phone-nav").is_visible()
 
+    def confirm_point(frame):
+        if mobile:
+            assert frame.locator("#pointer-grip").is_visible()
+            activate("#pointer-apply", frame)
+
     def restored():
         page.locator("#demo-dialog").wait_for(state="detached")
         assert page.locator("#stats-content").text_content() == original
@@ -116,6 +124,11 @@ def exercise(browser, url, mobile):
         activate("#btn-rect-draw-line", frame)
         for cm in [0, 5, 10]:
             activate(f'#demo-pin[value="{cm}"]', frame)
+            if mobile and cm == 0:
+                # Discarding an aim should leave the same guided mark available.
+                activate("#pointer-cancel", frame)
+                activate(f'#demo-pin[value="{cm}"]', frame)
+            confirm_point(frame)
         activate("#demo-next")  # Finish trace
         activate("#btn-rect-edit-points", frame)
         activate("#demo-checked", frame)
@@ -136,17 +149,21 @@ def exercise(browser, url, mobile):
             client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
             assert frame.locator("#mark-count").inner_text() == "11"
             page.touchscreen.tap(x, y + 12)
+            assert frame.locator("#mark-count").inner_text() == "11"
+            confirm_point(frame)
             assert frame.locator("#mark-count").inner_text() == "10"
             activate("#touch-mark-add", frame)
         else:
             frame.locator("#main-canvas").click(button="right")
         assert frame.locator("#demo-edited").is_disabled()
         activate("#main-canvas", frame)
+        confirm_point(frame)
         assert frame.locator("#demo-edited").is_enabled()
         activate("#demo-edited", frame)
         activate("#btn-rect-calibrate", frame)
         for cm in [4, 5]:
             activate(f'#demo-pin[value="{cm}"]', frame)
+            confirm_point(frame)
         assert frame.locator("#modal-calib-input").input_value() == "1"
         activate("#modal-calib-ok", frame)
     activate("#btn-rect-execute", frame)
@@ -177,6 +194,7 @@ def exercise(browser, url, mobile):
             activate("#toggle-vx", frame)
             activate("#tool-inspect", frame)
             activate("#main-canvas", frame)
+            confirm_point(frame)
             page.locator("#demo-next").wait_for()
             assert "cm²" in page.locator(".demo-coach").inner_text()
             activate("#demo-next")

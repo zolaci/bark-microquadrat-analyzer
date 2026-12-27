@@ -107,7 +107,7 @@ export function touchCentre(touches, rect) {
 export function graduationStyle(zoom, spacing) {
   const growth = Math.sqrt(Math.max(1, zoom));
   return {
-    radius: clamp(Math.min(7 * growth, spacing * 0.39), Math.min(5, 2 + growth), 19),
-    font: Math.round(clamp(13 + 3 * growth, 16, 25)),
+    radius: clamp(Math.min(9 * growth, spacing * 0.42), Math.min(6, 2 + growth), 22),
+    font: Math.round(clamp(16 + 4 * growth, 20, 29)),
   };
 }

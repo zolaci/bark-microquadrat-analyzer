@@ -46,8 +46,10 @@ const touchKeys = {
   'canvas.addDepthPrompt': 'phone.depth',
   'canvas.calibP1Prompt': 'phone.first',
   'canvas.calibP2Prompt': 'phone.second',
-  'canvas.cropPrompt': 'guide.crop',
-  'canvas.zoomBoxPrompt': 'guide.zoom',
+  'guide.crop': 'phone.box',
+  'guide.zoom': 'phone.box',
+  'canvas.cropPrompt': 'phone.box',
+  'canvas.zoomBoxPrompt': 'phone.box',
 };
 export function instruction(key, vars) {
   const compact = document.documentElement.classList.contains('compact');

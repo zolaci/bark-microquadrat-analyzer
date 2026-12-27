@@ -58,7 +58,7 @@ class Checks:
         el = self.wait.until(conditions.element_to_be_clickable((By.CSS_SELECTOR, selector)))
         el.click()
 
-    def load(self, name, data):
+    def load(self, name, data, picker=None):
         # SafariDriver cannot interact with the platform file picker.
         self.js("""
             const input = document.getElementById(arguments[0]), transfer = new DataTransfer();
@@ -66,7 +66,7 @@ class Checks:
             transfer.items.add(new File([bytes], arguments[1], {type: arguments[3]}));
             input.files = transfer.files;
             input.dispatchEvent(new Event('change', {bubbles:true}));
-        """, 'file-input-session' if name.endswith('.bark') else 'file-input', name,
+        """, picker or ('file-input-session' if name.endswith('.bark') else 'file-input'), name,
                 base64.b64encode(data).decode(), 'image/png' if name.endswith('.png') else 'application/zip')
 
     def export(self, button, suffix):
@@ -191,6 +191,40 @@ class Checks:
         self.until("!document.querySelector('#demo-dialog')")
         print(kind, 'demo passed', flush=True)
 
+    def compact(self):
+        # Exercise the responsive layout in the native engine. Touch gestures
+        # and the OS camera handoff have separate checks.
+        self.driver.set_window_size(600, 900)
+        self.until("document.documentElement.classList.contains('compact')")
+        self.until("document.querySelector('#canvas-actions #next-step')")
+        self.until("document.querySelector('#canvas-actions #toggle-fissures')")
+        self.click('#phone-overlays')
+        self.click('#toggle-fissures')
+        self.click('#phone-status')
+        self.until("document.querySelector('#canvas-actions #toggle-fissures').getClientRects().length > 0")
+        self.click('#tool-inspect')
+        self.click('#main-canvas')
+        self.until("document.querySelector('#pointer-grip').offsetWidth >= 60")
+        self.click('#pointer-cancel')
+        self.click('#main-canvas')
+        self.click('#pointer-apply')
+        self.until("document.querySelector('#last-event').textContent.includes('#')")
+        self.click('#touch-done')
+        self.click('#phone-nav [data-page="workflow"]')
+        self.until("document.querySelector('#btn-take-photo').offsetHeight >= 60")
+        self.until("document.querySelector('#camera-input').getAttribute('capture') === 'environment'")
+        with zipfile.ZipFile(FIXTURE) as source:
+            self.load('camera.png', source.read('image.png'), 'camera-input')
+        self.until("document.querySelector('#btn-rect-draw-line:enabled')")
+        self.until("document.documentElement.dataset.page === 'image'")
+        self.until("document.querySelector('#btn-run-analysis').disabled")
+        self.driver.set_window_size(1366, 880)
+        self.until("!document.documentElement.classList.contains('compact')")
+        self.until("document.querySelector('#btn-take-photo').offsetHeight === 0")
+        self.until("document.querySelector('#right-panel #next-step')")
+        self.until("document.querySelector('#right-panel #toggle-fissures')")
+        print("Compact canvas, pointer, overlays, camera input and desktop restoration passed", flush=True)
+
     def run(self, url):
         self.driver.set_window_size(1366, 880)
         self.driver.get(url)
@@ -211,6 +245,7 @@ class Checks:
         for kind in ['rectification', 'analysis']:
             self.demo(kind)
             assert self.js("return document.querySelector('#stats-content').textContent") == before
+        self.compact()
 
 
 def main(name):

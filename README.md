@@ -2,7 +2,7 @@
 
 **Browser edition · Version 1.0**
 
-[User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md)
+[User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md) · [Verification results](docs/reliability.md)
 
 Choose **Agree and start a guided demo** on the welcome screen or use the **play icon** in the header to try **Rectification** (reference scales and cropping) or **Analysis** (classification, patch measurements and statistics). Edit the graduation marks from 0 to 10 and calibrate between 4 and 5 cm (1 cm). For analysis choose Mixed and review the default parameters. Both tours use the same photograph and teach swipe navigation on phones. Both tours end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
 
@@ -20,7 +20,11 @@ Measure fissure and ridge networks locally in a Web Worker. The numerical refere
 - Review **Ecological Indices** at the end of Statistics. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure bottoms. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
 - The UTF-8 CSV contains 70 fields. Minimum line length (`Min_Line_Length_cm`) applies to both fissure bottoms and ridge tops. CSV merger recognizes the earlier column heading. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
 - Opening a legacy session recalculates measurements from its stored masks, fissure bottoms and ridge tops. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
-- For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and select a tone. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Otherwise select multiple pictures and keep the tab open for one ZIP download. This fallback keeps completed archives in memory.
+- For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and select a tone. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Use unique file names even before the extension. A .bark.pending file flags an interrupted pair. Confirm replacement only after checking earlier results. Without folder access, save each ZIP download and choose Continue when the batch pauses.
+
+New classifications use method revision `1.0-r2`, recorded in `Segmentation_Version` and the session method details. This revision fixes the random seed for each image, the side-analysis stopping criteria, directional colour linking and missing regions during OpenCV memory growth. Rerunning older images can change numerical results. Keep the original .bark files and use a consistent revision across a study.
+
+The browser accepts up to 25 megapixels per input image and 13 megapixels per analysis or rectified output, with at most 16,384 pixels per edge. Crop or resize larger photographs first and check calibration. The app preserves the submitted resolution. See the technical guide for the processing and archive limits.
 
 ### Archived comparison with Python v50
 
@@ -30,7 +34,7 @@ Run `node tools/compare_with_python.mjs /path/to/folder` from the repository roo
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v18 or later
+- [Node.js](https://nodejs.org/) 24 (used for deployment)
 - npm v9 or later
 
 ### Local development
@@ -63,19 +67,7 @@ npm run preview
 
 ## Deployment to GitHub Pages
 
-1. Build the application:
-   ```bash
-   npm run build
-   ```
-
-2. Push the contents of `dist/` to the `gh-pages` branch of your repository, **or** configure GitHub Actions to build and deploy automatically.
-
-3. If your repository is at `https://github.com/username/reponame`, set the base path before building:
-   ```bash
-   VITE_BASE_PATH=/reponame/ npm run build
-   ```
-
-   Alternatively, edit `vite.config.js` and set `BASE_PATH` directly.
+[The Pages workflow](.github/workflows/deploy.yml) runs on pushes to `main`. It installs locked dependencies with Node 24, runs the test suite, builds with Vite and deploys the resulting `dist/` artifact. Keep generated files out of source control. The default relative asset paths support project pages under a repository subpath.
 
 ---
 
@@ -190,10 +182,7 @@ To add a new language:
 
 ## Browser Compatibility
 
-Requires a modern evergreen browser:
-- Chrome / Edge 90+
-- Firefox 90+
-- Safari 15+
+Use a current version of Chrome, Edge, Firefox or Safari. The automated browser checks run in Chromium. Browsers without writable directory access use the ZIP download option.
 
 The application does **not** require any browser extensions or plugins.
 

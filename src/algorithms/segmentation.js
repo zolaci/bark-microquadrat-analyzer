@@ -362,7 +362,7 @@ export function runToneSegmentation(cv, bgrMat, params) {
       cols,
     );
 
-    const intermediateMasks = {
+    const intermediateMasks = !includeIntermediateMasks && params.retainToneMasks === false ? null : {
       dark: darkMat ? matToUint8Array(darkMat) : null,
       reddishBrown: rbMat ? matToUint8Array(rbMat) : null,
       light: lightMat ? matToUint8Array(lightMat) : null,

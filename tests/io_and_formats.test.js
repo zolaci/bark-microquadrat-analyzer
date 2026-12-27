@@ -191,6 +191,17 @@ describe('Phase 5: .bark Session Save/Load & CSV Export/Merge', () => {
 });
 
 describe('Phase 6: TIFF & BMP Decoding', () => {
+  it('applies all eight TIFF orientations to non-square images', () => {
+    const pixels = Uint8Array.from([1,2,3,4,5,6].flatMap(n => [n,0,0,255]));
+    const expected = ['123456','321654','654321','456123','142536','415263','635241','362514'];
+    expected.forEach((order,i) => {
+      const tiff = UTIF.encodeImage(pixels,3,2,{t274:[i+1]});
+      const {width,height,rgba} = decodeTiffBuffer(tiff);
+      assert.deepEqual([width,height],i < 4 ? [3,2] : [2,3]);
+      assert.equal(rgba.filter((_,k) => k%4 === 0).join(''),order);
+    });
+  });
+
   it('decodeTiffBuffer decodes a locally encoded TIFF buffer', () => {
     const w = 4;
     const h = 3;

@@ -52,7 +52,7 @@ export function polyline(points, p) {
   }
   function at(s) {
     if (s <= 0) return pts[0];
-    if (s >= arc.at(-1)) return pts.at(-1);
+    if (s >= arc[arc.length-1]) return pts[pts.length-1];
     let lo = 0,
       hi = arc.length - 1;
     while (hi - lo > 1) {
@@ -66,11 +66,13 @@ export function polyline(points, p) {
   return { pts, arc, at, length: pixels / p };
 }
 
-function sample(a, line, p) {
+function sample(a, line, p, budget) {
   const { length, at } = polyline(line, p);
   if (!length) return [];
   const n = Math.ceil(length / 0.025),
     weight = length / n;
+  budget.remaining -= n;
+  if (!(budget.remaining >= 0)) throw Error("Too many line samples. Check image scale.");
   return Array.from({ length: n }, (_, i) => {
     const s = (i + 0.5) * weight;
     const [x, y] = at(s - 0.05),
@@ -96,7 +98,7 @@ function widths(samples, distribution = false) {
     const centers = valid.map((s) => ((cumulative += s.weight) - 0.5 * s.weight) / total);
     function quantile(q) {
       const i = centers.findIndex((x) => x >= q);
-      if (i < 0) return valid.at(-1).width;
+      if (i < 0) return valid[valid.length-1].width;
       if (!i) return valid[0].width;
       const t = (q - centers[i - 1]) / (centers[i] - centers[i - 1]);
       return valid[i - 1].width + t * (valid[i].width - valid[i - 1].width);
@@ -165,9 +167,10 @@ export function measureNetwork(cv, a, p) {
     dst.delete();
   }
   const pooled = [];
+  const budget = {remaining: 1_000_000};
   a.fissureMetrics = a.fissureMetrics.map((m) => {
     const lines = a.fissureBottomPts[m.id];
-    const samples = lines.flatMap((line) => sample(a, line, p));
+    const samples = lines.flatMap((line) => sample(a, line, p, budget));
     for (const point of samples) pooled.push(point);
     return { ...m, ...widths(samples), length_cm: sum(samples, (s) => s.weight) };
   });

@@ -309,7 +309,7 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
             sData[idx++] = ensemble[p];
           }
         }
-        const crit = new cv.TermCriteria(cv.TERM_CRITERIA_EPS + cv.TERM_CRITERIA_MAX_ITER, 10, 1.0);
+        const crit = new cv.TermCriteria(cv.TermCriteria_EPS | cv.TermCriteria_MAX_ITER, 10, 1.0);
         cv.kmeans(samplesMat, 2, labelsMat, crit, 10, cv.KMEANS_PP_CENTERS, centersMat);
         const cData = centersMat.data32F;
         const thresholdVal = (cData[0] + cData[1]) / 2.0;
@@ -416,6 +416,7 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
         cv.distanceTransform(invRidgeMat, distToRidgeMat, cv.DIST_L2, 5);
         cv.distanceTransform(invSideMat, distToSideMat, cv.DIST_L2, 5);
 
+        const ridgeData = ridgeMaskMat.data, sideData = sideMaskMat.data;
         const dRidge = distToRidgeMat.data32F;
         const dSide = distToSideMat.data32F;
         for (let p = 0; p < totalPx; p++) {
@@ -440,6 +441,7 @@ export function classifyRidgeAndSide(cv, bgrMat, labMat, fissureMaskMat, opts) {
     const dilatedFissureMat = new cv.Mat();
     try {
       cv.dilate(fissureMaskMat, dilatedFissureMat, elem3, new cv.Point(-1, -1), 1);
+      const ridgeData = ridgeMaskMat.data, sideData = sideMaskMat.data;
       const dilData = dilatedFissureMat.data;
       for (let p = 0; p < totalPx; p++) {
         if (dilData[p] > 0 && ridgeData[p] > 0) {
@@ -513,10 +515,10 @@ export function extractRidgeTopsAndXIndex(cv, ridgeMaskMat, opts) {
       rStats = new cv.Mat();
       rCentroids = new cv.Mat();
       const numR = cv.connectedComponentsWithStats(ridgeMaskMat, rLabels, rStats, rCentroids, 8, cv.CV_32S);
-      const rLabelsData = rLabels.data32S;
-      const rStatsData = rStats.data32S;
+      const rStatsData = rStats.data32S.slice();
 
       for (let ri = 1; ri < numR; ri++) {
+        const rLabelsData = rLabels.data32S;
         const ra = rStatsData[ri * 5 + cv.CC_STAT_AREA];
         if (ra < minAreaPx) continue;
 

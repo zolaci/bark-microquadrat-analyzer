@@ -24,7 +24,6 @@ import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotati
 import { getLanguage, t } from '../i18n/index.js';
 import { blocksHover, findHoveredVx, buildVxDrawCommands, paintVx } from '../../js/overlay/vx_overlay.js';
 import { getState, setState } from '../state/AppState.js';
-import { maskToOverlayCanvas } from './imageUtils.js';
 import { projectPointOnPolyline } from '../algorithms/geometry.js';
 import { computeBoxZoomView } from './cropUtils.js';
 
@@ -106,22 +105,9 @@ let _previewGraduationPt     = null;
 let _previewGraduationNormal = null;
 let _windowMouseUpAttached = false;
 
-/** Cached offscreen overlay canvases to keep pan/zoom fast. */
-let _cachedMaskRef = null;
-
-let _cachedMaskCanvas = null;
-
-let _cachedSkelRef = null;
-let _cachedSkelCanvas = null;
-
-let _cachedRidgeRef = null;
-let _cachedRidgeCanvas = null;
-
-let _cachedSideRef = null;
-let _cachedSideCanvas = null;
-
-let _cachedRidgeSkelRef = null;
-let _cachedRidgeSkelCanvas = null;
+// The three class masks are mutually exclusive. Cache them together and
+// keep the two opaque line layers on one more surface in their drawing order.
+const maskLayers = {}, lineLayers = {};
 
 const FISSURE_COLOR = [255,82,82,255];
 const RIDGE_COLOR       = [0, 255, 0, 255];     // #00ff00 (matches Python BGR [0, 255, 0])
@@ -212,17 +198,10 @@ export function clearOverlayCache() {
 }
 
 function _clearOverlayCaches() {
-  _cachedMaskRef = null;
-
-  _cachedMaskCanvas = null;
-  _cachedSkelRef = null;
-  _cachedSkelCanvas = null;
-  _cachedRidgeRef = null;
-  _cachedRidgeCanvas = null;
-  _cachedSideRef = null;
-  _cachedSideCanvas = null;
-  _cachedRidgeSkelRef = null;
-  _cachedRidgeSkelCanvas = null;
+  for (const layer of [maskLayers,lineLayers]) {
+    if (layer.canvas) layer.canvas.width = layer.canvas.height = 0;
+    layer.canvas = layer.refs = null;
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -327,72 +306,17 @@ export function render(png = false) {
   // Keep binary segmentation masks & 1-px skeletons crisp and aligned
   _ctx.imageSmoothingEnabled = false;
 
-  // 1. Segmentation mask overlays (0.35 alpha blending, matching Python v37)
-  if (overlays.ridge) {
-    const ridgeCanvas = _getSimpleMaskCanvas(
-      analysis?.ridgeMask,
-      RIDGE_COLOR,
-      () => _cachedRidgeRef,
-      (v) => { _cachedRidgeRef = v; },
-      () => _cachedRidgeCanvas,
-      (v) => { _cachedRidgeCanvas = v; },
-    );
-    if (ridgeCanvas) {
-      _ctx.save();
-      _ctx.globalAlpha = 0.35;
-      _ctx.drawImage(ridgeCanvas, 0, 0);
-      _ctx.restore();
-    }
-  }
-
-  if (overlays.side) {
-    const sideCanvas = _getSimpleMaskCanvas(
-      analysis?.sideMask,
-      SIDE_COLOR,
-      () => _cachedSideRef,
-      (v) => { _cachedSideRef = v; },
-      () => _cachedSideCanvas,
-      (v) => { _cachedSideCanvas = v; },
-    );
-    if (sideCanvas) {
-      _ctx.save();
-      _ctx.globalAlpha = 0.35;
-      _ctx.drawImage(sideCanvas, 0, 0);
-      _ctx.restore();
-    }
-  }
-
-  if (overlays.fissures) {
-    const maskCanvas = _getMaskOverlayCanvas(analysis);
-    if (maskCanvas) {
-      _ctx.save();
-      _ctx.globalAlpha = 0.35;
-      _ctx.drawImage(maskCanvas, 0, 0);
-      _ctx.restore();
-    }
-  }
-
-  // 2. Fissure & Ridge skeleton overlays (opaque, matching Python v37)
-  if (overlays.fissureBottoms) {
-    const skelCanvas = _getSkeletonOverlayCanvas(analysis);
-    if (skelCanvas) {
-      _ctx.drawImage(skelCanvas, 0, 0);
-    }
-  }
-
-  if (overlays.ridgeTops) {
-    const ridgeSkelCanvas = _getSimpleMaskCanvas(
-      analysis?.ridgeSkeleton,
-      RIDGE_TOP_COLOR,
-      () => _cachedRidgeSkelRef,
-      (v) => { _cachedRidgeSkelRef = v; },
-      () => _cachedRidgeSkelCanvas,
-      (v) => { _cachedRidgeSkelCanvas = v; },
-    );
-    if (ridgeSkelCanvas) {
-      _ctx.drawImage(ridgeSkelCanvas, 0, 0);
-    }
-  }
+  _ctx.globalAlpha = 0.35;
+  drawLayers(maskLayers, [
+    [overlays.ridge && analysis.ridgeMask, RIDGE_COLOR],
+    [overlays.side && analysis.sideMask, SIDE_COLOR],
+    [overlays.fissures && analysis.fissureMask, FISSURE_COLOR],
+  ]);
+  _ctx.globalAlpha = 1;
+  drawLayers(lineLayers, [
+    [overlays.fissureBottoms && analysis.fissureSkeleton, FISSURE_BOTTOM_COLOR],
+    [overlays.ridgeTops && analysis.ridgeSkeleton, RIDGE_TOP_COLOR],
+  ]);
 
   _ctx.restore();
 
@@ -463,43 +387,29 @@ function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification) {
   }
 }
 
-function _getMaskOverlayCanvas({fissureMask}) {
-  if (!fissureMask) return null;
-  const {data,width,height}=fissureMask;
-  if (_cachedMaskRef!==data) {
-    _cachedMaskCanvas=maskToOverlayCanvas(data,width,height,FISSURE_COLOR);
-    _cachedMaskRef=data;
+function drawLayers(cache, layers) {
+  const first = layers.find(([mask]) => mask?.data);
+  if (!first) return;
+  const {width,height} = first[0];
+  const refs = layers.map(([mask]) => mask?.data);
+  if (!cache.refs || refs.some((ref,i) => ref !== cache.refs[i])) {
+    const canvas = cache.canvas ??= document.createElement('canvas');
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const image = context.createImageData(width,height);
+    const pixels = new Uint32Array(image.data.buffer);
+    for (const [mask,colour] of layers) {
+      if (!mask?.data) continue;
+      const packed = new Uint32Array(Uint8Array.from(colour).buffer)[0];
+      const data = mask.data;
+      for (let i=0; i<data.length; i++) if (data[i]) pixels[i] = packed;
+    }
+    context.putImageData(image,0,0);
+    cache.refs = refs;
   }
-  return _cachedMaskCanvas;
-}
-
-function _getSkeletonOverlayCanvas(analysis) {
-  const skel = analysis?.fissureSkeleton;
-  if (!skel || !skel.data) {
-    _cachedSkelRef = null;
-    _cachedSkelCanvas = null;
-    return null;
-  }
-
-  if (_cachedSkelRef !== skel.data) {
-    _cachedSkelCanvas = maskToOverlayCanvas(skel.data, skel.width, skel.height, FISSURE_BOTTOM_COLOR);
-    _cachedSkelRef = skel.data;
-  }
-
-  return _cachedSkelCanvas;
-}
-
-function _getSimpleMaskCanvas(maskObj, color, getRef, setRef, getCanvas, setCanvas) {
-  if (!maskObj || !maskObj.data) {
-    setRef(null);
-    setCanvas(null);
-    return null;
-  }
-  if (getRef() !== maskObj.data) {
-    setCanvas(maskToOverlayCanvas(maskObj.data, maskObj.width, maskObj.height, color));
-    setRef(maskObj.data);
-  }
-  return getCanvas();
+  _ctx.drawImage(cache.canvas,0,0);
 }
 
 const patchTints = new WeakMap();
@@ -870,11 +780,19 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
   // On narrow phone canvases the default fit leaves only 15–20 px for the axes.
   const shortTop = y0 < 25;
   const shortLeft = x0 < 46;
-  const labelStep = Math.max(1, Math.ceil(32 / (pxPerCm * scale)));
+  const halfStepPx = pxPerCm * scale / 2;
+  const labelStep = Math.max(1, Math.ceil(16 / halfStepPx));
+  // Skip crowded marks and start at the first visible graduation. Leave room
+  // for labels straddling a viewport edge.
+  const stride = halfStepPx >= 3 ? 1 : 2 * labelStep;
+  const first = origin => Math.max(0, Math.ceil((-48-origin)/(stride*halfStepPx))) * stride;
+  const last = (origin, extent, cm) => Math.min(2*cm+0.002, (extent+48-origin)/halfStepPx);
+  const endX = last(x0, ctx.canvas.width, wCm);
+  const endY = last(y0, ctx.canvas.height, hCm);
 
   ctx.lineWidth = 1;
 
-  for (let halfCms = 0; halfCms * 0.5 <= wCm + 0.001; halfCms++) {
+  for (let halfCms = first(x0); halfCms <= endX; halfCms += stride) {
     const cm      = halfCms * 0.5;
     const cx      = x0 + cm * pxPerCm * scale;
     const isCm    = halfCms % 2 === 0;
@@ -894,7 +812,7 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
   }
 
   // Vertical graduations (every 0.5 cm)
-  for (let halfCms = 0; halfCms * 0.5 <= hCm + 0.001; halfCms++) {
+  for (let halfCms = first(y0); halfCms <= endY; halfCms += stride) {
     const cm      = halfCms * 0.5;
     const cy      = y0 + cm * pxPerCm * scale;
     const isCm    = halfCms % 2 === 0;

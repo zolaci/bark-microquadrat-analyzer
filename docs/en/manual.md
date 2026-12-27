@@ -50,7 +50,7 @@ Set image width is also available for an already straight picture. Changing the 
 
 ## 5. Crop and record the sample
 
-In Cropping, draw a rectangle around the bark you want to keep. Alternatively, enter top and bottom margins in millimetres and apply them. Undo last crop restores one step. Exclude reference scales, labels and background. Crop before measuring because changing the picture clears results.
+In Cropping, draw a rectangle around the bark you want to keep. Alternatively, enter top and bottom margins in millimetres and apply them. Zero margins leave the image unchanged. A real crop clears reference marks and measurements after confirmation when needed. Undo last crop restores the preceding image, reference marks, analysis and depths. Save a .bark file to keep work on reference scales between visits. Exclude reference scales, labels and background. Crop before measuring because changing the picture clears results.
 
 Choose Add metadata to record sample ID, species, circumference, diameter at breast height (DBH), bark thickness, orientation and comments. Follow the units beside the fields. Check orientation when importing older sessions.
 
@@ -82,9 +82,9 @@ Use Show / Hide all to change the visibility of overlays without losing results.
 
 ## 10. Process several pictures
 
-Use pre-rectified photographs of the same physical width. Give each a distinct name before the extension. Choose Open folder for batch analysis, select the folder or multiple images, enter the common width and check the preview. Set the tone, thresholds and sides option, then start the batch.
+Use pre-rectified photographs of the same physical width. Give each a distinct name before the extension. Choose Open folder for batch analysis, select the folder or multiple images, enter the common width and check the preview. Set the tone, thresholds and sides option, then start the batch. The preview uses the shared width. Crop a picture or enter its individual metadata outside the batch.
 
-With folder access, the app writes a .bark and CSV beside each image. Review the choice to skip existing pairs or process them again. If the browser offers file selection, results download together as a ZIP at the end. Stop finishes the current file. Continue applies current settings to the remaining pictures. Stay on the page until the files are saved. Review warnings and failed files in the final summary.
+With folder access, the app writes a .bark and CSV beside each image. Review the choice to skip existing pairs or process them again. A .bark.pending file marks an interrupted save. Check the original files before approving replacement of an incomplete pair. With file selection, save each ZIP download. Large batches pause between downloads. You can also download completed results while paused. Stop finishes the current file. Continue applies current settings to the remaining pictures. Stay on the page until the files are saved. Review warnings and failed files in the final summary.
 
 ## 11. Language, help and contact
 

@@ -74,7 +74,7 @@ function _initOverlayToggles() {
     ?.addEventListener('click', () => {
       const { overlays } = getState();
       const anyOn = Boolean(
-        overlays.fissures || overlays.ridge || overlays.side || overlays.fissureBottoms || overlays.ridgeTops,
+        overlays.fissures || overlays.ridge || overlays.side || overlays.fissureBottoms || overlays.ridgeTops || overlays.vxSegments,
       );
       const newVal = !anyOn;
       setState({
@@ -84,6 +84,7 @@ function _initOverlayToggles() {
           side:        newVal,
           fissureBottoms:      newVal,
           ridgeTops: newVal,
+          vxSegments: newVal,
         },
       });
     });
@@ -416,6 +417,8 @@ function _syncFromState(state) {
 
   const runBtn = document.getElementById('btn-run-analysis');
   const job = state.batch;
+  document.getElementById('btn-batch-download').classList.toggle('hidden', !job?.canDownload);
+  document.getElementById('btn-metadata').disabled = !!job;
   if (runBtn) {
     runBtn.textContent = job ? t('batch.' + job.phase, job) : t('btn.runAnalysis');
     runBtn.disabled = !job ? !canRun : job.phase !== 'running' &&
@@ -432,7 +435,7 @@ function _syncFromState(state) {
   }
 
   const setScaleBtn = document.getElementById('btn-set-scale');
-  if (setScaleBtn) setScaleBtn.disabled = !hasImage || state.busy;
+  if (setScaleBtn) setScaleBtn.disabled = !hasImage || state.busy || !!job;
 
   // Rectification UI state machine (Python: update_rectification_ui_state + update_calstatus)
   _syncRectificationUI(state);
@@ -451,7 +454,7 @@ function _syncRectificationUI(state) {
   const currentLine = rectState.currentLine || null;
   const sensitivity = rectState.sensitivity ?? 70;
   const locked = Boolean(rectState.locked);
-  const busy = Boolean(state.busy);
+  const busy = Boolean(state.busy || state.batch);
 
   const sensSlider = document.getElementById('slider-graduation-sensitivity');
   if (sensSlider) sensSlider.value = String(sensitivity);
@@ -504,7 +507,7 @@ function _syncRectificationUI(state) {
       editPtsBtn.classList.remove('active');
       calibBtn.disabled = true;
       calibBtn.classList.remove('active');
-      clearBtn.disabled = true;
+      clearBtn.disabled = busy || !lines.length;
 
       if (lines.length === 0) {
         lineBtn.disabled = busy;
@@ -551,7 +554,7 @@ function _syncRectificationUI(state) {
 
 function _syncCroppingUI(state) {
   const hasImage = Boolean(state.image);
-  const busy = Boolean(state.busy);
+  const busy = Boolean(state.busy || state.batch);
   const hasUndo = Boolean(state.crop?.undoImageData);
 
   const cropInterBtn = document.getElementById('btn-crop-interactive');
@@ -560,6 +563,10 @@ function _syncCroppingUI(state) {
     cropInterBtn.classList.toggle('active', state.mode === 'CROP_START' || state.mode === 'CROP_DRAG');
   }
 
+  for (const id of ['input-crop-top','input-crop-bottom']) {
+    const field = document.getElementById(id);
+    if (field) field.disabled = !hasImage || busy;
+  }
   const cropMarginsBtn = document.getElementById('btn-crop-margins');
   if (cropMarginsBtn) cropMarginsBtn.disabled = !hasImage || busy;
 

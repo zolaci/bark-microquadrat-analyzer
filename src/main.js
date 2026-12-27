@@ -1,6 +1,7 @@
 import { APP_VERSION } from '../js/config/citation.js';
 import { openDemo, runDemo } from './ui/demo.js';
 import { compactLayout, initMobile, removeGraduationActive } from './ui/mobile.js';
+import {checkScale} from './algorithms/limits.js';
 import {nearestDepth} from './image/annotations.js';
 import {imageAccept} from './image/formats.js';
 import {chooseRepositoryFile} from './ui/repository.js';
@@ -448,21 +449,23 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
   setStatusIndicator('working', t('status.loading'));
   setCanvasStatus(() => t('status.loading'));
 
+  let loaded;
   try {
-    const loaded = await loadImageFile(file);
+    loaded = await loadImageFile(file);
     if (request!==imageRequest) {
       if (loaded.objectUrl) URL.revokeObjectURL(loaded.objectUrl);
       return;
     }
     const prevUrl = getState().imageObjectUrl;
-    if (prevUrl) URL.revokeObjectURL(prevUrl);
     const imageData = loaded.imageData || extractImageData(loaded.element);
 
     // Compute pxPerCm if loading a pre-rectified image
     let pxPerCm = null;
     if (preRectifiedWidthCm !== null && preRectifiedWidthCm > 0) {
       pxPerCm = loaded.info.width / preRectifiedWidthCm;
+      checkScale(loaded.info.width,pxPerCm);
     }
+    if (prevUrl) URL.revokeObjectURL(prevUrl);
 
     clearOverlayCache();
     clearTransientPreviews();
@@ -492,7 +495,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
         locked: pxPerCm !== null,
       },
       crop: {
-        undoImageData: null,
+        undoImageData: null, undo:null,
         topMarginMm: 0.0,
         botMarginMm: 0.0,
       },
@@ -532,6 +535,8 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
     notify.success(t('toast.imageLoaded', { filename: loaded.info.filename }), 2500);
 
   } catch (err) {
+    if (loaded?.objectUrl && getState().imageObjectUrl !== loaded.objectUrl) URL.revokeObjectURL(loaded.objectUrl);
+    if (request !== imageRequest) return;
     if (batchTone !== null) { setStatusIndicator('idle'); throw new Error(t('batch.read')); }
     console.error('[BarkAnalyzer] Image load error:', err);
     setStatusIndicator('error', t('status.error'));
@@ -582,6 +587,8 @@ async function _handleSetScale() {
 
   if (getState().imageInfo !== imageInfo || getState().busy) return;
   const pxPerCm = imageInfo.width / widthCm;
+  try { checkScale(imageInfo.width, pxPerCm); }
+  catch (error) { notify.error(error.message); return; }
   if (getState().analysis.status !== 'not_run' && pxPerCm !== getState().pxPerCm) {
     if (!confirm(t('v53.scaleReset'))) return;
     _handleClearAnalysis();
@@ -641,6 +648,7 @@ async function _handleRunAnalysis() {
     });
     if (!current(getState())) return;
     clearOverlayCache();
+    if (result.snapshot) result.snapshot = {...result.snapshot, metadata:{...getState().metadata}};
     setState({
       mode:null, busy: false,
       inspectedPatch: null,
@@ -880,7 +888,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
       notify.warn(t('v53.badWidth'));
       return;
     }
-    const reading = next.fissureDepthRecords.at(-1);
+    const reading = next.fissureDepthRecords[next.fissureDepthRecords.length-1];
     const msg = () => t('v53.reading',{id:reading.id,fid:bestFid,depth:depthMm.toFixed(2),
       width:(10*reading.local_width_cm).toFixed(2),covered:next.measuredLength.toFixed(2)});
     setCanvasStatus(msg);
@@ -951,6 +959,7 @@ async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
         tempPoly,
         state.rectification.sensitivity ?? 70,
       );
+      if (getState().image !== state.image) return;
       clearTransientPreviews();
       const currentLine = {
         polyline: tempPoly.map((pt) => [pt[0], pt[1]]),
@@ -972,6 +981,7 @@ async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
       setCanvasStatus(msg);
       notify.success(msg(), 3000);
     } catch (err) {
+      if (getState().image !== state.image) return;
       console.error('[BarkAnalyzer] Graduation detection error:', err);
       setState({ busy: false });
       setStatusIndicator('error', t('status.error'));
@@ -1138,7 +1148,9 @@ function _applyDepthUpdate(nextRecords, nextDepths, clearHover = false) {
 
 async function _handleOpenMetadata() {
   try {
-    const updated = await openMetadataDialog(getState().metadata);
+    const {image, metadata} = getState();
+    const updated = await openMetadataDialog(metadata);
+    if (getState().image !== image) return;
     const {snapshot} = getState().analysis;
     const analysis = {verifyAspect:false};
     if (snapshot) analysis.snapshot = {...snapshot,metadata:{...updated}};
@@ -1155,13 +1167,27 @@ async function _applyTransformedWorkingImage(newImageData, extraState = {}) {
   const prevState = getState();
   const prevUrl = prevState.imageObjectUrl;
 
-  const { element, objectUrl } = await imageDataToHtmlImage(newImageData);
+  setState({busy:true, mode:null, progress:{stage:'transform',percent:0,messageKey:'status.loading'}});
+  let converted;
+  try {
+    converted = await imageDataToHtmlImage(newImageData);
+  } catch (error) {
+    if (getState().image !== prevState.image) return false;
+    setState({busy:false});
+    throw error;
+  }
+  const {element, objectUrl} = converted;
+  if (getState().image !== prevState.image) {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    return false;
+  }
   if (prevUrl) URL.revokeObjectURL(prevUrl);
 
   clearOverlayCache();
   clearTransientPreviews();
 
   setState({
+    busy:false,
     image: element,
     imageObjectUrl: objectUrl,
     imageData: newImageData,
@@ -1177,7 +1203,8 @@ async function _applyTransformedWorkingImage(newImageData, extraState = {}) {
   });
 
   setImage(element);
-  _setRightPanelButtonState('btn-export-csv-panel', false);
+  _setRightPanelButtonState('btn-export-csv-panel', canExport(getState().analysis));
+  return true;
 }
 
 function _handleStartPolyline() {
@@ -1252,7 +1279,7 @@ async function _executeCalibration(idx1, idx2) {
 
   const latest = getState();
   const latestLine = latest.rectification.currentLine;
-  if (!latestLine) return;
+  if (latestLine !== curLine || latest.image !== state.image) return;
 
   const cmCoords = computeCalibratedCmCoords(latestLine.points.length, idx1, idx2, distCm);
   const calibratedLine = {
@@ -1286,9 +1313,11 @@ function _handleClearActiveScale() {
   const state = getState();
   if (!state.image || state.busy) return;
   clearTransientPreviews();
+  const {lines,currentLine,tempPolyline} = state.rectification;
   setState({
     mode: null,
     rectification: {
+      lines: currentLine || tempPolyline.length ? lines : lines.slice(0,-1),
       currentLine: null,
       tempPolyline: [],
       calibRef1Idx: null,
@@ -1325,6 +1354,7 @@ async function _handleExecuteRectification() {
     return;
   }
 
+  if (!confirmTransform(state)) return;
   const srcImageData = state.imageData || extractImageData(state.image);
   setState({ busy: true, progress: { stage: 'rectify', percent: 50, messageKey: 'status.rectifying' } });
   setStatusIndicator('working', t('status.rectifying'));
@@ -1332,9 +1362,10 @@ async function _handleExecuteRectification() {
 
   try {
     const res = await rectifyImageInWorker(srcImageData, lineA, lineB);
+    if (state.image !== getState().image) return;
     const newImageData = new ImageData(new Uint8ClampedArray(res.rgbaBuffer), res.width, res.height);
 
-    await _applyTransformedWorkingImage(newImageData, {
+    if (!await _applyTransformedWorkingImage(newImageData, {
       busy: false,
       pxPerCm: res.pxPerCm,
       rectification: {
@@ -1346,9 +1377,9 @@ async function _handleExecuteRectification() {
         locked: true,
       },
       crop: {
-        undoImageData: null,
+        undoImageData: null, undo:null,
       },
-    });
+    })) return;
 
     setStatusIndicator('ok', t('status.loaded'));
     const msg = () => t('toast.rectified', {
@@ -1359,11 +1390,32 @@ async function _handleExecuteRectification() {
     setCanvasStatus(msg);
     notify.success(msg(), 3500);
   } catch (err) {
+    if (state.image !== getState().image) return;
     console.error('[BarkAnalyzer] Rectification error:', err);
     setState({ busy: false });
     setStatusIndicator('error', t('status.error'));
     notify.error(t('error.rect'));
   }
+}
+
+function confirmTransform(state) {
+  return !(canExport(state.analysis) || hasDepths(state.analysis)) || confirm(t('crop.reset'));
+}
+
+async function applyCrop(state, src, cropped) {
+  if (src.width === cropped.width && src.height === cropped.height) {
+    setState({mode:null});
+    return false;
+  }
+  const {analysis, rectification, pxPerCm, params, fissureTone} = state;
+  if (!confirmTransform(state)) {
+    setState({mode:null});
+    return false;
+  }
+  return _applyTransformedWorkingImage(new ImageData(cropped.data, cropped.width, cropped.height), {
+    crop: {undoImageData:src, undo:{analysis, rectification, pxPerCm, params, fissureTone}},
+    rectification: {lines:[], currentLine:null, tempPolyline:[], calibRef1Idx:null, calibRef2Idx:null},
+  });
 }
 
 function _handleEnableInteractiveCrop() {
@@ -1388,12 +1440,8 @@ async function _handleInteractiveCropComplete(startPt, endPt) {
   }
 
   const cropped = cropRgbaBuffer(src.data, src.width, src.height, rect.xMin, rect.yMin, rect.xMax, rect.yMax);
-  const newImgData = new ImageData(cropped.data, cropped.width, cropped.height);
-
   try {
-    await _applyTransformedWorkingImage(newImgData, {
-      crop: { undoImageData: src },
-    });
+    if (!await applyCrop(state, src, cropped)) return;
     const msg = () => t('toast.croppedInteractive', { w: cropped.width, h: cropped.height });
     setCanvasStatus(msg);
     notify.success(msg(), 2500);
@@ -1420,13 +1468,10 @@ async function _handleCropMargins(topRaw, botRaw) {
     return;
   }
 
+  if (!res.topPx && !res.botPx) return;
   const cropped = cropRgbaBuffer(src.data, src.width, src.height, 0, res.topPx, src.width, src.height - res.botPx);
-  const newImgData = new ImageData(cropped.data, cropped.width, cropped.height);
-
   try {
-    await _applyTransformedWorkingImage(newImgData, {
-      crop: { undoImageData: src },
-    });
+    if (!await applyCrop(state, src, cropped)) return;
     const msg = () => t('toast.croppedMargins', { w: cropped.width, h: cropped.height });
     setCanvasStatus(msg);
     notify.success(msg(), 2500);
@@ -1442,9 +1487,13 @@ async function _handleUndoCrop() {
   if (!state.image || !undoData || state.busy) return;
 
   try {
-    await _applyTransformedWorkingImage(undoData, {
-      crop: { undoImageData: null },
-    });
+    if (!confirmTransform(state)) return;
+    const undo = state.crop.undo;
+    const analysis = {...undo.analysis};
+    if (analysis.snapshot) analysis.snapshot = {...analysis.snapshot, metadata:{...state.metadata}};
+    if (!await _applyTransformedWorkingImage(undoData, {
+      ...undo, analysis, crop: { undoImageData: null, undo:null },
+    })) return;
     const msg = () => t('toast.cropUndone', { w: undoData.width, h: undoData.height });
     setCanvasStatus(msg);
     notify.info(msg(), 2500);
@@ -1479,8 +1528,8 @@ async function _handleLoadSessionFile(file) {
   setStatusIndicator('working', t('status.loading'));
   setCanvasStatus(() => t('status.loading'));
 
+  const request = ++imageRequest;
   try {
-    const request = ++imageRequest;
     const restored = await loadBarkSession(file);
     if (request !== imageRequest) {
       if (restored.imageObjectUrl) URL.revokeObjectURL(restored.imageObjectUrl);
@@ -1509,19 +1558,21 @@ async function _handleLoadSessionFile(file) {
       inspectedPatch: null,
       hoverDepthId: null,
       hoverVx: null,
-      mode: null,
+      mode: restored.rectification?.tempPolyline?.length ? 'DRAW_POLYLINE' : null,
       view: { zoomBoxActive: false },
-      crop: { undoImageData: null },
+      crop: { undoImageData: null, undo:null, topMarginMm:0, botMarginMm:0 },
       rectification: {
         lines: [],
         currentLine: null,
         tempPolyline: [],
         calibRef1Idx: null,
         calibRef2Idx: null,
-        locked: false,
+        locked: !!restored.pxPerCm, sensitivity:70,
+        ...restored.rectification,
       },
     });
 
+    for (const id of ['input-crop-top','input-crop-bottom']) document.getElementById(id).value = '0.0';
     setImage(restored.image);
     _showCanvas();
     render();
@@ -1536,6 +1587,7 @@ async function _handleLoadSessionFile(file) {
     setCanvasStatus(() => `${t('toast.sessionLoaded')} (${restored.imageInfo.width}×${restored.imageInfo.height} px${scaleInfo})`);
     notify.success(t('toast.sessionLoaded'), 3000);
   } catch (err) {
+    if (request !== imageRequest) return;
     console.error('[BarkAnalyzer] Session load error:', err);
     setStatusIndicator('error', t('status.error'));
     setCanvasStatus(err?.message || t('error.loadFailed'));
@@ -1635,6 +1687,7 @@ function _exportCanvasAsPng() {
     ctx.fillRect(0, 0, out.width, out.height);
     try { render(true); ctx.drawImage(canvas, 0, 0); } finally { render(); }
 
+    const {imageInfo} = getState();
     out.toBlob((blob) => {
       if (!blob) {
         notify.error(t('error.png'));
@@ -1642,7 +1695,6 @@ function _exportCanvasAsPng() {
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const { imageInfo } = getState();
       const basename = (imageInfo?.filename ?? 'bark_analysis').replace(/\.[^.]+$/, '');
       a.href = url;
       a.download = `${basename}_canvas.png`;

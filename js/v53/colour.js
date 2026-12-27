@@ -11,12 +11,14 @@ export function percentile(values, fraction) {
 export function linkColour(cv, seed, scale, round) {
   const axial = Math.max(3, round(0.15 * scale) | 1);
   const diagonal = Math.max(3, round((0.15 * scale) / Math.SQRT2) | 1);
-  const joined = seed.clone(),
+  const joined = new cv.Mat(),
     closed = new cv.Mat();
   const labels = new cv.Mat(),
     stats = new cv.Mat(),
     centers = new cv.Mat();
   try {
+    // Mat.clone() shares the backing pixels in this binding.
+    seed.copyTo(joined);
     for (const [w, h, step] of [
       [axial, 1, 1],
       [1, axial, 1],

@@ -57,6 +57,8 @@ function locate(a, r, p, fallback) {
   if (!segment || r.seg_idx == null) throw Error('No matching calibrated fissure bottom');
   const d = 'depth_cm' in r ? Number(r.depth_cm) : Number(r.depth_mm) / 10;
   if (!Number.isFinite(d) || d <= 0) throw Error('Invalid measured depth');
+  if (r.depth_mm != null && (!Number.isFinite(Number(r.depth_mm)) || Math.abs(Number(r.depth_mm) - 10 * d) > 1e-6))
+    throw Error('Inconsistent depth in millimetres and centimetres');
   const { point, normal, start, end, sub } = depthWindow(segment, r.click_pt, p);
   const old = r.sub_seg;
   if (
@@ -64,7 +66,9 @@ function locate(a, r, p, fallback) {
     (!Array.isArray(old) ||
       old.length < 2 ||
       !old.every((q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) ||
-      [0, -1].some((i) => Math.hypot(old.at(i)[0] - sub.at(i)[0], old.at(i)[1] - sub.at(i)[1]) > 1))
+      [[old[0], sub[0]], [old[old.length - 1], sub[sub.length - 1]]].some(
+        ([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > 1,
+      ))
   ) {
     throw Error('Saved interval does not match the fissure bottom');
   }

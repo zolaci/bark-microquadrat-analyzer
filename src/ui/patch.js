@@ -95,21 +95,38 @@ function ridge({ paths, scale, mask }, inside, dist) {
   return { lines, length: total / scale, width: count ? width / count / scale : null };
 }
 
-export function inspectPatch(cv, input) {
-  if (!input) return null;
-  const { kind, mask, scale, click } = input;
-  const { width: w, height: h, data } = mask;
-  const src = cv.matFromArray(h, w, cv.CV_8U, data);
-  const labels = new cv.Mat(),
-    stats = new cv.Mat(),
-    centers = new cv.Mat(),
-    dist = new cv.Mat();
-  let points;
+// Keep at most one class and 24 MiB. The client assigns each immutable
+// mask a new ID, even when two images have the same dimensions.
+function components(cv, input, cache) {
+  const {kind,mask,maskId} = input;
+  if (maskId && cache?.current?.maskId === maskId && cache.current.kind === kind)
+    return cache.current;
+  if (cache) cache.current = null;
+  const src = cv.matFromArray(mask.height,mask.width,cv.CV_8U,mask.data);
+  const labels = new cv.Mat(), stats = new cv.Mat(), centers = new cv.Mat(), dist = new cv.Mat();
   try {
     cv.connectedComponentsWithStats(src, labels, stats, centers, 8, cv.CV_32S);
-    const id = labels.data32S[Math.floor(click[1]) * w + Math.floor(click[0])];
+    if (kind === 'ridge') cv.distanceTransform(src,dist,cv.DIST_L2,5);
+    const result = {kind,maskId, ids:labels.data32S.slice(), table:stats.data32S.slice(),
+      distances:kind === 'ridge' ? dist.data32F.slice() : null};
+    const bytes = result.ids.byteLength + result.table.byteLength + (result.distances?.byteLength || 0);
+    if (cache && maskId && bytes <= 24 * 1024 ** 2) cache.current = result;
+    return result;
+  } finally {
+    for (const m of [src,labels,stats,centers,dist]) m.delete();
+  }
+}
+
+export function inspectPatch(cv, input, cache) {
+  if (!input) return null;
+  const {kind,mask,scale,click} = input;
+  const {width:w} = mask;
+  const {ids,table,distances} = components(cv,input,cache);
+  let points;
+  try {
+    const id = ids[Math.floor(click[1]) * w + Math.floor(click[0])];
     if (!id) return null;
-    const [x, y, bw, bh, n] = stats.data32S.slice(5 * id, 5 * id + 5);
+    const [x,y,bw,bh,n] = table.subarray(5*id,5*id+5);
     const patch = {
       kind,
       id,
@@ -123,11 +140,10 @@ export function inspectPatch(cv, input) {
     if (kind === 'side') points = new cv.Mat(n, 1, cv.CV_32SC2);
     const xy = points?.data32S;
     const pixels = new Uint8Array(bw * bh);
-    const componentIds = labels.data32S;
     let k = 0;
     for (let j = 0; j < bh; j++) {
       for (let i = 0; i < bw; i++) {
-        if (componentIds[(j + y) * w + i + x] !== id) continue;
+        if (ids[(j + y) * w + i + x] !== id) continue;
         pixels[j * bw + i] = 1;
         if (xy) {
           xy[k++] = x + i;
@@ -144,17 +160,14 @@ export function inspectPatch(cv, input) {
         length: Math.max(size.width, size.height) / scale,
       };
     }
-    if (kind === 'ridge') cv.distanceTransform(src, dist, cv.DIST_L2, 5);
-    const ids = labels.data32S;
     const inside = (u, v) => {
       const i = Math.round(u),
         j = Math.round(v);
       return i >= x && i < x + bw && j >= y && j < y + bh && ids[j * w + i] === id;
     };
-    return { ...patch, ...(kind === 'ridge' ? ridge(input, inside, dist.data32F) : fissure(input, inside)) };
+    return { ...patch, ...(kind === 'ridge' ? ridge(input, inside, distances) : fissure(input, inside)) };
   } finally {
     points?.delete();
-    for (const m of [src, labels, stats, centers, dist]) m.delete();
   }
 }
 

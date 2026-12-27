@@ -13,6 +13,7 @@
  * @module algorithms/rectification
  */
 
+import { checkDimensions, checkScale } from './limits.js';
 import { rgbaToBgrMat } from './cvUtils.js';
 
 /**
@@ -344,7 +345,7 @@ export function interp1D(xVals, xp, fp) {
  *   mapY: Float32Array,
  * }}
  */
-export function computeRectificationGeometry(lineA, lineB) {
+export function computeRectificationGeometry(lineA, lineB, maps = true) {
   const ptsA = lineA?.points || [];
   const ptsB = lineB?.points || [];
   const rawCmA = lineA?.cmCoords || lineA?.cm_coords || [];
@@ -354,6 +355,10 @@ export function computeRectificationGeometry(lineA, lineB) {
     throw new Error('Both reference scales need at least 2 calibrated points.');
   }
 
+  for (const [points, cm] of [[ptsA,rawCmA],[ptsB,rawCmB]]) {
+    if (points.length !== cm.length || !cm.every((c,i) => Number.isFinite(c) && (!i || c > cm[i-1])) ||
+        !points.every(q => q.length === 2 && q.every(Number.isFinite))) throw Error('Invalid scale marks.');
+  }
   const ptsAx = Float32Array.from(ptsA, (p) => p[0]);
   const ptsAy = Float32Array.from(ptsA, (p) => p[1]);
   const ptsBx = Float32Array.from(ptsB, (p) => p[0]);
@@ -396,6 +401,8 @@ export function computeRectificationGeometry(lineA, lineB) {
     throw new Error('Computed rectified output dimensions must be positive.');
   }
 
+  checkDimensions(outW,outH,true);
+  checkScale(outW,targetPxCm);
   // target_cm_x = np.linspace(min_cm, max_cm, out_w)
   const targetCmX = new Float64Array(outW);
   if (outW === 1) {
@@ -412,28 +419,33 @@ export function computeRectificationGeometry(lineA, lineB) {
   const mapXB = interp1D(targetCmX, cmB, ptsBx);
   const mapYB = interp1D(targetCmX, cmB, ptsBy);
 
-  const mapX = new Float32Array(outW * outH);
-  const mapY = new Float32Array(outW * outH);
-
-  for (let i = 0; i < outH; i++) {
-    const v = outH === 1 ? 0.0 : i / (outH - 1);
-    const oneMinusV = 1.0 - v;
-    const rowOffset = i * outW;
-    for (let j = 0; j < outW; j++) {
-      mapX[rowOffset + j] = oneMinusV * mapXA[j] + v * mapXB[j];
-      mapY[rowOffset + j] = oneMinusV * mapYA[j] + v * mapYB[j];
+  // Check both ends of each strip before allocating the dense maps.
+  // A sign change in the Jacobian means that the grid folds over itself.
+  let direction;
+  for (let j=1; j<outW; j++) {
+    for (const [x,y] of [[mapXA,mapYA],[mapXB,mapYB]]) {
+      for (const k of [j-1,j]) {
+        const det = (x[j]-x[j-1])*(mapYB[k]-mapYA[k]) - (y[j]-y[j-1])*(mapXB[k]-mapXA[k]);
+        direction ??= Math.sign(det);
+        if (!(det*direction > 0)) throw Error('Crossing or reversed reference scales.');
+      }
     }
   }
-
-  return {
-    outW,
-    outH,
-    targetPxCm,
-    minCm,
-    maxCm,
-    mapX,
-    mapY,
-  };
+  function fill(mapX,mapY,start,rows) {
+    for (let i=0; i<rows; i++) {
+      const v = outH === 1 ? 0 : (start+i)/(outH-1);
+      const offset = i*outW;
+      for (let j=0; j<outW; j++) {
+        mapX[offset+j] = (1-v)*mapXA[j]+v*mapXB[j];
+        mapY[offset+j] = (1-v)*mapYA[j]+v*mapYB[j];
+      }
+    }
+  }
+  const geometry = {outW,outH,targetPxCm,minCm,maxCm};
+  if (!maps) return {...geometry,fill};
+  const mapX = new Float32Array(outW*outH), mapY = new Float32Array(outW*outH);
+  fill(mapX,mapY,0,outH);
+  return {...geometry,mapX,mapY};
 }
 
 /**
@@ -450,40 +462,29 @@ export function computeRectificationGeometry(lineA, lineB) {
  * @returns {{ rgbaData: Uint8ClampedArray, width: number, height: number, pxPerCm: number }}
  */
 export function rectifyImage(cv, rgbaData, width, height, lineA, lineB) {
-  const geom = computeRectificationGeometry(lineA, lineB);
-  const { outW, outH, targetPxCm, mapX, mapY } = geom;
-
-  let bgrMat = null;
-  let mapXMat = null;
-  let mapYMat = null;
-  let dstBgrMat = null;
-  let dstRgbaMat = null;
-
+  checkDimensions(width,height);
+  for (const line of [lineA,lineB]) {
+    if (line.points.some(([x,y]) => x<0 || y<0 || x>=width || y>=height))
+      throw Error('Reference mark outside the source image.');
+  }
+  const {outW,outH,targetPxCm,fill} = computeRectificationGeometry(lineA,lineB,false);
+  const output = new Uint8ClampedArray(outW*outH*4);
+  const bgr = rgbaToBgrMat(cv,rgbaData,width,height);
+  const x = new cv.Mat(), y = new cv.Mat(), dst = new cv.Mat(), rgba = new cv.Mat();
   try {
-    bgrMat = rgbaToBgrMat(cv, rgbaData, width, height);
-    mapXMat = new cv.Mat(outH, outW, cv.CV_32FC1);
-    mapYMat = new cv.Mat(outH, outW, cv.CV_32FC1);
-    mapXMat.data32F.set(mapX);
-    mapYMat.data32F.set(mapY);
-
-    dstBgrMat = new cv.Mat();
-    const borderVal = new cv.Scalar(0, 0, 0);
-    cv.remap(bgrMat, dstBgrMat, mapXMat, mapYMat, cv.INTER_CUBIC, cv.BORDER_CONSTANT, borderVal);
-
-    dstRgbaMat = new cv.Mat();
-    cv.cvtColor(dstBgrMat, dstRgbaMat, cv.COLOR_BGR2RGBA);
-
-    return {
-      rgbaData: new Uint8ClampedArray(dstRgbaMat.data),
-      width: outW,
-      height: outH,
-      pxPerCm: targetPxCm,
-    };
+    // Limit temporary storage to a strip. Keep the full source for cubic interpolation.
+    const border = new cv.Scalar(0,0,0);
+    for (let start=0; start<outH; start+=256) {
+      const rows = Math.min(256,outH-start);
+      x.create(rows,outW,cv.CV_32FC1);
+      y.create(rows,outW,cv.CV_32FC1);
+      fill(x.data32F,y.data32F,start,rows);
+      cv.remap(bgr,dst,x,y,cv.INTER_CUBIC,cv.BORDER_CONSTANT,border);
+      cv.cvtColor(dst,rgba,cv.COLOR_BGR2RGBA);
+      output.set(rgba.data,4*outW*start);
+    }
+    return {rgbaData:output,width:outW,height:outH,pxPerCm:targetPxCm};
   } finally {
-    if (dstRgbaMat) dstRgbaMat.delete();
-    if (dstBgrMat) dstBgrMat.delete();
-    if (mapYMat) mapYMat.delete();
-    if (mapXMat) mapXMat.delete();
-    if (bgrMat) bgrMat.delete();
+    for (const m of [bgr,x,y,dst,rgba]) m.delete();
   }
 }

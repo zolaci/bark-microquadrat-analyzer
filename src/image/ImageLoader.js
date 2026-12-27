@@ -16,6 +16,7 @@
  */
 
 import { imageFormat } from './formats.js';
+import { checkDimensions } from '../algorithms/limits.js';
 import UTIF from 'utif';
 import { imageDataToHtmlImage } from './imageUtils.js';
 
@@ -49,6 +50,7 @@ export function decodeTiffBuffer(buffer) {
     throw new Error('No image frames found in TIFF file.');
   }
   const first = ifds[0];
+  checkDimensions(first.t256?.[0], first.t257?.[0]);
   UTIF.decodeImage(buffer, first);
   const width = first.width;
   const height = first.height;
@@ -56,11 +58,23 @@ export function decodeTiffBuffer(buffer) {
     throw new Error('Invalid TIFF dimensions.');
   }
   const rgbaBytes = UTIF.toRGBA8(first);
-  return {
-    width,
-    height,
-    rgba: new Uint8ClampedArray(rgbaBytes.buffer, rgbaBytes.byteOffset, rgbaBytes.byteLength),
-  };
+  const rgba = new Uint8ClampedArray(rgbaBytes.buffer, rgbaBytes.byteOffset, rgbaBytes.byteLength);
+  const orientation = first.t274?.[0] ?? 1;
+  if (orientation < 2 || orientation > 8) return {width,height,rgba};
+  const swap = orientation >= 5;
+  const stride = swap ? height : width;
+  const out = new Uint32Array(width * height);
+  const pixels = new Uint32Array(rgba.buffer, rgba.byteOffset, out.length);
+  const flipX = [2,3,7,8].includes(orientation);
+  const flipY = [3,4,6,7].includes(orientation);
+  for (let y=0; y<height; y++) {
+    for (let x=0; x<width; x++) {
+      const u = flipX ? width-1-x : x;
+      const v = flipY ? height-1-y : y;
+      out[swap ? u*stride+v : v*stride+u] = pixels[y*width+x];
+    }
+  }
+  return {width:stride, height:swap ? width : height, rgba:new Uint8ClampedArray(out.buffer)};
 }
 
 /**
@@ -86,6 +100,7 @@ export function decodeBmpBuffer(buffer) {
   const width = view.getInt32(18, true);
   const rawHeight = view.getInt32(22, true);
   const height = Math.abs(rawHeight);
+  checkDimensions(width,height);
   const topDown = rawHeight < 0;
   const bpp = view.getUint16(28, true);
   const compression = view.getUint32(30, true);
@@ -190,6 +205,7 @@ export async function loadImageFile(file) {
 
   try {
     const element = await _decodeImage(objectUrl);
+    checkDimensions(element.naturalWidth,element.naturalHeight);
 
     /** @type {ImageInfo} */
     const info = {
@@ -251,10 +267,11 @@ export function isSupportedFormat(file) {
 async function fromBitmap(bitmap, file, format) {
   const { width, height } = bitmap;
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
   let imageData;
   try {
+    checkDimensions(width,height);
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext('2d');
     ctx.drawImage(bitmap, 0, 0);
     imageData = ctx.getImageData(0, 0, width, height);

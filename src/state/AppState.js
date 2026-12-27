@@ -55,6 +55,7 @@ const _initialState = {
   // ── Cropping & single-level undo ───────────────────────────
   crop: {
     undoImageData: null,
+    undo: null,
     topMarginMm: 0.0,
     botMarginMm: 0.0,
   },

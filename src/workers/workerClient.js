@@ -34,6 +34,7 @@ let _readyPromise = null;
 let _resolveReady = null;
 let _rejectReady = null;
 let _readySettled = false;
+let _startupTimer;
 
 function _emitStatus(status, error = null, stage = _initStage) {
   _opencvStatus = status;
@@ -50,6 +51,7 @@ function _emitStatus(status, error = null, stage = _initStage) {
 
 function _settleReady(ok, err = null) {
   if (_readySettled) return;
+  clearTimeout(_startupTimer);
   _readySettled = true;
   if (ok) {
     _resolveReady?.();
@@ -100,7 +102,10 @@ function _ensureWorker() {
     return null;
   }
 
+  const instance = _worker;
+  const stale = () => _worker !== instance || _opencvStatus === 'error';
   _worker.addEventListener('message', (event) => {
+    if (stale()) return;
     const msg = event.data;
     if (!msg || typeof msg !== 'object') return;
 
@@ -121,6 +126,7 @@ function _ensureWorker() {
         const errObj = new Error(detail);
         if (msg.stack) errObj.stack = msg.stack;
         _settleReady(false, errObj);
+        _rejectAllPendingJobs(errObj);
       } else if (msg.status === 'ready') {
         console.info('[WorkerClient] OpenCV.js WASM runtime is ready.');
         _emitStatus('ready', null, 'ready');
@@ -164,6 +170,7 @@ function _ensureWorker() {
   });
 
   _worker.addEventListener('error', (event) => {
+    if (stale()) return;
     const message = _buildWorkerErrorMessage(event);
     console.error('[AnalysisWorker] ErrorEvent:', {
       message: event?.message,
@@ -180,6 +187,7 @@ function _ensureWorker() {
   });
 
   _worker.addEventListener('messageerror', (event) => {
+    if (stale()) return;
     const message = 'Web Worker message deserialization failed (messageerror).';
     console.error('[AnalysisWorker] messageerror:', event);
     const errObj = new Error(message);
@@ -188,7 +196,15 @@ function _ensureWorker() {
     _rejectAllPendingJobs(errObj);
   });
 
-  _worker.postMessage({ type: 'init' });
+  const failStartup = error => {
+    if (stale() || _readySettled) return;
+    instance.terminate();
+    _emitStatus('error', error.message, 'error');
+    _settleReady(false, error);
+  };
+  _startupTimer = setTimeout(() => failStartup(new Error('Analysis worker startup timed out.')), 120_000);
+  try { instance.postMessage({ type: 'init' }); }
+  catch (error) { failStartup(error); }
   return _worker;
 }
 
@@ -218,7 +234,9 @@ export function retryAnalysisWorker() {
     _worker = null;
   }
 
-  _rejectAllPendingJobs(new Error('Analysis worker was restarted.'));
+  const error = new Error('Analysis worker was restarted.');
+  _settleReady(false,error);
+  _rejectAllPendingJobs(error);
   _readyPromise = null;
   _resolveReady = null;
   _rejectReady = null;
@@ -259,72 +277,36 @@ export function onOpenCVStatusChange(listener) {
  * @returns {Promise<object>}
  */
 export function runFissureAnalysisInWorker(imageData, params, onProgress = null) {
-  if (_opencvStatus !== 'ready') {
-    if (_opencvStatus === 'error') {
-      return Promise.reject(new Error(_opencvError || 'OpenCV.js failed to load.'));
-    }
-    return Promise.reject(new Error('OpenCV.js is still loading. Please wait until initialization completes.'));
-  }
-
-  const worker = _ensureWorker();
-  if (!worker) {
-    return Promise.reject(new Error(_opencvError || 'Analysis Web Worker is unavailable.'));
-  }
-
-  const id = _nextJobId++;
-
-  // Clone buffer so main-thread ImageData remains intact if caller reuses it
-  const copy = new Uint8ClampedArray(imageData.data);
-
-  return new Promise((resolve, reject) => {
-    _pendingJobs.set(id, { resolve, reject, onProgress });
-    worker.postMessage(
-      {
-        type: 'run-fissure-analysis',
-        id,
-        payload: {
-          rgbaBuffer: copy.buffer,
-          width: imageData.width,
-          height: imageData.height,
-          params,
-        },
-      },
-      [copy.buffer],
-    );
-  });
+  return _postWorkerImageJob('run-fissure-analysis', imageData, {params}, onProgress);
 }
 
-function _postWorkerImageJob(type, imageData, extraPayload) {
-  if (_opencvStatus !== 'ready') {
-    if (_opencvStatus === 'error') {
-      return Promise.reject(new Error(_opencvError || 'OpenCV.js failed to load.'));
-    }
-    return Promise.reject(new Error('OpenCV.js is still loading. Please wait until initialization completes.'));
-  }
-
-  const worker = _ensureWorker();
-  if (!worker) {
-    return Promise.reject(new Error(_opencvError || 'Analysis Web Worker is unavailable.'));
-  }
-
-  const id = _nextJobId++;
+function _postWorkerImageJob(type, imageData, extraPayload, onProgress) {
   const copy = new Uint8ClampedArray(imageData.data);
+  return postJob(type, {
+    rgbaBuffer:copy.buffer, width:imageData.width, height:imageData.height, ...extraPayload,
+  }, [copy.buffer], onProgress);
+}
 
-  return new Promise((resolve, reject) => {
-    _pendingJobs.set(id, { resolve, reject });
-    worker.postMessage(
-      {
-        type,
-        id,
-        payload: {
-          rgbaBuffer: copy.buffer,
-          width: imageData.width,
-          height: imageData.height,
-          ...extraPayload,
-        },
-      },
-      [copy.buffer],
-    );
+function postJob(type, payload, transfer = [], onProgress) {
+  if (!_worker || _opencvStatus !== 'ready')
+    return Promise.reject(new Error(_opencvError || 'OpenCV.js is not ready.'));
+  const id = _nextJobId++;
+  return new Promise((resolve,reject) => {
+    const timeout = setTimeout(() => {
+      const error = new Error('Image processing timed out. Retry with a smaller image.');
+      _worker.terminate();
+      _emitStatus('error',error.message,'error');
+      _rejectAllPendingJobs(error);
+    }, 5 * 60_000);
+    const finish = callback => value => {
+      clearTimeout(timeout);
+      _pendingJobs.delete(id);
+      callback(value);
+    };
+    const job = {resolve:finish(resolve),reject:finish(reject),onProgress};
+    _pendingJobs.set(id,job);
+    try { _worker.postMessage({type,id,payload}, transfer); }
+    catch (error) { job.reject(error); }
   });
 }
 
@@ -353,12 +335,9 @@ export function rectifyImageInWorker(imageData, lineA, lineB) {
 }
 
 // Structured clone keeps the original mask available for rendering and saving.
+const maskIds = new WeakMap();
+let nextMaskId = 1;
 export function inspectInWorker(payload) {
-  const worker = _ensureWorker();
-  const id = _nextJobId++;
-  return new Promise((resolve,reject)=>{
-    _pendingJobs.set(id,{resolve,reject});
-    try { worker.postMessage({type:'inspect-patch',id,payload}); }
-    catch (error) { _pendingJobs.delete(id); reject(error); }
-  });
+  if (!maskIds.has(payload.mask)) maskIds.set(payload.mask, nextMaskId++);
+  return postJob('inspect-patch',{...payload, maskId:maskIds.get(payload.mask)});
 }

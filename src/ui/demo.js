@@ -59,7 +59,22 @@ export function openDemo() {
     document.getElementById('tool-demo').focus();
   };
   document.body.append(dialog);
-  dialog.showModal();
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else {
+    const background = [...document.body.children].filter(el => el !== dialog && !el.inert);
+    background.forEach(el => { el.inert = true; });
+    dialog.setAttribute('open','');
+    dialog.setAttribute('role','dialog');
+    dialog.setAttribute('aria-modal','true');
+    Object.assign(dialog.style, {position:'fixed', inset:'0', zIndex:10000});
+    const escape = e => { if (e.key === 'Escape') dialog.close(); };
+    document.addEventListener('keydown', escape);
+    dialog.close = () => {
+      document.removeEventListener('keydown', escape);
+      background.forEach(el => { el.inert = false; });
+      dialog.onclose();
+    };
+  }
   menu.querySelector('button').focus();
 }
 

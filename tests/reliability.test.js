@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import rawCv from '@techstark/opencv-js';
+import {waitForOpenCV} from '../src/algorithms/opencvLoader.js';
+import {computeRectificationGeometry} from '../src/algorithms/rectification.js';
+import {nearestDepth} from '../src/image/annotations.js';
+import {inspectPatch} from '../src/ui/patch.js';
+import {Batch,inventory} from '../src/io/batch.js';
+import {linkColour} from '../js/v53/colour.js';
+import {pyRound} from '../js/pipeline/analysis_v50.js';
+import {topAreaMask} from '../js/algorithms/area_rules.js';
+import {runV53} from '../js/v53/analysis.js';
+import {checkDimensions,checkScale} from '../src/algorithms/limits.js';
+
+const {cv} = await waitForOpenCV(rawCv);
+
+test('a fresh worker keeps all four regions across a WASM heap expansion', () => {
+  const width = 2304;
+  const data = new Uint8ClampedArray(width * width * 4);
+  for (let y=0; y<width; y++) {
+    for (let x=0; x<width; x++) {
+      const u=x/width, v=y/width;
+      const red = Math.abs(u-v)<0.035 || (v>0.52 && v<0.91 &&
+        (Math.abs(u-.1)<.025 || Math.abs(u-.24)<.025 || Math.abs(u-.38)<.025));
+      const i = 4*(y*width+x);
+      data[i]=red?135:140;
+      data[i+1]=red?65:140;
+      data[i+2]=red?35:140;
+      data[i+3]=255;
+    }
+  }
+  const input = {width,height:width,data};
+  const params = {pxPerCm:width/10,kernelCm:.05,minAreaCm2:.15,minLineLengthCm:.05,
+    analyzeSides:false,fissureTone:'Reddish-brown',snapshot:{width,height:width}};
+  const a = runV53(cv,input,params);
+  assert.equal(a.status,'ok');
+  assert.equal(a.fissureMetrics.length,4);
+  assert.ok(Math.abs(a.network.length - 26.64348398)<1e-6);
+  assert.equal(a.intermediateMasks,null);
+});
+
+test('directional closing never alters the original colour seed', () => {
+  const seed = cv.Mat.zeros(30,30,cv.CV_8U);
+  const mark = n => (n>=9 && n<=13) || (n>=17 && n<=21);
+  for (let i=0;i<900;i++) if (mark(i%30) && mark(Math.floor(i/30))) seed.data[i]=255;
+  const result = linkColour(cv,seed,30,pyRound);
+  try {
+    assert.equal(cv.countNonZero(seed),100);
+    assert.equal(result.data[15*30+15],0);
+    assert.equal(cv.countNonZero(result),160);
+  } finally { result.delete(); seed.delete(); }
+});
+
+test('partial area selection matches sorted scores with ties, exclusions and exact budgets', () => {
+  for (const Type of [Float32Array,Float64Array]) {
+    const scores = Type.from({length:513},(_,i)=>(i*31%23)/23);
+    const valid = Uint8Array.from(scores,(_,i)=>Number(i%4!==0));
+    const ordered = Array.from(scores.keys()).filter(i=>valid[i]).sort((a,b)=>scores[b]-scores[a]);
+    for (const n of [1,5,111,203,381]) {
+      const top = new Set(ordered.slice(0,n));
+      assert.deepEqual(topAreaMask(scores,n,valid,true),Uint8Array.from(scores,(_,i)=>+top.has(i)));
+      const threshold = scores[ordered[n-1]];
+      assert.deepEqual(topAreaMask(scores,n,valid),Uint8Array.from(scores,(v,i)=>+(valid[i] && v>=threshold)));
+    }
+  }
+});
+
+test('folded scales and excessive work are rejected before creating maps', () => {
+  const scale = points => ({points,cmCoords:[0,1]});
+  const top = scale([[0,0],[100,0]]);
+  assert.throws(()=>computeRectificationGeometry(top,scale([[100,100],[0,100]])),/reversed/);
+  assert.throws(()=>computeRectificationGeometry(top,scale([[0,50],[100,-10]])),/reversed/);
+  assert.throws(()=>checkDimensions(8192,8192));
+  assert.throws(()=>checkScale(300,.01));
+  assert.throws(()=>checkScale(300,50000));
+});
+
+test('the nearest anchor wins on shared depth intervals regardless of insertion order', () => {
+  const points=[120,170].map((y,i)=>({id:i+1,projected_pt:[150,y],sub_seg:[[150,y-70],[150,y+70]]}));
+  for (const records of [points, [...points].reverse()]) {
+    assert.equal(nearestDepth(records,[150,170],1),2);
+    assert.equal(nearestDepth(records,[150,120],1),1);
+  }
+});
+
+test('patch labels are reused only for the same mask identity', () => {
+  const cache={};
+  const hit = (maskId,x,values) => inspectPatch(cv,{kind:'side',click:[x,0],scale:1,maskId,
+    mask:{data:Uint8Array.from(values),width:4,height:1}},cache);
+  assert.equal(hit(1,0,[255,0,255,255]).area,1);
+  const first=cache.current;
+  assert.equal(hit(1,2,[255,0,255,255]).area,2);
+  assert.equal(cache.current,first);
+  assert.equal(hit(2,2,[255,255,255,255]).area,4);
+  assert.notEqual(cache.current,first);
+});
+
+test('interrupted or empty output pairs are eligible for retry', () => {
+  for (const entries of [[{name:'a.csv',size:0}], [{name:'a.csv'},{name:'a.bark.pending'}], []]) {
+    const job=inventory([{name:'a.png'},{name:'a.bark'},...entries]);
+    assert.equal(job.existing.size,0);
+    assert.equal(job.partial.size,1);
+    assert.equal(job.remaining.length,1);
+  }
+});
+
+test('a fatal worker error pauses a batch without consuming the current file', async () => {
+  const job = new Batch([{name:'a.png'}],10,{save(){}});
+  const actions={load:()=>({}),analyze:()=>{throw Error('worker')},release(){},update(){},interrupted:()=>true};
+  await job.run('Dark',actions);
+  assert.equal(job.phase,'paused');
+  assert.equal(job.done,0);
+  await job.run('Dark',{...actions,analyze:()=>({})});
+  assert.equal(job.phase,'finished');
+  assert.equal(job.progress.saved,1);
+});

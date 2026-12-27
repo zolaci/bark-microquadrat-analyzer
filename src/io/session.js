@@ -1,3 +1,4 @@
+import { checkDimensions, checkScale, MiB, MAX_ZIP_BYTES } from '../algorithms/limits.js';
 import { APP_VERSION } from '../../js/config/citation.js';
 /**
  * io/session.js — .bark session import/export (Python v53 with legacy import)
@@ -118,6 +119,11 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
   // Retain the Python wire keys for fissure bottoms and ridge tops in .bark archives.
   const saved = {
     version: '32.0',
+    rectification: state.rectification && {
+      lines: state.rectification.lines, currentLine: state.rectification.currentLine,
+      locked: state.rectification.locked, sensitivity: state.rectification.sensitivity,
+      tempPolyline: state.rectification.tempPolyline,
+    },
     current_pxcm: params.pxPerCm ?? state.pxPerCm ?? null,
     original_path: run?.filename ?? state.imageInfo?.filename ?? '',
     fissure_tone: params.fissureTone ?? state.fissureTone ?? '',
@@ -162,7 +168,7 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     analysis_status:analysis.status,show_ridge_spine:overlays.ridgeTops,show_vx:overlays.vxSegments,
     next_depth_id:analysis.nextDepthId,excluded_depth_records:analysis.excludedDepthRecords,
     verify_aspect:!!analysis.verifyAspect,fissure_pattern:analysis.network?.pattern ?? null,
-    method:{spine_sample_step_cm:.025,direction_window_cm:.10,pattern_r2_min:.55,pattern_r4_min:.45,
+    method:{revision:analysis.methodRevision,random_seed:analysis.randomSeed,spine_sample_step_cm:.025,direction_window_cm:.10,pattern_r2_min:.55,pattern_r4_min:.45,
       vertical_tolerance_deg:30,grid_tolerance_deg:22.5,x_tolerance_cm:cfg.SPINE_X_TOLERANCE_CM,
       v_excludes_x:cfg.SPINE_V_EXCLUDES_X,border_smoothing_cm:cfg.BORDER_SMOOTHING_CM},
     summary:analysis.status==='not_run' ? {} : resultRow(analysis),
@@ -335,6 +341,7 @@ async function _encodeImageDataToPng(imageData) {
   const blob = await new Promise((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG encoding failed.'))), 'image/png');
   });
+  canvas.width = canvas.height = 0;
   return new Uint8Array(await blob.arrayBuffer());
 }
 
@@ -375,6 +382,7 @@ async function _decodePngInBrowser(pngBytes) {
       img.onerror = () => reject(new Error('Failed to decode PNG image from .bark archive.'));
       img.src = objectUrl;
     });
+    checkDimensions(element.naturalWidth,element.naturalHeight);
     const canvas = document.createElement('canvas');
     canvas.width = element.naturalWidth;
     canvas.height = element.naturalHeight;
@@ -382,6 +390,7 @@ async function _decodePngInBrowser(pngBytes) {
     if (!ctx) throw new Error('Failed to create 2D context for PNG decoding.');
     ctx.drawImage(element, 0, 0);
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    canvas.width = canvas.height = 0;
     return { element, objectUrl, imageData };
   } catch (err) {
     URL.revokeObjectURL(objectUrl);
@@ -427,7 +436,15 @@ export async function createBarkArchive(state, codecs = {}) {
   const encodeMask = codecs.encodeMask || _encodeMaskToPng;
 
   const zip = new JSZip();
-  zip.file('image.png', await encodeImage(imageData));
+  let expanded = 0;
+  function add(name, bytes) {
+    const size = bytes.size ?? bytes.byteLength;
+    expanded += size;
+    if (size > MAX_ZIP_BYTES || expanded > 192 * MiB)
+      throw Error('Session exceeds the decompression limit.');
+    zip.file(name, bytes);
+  }
+  add('image.png', await encodeImage(imageData));
 
   const analysis = state.analysis || {};
   const maskEntries = [
@@ -435,20 +452,26 @@ export async function createBarkArchive(state, codecs = {}) {
     ['ridge_mask.png', analysis.ridgeMask],
     ['side_mask.png', analysis.sideMask],
     ['skeleton.png', analysis.fissureSkeleton],
+    ['ridge_skeleton.png', analysis.ridgeSkeleton],
   ];
   for (const [fname, maskObj] of maskEntries) {
-    if (maskObj && maskObj.data && maskObj.width && maskObj.height) {
-      zip.file(fname, await encodeMask(maskObj));
+    if (maskObj && !maskObj.derived && maskObj.data && maskObj.width && maskObj.height) {
+      add(fname, await encodeMask(maskObj));
     }
   }
 
   const sessionObj = buildSessionJson(state, imageData.width, imageData.height);
-  zip.file('session.json', JSON.stringify(sessionObj, null, 2));
+  const metadata = new TextEncoder().encode(JSON.stringify(sessionObj));
+  if (metadata.length > 32 * MiB) throw Error('Session data exceeds the 32 MiB metadata limit.');
+  add('session.json', metadata);
 
-  return zip.generateAsync({
+  const archive = await zip.generateAsync({
     type: codecs.outputType || 'blob',
     compression: 'DEFLATE',
   });
+  if ((archive.size ?? archive.byteLength) > MAX_ZIP_BYTES)
+    throw Error('Session exceeds the 128 MiB archive limit.');
+  return archive;
 }
 
 /**
@@ -488,6 +511,30 @@ export async function saveBarkSession(state) {
  * @returns {Promise<object>} Restored session payload ready for AppState
  */
 export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
+  if ((fileOrBuffer.size ?? fileOrBuffer.byteLength) > MAX_ZIP_BYTES)
+    throw Error('Session exceeds the 128 MiB archive limit.');
+  let budget = 192 * MiB;
+  // Bound decompression before assembling image and metadata buffers.
+  function unpack(entry, max = MAX_ZIP_BYTES) {
+    return new Promise((resolve,reject) => {
+      const chunks = [];
+      let size = 0;
+      const stream = entry.internalStream('uint8array');
+      stream.on('data', chunk => {
+        size += chunk.length;
+        budget -= chunk.length;
+        if (size > max || budget < 0) {
+          stream.pause();
+          reject(Error('Session exceeds the decompression limit.'));
+        } else chunks.push(chunk);
+      }).on('error',reject).on('end',() => {
+        const bytes = new Uint8Array(size);
+        let offset = 0;
+        for (const chunk of chunks) { bytes.set(chunk,offset); offset += chunk.length; }
+        resolve(bytes);
+      }).resume();
+    });
+  }
   const decodeImage = codecs.decodeImage || _decodePngInBrowser;
   const decodeMask = codecs.decodeMask || _decodeMaskPngInBrowser;
 
@@ -509,30 +556,42 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
 
   let session;
   try {
-    const jsonText = await sessionEntry.async('string');
+    const jsonText = new TextDecoder().decode(await unpack(sessionEntry, 32 * MiB));
     session = JSON.parse(jsonText);
   } catch (err) {
     throw new Error(`Invalid session.json in .bark archive: ${err.message}`);
   }
 
-  const imgBytes = await imageEntry.async('uint8array');
+  const imgBytes = await unpack(imageEntry);
   const decodedImg = await decodeImage(imgBytes);
+  try {
+    return await restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBuffer,imgBytes});
+  } catch (error) {
+    if (decodedImg.objectUrl) URL.revokeObjectURL(decodedImg.objectUrl);
+    throw error;
+  }
+}
 
+async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBuffer,imgBytes}) {
   const loadOptionalMask = async (fname) => {
     const entry = zip.file(fname);
     if (!entry) return null;
-    const bytes = await entry.async('uint8array');
+    const bytes = await unpack(entry);
     return decodeMask(bytes);
   };
 
   const fissureMask = await loadOptionalMask('fissure_mask.png');
   const ridgeMask = await loadOptionalMask('ridge_mask.png');
   const sideMask = await loadOptionalMask('side_mask.png');
-  const fissureSkeleton = await loadOptionalMask('skeleton.png');
+  let fissureSkeleton = await loadOptionalMask('skeleton.png');
 
   const imgW = decodedImg.imageData.width;
   const imgH = decodedImg.imageData.height;
   const pxPerCm = Number.isFinite(session.current_pxcm) && session.current_pxcm>0 ? session.current_pxcm : null;
+  checkDimensions(imgW,imgH);
+  if (pxPerCm) checkScale(imgW,pxPerCm);
+  if (!pxPerCm && (fissureMask || session.analysis_status === 'ok' || session.fissure_depth_records?.length))
+    throw Error('Missing image calibration in analyzed session.');
   const fissureMetrics = Array.isArray(session.fissure_metrics) ? session.fissure_metrics : [];
 
   const fissureDepths = {};
@@ -559,10 +618,12 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
       )
     : [];
 
-  const ridgeSkeletonData = rasterizeRidgeSkeleton(ridgeTopPtsList, imgW, imgH, pxPerCm);
-  const ridgeSkeleton = ridgeSkeletonData
-    ? { data: ridgeSkeletonData, width: imgW, height: imgH }
-    : null;
+  function raster(lines) {
+    const data = rasterizeRidgeSkeleton(lines,imgW,imgH,pxPerCm);
+    return data ? {data,width:imgW,height:imgH,derived:true} : null;
+  }
+  const ridgeSkeleton = await loadOptionalMask('ridge_skeleton.png') ?? raster(ridgeTopPtsList);
+  fissureSkeleton ??= raster(Object.values(fissureBottomPts).flat());
 
   const eco = session.ecological_indices && typeof session.ecological_indices === 'object'
     ? session.ecological_indices
@@ -596,6 +657,7 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
 
   return {
     session,
+    rectification: restoreScales(session.rectification,imgW,imgH),
     image: decodedImg.element || null,
     imageObjectUrl: decodedImg.objectUrl || null,
     imageData: decodedImg.imageData,
@@ -663,6 +725,20 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
   };
 }
 
+function restoreScales(saved,width,height) {
+  if (!saved) return undefined;
+  const point = q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite) &&
+    q[0] >= 0 && q[0] < width && q[1] >= 0 && q[1] < height;
+  const list = a => Array.isArray(a) && a.every(point);
+  const line = l => list(l?.points) && list(l.polyline) && Array.isArray(l.cmCoords);
+  const {lines=[],currentLine=null,tempPolyline=[],locked=false,sensitivity=70} = saved;
+  if (!Array.isArray(lines) || lines.length > 2 || !lines.every(l => line(l) &&
+      l.points.length >= 2 && l.points.length === l.cmCoords.length && l.cmCoords.every(Number.isFinite)) ||
+      (currentLine && !line(currentLine)) || !list(tempPolyline) || !(sensitivity>=1 && sensitivity<=100))
+    throw Error('Invalid saved calibration.');
+  return {lines,currentLine,tempPolyline,locked:!!locked,sensitivity};
+}
+
 // Migration remeasures stored geometry in the worker. Never classify or smooth it again.
 export async function loadBarkSession(fileOrBuffer, codecs = {}) {
   const {session:s,...state} = await decodeBarkArchive(fileOrBuffer,codecs);
@@ -677,6 +753,7 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
     a.fissureDepthRecords = Object.entries(a.fissureDepths).map(([id,depth_cm])=>({id,depth_cm}));
   }
   const stored = {...a,sourceVersion,status:s.analysis_status,
+    methodRevision:s.method?.revision,randomSeed:s.method?.random_seed,
     nextDepthId:Number.isSafeInteger(s.next_depth_id) && s.next_depth_id>0 ? s.next_depth_id : 1,
     excludedDepthRecords:Array.isArray(s.excluded_depth_records) ? s.excluded_depth_records : []};
   if (s.method?.v_excludes_x != null) {

@@ -53,7 +53,7 @@ export function showModal(builder) {
   document.addEventListener('keydown', escape, true);
   const task = builder(overlay);
   const modal = overlay.querySelector('.modal');
-  const background = [...document.querySelectorAll('#top-bar, #app-layout, #phone-nav')].filter(el => !el.inert);
+  const background = [...document.querySelectorAll('#top-bar, #app-layout, #phone-nav, #phone-dock')].filter(el => !el.inert);
   for (const el of background) el.inert = true;
   modal.setAttribute('role','dialog');
   modal.setAttribute('aria-modal','true');
@@ -112,7 +112,7 @@ export function askImageWidthCm() {
 
       const submit = () => {
         const val = parseFloat(input.value);
-        if (!Number.isFinite(val) || val <= 0) {
+        if (!Number.isFinite(val) || val < Number(input.min) || val > Number(input.max)) {
           input.style.borderColor = 'var(--color-status-error)';
           input.focus();
           return;
@@ -274,13 +274,20 @@ export function openMetadataDialog(currentMetadata) {
       requestAnimationFrame(() => idEl.focus());
 
       circEl.addEventListener('input', () => {
-        const c = parseFloat(circEl.value);
-        if (Number.isFinite(c) && c > 0) {
-          dbhEl.value = (c / Math.PI).toFixed(2);
-        }
+        const c = Number(circEl.value.trim().replace(',', '.'));
+        dbhEl.value = Number.isFinite(c) && c > 0 ? (c / Math.PI).toFixed(2) : '';
       });
 
       const submit = () => {
+        for (const field of [circEl,dbhEl,barkEl]) {
+          const value = field.value.trim().replace(',', '.');
+          if (value && (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) || !Number.isFinite(+value))) {
+            field.focus();
+            field.style.borderColor = 'var(--color-status-error)';
+            return;
+          }
+          field.value = value;
+        }
         resolve({
           id: idEl.value.trim(),
           species: spEl.value.trim(),
@@ -431,7 +438,7 @@ export function askCalibrationDistanceCm(numIntervals) {
 
       const submit = () => {
         const val = parseFloat(input.value);
-        if (!Number.isFinite(val) || val < 0.1) {
+        if (!Number.isFinite(val) || val < 0.1 || val > 10000) {
           input.style.borderColor = 'var(--color-status-error)';
           input.focus();
           return;

@@ -91,6 +91,7 @@ export function imageDataToHtmlImage(imageData) {
 
   return new Promise((resolve, reject) => {
     offscreen.toBlob((blob) => {
+      offscreen.width = offscreen.height = 0;
       if (!blob) {
         reject(new Error('Failed to encode working image buffer.'));
         return;

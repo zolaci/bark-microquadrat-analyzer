@@ -1,4 +1,5 @@
 import { inspectPatch } from '../ui/patch.js';
+const patchCache = {};
 import {runV53} from '../../js/v53/analysis.js';
 /**
  * workers/analysis.worker.js — Dedicated Web Worker for OpenCV.js scientific processing
@@ -109,6 +110,7 @@ self.addEventListener('message', async (event) => {
     return;
   }
 
+  if (msg.type !== 'inspect-patch') patchCache.current = null;
   if (msg.type === 'run-fissure-analysis') {
     const { id, payload } = msg;
     try {
@@ -158,7 +160,7 @@ self.addEventListener('message', async (event) => {
     const {id,payload}=msg;
     try {
       await ensureInitialized();
-      const result = inspectPatch(cvInstance, payload);
+      const result = inspectPatch(cvInstance, payload, patchCache);
       self.postMessage({type:'result',id,result}, result ? [result.pixels.buffer] : []);
     } catch (error) {
       self.postMessage({type:'error',id,error:String(error)});

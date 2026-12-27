@@ -84,10 +84,25 @@ test('single and batch use identical pipeline calls and produce matching session
     assert.deepEqual(json.fissure_metrics,single.analysis.fissureMetrics);
   }
   const events = [];
-  const folder = {getFileHandle:async name=>({createWritable:async()=>({
-    write(){events.push(name); if(name.endsWith('.csv')) throw Error('disk');},
-    close(){events.push('close');},async abort(){events.push('abort');},
-  })})};
-  await assert.rejects(outputSink(folder,{encodeImage:encode,encodeMask:encode,outputType:'uint8array'}).save('a',single),/disk/);
-  assert.deepEqual(events,['a.bark','close','a.csv','abort']);
+  const files = new Set();
+  let fail = true;
+  const folder = {
+    async getFileHandle(name,{create}) {
+      if (!create && !files.has(name)) throw new DOMException('Missing','NotFoundError');
+      files.add(name);
+      return {createWritable:async()=>({
+        write(){events.push(name); if(fail && name.endsWith('.csv')) throw Error('disk');},
+        close(){events.push('close');},async abort(){events.push('abort');},
+      })};
+    },
+    async removeEntry(name) { files.delete(name); },
+  };
+  const codecs = {encodeImage:encode,encodeMask:encode,outputType:'uint8array'};
+  await assert.rejects(outputSink(folder,codecs).save('a',single),/disk/);
+  assert.deepEqual(events,['a.bark.pending','close','a.bark','close','a.csv','abort']);
+  assert.ok(files.has('a.bark.pending'));
+  fail = false;
+  await assert.rejects(outputSink(folder,codecs).save('a',single),/already exists/);
+  await outputSink(folder,codecs,new Set(['a'])).save('a',single);
+  assert.deepEqual([...files],['a.bark','a.csv']);
 });

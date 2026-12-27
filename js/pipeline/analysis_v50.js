@@ -318,8 +318,10 @@ export function refreshFissureBottomsAfterIslands(
   try {
     const n = cv.connectedComponentsWithStats(fmMat, labMat, statsMat, centMat, 8, cv.CV_32S);
     const lab = labMat.data32S;
-    const stats = statsMat.data32S;
-    const cents = centMat.data64F;
+    // OpenCV allocations may detach every existing WASM view. Snapshot the
+    // small component tables and reacquire label views inside each iteration.
+    const stats = statsMat.data32S.slice();
+    const cents = centMat.data64F.slice();
 
     const affectedSet = new Set();
     for (let i = 0; i < total; i++) {
@@ -352,6 +354,7 @@ export function refreshFissureBottomsAfterIslands(
 
     const distNewCm = _computeDistCmMap(cv, fmU8, imgW, imgH, pxcm);
     for (const k of affected) {
+      const lab = labMat.data32S;
       const areaPx = stats[k * 5 + cv.CC_STAT_AREA];
       if (areaPx < minAreaPx) continue;
       const x = stats[k * 5 + cv.CC_STAT_LEFT];
@@ -455,6 +458,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
       fissureTone,
       kernelCm,
       includeIntermediateMasks: false,
+      retainToneMasks: !params.v53,
       round: params.v53 ? pyRound : undefined,
     });
     fusedMat = segRes.fusedMat;
@@ -487,8 +491,8 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     try {
       const numLabels = cv.connectedComponentsWithStats(fusedMat, labelsMat, statsMat, centroidsMat, 8, cv.CV_32S);
       labels0 = new Int32Array(labelsMat.data32S);
-      const statsData = statsMat.data32S;
-      const centData = centroidsMat.data64F;
+      const statsData = statsMat.data32S.slice();
+      const centData = centroidsMat.data64F.slice();
 
       let fissureId = 1;
       for (let i = 1; i < numLabels; i++) {
@@ -727,10 +731,10 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
       const rCent = new cv.Mat();
       try {
         const rNum = cv.connectedComponentsWithStats(rMat, rLab, rStats, rCent, 8, cv.CV_32S);
-        const labData = rLab.data32S;
-        const stData = rStats.data32S;
+        const stData = rStats.data32S.slice();
 
         for (let ri = 1; ri < rNum; ri++) {
+          const labData = rLab.data32S;
           const rx = stData[ri * 5 + cv.CC_STAT_LEFT];
           const ry = stData[ri * 5 + cv.CC_STAT_TOP];
           const rw = stData[ri * 5 + cv.CC_STAT_WIDTH];

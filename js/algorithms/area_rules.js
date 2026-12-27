@@ -278,6 +278,35 @@ export function reclassifySideIslands(cv, ridgeMask, fissureMask, sideMask, w, h
   }
 }
 
+// Three-way partition handles large groups of equal scores. Bound the work
+// on pathological inputs by sorting only the remaining interval.
+function selectThreshold(values, rank) {
+  let lo = 0, hi = values.length - 1;
+  let budget = 2 * Math.ceil(Math.log2(values.length + 1));
+  while (lo < hi) {
+    if (--budget < 0) {
+      values.subarray(lo, hi + 1).sort();
+      break;
+    }
+    const pivot = values[(lo + hi) >>> 1];
+    let left = lo, i = lo, right = hi;
+    while (i <= right) {
+      const current = values[i];
+      if (current < pivot) {
+        values[i++] = values[left];
+        values[left++] = current;
+      } else if (current > pivot) {
+        values[i] = values[right];
+        values[right--] = current;
+      } else i++;
+    }
+    if (rank < left) hi = left - 1;
+    else if (rank > right) lo = right + 1;
+    else return pivot;
+  }
+  return values[rank];
+}
+
 /**
  * Pixels with the highest values of `p`, as many as `target` pixels (inside `valid`).
  * Uses `>= threshold` semantics matching Python `_top_area_mask(p, target, valid=None)`.
@@ -312,7 +341,7 @@ export function topAreaMask(p, target, valid = null, exact = false) {
     return out;
   }
 
-  const vals = new Float64Array(n);
+  const vals = p instanceof Float32Array ? new Float32Array(n) : new Float64Array(n);
   if (valid === null) {
     for (let i = 0; i < nTotal; i++) vals[i] = p[i];
   } else {
@@ -321,8 +350,7 @@ export function topAreaMask(p, target, valid = null, exact = false) {
       if (valid[i] > 0) vals[k++] = p[i];
     }
   }
-  vals.sort();
-  const thr = vals[n - target];
+  const thr = selectThreshold(vals, n - target);
   if (exact) {
     let remaining = target;
     for (let i=0;i<nTotal;i++) {

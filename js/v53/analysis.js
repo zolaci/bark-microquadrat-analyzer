@@ -1,3 +1,4 @@
+import { checkDimensions, checkScale } from '../../src/algorithms/limits.js';
 import { APP_VERSION } from '../config/citation.js';
 import { runFissurePipelineV50, resolveLineSettings } from '../pipeline/analysis_v50.js';
 import { measureNetwork } from './network.js';
@@ -39,10 +40,16 @@ export function runV53(cv, image, params, progress) {
     line.some(([x, y]) => x !== line[0][0] || y !== line[0][1]);
   const { stored, pxPerCm: p, snapshot, ...settings } = params;
   if (!(Number.isFinite(p) && p > 0)) throw Error('A positive finite scale is required');
+  checkDimensions(width,height,true);
+  checkScale(width,p);
+  if (!stored && (!Number.isFinite(settings.kernelCm) || settings.kernelCm <= 0 ||
+      settings.kernelCm * p > 511)) throw Error('Check the kernel size and image calibration.');
   const begin = performance.now();
   const mask = (data) => (data ? { data, width, height } : null);
   const base = {
     snapshot,
+    methodRevision: stored ? stored.methodRevision : '1.0-r2',
+    randomSeed: stored ? stored.randomSeed : 0,
     paramsUsed: { ...settings, pxPerCm: p },
     sourceVersion: stored?.sourceVersion ?? APP_VERSION,
     analysisVersion: APP_VERSION,
@@ -83,6 +90,7 @@ export function runV53(cv, image, params, progress) {
   let raw = stored;
   if (!raw) {
     if (lowContrast(image)) return empty('low_contrast');
+    cv.setRNGSeed(base.randomSeed);
     raw = runFissurePipelineV50(cv, image, { ...params, v53: true }, progress);
   }
   const a = { ...base };
@@ -132,6 +140,18 @@ export function runV53(cv, image, params, progress) {
     !raw.ridgeTopPtsList.every(validLine)
   )
     return empty('incomplete');
+  if (stored) {
+    // An absent side class is only unambiguous when sides were disabled.
+    const ids = new Set(raw.fissureMetrics.map(m => String(m.id)));
+    if ((settings.analyzeSides && !a.sideMask) ||
+        ids.size !== raw.fissureMetrics.length ||
+        Object.keys(raw.fissureBottomPts).some(id => !ids.has(id))) return empty('incomplete');
+    for (const key of ['vIndex','xIndex']) {
+      const counts = [raw[key],raw[key+'Fissure'],raw[key+'Ridge']];
+      if (!counts.every(n => Number.isSafeInteger(n) && n >= 0) || counts[0] !== counts[1]+counts[2])
+        return empty('incomplete');
+    }
+  }
   a.sideMask ??= mask(new Uint8Array(size));
   a.ridgeMask ??= mask(f.map((v, i) => (v || a.sideMask.data[i] ? 0 : 255)));
   for (const key of [
@@ -158,6 +178,7 @@ export function runV53(cv, image, params, progress) {
     if (stored && error.message === 'Invalid mask partition') return empty('incomplete');
     throw error;
   }
+  if (stored && a.fissureMetrics.some(m => !(m.mean_width_cm > 0))) return empty('incomplete');
   a.timingMs = performance.now() - begin;
   return withDepths(a, records);
 }

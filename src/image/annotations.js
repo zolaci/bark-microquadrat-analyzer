@@ -51,7 +51,7 @@ export function paintNote(ctx, lines, point, { scale, panX, panY }, active = fal
 export function nearestDepth(records, point, scale, radius = 20) {
   if (!point) return null;
   let nearest = null,
-    best = radius / scale;
+    best = radius / scale, bestAnchor = Infinity;
   for (const record of records) {
     const line = record.sub_seg?.length ? record.sub_seg : [record.projected_pt ?? record.click_pt];
     for (let i = 0; i < line.length; i++) {
@@ -63,7 +63,10 @@ export function nearestDepth(records, point, scale, radius = 20) {
         v = point[1] - y;
       const t = Math.max(0, Math.min(1, (u * dx + v * dy) / (dx * dx + dy * dy || 1)));
       const d = Math.hypot(u - t * dx, v - t * dy);
-      if (d < best) {
+      const anchor = record.projected_pt ?? record.click_pt;
+      const distance = anchor ? Math.hypot(point[0]-anchor[0],point[1]-anchor[1]) : Infinity;
+      if (d < best - 1e-8 || (nearest != null && Math.abs(d-best) < 1e-8 && distance < bestAnchor)) {
+        bestAnchor = distance;
         best = d;
         nearest = record.id;
       }

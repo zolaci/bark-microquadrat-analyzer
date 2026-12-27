@@ -161,7 +161,7 @@ test('overlapping readings integrate once, survive duplication and keep increasi
   close(duplicate.volume, a.volume);
   close(duplicate.rugosityIndex, a.rugosityIndex);
   const deleted = withDepths(duplicate, [second]);
-  const added = withDepths(deleted, [second, { ...first, id: null, depth_cm: 0.6 }]);
+  const added = withDepths(deleted, [second, { ...first, id: null, depth_cm: 0.6, depth_mm: 6 }]);
   assert.deepEqual(
     added.fissureDepthRecords.map((r) => r.id),
     [second.id, duplicate.nextDepthId],
@@ -369,6 +369,9 @@ test('new analyses use release 1.0 and CSV merger understands the historical lin
   assert.equal(json.analysis_version, '1.0');
   assert.equal(json.source_version, '1.0');
   assert.equal(json.summary.Analyzer_Version, '1.0');
+  assert.equal(json.summary.Segmentation_Version, '1.0-r2');
+  assert.equal(json.method.revision, '1.0-r2');
+  assert.equal(json.method.random_seed, 0);
   const prior = fixture('geometry.csv').toString();
   const current = buildCsvString(fresh);
   for (const pair of [[prior, current], [current, prior]]) {
@@ -379,4 +382,54 @@ test('new analyses use release 1.0 and CSV merger understands the historical lin
     assert.equal(first.length, second.length);
     assert.equal(first[names.indexOf('Analyzer_Version')], parseCsv(pair[0])[1][names.indexOf('Analyzer_Version')]);
   }
+});
+
+test('stored results reject ambiguous classes, repeated IDs and contradictory counts', async () => {
+  async function change(edit) {
+    const zip = await JSZip.loadAsync(fixture('geometry.bark'));
+    const record = JSON.parse(await zip.file('session.json').async('string'));
+    edit(record, zip);
+    zip.file('session.json', JSON.stringify(record));
+    return loadBarkSession(await zip.generateAsync({type:'uint8array'}), codecs);
+  }
+  for (const edit of [
+    (s,zip) => { zip.remove('side_mask.png'); zip.remove('ridge_mask.png'); },
+    s => s.fissure_metrics.push(s.fissure_metrics[0]),
+    s => { s.v_index = 5; },
+  ]) {
+    const {analysis} = await change(edit);
+    assert.equal(analysis.status,'incomplete');
+    assert.equal(analysis.excludedDepthRecords.length,2);
+  }
+  await assert.rejects(change(s => { delete s.current_pxcm; }), /calibration/);
+  const {analysis} = await change((s,zip) => zip.remove('skeleton.png'));
+  assert.ok(analysis.fissureSkeleton.derived);
+  assert.ok(analysis.fissureSkeleton.data.some(Boolean));
+  const [record] = analysis.fissureDepthRecords;
+  const changed = withDepths(analysis, [{...record, depth_mm:record.depth_mm + 1}]);
+  assert.equal(changed.fissureDepthRecords.length,0);
+  assert.match(changed.excludedDepthRecords[0].reason,/Inconsistent depth/);
+});
+
+test('each new analysis resets the seed and supplies both OpenCV stopping flags', async () => {
+  const state = await load('geometry');
+  const adapter = Object.create(cv);
+  const seeds = [], counts = new Set();
+  adapter.setRNGSeed = seed => { seeds.push(seed); cv.setRNGSeed(seed); };
+  adapter.kmeans = (...args) => {
+    counts.add(args[1]);
+    assert.equal(args[3].type, cv.TermCriteria_EPS | cv.TermCriteria_MAX_ITER);
+    return cv.kmeans(...args);
+  };
+  const run = () => runV53(adapter,state.imageData,{
+    ...snapshotRun(state),analyzeSides:true,fissureTone:'Mixed (Dark & Reddish-brown)',
+  });
+  const a = run();
+  cv.setRNGSeed(123);
+  const b = run();
+  assert.deepEqual(seeds,[0,0]);
+  assert.deepEqual(counts,new Set([2,4]));
+  assert.deepEqual(a.fissureMask,b.fissureMask);
+  assert.deepEqual(a.sideMask,b.sideMask);
+  assert.deepEqual(resultRow(a),resultRow(b));
 });

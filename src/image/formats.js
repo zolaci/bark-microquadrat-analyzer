@@ -23,5 +23,5 @@ const mime = {
 export const imageAccept = ['image/*', ...Object.keys(formats).map((ext) => '.' + ext)].join(',');
 export function imageFormat(file) {
   const ext = /\.([^.]+)$/.exec(file.name)?.[1].toLowerCase();
-  return mime[file.type] ?? (Object.hasOwn(formats, ext) ? formats[ext] : null);
+  return mime[file.type] ?? (Object.prototype.hasOwnProperty.call(formats, ext) ? formats[ext] : null);
 }

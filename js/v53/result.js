@@ -23,7 +23,7 @@ export function resultRow(a) {
     Image_Area_cm2: area,
     Analysis_Status: a.status,
     Analyzer_Version: APP_VERSION,
-    Segmentation_Version: a.sourceVersion,
+    Segmentation_Version: a.methodRevision ?? a.sourceVersion,
     Fissure_Tone: cfg.fissureTone,
     Side_Analysis: cfg.analyzeSides,
     Kernel_cm: cfg.kernelCm,

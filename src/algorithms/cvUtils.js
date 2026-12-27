@@ -254,7 +254,7 @@ export function smoothAndDeislandMask(cv, maskMat, minArea, smoothRadius, boundi
     }
 
     const labelData = labels.data32S;
-    const cleanData = cleanMask.data;
+    let cleanData = cleanMask.data;
     const total = rows * cols;
     for (let p = 0; p < total; p++) {
       if (keep[labelData[p]]) {
@@ -276,6 +276,7 @@ export function smoothAndDeislandMask(cv, maskMat, minArea, smoothRadius, boundi
       }
     }
 
+    cleanData = cleanMask.data;
     const labelInvData = labelsInv.data32S;
     for (let p = 0; p < total; p++) {
       if (fill[labelInvData[p]]) {

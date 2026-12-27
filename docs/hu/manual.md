@@ -50,7 +50,7 @@ Már javított képen a képszélességet külön is megadhatja. A lépték utó
 
 ## 5. Kivágás és mintaadatok
 
-A Vágás részben rajzoljon téglalapot a megtartandó kéreg köré, vagy adja meg a felső és alsó margót milliméterben, majd alkalmazza a vágást. Az utolsó vágás visszavonható. Hagyja ki a referenciaskálákat, feliratokat és a hátteret. A vágást a mérés előtt végezze el, mert a kép módosítása törli az eredményeket.
+A Vágás részben rajzoljon téglalapot a megtartandó kéreg köré, vagy adja meg a felső és alsó margót milliméterben, majd alkalmazza a vágást. Ha mindkét margó nulla, a kép változatlan marad. A vágás törli a mérési eredményeket és a referenciaskálákat. A legutóbbi vágás visszavonásával a kép, a skálák, az elemzés és a mélységadatok is visszaállnak. Ha később folytatná a skálák szerkesztését, mentsen .bark fájlt. Hagyja ki a referenciaskálákat, feliratokat és a hátteret. A vágást a mérés előtt végezze el, mert a kép módosítása törli az eredményeket.
 
 A Metaadatok hozzáadása gombbal adja meg a minta azonosítóját, a fajt, a törzskerületet, a mellmagassági átmérőt (DBH), a kéregvastagságot, a tájolást és a megjegyzéseket. Kövesse a mezők mértékegységeit. Régebbi munkamenetnél ellenőrizze a tájolást.
 
@@ -82,9 +82,9 @@ A rétegek elrejthetők az eredmények elvesztése nélkül. Az elemzés megism�
 
 ## 10. Kötegelt feldolgozás
 
-Azonos valós szélességű, már rektifikált képeket használjon. A fájlnevek kiterjesztés nélkül is legyenek egyediek. Nyissa meg a mappát kötegelt elemzéshez, vagy jelöljön ki több képet. Írja be a közös szélességet, ellenőrizze az előnézetet, állítsa be a tónust, a küszöböket és az oldalak elemzését, majd indítsa a feldolgozást.
+Azonos valós szélességű, már rektifikált képeket használjon. A fájlnevek kiterjesztés nélkül is legyenek egyediek. Nyissa meg a mappát kötegelt elemzéshez, vagy jelöljön ki több képet. Írja be a közös szélességet, ellenőrizze az előnézetet, állítsa be a tónust, a küszöböket és az oldalak elemzését, majd indítsa a feldolgozást. Az előnézet a közös szélességet használja. Az egyedi vágást és a mintaadatok megadását a kötegelt feldolgozáson kívül végezze.
 
-Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark és a CSV fájl. Meglévő fájlpároknál dönthet a kihagyásról vagy az újrafeldolgozásról. Fájlkijelölés esetén a végén egy ZIP fájl töltődik le. Leállításkor az aktuális kép még elkészül. Folytatáskor az aktuális beállítások vonatkoznak a hátralévő képekre. Mentésig ne zárja be a lapot. Nézze át az összesítés figyelmeztetéseit és a sikertelen fájlokat.
+Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark és a CSV fájl. Meglévő fájlpároknál dönthet a kihagyásról vagy az újrafeldolgozásról. A .bark.pending fájl megszakadt mentést jelez. A hiányos fájlpár felülírása előtt ellenőrizze a meglévő eredményeket. Fájlkijelölés esetén mentsen el minden letöltött ZIP-fájlt. Nagy kötegnél a program a letöltések között szünetet tart. A szünetben az elkészült eredményeket is letöltheti. Leállításkor az aktuális kép még elkészül. Folytatáskor az aktuális beállítások vonatkoznak a hátralévő képekre. Mentésig ne zárja be a lapot. Nézze át az összesítés figyelmeztetéseit és a sikertelen fájlokat.
 
 ## 11. Nyelv, súgó és kapcsolat
 

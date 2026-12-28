@@ -22,7 +22,11 @@ Az s érzékenységnél (alapérték 70) a küszöb min(z) + 0,85(1 − s/100) m
 
 Ellenőrizze a jelek sorrendjét. Törölje a többszörös jeleket, a hiányzókat a vonalra vetítve pótolja. A két referenciaskálán azonos fizikai kezdőpont és egységes osztásköz kell. A számozás 0-tól indul. Ha az i és j sorszámú jelek d cm-t fognak közre, az osztásköz Δ = d/abs(j − i), a k jel helye kΔ. Hiányzó jel esetén az utána következő koordináták eltolódnak. Ne keverje egy vonalon a centiméteres és milliméteres osztásokat.
 
-A bemutatóban a 4 és 5 cm-es jel 1 cm-t fog közre. A középső részen általában kisebb az objektív széltorzítása. Rövid alapszakaszon viszont a kijelölési hiba relatív hatása nagyobb lehet. A kiválasztott pár a fizikai lépésközt adja meg. A térbeli leképezést az összes megtartott jel alakítja, ezért a hibás szélső pontot a középső pár nem javítja ki. A program nem becsül objektívmodellt.
+A rektifikációs bemutató a demo/for_rectification.jpg kép két 10 cm-es skáláját használja. A skálákról eltávolítottuk a beszállító négy feliratát. Mind a négy felirat a méréshez használt osztásjeleken és a vizsgált kéregfelületen kívül volt. Mindkét skálán kövesse a kiemelt pontokat. A Mm-jelek betöltése gombbal visszaállíthatja az ellenőrzött, szerkeszthető jeleket. Minden milliméterre egy jel jut. A két végponttal együtt skálánként 101 jel van, 0-tól 100-ig számozva.
+
+Kalibráláshoz jelölje ki a 40-es (4 cm) és az 50-es (5 cm) jelet. Az 1 cm-es szakaszon 50 − 40 = 10 osztásköz van, így Δ = 1 cm / 10 = 0,1 cm = 1 mm. Az utolsó jel távolsága a kezdőponttól 100 × 0,1 cm = 10 cm.
+
+A középső részen általában kisebb az objektív széltorzítása. Rövid alapszakaszon viszont a kijelölési hiba relatív hatása nagyobb lehet. A kiválasztott pár a fizikai lépésközt adja meg. A térbeli leképezést az összes megtartott jel alakítja, ezért a hibás szélső pontot a középső pár nem javítja ki. A program nem becsül objektívmodellt.
 
 Mindkét referenciaskálán az egymás utáni jelek képpontban mért távolságainak összegét elosztjuk a centiméterben mért terjedelemmel. A két lépték átlaga p. A közös vízszintes tartomány és p szorzatának kerekített értéke a kimenet szélessége. A magasság a két referenciaskála kezdőpontjai, illetve végpontjai között mért egyenes távolságok átlagának kerekített értéke.
 

@@ -7,6 +7,8 @@
 - Phone tabs now follow the order Workflow → Image → Results. Swipe left across a slider to open Image without changing its value.
 - Tap or drag right to adjust a slider. Hold the knob briefly to start dragging in either direction.
 - Start either guided demo from the welcome screen. Rectification uses the reference scales on the blue bands in `demo/for_rectification.jpg`. Analysis uses a different sample, `demo/for_analysis.png`, already rectified to a width of 10 cm. Both include swipe practice on phones.
+- The rectification demo now uses 101 marks per scale, one per millimetre from 0 through 100. Load mm marks restores the checked positions. Select marks 40 and 50 (4 cm and 5 cm) to calibrate ten intervals over 1 cm.
+- Four supplier labels were removed from the scales in the demo JPEG, outside the measured markings and bark sample.
 - Open from GitHub still starts in `test_images`. Go up one level to browse `demo` and open either practice photo. The analysis PNG opens with its 10 cm scale.
 - Use larger controls and text in the mobile layout. Bug Report opens an email draft and offers a separate session download for manual attachment.
 - The English and Hungarian interfaces, demos and guides now use consistent terms for reference scales, graduation marks, fissure bottoms and ridge tops.

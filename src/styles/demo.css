@@ -232,6 +232,22 @@
 #demo-pin:hover {
   background: #075b61ce;
 }
+.demo-correction {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #172628;
+  background: #b1223b;
+  color: white;
+  font: bold 20px/1 sans-serif;
+}
+.demo-correction.add { background: #006a59; }
 .demo-running :is(#toast-container, #phone-nav, .pan-track),
 .demo-running.compact.has-picture #canvas-actions,
 .demo-running.compact:not(.demo-tools) #top-bar {
@@ -382,7 +398,9 @@
   grid-template-rows: minmax(0, 1fr) min(108px, 30dvh);
 }
 .demo-running.compact.demo-aim #center-panel:has(.demo-graduations) {
-  grid-template-rows: minmax(0, 1fr) min(230px, 47dvh);
+  /* Even on a short portrait screen, leave space for the arrow shaft
+     between the centred graduation and the user's finger. */
+  grid-template-rows: minmax(0, 1fr) min(230px, 47dvh, max(90px, 100dvh - 176px));
 }
 .compact.demo-aim #demo-aim-hint,
 .compact.demo-aim #pointer-tools,
@@ -406,6 +424,19 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .demo-graduations #touch-marks { grid-column: span 2; }
+@media (max-width: 459px) and (max-height: 390px) {
+  .compact .demo-graduations,
+  .compact .demo-graduations #touch-marks:not([hidden]) {
+    gap: 3px 6px;
+    padding-block: 0;
+  }
+  .compact .demo-graduations button,
+  .compact .demo-graduations #touch-marks button {
+    font-size: 19px;
+    padding: 1px 3px;
+    min-height: 50px;
+  }
+}
 .compact #center-panel:has(#pointer-tools:not([hidden])) #demo-aim-hint,
 .compact #center-panel:has(.demo-graduations) #demo-aim-hint,
 .compact #center-panel:has(#touch-pointer:not([hidden])) .demo-graduations,

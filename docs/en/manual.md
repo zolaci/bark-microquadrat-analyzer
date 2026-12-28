@@ -10,11 +10,15 @@ Choose the play icon in the header to start a demo. Each demo uses a different b
 
 Both phone demos ask you to switch on the precision arrow. Hold your finger below the point you want. Slide until the small ring at the tip reaches the target, then lift. In Rectification the large glowing circle shows where to put your finger. The smaller circle marks the printed division. In Analysis, aim at a coloured patch and lift to measure it. Tap the arrow icon again when prompted to return to direct touch.
 
-Rectification opens demo/for_rectification.jpg. Find the reference scales on the two wide horizontal blue bands. Follow the curve of the upper scale from left to right, selecting the marks at 0, 3, 5, 8 and 10 cm. Finish the trace and choose Edit graduation marks.
+Rectification opens demo/for_rectification.jpg. Find the reference scales on the two wide horizontal blue bands. Trace the curve of the upper scale from left to right by selecting the highlighted positions. Finish the trace and choose Edit graduation marks.
 
-Keep one mark per centimetre from 0 to 10. On a computer, click to add and right-click to remove. On a phone, pinch to zoom, choose Add or Delete under Mark modification and use the arrow. Load cm marks gives you an editable starting set. Check the marks against the printed divisions and finish editing.
+Zoom in and check that each printed millimetre division has exactly one mark. Each scale needs 101 marks, including both endpoints numbered 0 and 100. Choose Load mm marks to restore a checked set that you can still edit.
 
-Choose Calibrate scale. Select the 4 and 5 cm marks and confirm the 1 cm interval. This central interval reduces the influence of lens distortion at the edges. Repeat these steps on the lower scale, again from left to right. Choose Rectify image, then Crop by margins. The suggested margins remove both bands.
+In this demo, a red × flags an extra mark and a green + shows where a mark is missing. On a computer, right-click × to delete or click + to add. On a phone, pinch to zoom, choose Add or Delete under Mark modification and aim the arrow at the symbol. Check the positions and finish editing.
+
+Choose Calibrate scale. Select mark 40 at 4 cm and mark 50 at 5 cm. These marks span 10 intervals of 1 mm each. Confirm a total distance of 1 cm. Lens distortion is usually smaller near the centre of the photo. Repeat these steps on the lower scale, again from left to right. Choose Rectify image, then Crop by margins. The suggested margins remove both bands.
+
+Four supplier labels were removed from the scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
 Analysis opens demo/for_analysis.png, a rectified sample 10 cm wide. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders and keep their default values. Leave side analysis off and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics. Each demo ends with the export tools and a link to free samples in test_images on GitHub.
 

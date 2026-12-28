@@ -5,6 +5,7 @@ Usage: python tools/check_demo.py http://localhost:5173/
 
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 import zipfile
@@ -131,6 +132,10 @@ def exercise(browser, url, mobile):
             activate("#tool-pointer", frame)
             assert frame.locator("#tool-pointer").get_attribute("aria-pressed") == str(enabled).lower()
 
+    def check_mark_count(frame, expected):
+        label = frame.locator("#mark-count" if mobile else "#demo-edited").inner_text()
+        assert re.match(rf"{expected}\b", label), label
+
     def restored():
         page.locator("#demo-dialog").wait_for(state="detached")
         assert page.locator("#stats-content").text_content() == original
@@ -158,7 +163,7 @@ def exercise(browser, url, mobile):
         else:
             assert data["original_path"] == "for_rectification.jpg"
             # Replacing the 5 cm mark by hand can shift the result slightly.
-            assert abs(width - 1430) <= 2 and abs(height - 1402) <= 2, (width, height)
+            assert abs(width - 1432) <= 2 and abs(height - 1403) <= 2, (width, height)
 
     frame = start("rectification")
     introduction(frame)
@@ -168,19 +173,25 @@ def exercise(browser, url, mobile):
         activate("#btn-rect-draw-line", frame)
         if not line:
             toggle_arrow(frame, True)
-        for cm in [0, 3, 5, 8, 10]:
-            pin = f'#demo-pin[value="{cm}"]'
+        for mm in [0, 50, 100]:
+            pin = f'#demo-pin[value="{mm}"]'
             assert frame.locator(pin).evaluate("""el => {
                 const r = el.getBoundingClientRect(), canvas = el.parentElement.getBoundingClientRect();
                 return r.left >= canvas.left && r.right <= canvas.right &&
                        r.top >= canvas.top && r.bottom <= canvas.bottom;
-            }"""), (line, cm)
-            if mobile and cm == 0:
+            }"""), (line, mm)
+            if mobile and mm == 0:
                 aim(frame, pin, cancel=True)
             aim(frame, pin)
         activate("#demo-next")  # Finish trace
         activate("#btn-rect-edit-points", frame)
+        # The real detector should see all the printed millimetre divisions.
+        # Shadows near the right edge can produce extra detections.
+        assert frame.locator(".demo-correction.add").count() == 0
         activate("#demo-checked", frame)
+        assert frame.locator(".demo-correction").count() == 0
+        check_mark_count(frame, 101)
+        assert frame.locator("#demo-edited").is_enabled()
         # The tour centres the view at 5 cm. Remove and replace this mark.
         if mobile:
             assert frame.locator("#touch-mark-add").get_attribute("aria-pressed") == "true"
@@ -196,29 +207,35 @@ def exercise(browser, url, mobile):
                     "touchPoints": [{"x": x + side * dx, "y": y} for side in (-1, 1)],
                 })
             client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-            assert frame.locator("#mark-count").inner_text() == "11"
-            aim(frame, count="11")
-            assert frame.locator("#mark-count").inner_text() == "10"
+            check_mark_count(frame, 101)
+            aim(frame, count="101")
             activate("#touch-mark-add", frame)
         else:
             frame.locator("#main-canvas").click(button="right")
+        check_mark_count(frame, 100)
+        assert frame.locator(".demo-correction.add").count() == 1
         assert frame.locator("#demo-edited").is_disabled()
-        aim(frame, count="10")
+        aim(frame, count="100")
+        check_mark_count(frame, 101)
+        assert frame.locator(".demo-correction").count() == 0
         assert frame.locator("#demo-edited").is_enabled()
         activate("#demo-edited", frame)
         activate("#btn-rect-calibrate", frame)
-        for cm in [4, 5]:
-            aim(frame, f'#demo-pin[value="{cm}"]')
-        assert frame.locator("#modal-calib-input").input_value() == "1"
+        for mm in [40, 50]:
+            aim(frame, f'#demo-pin[value="{mm}"]')
+        # Ten millimetre intervals are one centimetre.
+        assert frame.locator("#modal-calib-input[readonly]").input_value() == "1"
+        prompt = frame.locator(".modal-body:has(#modal-calib-input) .info-placeholder").inner_text()
+        assert re.search(r"\b10\b", prompt), prompt
         activate("#modal-calib-ok", frame)
     toggle_arrow(frame, False)
     if mobile:
         assert frame.locator("html").get_attribute("data-page") == "workflow"
     activate("#btn-rect-execute", frame)
     activate("#demo-next")
-    assert frame.locator("#input-crop-top").input_value() == "25"
-    assert frame.locator("#input-crop-bottom").input_value() == "16"
-    assert all(value in page.locator(".demo-coach").inner_text() for value in ("25 mm", "16 mm"))
+    assert frame.locator("#input-crop-top").input_value() == "29"
+    assert frame.locator("#input-crop-bottom").input_value() == "13"
+    assert all(value in page.locator(".demo-coach").inner_text() for value in ("29 mm", "13 mm"))
     activate("#btn-crop-margins", frame)
     page.locator("#demo-next").wait_for()
     assert frame.locator("#btn-crop-undo").is_enabled()

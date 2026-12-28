@@ -155,18 +155,22 @@ class Checks:
         if kind == 'rectification':
             for _ in range(2):
                 self.click('#btn-rect-draw-line.demo-target')
-                for i in [0,3,5,8,10]:
-                    self.click(f'#demo-pin[value="{i}"]')
+                for mm in [0, 50, 100]:
+                    self.click(f'#demo-pin[value="{mm}"]')
                 self.next_step()
-                for name in ['btn-rect-edit-points', 'demo-checked', 'demo-edited', 'btn-rect-calibrate']:
-                    self.click('#' + name)
-                for i in [4,5]:
-                    self.click(f'#demo-pin[value="{i}"]')
-                self.until("document.querySelector('#modal-calib-input')?.value === '1'")
+                self.click('#btn-rect-edit-points')
+                self.click('#demo-checked')
+                self.until("document.querySelector('#demo-edited:enabled')?.textContent.includes('101')")
+                self.click('#demo-edited')
+                self.click('#btn-rect-calibrate')
+                for mm in [40, 50]:
+                    self.click(f'#demo-pin[value="{mm}"]')
+                self.until("document.querySelector('#modal-calib-input[readonly]')?.value === '1'")
+                self.until(r"/\b10\b/.test(document.querySelector('.modal-body:has(#modal-calib-input) .info-placeholder').textContent)")
                 self.click('#modal-calib-ok')
             self.click('#btn-rect-execute')
             self.next_step()
-            self.until("document.querySelector('#input-crop-top').value === '25' && document.querySelector('#input-crop-bottom').value === '16'")
+            self.until("document.querySelector('#input-crop-top').value === '29' && document.querySelector('#input-crop-bottom').value === '13'")
             self.click('#btn-crop-margins.demo-target')
             self.until("document.querySelector('#btn-crop-undo:enabled')")
             self.next_step()

@@ -103,6 +103,13 @@ test('addition projects exactly onto the reference scale, deletion and calibrati
   assert.deepEqual(resolveTip([50, 100], edit, false, null, [30, 40]).point, [30, 40]);
 });
 
+test('only the guided trace snaps to the printed division at overview zoom', () => {
+  const trace = state('DRAW_POLYLINE', 0.2);
+  assert.deepEqual(resolveTip([0, 29], trace, false, null, [30, 40]).point, [30, 40]);
+  assert.deepEqual(resolveTip([0, 29], trace).point, [50, 45]);
+  assert.equal(resolveTip([15, 29], trace, false, null, [30, 40]).reason, 'phone.aimTarget');
+});
+
 test('guided calibration cannot accidentally confirm a neighbouring graduation', () => {
   const calibration = state('CALIB_P1', 1);
   assert.equal(resolveTip([4, 60], calibration, false, null, [10, 40]).mark, 0);

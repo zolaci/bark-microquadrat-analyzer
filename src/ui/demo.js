@@ -4,6 +4,7 @@ import { getState, setState, subscribe } from '../state/AppState.js';
 import { aimDemoPoint, dismissPointer, imageToCanvas, render, resetView } from '../image/CanvasView.js';
 import { patchNote } from '../image/annotations.js';
 import { demoSample } from './repository.js';
+import { graduationCorrections, referenceScales } from './demoScales.js';
 
 // The practice workspace gets its own AppState, canvas and worker. Closing it
 // also cancels pending work without having to reconstruct the user's session.
@@ -250,40 +251,9 @@ function guide(frame) {
   return { show, advance, action, complete, message, introduction };
 }
 
-// Centres of the long 0–10 cm divisions in demo/for_rectification.jpg.
-// Native pixels, measured below the shorter millimetre divisions on each band.
-const referenceScales = [
-  [
-    [755, 952],
-    [897, 944],
-    [1043, 935],
-    [1196, 932],
-    [1352, 929],
-    [1510, 927],
-    [1668, 929],
-    [1825, 932],
-    [1977, 940],
-    [2119, 952],
-    [2242, 966],
-  ],
-  [
-    [766, 2967],
-    [902, 2976],
-    [1042, 2983],
-    [1185, 2985],
-    [1329, 2980],
-    [1471, 2977],
-    [1612, 2972],
-    [1752, 2967],
-    [1889, 2961],
-    [2018, 2947],
-    [2132, 2923],
-  ],
-];
-
 // The operator edits the detected points with the normal canvas tools.
 // The checked set is optional and can itself be edited before continuing.
-async function editGraduations(reference) {
+async function editGraduations(reference, fit) {
   const toolbar = document.createElement('div');
   toolbar.className = 'demo-graduations';
   toolbar.innerHTML = `<button id="demo-checked">${t('demo.checked')}</button>
@@ -293,22 +263,42 @@ async function editGraduations(reference) {
   const done = toolbar.querySelector('#demo-edited');
   toolbar.prepend(marks);
   byId('center-panel').append(toolbar);
+  fit();
   byId('demo-checked').onclick = () => {
     dismissPointer();
     const currentLine = getState().rectification.currentLine;
     setState({ rectification: { currentLine: { ...currentLine, points: reference } } });
-    render();
+    fit();
   };
+  // Keep the hints separate from the photo, the normal editing tools and
+  // the exported image. Panning only needs to reposition existing hints.
+  const wrapper = byId('canvas-wrapper');
+  let previous, hints = [];
   const sync = ({ rectification }) => {
     const points = rectification.currentLine.points;
-    // Do not silently calibrate the wrong pair after adding or deleting a mark.
-    const ready =
-      points.length === reference.length &&
-      points.every(([x, y], i) => Math.hypot(x - reference[i][0], y - reference[i][1]) < 48);
+    if (points !== previous) {
+      previous = points;
+      hints.forEach(({ icon }) => icon.remove());
+      hints = graduationCorrections(points, reference).map(({ point, action }) => {
+        const icon = document.createElement('span');
+        icon.className = 'demo-correction ' + action;
+        icon.textContent = action === 'add' ? '+' : '×';
+        icon.setAttribute('aria-hidden', 'true');
+        wrapper.append(icon);
+        return { point, icon };
+      });
+    }
+    for (const { point, icon } of hints) {
+      const { x, y } = imageToCanvas(...point);
+      icon.style.left = x + 'px';
+      icon.style.top = y + 'px';
+    }
+    const ready = hints.length === 0;
     done.disabled = !ready;
-    done.textContent = document.documentElement.classList.contains('compact')
-      ? t(ready ? 'demo.finishTouch' : 'demo.checkTouch')
-      : ready ? t('demo.marksReady') : t('demo.markCount', { count: points.length });
+    const touch = document.documentElement.classList.contains('compact');
+    const key = touch ? (ready ? 'demo.finishTouch' : 'demo.checkTouch')
+      : (ready ? 'demo.marksReady' : 'demo.markCount');
+    done.textContent = t(key, { count: points.length });
   };
   sync(getState());
   const stop = subscribe(sync);
@@ -333,22 +323,35 @@ async function trace(index, ui, tools) {
   }
   const pin = document.createElement('button');
   pin.id = 'demo-pin';
+  pin.hidden = true;
   wrapper.append(pin);
   function fit() {
-    const calibrating = document.documentElement.classList.contains('compact') &&
-      ['CALIB_P1', 'CALIB_P2'].includes(getState().mode);
-    const [x, y] = points[5];
-    // Keep 5 cm centred for editing, with room for the entire glowing disc
-    // at both ends even on a narrow phone. The bands have different spans.
-    const halfSpan = Math.max(x - points[0][0], points[10][0] - x);
-    const scale = calibrating
-      ? Math.min(wrapper.clientWidth / 540, wrapper.clientHeight / 240)
-      : Math.min(Math.max(1, wrapper.clientWidth / 2 - 38) / halfSpan, wrapper.clientHeight / 560);
+    const { mode, rectification } = getState();
+    const { clientWidth: width, clientHeight: height } = wrapper;
+    let [x, y] = points[50];
+    // Leave room for the entire glowing disc at both ends of the overview.
+    const halfSpan = Math.max(x - points[0][0], points[100][0] - x);
+    let scale = Math.min(Math.max(1, width / 2 - 38) / halfSpan, height / 560);
+    if (mode === 'EDIT_POINTS') {
+      // Start near the first extra or missing mark. Only refit on entry,
+      // resize or loading the checked marks, so edits never move the view.
+      const corrections = graduationCorrections(rectification.currentLine.points, reference);
+      [x, y] = corrections[0]?.point ?? reference[50];
+      scale = compact() ? 4 : 3;
+    } else if (mode === 'CALIB_P1' || mode === 'CALIB_P2') {
+      // Separate neighbouring millimetres enough to aim the arrow accurately.
+      const mm = Number(pin.value);
+      [x, y] = points[mm];
+      scale = 3.2;
+      const offset = Math.min(width / 4, (points[50][0] - points[40][0]) * scale / 2);
+      x += (mm === 40 ? offset : -offset) / scale;
+    }
     const lift = compact() && !pin.hidden ? arrowLift(wrapper.clientHeight) : 0;
     setState({
-      view: { scale, panX: wrapper.clientWidth / 2 - x * scale, panY: (wrapper.clientHeight - lift) / 2 - y * scale },
+      view: { scale, panX: width / 2 - x * scale, panY: (height - lift) / 2 - y * scale },
     });
     render();
+    if (pin.hidden) return;
     const center = imageToCanvas(...points[Number(pin.value)]);
     pin.style.left = center.x + 'px';
     pin.style.top = center.y + lift + 'px';
@@ -356,16 +359,16 @@ async function trace(index, ui, tools) {
   }
   const resize = new ResizeObserver(fit);
   resize.observe(wrapper);
-  async function mark(cm, key) {
-    ui.show(key === 'demo.path' ? start : start + 3, key, compact() ? 'main-canvas' : null,
-      { referenceScale, cm });
-    pin.value = cm;
-    pin.setAttribute('aria-label', t(key, { referenceScale, cm }));
+  async function mark(mm, key) {
+    const vars = { referenceScale, mm, cm: mm / 10 };
+    ui.show(key === 'demo.path' ? start : start + 3, key, compact() ? 'main-canvas' : null, vars);
+    pin.value = mm;
+    pin.setAttribute('aria-label', t(key, vars));
     pin.hidden = false;
     fit();
     // In a phone tour the glowing disc is a finger-position cue. The
     // normal canvas gesture, including moving the tip, places the point.
-    let selected = points[cm];
+    let selected = points[mm];
     if (compact()) {
       pin.tabIndex = -1;
       selected = await aimDemoPoint(selected);
@@ -376,8 +379,8 @@ async function trace(index, ui, tools) {
     pin.hidden = true;
     return tools.place(...selected);
   }
-  // Follow the curvature on both sides of the midpoint, especially below.
-  for (const cm of [0, 3, 5, 8, 10]) await mark(cm, 'demo.path');
+  // Both segments cross the short millimetre divisions on this photo.
+  for (const mm of [0, 50, 100]) await mark(mm, 'demo.path');
   ui.show(start + 1, 'demo.trace');
   await ui.advance('phone.finish');
   ui.show(start + 1, 'demo.detect');
@@ -387,14 +390,17 @@ async function trace(index, ui, tools) {
   ui.show(start + 1, 'demo.review', 'btn-rect-edit-points', { count: line.points.length });
   await clicked(byId('btn-rect-edit-points'));
   ui.show(start + 2, document.documentElement.classList.contains('compact') ? 'demo.editTouch' : 'demo.edit', 'main-canvas');
-  points = await editGraduations(reference);
+  points = await editGraduations(reference, fit);
   byId('btn-rect-edit-points').click();
+  fit();
   do {
     await ui.action(start + 3, 'demo.calibrate', 'btn-rect-calibrate');
-    await mark(4, 'demo.endpoint');
-    const calibration = mark(5, 'demo.endpoint');
+    await mark(40, 'demo.endpoint');
+    const calibration = mark(50, 'demo.endpoint');
     await waitFor((s) => s.rectification.calibRef2Idx != null);
     const input = byId('modal-calib-input');
+    // Ten 1 mm intervals span exactly 1 cm on this sample.
+    input.value = '1';
     input.readOnly = true;
     ui.show(start + 3, 'demo.distance', 'modal-calib-ok');
     await calibration;
@@ -416,8 +422,8 @@ async function rectification(ui, tools) {
   if (!getState().pxPerCm) throw Error('Rectification failed');
   ui.show(10, 'demo.straight');
   await ui.advance();
-  // The straightened blue frame extends about 24 mm and 15 mm into this photo.
-  const margins = { top: 25, bottom: 16 };
+  // Measured from the short millimetre graduations on the two bands.
+  const margins = { top: 29, bottom: 13 };
   for (const [edge, value] of Object.entries(margins)) {
     const field = byId('input-crop-' + edge);
     field.value = value;

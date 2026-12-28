@@ -10,11 +10,15 @@ A bemutató elindításához válassza a felső sáv lejátszás ikonját. A ké
 
 Mindkét telefonos bemutatóban ki kell próbálnia a célzónyilat. Kapcsolja be a nyíl ikonnal. Tartsa az ujját a kívánt pont alatt. Csúsztassa addig, amíg a nyíl hegyénél lévő kis kör a célpontra kerül, majd emelje fel. A rektifikáció során a nagy világító kör mutatja, hová tegye az ujját, a kis kör pedig a nyomtatott osztásjelet jelöli. Az elemzésnél célozzon egy színes foltra, majd a méréshez emelje fel az ujját. Amikor a bemutató kéri, koppintson újra a nyíl ikonra a közvetlen érintéshez.
 
-A Rektifikáció a demo/for_rectification.jpg képet nyitja meg. Keresse meg a referenciaskálákat a két széles, vízszintes kék sávon. Kövesse a felső skála ívét balról jobbra a 0, 3, 5, 8 és 10 cm-es osztásjelek kijelölésével. Fejezze be a kijelölést, majd szerkessze az osztásjeleket.
+A Rektifikáció a demo/for_rectification.jpg képet nyitja meg. Keresse meg a referenciaskálákat a két széles, vízszintes kék sávon. A kiemelt pontokat sorban kijelölve kövesse a felső skála ívét balról jobbra. Fejezze be a kijelölést, majd szerkessze az osztásjeleket.
 
-0 és 10 cm között centiméterenként egy jel maradjon. Számítógépen bal kattintással hozzáadhat, jobb kattintással törölhet jelet. Telefonon két ujjal nagyíthat. Az Osztásjelek módosítása alatt válassza a Hozzáadás vagy a Törlés gombot, majd célozzon a nyíllal. A centiméteres jelek betöltése után is javíthatja a pontokat. Ellenőrizze őket a nyomtatott skálán, majd fejezze be a szerkesztést.
+Nagyítsa ki a képet, és ellenőrizze, hogy a nyomtatott skála minden milliméteres osztásánál pontosan egy jel van-e. Mindkét skálán 101 jelnek kell lennie, a 0-s és a 100-as végpontot is beleértve. A Mm-jelek betöltése gombbal visszaállíthatja az ellenőrzött jeleket, amelyeket továbbra is szerkeszthet.
 
-Kalibráláskor jelölje ki a 4 és az 5 cm-es osztásjelet, majd erősítse meg az 1 cm-es távolságot. A kép közepén általában kisebb az objektív torzítása. Ismételje meg a lépéseket az alsó skálán is, szintén balról jobbra haladva. Válassza a Kép rektifikálása, majd a Vágás margók alapján gombot. A javasolt margókkal mindkét kék sávot levághatja.
+A bemutatóban piros × jelzi a felesleges osztásjelet, zöld + pedig a hiányzó jel helyét. Számítógépen jobb kattintással törölheti a felesleges jelet, bal kattintással pótolhatja a hiányzót. Telefonon két ujjal nagyíthat. Az Osztásjelek módosítása alatt válassza a Hozzáadás vagy a Törlés gombot, majd célozzon a nyíllal a megfelelő szimbólumra. Ellenőrizze a jelek helyét, majd fejezze be a szerkesztést.
+
+Válassza a Lépték kalibrálása gombot. Jelölje ki a 40-es jelet 4 cm-nél, majd az 50-es jelet 5 cm-nél. A két jel között 10 osztásköz van, mindegyik 1 mm hosszú. Erősítse meg az 1 cm-es teljes távolságot. A kép közepén általában kisebb az objektív torzítása. Ismételje meg a lépéseket az alsó skálán is, szintén balról jobbra haladva. Válassza a Kép rektifikálása, majd a Vágás margók alapján gombot. A javasolt margókkal mindkét kék sávot levághatja.
+
+A bemutató JPEG-képén a skálákról eltávolítottuk a beszállító négy feliratát. Mind a négy felirat a méréshez használt osztásjeleken és a vizsgált kéregfelületen kívül volt.
 
 Az Elemzés a demo/for_analysis.png fájlt nyitja meg. Ez egy 10 cm széles, rektifikált minta. A sötét és vörösesbarna repedések miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, és hagyja meg az alapértékeket. Az oldalelemzés maradjon kikapcsolva. Indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával. Mindkét bemutató végén láthatók az exportálási lehetőségek és az ingyenes mintaképek hivatkozása a GitHub test_images mappájához.
 

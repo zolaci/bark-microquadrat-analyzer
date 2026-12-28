@@ -22,11 +22,11 @@ export function resolveTip([x, y], state, removing, corner, guided) {
   if (guided) {
     const [tx, ty] = screen(guided, view);
     const distance = Math.hypot(x - tx, y - ty);
-    // Practice tracing accepts the actual adjusted point near the printed
-    // division. Calibration, like the real tool, selects an existing mark.
+    // At overview zoom a few screen pixels span several short divisions.
+    // Snap only the guided trace, leaving free tracing and editing precise.
     if (mode === 'DRAW_POLYLINE') {
       return distance <= Math.min(20, 45 * scale)
-        ? { point, label: 'phone.place' }
+        ? { point: guided, label: 'phone.place' }
         : invalid('phone.aimTarget');
     }
     if (distance > 24) return invalid('phone.aimTarget');

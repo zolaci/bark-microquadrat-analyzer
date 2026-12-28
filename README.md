@@ -6,10 +6,12 @@
 
 Choose **Agree and start a guided demo** on the welcome screen or use the **play icon** in the header. Each tour uses a different bark photograph.
 
-- **Rectification** opens [for_rectification.jpg](demo/for_rectification.jpg). Trace the scales on the two wide blue bands. Check the graduation marks from 0 to 10 cm and calibrate each scale using the 1 cm interval between 4 and 5 cm. Rectify the photo and choose **Crop by margins** to remove the bands.
+- **Rectification** opens [for_rectification.jpg](demo/for_rectification.jpg). Trace the highlighted positions on each blue band. Keep one mark per millimetre, including 0 and 100, for 101 marks per scale. **Load mm marks** restores an editable reference set. Calibrate each scale with marks 40 and 50 (4 cm and 5 cm). Confirm 1 cm for the ten intervals between them. Rectify the photo and choose **Crop by margins** to remove the bands.
 - **Analysis** opens [for_analysis.png](demo/for_analysis.png), a rectified sample 10 cm wide. Choose **Mixed** for the dark and reddish-brown fissures, keep the default parameters and explore patch measurements and statistics.
 
 Both tours teach swipe navigation on phones and end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
+
+Four supplier labels were removed from the reference scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
 Choose **Open from GitHub** to start in `test_images` on `main`. Photos there ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Go up one level and open the `demo` folder to practise independently. The app automatically sets the width of `demo/for_analysis.png` to 10 cm. The JPEG needs calibration.
 

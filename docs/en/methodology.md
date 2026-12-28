@@ -22,7 +22,11 @@ For sensitivity s (default 70), the threshold is min(z) + 0.85(1 − s/100) max(
 
 Check the ordered marks manually. Remove duplicates and add omissions by projection onto the path. Set the same physical origin and unit spacing on both reference scales. Mark numbering starts at 0. If indices i and j span d cm, the interval is Δ = d/abs(j − i), and mark k has coordinate kΔ. A missing division changes the coordinates downstream. Never mix centimetre and millimetre divisions on one path.
 
-In the demo the 4 and 5 cm marks span 1 cm. Central marks usually suffer less peripheral lens distortion. Short baselines can also magnify picking error. The two selected marks define the physical increment. All retained marks determine the spatial warp, so this choice cannot correct a misplaced outer mark. The application does not estimate a lens model.
+The rectification demo uses both 10 cm scales in demo/for_rectification.jpg. Four supplier labels were removed from the scales. All four were outside the measured markings and the bark sample. Trace the highlighted positions on each scale. Load mm marks restores an editable reference set with one mark per millimetre. Including both endpoints, each scale has 101 marks numbered 0 through 100.
+
+For calibration select mark 40 (4 cm) and mark 50 (5 cm). The 1 cm distance covers 50 − 40 = 10 intervals, so Δ = 1 cm / 10 = 0.1 cm = 1 mm. The last mark lies at 100 × 0.1 cm = 10 cm.
+
+Central marks usually suffer less peripheral lens distortion. Short baselines can also magnify picking error. The two selected marks define the physical increment. All retained marks determine the spatial warp, so this choice cannot correct a misplaced outer mark. The application does not estimate a lens model.
 
 For each reference scale divide the sum of consecutive mark distances in pixels by its centimetre span. Average these two scales to obtain p. Use the common horizontal interval of the two scales. Output width is the rounded product of p and this interval. Height is the rounded mean of the straight distances between the corresponding first and last endpoints of the reference scales.
 

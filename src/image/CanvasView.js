@@ -584,6 +584,7 @@ function _drawLineData(line, color, isActive, ref1Idx, ref2Idx, scale, panX, pan
 
   const pts = line.points || [];
   const mobile = document.documentElement.classList.contains('compact');
+  const demo = document.documentElement.classList.contains('demo-running');
   const fit = mobile && 0.9 * Math.min(_canvas.clientWidth / _image.naturalWidth, _canvas.clientHeight / _image.naturalHeight);
   let lastLabel = null;
   const spacing = (a, b) => b ? Math.hypot(a[0] - b[0], a[1] - b[1]) * scale : Infinity;
@@ -603,10 +604,11 @@ function _drawLineData(line, color, isActive, ref1Idx, ref2Idx, scale, panX, pan
     }
 
     let style;
-    if (mobile) {
+    if (mobile || demo) {
       const gap = Math.min(spacing(pts[j], pts[j - 1]), spacing(pts[j], pts[j + 1]));
-      style = graduationStyle(scale / fit, gap);
+      style = mobile ? graduationStyle(scale / fit, gap) : { radius: 5, font: 16 };
       r = style.radius;
+      if (demo) r = Math.min(r, Math.max(1.5, gap * 0.32));
       if (j === ref1Idx || j === ref2Idx) r += 2;
     }
     ctx.beginPath();
@@ -617,7 +619,7 @@ function _drawLineData(line, color, isActive, ref1Idx, ref2Idx, scale, panX, pan
     ctx.lineWidth = mobile && r > 4 ? 2 : 1;
     if (!mobile || r > 5 || spacing(pts[j], pts[j - 1]) > r) ctx.stroke();
 
-    if (mobile) {
+    if (mobile || demo) {
       // Preserve the exact point while making its surrounding target visible.
       if (r > 4) {
         ctx.beginPath();
@@ -629,6 +631,8 @@ function _drawLineData(line, color, isActive, ref1Idx, ref2Idx, scale, panX, pan
       // the user zooms in, keeping the endpoints and selected marks readable.
       const last = pts.length - 1;
       const separation = style.font * (0.23 + String(j).length * 0.6);
+      // In the demo overview, use round numbers until individual labels fit.
+      if (demo && j !== last && j % 10 && scale < 1) continue;
       if (j !== last && j !== 0 && j !== ref1Idx && j !== ref2Idx &&
         (spacing(pts[j], lastLabel) < separation || spacing(pts[j], pts[last]) < separation)) continue;
       lastLabel = pts[j];

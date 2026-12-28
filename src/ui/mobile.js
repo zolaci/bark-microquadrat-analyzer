@@ -6,6 +6,7 @@ import { instruction, nextStep, updateGuide } from './guide.js';
 export function mobileHint(state, removing = false) {
   if (state.busy || state.batch) return nextStep(state);
   if (state.view.zoomBoxActive) return 'guide.zoom';
+  if (state.mode === 'PATTERN' || (state.pattern && !state.mode)) return nextStep(state);
   if (state.mode === 'EDIT_POINTS') return removing ? 'phone.removeHint' : 'phone.addHint';
   const hints = {
     DRAW_POLYLINE: 'phone.scale',
@@ -250,7 +251,8 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
       if (canvas) resetView();
       select(dest);
       if (dest === 'workflow' && getState().pxPerCm) {
-        const section = document.querySelector('[data-section="analysis"]');
+        const section = document.querySelector('[data-section="pattern"] .section-header[aria-expanded=true]')?.closest('section')
+          ?? document.querySelector('[data-section="analysis"]');
         section.querySelector('[aria-expanded=false]')?.click();
         section.scrollIntoView({ block: 'start' });
       }

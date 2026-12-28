@@ -37,6 +37,16 @@ function _initCollapsibles() {
 
     header.addEventListener('click', () => {
       const isExpanded = header.getAttribute('aria-expanded') === 'true';
+      if (section.dataset.section === 'pattern' && isExpanded && getState().mode === 'PATTERN') {
+        document.getElementById('pattern-done')?.click();
+        if (getState().mode === 'PATTERN') return;
+      }
+      if (!isExpanded && ['pattern', 'analysis'].includes(section.dataset.section)) {
+        const other = section.dataset.section === 'pattern' ? 'analysis' : 'pattern';
+        const open = document.querySelector('[data-section="' + other + '"] .section-header[aria-expanded=true]');
+        open?.click();
+        if (open?.getAttribute('aria-expanded') === 'true') return;
+      }
       _setExpanded(header, body, arrow, !isExpanded);
     });
   });
@@ -72,12 +82,12 @@ function _initOverlayToggles() {
 
   document.getElementById('btn-toggle-all-overlays')
     ?.addEventListener('click', () => {
-      const { overlays } = getState();
-      const anyOn = Boolean(
-        overlays.fissures || overlays.ridge || overlays.side || overlays.fissureBottoms || overlays.ridgeTops || overlays.vxSegments,
-      );
+      const { overlays, analysis, pattern, patternLayers } = getState();
+      const anyOn = (pattern && patternLayers.show) ||
+        ((!pattern || analysis.fissureMask) && Object.values(overlays).some(Boolean));
       const newVal = !anyOn;
       setState({
+        patternLayers: { ...patternLayers, show: newVal },
         overlays: {
           fissures:    newVal,
           ridge:       newVal,

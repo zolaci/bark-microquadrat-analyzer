@@ -4,6 +4,10 @@
 
 [User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md) · [Verification results](docs/reliability.md)
 
+Use one calibrated photograph for **4/a. Fissure analysis** (fissures, ridges and sides), **4/b. Pattern analysis** (individual features such as lenticels and knobs), or both. Each analysis can run independently. Save one `.bark` session to resume work on the same image and scale.
+
+## Guided demos and samples
+
 Choose **Agree and start a guided demo** on the welcome screen or use the **play icon** in the header. Each tour uses a different bark photograph.
 
 - **Rectification** opens [for_rectification.jpg](demo/for_rectification.jpg). Trace the highlighted positions on each blue band. Keep one mark per millimetre, including 0 and 100, for 101 marks per scale. **Load mm marks** restores an editable reference set. Calibrate each scale with marks 40 and 50 (4 cm and 5 cm). Confirm 1 cm for the ten intervals between them. Rectify the photo and choose **Crop by margins** to remove the bands.
@@ -17,6 +21,8 @@ Choose **Open from GitHub** to start in `test_images` on `main`. Photos there en
 
 Sessions keep their saved calibration. For an analyzed example, open `tests/v53/geometry.bark` from the repository root. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
+## Phone controls
+
 On a phone, choose **Workflow → Image loading → Take photo**. Allow camera access, frame both reference scales and tap **Capture photo**. Check the focus and choose **Retake** or **Use photo**. The picture opens locally, ready for calibration. If the live preview is unavailable, choose **Use phone camera app** or select a picture from the gallery with **Load image**.
 
 Swipe left to move through **Workflow → Image → Results** and right to go back. Loading a photo opens **Image**. Swipe right on the fitted photo for **Workflow** or left for **Results**. Status and progress stay at the bottom of every page. Scroll below the photo to use **View & Overlays** and **System & Processing** together. In landscape the controls sit beside the image.
@@ -25,19 +31,36 @@ Swipe left across a slider in **Workflow** to open **Image** without changing th
 
 Tap the **arrow icon** in the header to turn on precision aiming. Touch below the target so the long arrow extends above your thumb. Slide the ring at the tip into place and lift to select. A second finger cancels the pending selection. Tap the icon again to return to direct taps and one-finger panning. Both phone demos let you practise. Open **… → Help** for the full manual.
 
+## Language and file handling
+
 The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** opens the default email client. On phones it is in the **…** menu. With an image open, the analyzer also offers a .bark download. Check the image, notes and measurements before attaching the file yourself.
 
 Local inputs include HEIC/HEIF, AVIF, WebP, GIF and JFIF alongside PNG, JPEG, BMP and TIFF. The optional [heic-to decoder](https://github.com/hoppergee/heic-to) loads on demand. See the [decoder license](public/licenses/heic-to.txt).
 
+## 4/a. Fissure analysis
+
 Measure fissure and ridge networks locally in a Web Worker. The numerical reference is `microquadrat_analyzer_ridge_detection_v53.py`. See [v53 verification and screenshots](docs/v53.md) for the comparison with Python and remaining checks.
 
 - Load and calibrate a picture, select its fissure tone and run analysis. Hover near a junction or enable **V / X segments** for yellow V and cyan X labels on screen and in PNG exports.
-- Review **Ecological Indices** at the end of Statistics. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure bottoms. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
-- The UTF-8 CSV contains 70 fields. Minimum line length (`Min_Line_Length_cm`) applies to both fissure bottoms and ridge tops. CSV merger recognizes the earlier column heading. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
+- Review **Ecological Indices** in the fissure statistics. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure bottoms. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
+- The UTF-8 fissure CSV contains 70 fields. Minimum line length (`Min_Line_Length_cm`) applies to both fissure bottoms and ridge tops. CSV merger recognizes the earlier column heading. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
 - Opening a legacy session recalculates measurements from its stored masks, fissure bottoms and ridge tops. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
 - For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and select a tone. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Use unique file names even before the extension. A .bark.pending file flags an interrupted pair. Confirm replacement only after checking earlier results. Without folder access, save each ZIP download and choose Continue when the batch pauses.
 
-New classifications use method revision `1.0-r2`, recorded in `Segmentation_Version` and the session method details. This revision fixes the random seed for each image, the side-analysis stopping criteria, directional colour linking and missing regions during OpenCV memory growth. Rerunning older images can change numerical results. Keep the original .bark files and use a consistent revision across a study.
+New fissure classifications use method revision `1.0-r2`, recorded in `Segmentation_Version` and the session method details. This revision fixes the random seed for each image, the side-analysis stopping criteria, directional colour linking and missing regions during OpenCV memory growth. Rerunning older images can change numerical results. Keep the original .bark files and use a consistent revision across a study.
+
+## 4/b. Pattern analysis
+
+Open a rectified photo, check its physical width and go directly to **Pattern analysis**. You can skip fissure tone selection and fissure detection. To try the workflow without a photo, open 4/b and choose **Try a synthetic 10 cm sample**. Run with the defaults to measure 24 shapes in four rows.
+
+1. Set the trunk tilt in degrees clockwise from vertical and a counting margin in millimetres. A margin leaves the surrounding bark visible while moving the counting frame inward.
+2. Choose **Add centre** for a count or **Outline** for a footprint and shape. To search automatically, set the target, contrast, length range in millimetres and sensitivity, then choose **Run pattern analysis**.
+3. Review the overlay. Accept or reject proposals, add missing features, and redraw, split or merge outlines. **Use reviewed examples** lets accepted features and rejected lookalikes guide another search. Rerunning replaces pending proposals and keeps reviewed records.
+4. Save the session and export separate pattern CSVs for the sample summary and individual objects. Pending proposals contribute to provisional results. Check the confirmed summary before comparing trees.
+
+Outline, direction and arrangement answer separate questions. A diamond-shaped outline alone cannot establish that a feature is a lenticel. Transverse rows within one photograph can show local banding. A complete ring requires views around the trunk. See the [technical guide](docs/en/methodology.md) for formulas, sampling rules and limitations.
+
+## Image limits
 
 The browser accepts up to 25 megapixels per input image and 13 megapixels per analysis or rectified output, with at most 16,384 pixels per edge. Crop or resize larger photographs first and check calibration. The app preserves the submitted resolution. See the technical guide for the processing and archive limits.
 
@@ -126,6 +149,8 @@ bark/
 │   │   ├── topbar.js          # Top bar controller
 │   │   ├── modals.js          # Modal dialog helpers
 │   │   └── toast.js           # Toast notification system
+│   │
+│   ├── pattern/               # Pattern detection, review and measurement
 │   │
 │   ├── algorithms/
 │   │   ├── index.js           # Algorithm exports & worker pipeline entry
@@ -217,7 +242,7 @@ The bundled UTIF decoder loads TIFF images locally. Batch input supports JPEG, P
 
 ### OpenCV.js integration
 
-Scientific image-processing algorithms run locally using **`@techstark/opencv-js` (v4.12.0-release.1)** bundled inside a dedicated ES module Web Worker (`src/workers/analysis.worker.js`), with zero external CDN requests. See [docs/Phase2_Implementation_Report.md](docs/Phase2_Implementation_Report.md) for architecture and compatibility details.
+Fissure analysis and rectification run locally using **`@techstark/opencv-js` (v4.12.0-release.1)** bundled inside a dedicated ES module Web Worker (`src/workers/analysis.worker.js`), with zero external CDN requests. See [docs/Phase2_Implementation_Report.md](docs/Phase2_Implementation_Report.md) for architecture and compatibility details.
 
 ### Running unit tests
 

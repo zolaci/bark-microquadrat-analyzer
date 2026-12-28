@@ -1,6 +1,6 @@
 # Bark Microquadrat Analyzer 1.0 · Felhasználói kézikönyv
 
-A mikro­kvadrát a kéreg egy kisméretű, ismert méretű mintaterülete. A fényképen elkülöníthetők a repedések, a kiemelkedő gerincek és a lejtős oldalak. A mélységtől függő mutatókhoz a fán végzett mérések is szükségesek.
+A mikrokvadrát a kéreg egy kis, ismert méretű mintaterülete. A 4/a. Repedéselemzés részben a repedéseket, a kiemelkedő gerinceket és a lejtős oldalakat térképezheti fel. A 4/b. Mintázatelemzés részben az egyes képleteket, például a lenticellákat (paraszemölcsöket) és a dudorokat számolhatja meg és mérheti meg. A két elemzés ugyanazt a képet és léptéket használja. Külön is elvégezheti őket, az eredményeket pedig közös .bark fájlba mentheti.
 
 ## 1. Próbálja ki egy példán
 
@@ -20,7 +20,7 @@ Válassza a Lépték kalibrálása gombot. Jelölje ki a 40-es jelet 4 cm-nél, 
 
 A bemutató JPEG-képén a skálákról eltávolítottuk a beszállító négy feliratát. Mind a négy felirat a méréshez használt osztásjeleken és a vizsgált kéregfelületen kívül volt.
 
-Az Elemzés a demo/for_analysis.png fájlt nyitja meg. Ez egy 10 cm széles, rektifikált minta. A sötét és vörösesbarna repedések miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, és hagyja meg az alapértékeket. Az oldalelemzés maradjon kikapcsolva. Indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával. Mindkét bemutató végén láthatók az exportálási lehetőségek és az ingyenes mintaképek hivatkozása a GitHub test_images mappájához.
+Az Elemzés bemutató a repedések mérését mutatja be a demo/for_analysis.png képen. Ez egy 10 cm széles, rektifikált minta. A sötét és vörösesbarna repedések miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, és hagyja meg az alapértékeket. Az oldalelemzés maradjon kikapcsolva. Indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával. Mindkét bemutató végén láthatók az exportálási lehetőségek és az ingyenes mintaképek hivatkozása a GitHub test_images mappájához.
 
 A GitHub példái között egy mentett eredményt is kipróbálhat.
 
@@ -88,39 +88,71 @@ A Vágás részben rajzoljon téglalapot a megtartandó kéreg köré, vagy adja
 
 A Metaadatok hozzáadása gombbal adja meg a minta azonosítóját, a fajt, a törzskerületet, a mellmagassági átmérőt (DBH), a kéregvastagságot, a tájolást és a megjegyzéseket. Kövesse a mezők mértékegységeit. Régebbi munkamenetnél ellenőrizze a tájolást.
 
-## 6. Elemzés és ellenőrzés
+## 6. A repedések és a gerincek mérése
 
-A Kvantitatív elemzés részben válassza ki a repedések tónusát. A lehetőségek a Sötét, Vörösesbarna, Vegyes és Világos. A Vegyes egyszerre keresi a sötét és vörösesbarna repedéseket. Induljon az alapértékekkel. A nagyobb szerkezeti kernel elsimítja a kis sötét részleteket. A minimális repedésterület növelésével az apró foltokat, a minimális vonalhossz növelésével a repedésfenekek és gerinctetők rövid vonalait szűrheti ki. Ha valódi részletek vesznek el, csökkentse a küszöböt.
+A 4/a. Repedéselemzés részben válassza ki a repedések tónusát. A lehetőségek a Sötét, Vörösesbarna, Vegyes és Világos. A Vegyes egyszerre keresi a sötét és vörösesbarna repedéseket. Induljon az alapértékekkel. A nagyobb szerkezeti kernel elsimítja a kis sötét részleteket. A minimális repedésterület növelésével az apró foltokat, a minimális vonalhossz növelésével a repedésfenekek és gerinctetők rövid vonalait szűrheti ki. Ha valódi részletek vesznek el, csökkentse a küszöböt.
 
 Az oldalak elemzésével elkülönítheti az oldalakat a gerincektől és becsülheti a felszínt. Indítsa el az elemzést. Újabb futtatás előtt mentsen, mert az új eredmények felváltják a korábbi méréseket. A csúszkák módosítása a következő futtatáskor érvényesül. A statisztika és az eredményfájlok a befejezett elemzés beállításait mutatják.
 
 Vesse össze a színeket a kéreggel. Ha nincs találat, ellenőrizze a tónust és a kivágást. Gyenge kontraszt, az egész képet kitöltő repedésmaszk vagy hiányos eredmény esetén ellenőrizze a felvételt, a megvilágítást és a léptéket. Az N/A és az üres cella hiányzó értéket jelöl. Ezt különítse el a nullától.
 
-## 7. Rétegek és foltok vizsgálata
+## 7. Foltok vizsgálata és a terepi mélységadatok felvétele
 
 A Nézet és rétegek részben kapcsolhatók a piros repedések, zöld gerincek, rózsaszín oldalak, kék repedésfenekek és narancssárga gerinctetők. A vonalak a foltok becsült közepét követik. A mélységet a fán kell megmérni. Az összes réteget együtt is megjelenítheti vagy elrejtheti. Kapcsolja be a V / X szakaszokat az elágazások és kereszteződések megtekintéséhez. Az azonosításhoz vigye a mutatót egy csomópont közelébe.
 
 A Folt-vizsgálóval a mutató alatti összefüggő folt és a hozzá tartozó repedésfenék vagy gerinctető kiemelkedik. Kattintással láthatja a típust, sorszámot, területet, szélességet és hosszt. Az oldalak méretei a foltot legszorosabban befoglaló téglalapra vonatkoznak. A mutató elmozdításakor a kiemelés eltűnik. Kilépéshez kattintson ismét az ikonra vagy nyomja meg az Esc billentyűt.
 
-## 8. Terepen mért mélységek
+Először a fán mérje meg a repedés mélységét. Jelenítse meg a kék repedésfenekeket. Válassza a Repedésmélység hozzáadása gombot, kattintson a megfelelő kék vonal közelébe, és írja be a mért mélységet milliméterben. Ismételje meg a többi mérési helyen. A megjelölt szakaszok láthatók maradnak. A mélységet a szakasz fölé vitt mutatóval olvashatja le. Hibás adat törléséhez kattintson jobb gombbal a jelölésre és válassza a törlést. Az Esc billentyűvel fejezheti be.
 
-Jelenítse meg a kék repedésfenekeket. Válassza a Repedésmélység hozzáadása gombot, kattintson a megfelelő kék vonal közelébe, és írja be a mért mélységet milliméterben. Ismételje meg a többi mérési helyen. A megjelölt szakaszok láthatók maradnak. A mélységet a szakasz fölé vitt mutatóval olvashatja le. Hibás adat törléséhez kattintson jobb gombbal a jelölésre és válassza a törlést. Az Esc billentyűvel fejezheti be.
+A repedéselemzés statisztikájában a mintaadatok és a beállítások után a repedések, gerincek, mélységadatok, oldalfelületek és ökológiai mutatók következnek. Összehasonlítás előtt ellenőrizze a megmért hosszt és a kizárt adatok számát. A többletfelület becsléséhez oldalakra és mélységadatokra is szükség van.
 
-A statisztikában a mintát és a beállításokat a repedések, gerincek, mélységadatok, oldalfelületek, végül az ökológiai mutatók követik. Összehasonlítás előtt ellenőrizze a megmért hosszt és a kizárt adatok számát. A többletfelület becsléséhez oldalakra és mélységadatokra is szükség van.
+## 8. A kéreg felszínén látható képletek számlálása és körberajzolása
 
-## 9. Mentés és újrakezdés
+Nyisson meg egy rektifikált képet, és ellenőrizze a valós szélességét. Ha terepi fotóval dolgozik, előbb rektifikálja és vágja körbe. Ezután közvetlenül a 4/b. Mintázatelemzés részre léphet. A repedések tónusát üresen hagyhatja, a 4/a. lépést kihagyhatja.
 
-A .bark munkamenetet később folytathatja. Az eredeti fényképet külön őrizze meg. A CSV exportálása egy táblázatsort ment. A CSV összefűzése azonos oszlopkészletű fájlokat egyesít. Hiba esetén ellenőrizze a fejléceket. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti. A lebegő feliratok eltűnnek, ha elmozdítja a mutatót.
+Gyakorláshoz kép betöltése előtt nyissa meg a 4/b. részt, és válassza a 10 cm széles mesterséges mintát. Indítsa el a mintázatelemzést az alapbeállításokkal. A négy sorban összesen nyolc vízszintes ellipszis, nyolc függőleges rombusz és nyolc kör látható. A 80 cm²-en észlelt 24 képlet sűrűsége 30 képlet 100 cm²-enként. A példa a geometriai mérések ellenőrzésére szolgál.
 
-A rétegek elrejthetők az eredmények elvesztése nélkül. Az elemzés megismétléséhez módosítsa a beállításokat, majd indítsa el újra az elemzést. A kép törlése kiüríti a munkaterületet. Törlés, képcsere vagy a lap bezárása előtt mentsen.
+Döntse el előre, mit tekint egy képletnek. Ha például sorokba rendeződő lenticellákat számol, határozza meg, hogyan kezeli az összeérő párokat. Minden mintán ugyanazt a szabályt kövesse. A felváló kéreg széle vagy az árnyéka összefüggő lenticellasornak tűnhet.
 
-## 10. Kötegelt feldolgozás
+A törzs dőlését a kép függőleges irányától az óramutató járásával megegyezően, fokban adja meg. Ha a törzs a képen függőleges, használjon 0°-ot. A metaadatok között megadott égtáj azt jelzi, a fa melyik oldaláról készült a felvétel.
+
+A milliméterben megadott margó mind a négy széltől beljebb helyezi a számlálókeretet. Így a keret közelében lévő képletek körvonalát a kereten túl is követheti. Nulla margóval a teljes képet vizsgálja. A margót számlálás előtt válassza meg. A dőlés vagy a margó módosításával a mérések azonnal frissülnek. Az új keresés a módosított dőléssel rangsorolja a találatokat.
+
+Kézi számláláskor jelölje meg minden képlet középpontját egyszer. Így a darabszámot és a helyzetet rögzíti. Ha a méretet és az alakot is mérné, a körvonal mentén sorban jelöljön ki pontokat, majd fejezze be a rajzolást. Minden képlet csak egyszer szerepeljen. A kézi felmérést automatikus keresés nélkül is elvégezheti.
+
+Automatikus kereséshez válassza ki a keresett képlettípust és a környező kéreghez viszonyított kontrasztot. Adja meg a legkisebb és a legnagyobb hosszt milliméterben. Állítsa be az érzékenységet, majd indítsa el a mintázatelemzést. Vesse össze a jelöléseket a fényképpel. Ha sok apró képlet kimaradt, ellenőrizze az alsó hosszkorlátot, és próbálja növelni az érzékenységet. Az árnyékokban keressen téves találatokat.
+
+## 9. A mintázatok ellenőrzése és javítása
+
+Ellenőrzéskor válasszon ki egy képletet. A valódi találatot fogadja el, a téveset utasítsa el. Lépjen tovább a következőre. Az összes elfogadása megerősítés után minden függőben lévő találatot elfogad. Előtte nézze át a teljes képet. A kimaradt képleteket kézzel pótolja.
+
+A képlet típusát és alakját külön javíthatja. A rombusz például a körvonalat írja le. Annak eldöntéséhez, hogy a képlet lenticella-e, szükség lehet terepi ellenőrzésre. A szemből készített fényképen a dudor vetülete látszik, magassága ebből nem állapítható meg.
+
+A pontatlan körvonalat rajzolja újra. Ha egy körvonal két képletet fog közre, válassza a szétválasztást, és két ponttal jelölje ki a köztük húzódó választóvonalat. Összevonáskor jelölje ki a második képletet is. Ellenőrizze az új körvonalat, mert az a két rész közötti területet is magában foglalja.
+
+Az elutasított találat ellenpéldaként megmarad. A törléssel eltávolítja a bejegyzést. A visszavonással az előző módosítást vonhatja vissza. A mintázatok törlése eltávolítja a mintázatelemzés adatait. Törlés vagy új módszer kipróbálása előtt mentse el a munkamenetet.
+
+Az újabb kereséshez fogadjon el néhány jellegzetes képletet, és utasítson el néhány hasonló, de téves találatot. Kapcsolja be az ellenőrzött példák használatát, majd futtassa újra a mintázatelemzést. Az új javaslatok a függőben lévő találatokat váltják fel. Az ellenőrzött bejegyzések megmaradnak. Nézze át az új találatokat is.
+
+Az előzetes összesítés az elfogadott és a még ellenőrizetlen találatokat együtt tartalmazza. Minták összehasonlítása előtt fejezze be az ellenőrzést. A keresztirányú sorok helyi sávosságra utalnak. Annak megállapításához, hogy egy gyűrű teljesen körbeéri-e a törzset, több oldalról készült felvételek szükségesek.
+
+## 10. Mentés és újrakezdés
+
+A .bark munkamenetben együtt mentheti a képet, a léptéket és mindkét elemzés adatait. Az eredeti fényképet külön őrizze meg. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti. A lebegő feliratok eltűnnek, ha elmozdítja a mutatót.
+
+Az exportálási lehetőségek között a CSV exportálása a repedéselemzés egy eredménysorát menti. A CSV összefűzése azonos oszlopkészletű fájlokat egyesít. Hiba esetén ellenőrizze a fejléceket.
+
+A mintázatelemzéshez külön CSV-fájlba mentheti a minta összesítését és az egyes képletek adatait. Az összesítésben elkülönülnek az előzetes és az elfogadott megfigyeléseken alapuló eredmények. A képletenkénti táblázatban ellenőrizheti az egyedi döntéseket és méréseket. Mindkét fájl elérhető akkor is, ha a keresés nem adott találatot. A hiányzó mérés, például egy körvonal nélkül jelölt középponthoz tartozó terület, különbözik a nullától.
+
+A kép törlése kiüríti a munkaterületet. Törlés, képcsere vagy a lap bezárása előtt mentsen.
+
+## 11. Repedések kötegelt elemzése
 
 Azonos valós szélességű, már rektifikált képeket használjon. A fájlnevek kiterjesztés nélkül is legyenek egyediek. Nyissa meg a mappát kötegelt elemzéshez, vagy jelöljön ki több képet. Írja be a közös szélességet, ellenőrizze az előnézetet, állítsa be a tónust, a küszöböket és az oldalak elemzését, majd indítsa a feldolgozást. Az előnézet a közös szélességet használja. Az egyedi vágást és a mintaadatok megadását a kötegelt feldolgozáson kívül végezze.
 
 Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark és a CSV fájl. Meglévő fájlpároknál dönthet a kihagyásról vagy az újrafeldolgozásról. A .bark.pending fájl megszakadt mentést jelez. A hiányos fájlpár felülírása előtt ellenőrizze a meglévő eredményeket. Fájlkijelölés esetén mentsen el minden letöltött ZIP-fájlt. Nagy kötegnél a program a letöltések között szünetet tart. A szünetben az elkészült eredményeket is letöltheti. Leállításkor az aktuális kép még elkészül. Folytatáskor az aktuális beállítások vonatkoznak a hátralévő képekre. Mentésig ne zárja be a lapot. Nézze át az összesítés figyelmeztetéseit és a sikertelen fájlokat.
 
-## 11. Nyelv, súgó és kapcsolat
+## 12. Nyelv, súgó és kapcsolat
 
 Magyar nyelvű böngészőben az alkalmazás magyarul indul. Az EN és HU gombbal válthat nyelvet. A Súgó ezt a kézikönyvet, a könyv ikon a műszaki leírást nyitja meg. A menüből fejezetet választhat. A lejátszás ikon vezetett bemutatót indít. Az Információ a verziót, a szerzőt és az elérhetőséget mutatja. A hivatkozás gombbal kimásolhatja a szoftver adatait. Bezáráshoz használja a Bezárás gombot, az Esc billentyűt vagy kattintson az ablakon kívülre.
 

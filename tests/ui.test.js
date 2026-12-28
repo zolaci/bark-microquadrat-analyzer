@@ -74,6 +74,7 @@ test('file action audit and right panel order', () => {
       'rectification',
       'cropping',
       'analysis',
+      'pattern',
       'system-status',
       'view-overlays',
       'export',
@@ -304,7 +305,7 @@ test('standalone manuals and technical guides are available in both languages', 
   for (const lang of ['en', 'hu']) {
     const manual = read('docs/' + lang + '/manual.md');
     const technical = read('docs/' + lang + '/methodology.md');
-    assert.equal(manual.match(/^## /gm).length, 11);
+    assert.equal(manual.match(/^## /gm).length, 12);
     assert.ok(technical.match(/^## /gm).length >= 16);
     for (const word of ['test_images', 'geometry.bark', 'HEIC', 'Esc', 'CSV', 'ZIP'])
       assert.ok(manual.includes(word));

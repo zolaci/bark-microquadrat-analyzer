@@ -2,6 +2,9 @@
 
 ## Browser edition 1.0
 
+- Choose 4/a. Fissure analysis, 4/b. Pattern analysis or both for a calibrated image. Pattern analysis runs independently of the fissure settings.
+- Mark centres or trace outlines by hand. Search for candidate features by target, contrast and length, review the overlay and use accepted and rejected examples to refine the search.
+- Inspect counts, projected cover, shape, orientation, spacing and transverse bands. Export the pattern summary and object records to separate CSVs, and keep both analyses in the same `.bark` session.
 - Take a photo in a live camera preview, review it and retake it if needed. The phone’s camera app is also available as a fallback.
 - The longer precision arrow keeps the tip visible above your thumb. Both phone demos let you practise aiming and lifting to select.
 - Phone tabs now follow the order Workflow → Image → Results. Swipe left across a slider to open Image without changing its value.
@@ -13,7 +16,7 @@
 - Use larger controls and text in the mobile layout. Bug Report opens an email draft and offers a separate session download for manual attachment.
 - The English and Hungarian interfaces, demos and guides now use consistent terms for reference scales, graduation marks, fissure bottoms and ridge tops.
 - The CSV heading for the shared length threshold is now `Min_Line_Length_cm`. CSV merge accepts the previous heading. Existing .bark sessions retain their original segmentation provenance.
-- The analysis calculations are unchanged.
+- Fissure calculations and the 70-column fissure CSV format are unchanged.
 
 ## Earlier development milestones
 

@@ -1,6 +1,6 @@
 # Bark Microquadrat Analyzer 1.0 · User manual
 
-A microquadrat is a small, measured area of bark. Use a photograph to map cracks (fissures), raised strips (ridges) and sloping surfaces (sides). To estimate depth-related features, you will also need measurements from the tree.
+A microquadrat is a small, measured area of bark. Use 4/a. Fissure analysis to map cracks (fissures), raised strips (ridges) and sloping surfaces (sides). Use 4/b. Pattern analysis to count and describe individual features such as lenticels or knobs. Both tools use the same picture and scale. You can use either one on its own or save both sets of results in one .bark session.
 
 ## 1. Try an example
 
@@ -20,7 +20,7 @@ Choose Calibrate scale. Select mark 40 at 4 cm and mark 50 at 5 cm. These marks 
 
 Four supplier labels were removed from the scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
-Analysis opens demo/for_analysis.png, a rectified sample 10 cm wide. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders and keep their default values. Leave side analysis off and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics. Each demo ends with the export tools and a link to free samples in test_images on GitHub.
+The Analysis demo shows how to measure fissures. It opens demo/for_analysis.png, a rectified sample 10 cm wide. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders and keep their default values. Leave side analysis off and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics. Each demo ends with the export tools and a link to free samples in test_images on GitHub.
 
 To explore a saved result at your own pace, use the GitHub examples.
 
@@ -88,39 +88,71 @@ In Cropping, draw a rectangle around the bark you want to keep. Alternatively, e
 
 Choose Add metadata to record sample ID, species, circumference, diameter at breast height (DBH), bark thickness, orientation and comments. Follow the units beside the fields. Check orientation when importing older sessions.
 
-## 6. Run and check the analysis
+## 6. Measure fissures and ridges
 
-In Quantitative analysis choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Mixed finds dark and reddish-brown fissures together. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or Minimum line length to exclude short lines along fissure bottoms and ridge tops. Lower a threshold if real features disappear.
+In 4/a. Fissure analysis choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Mixed finds dark and reddish-brown fissures together. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or Minimum line length to exclude short lines along fissure bottoms and ridge tops. Lower a threshold if real features disappear.
 
 Enable Side analysis to distinguish sides from ridges and support surface estimates. Click Run analysis. Keep a copy of your results before repeating the analysis because a new run replaces earlier readings. Changes to the sliders take effect on the next run. Statistics and saved results show the values used for the completed run.
 
 Compare the colours with the bark. If no fissures were found, check the tone and crop. For low contrast, a completely filled mask or incomplete results, check the source, lighting and scale and rerun. Missing values appear as N/A or empty cells. A missing measurement is different from zero.
 
-## 7. View layers and inspect a patch
+## 7. Inspect patches and add field depths
 
 View & Overlays controls red fissures, green ridges, pink sides, blue fissure bottoms and orange ridge tops. Each line follows the estimated centre of a fissure or ridge. Actual depth must be measured on the tree. Show / Hide all switches the layers together. Turn on V / X segments to see branches and crossings. Hover near a junction to identify it.
 
 Activate Patch inspector. Hover to highlight one connected patch and its fissure bottom or ridge top, when available. Click to read its class, number, area, width and length. Side measurements describe the rectangle that best fits the patch. Move away to clear the highlight. Click the icon again or press Esc to exit.
 
-## 8. Add field depths
+Measure depth on the tree first. Show fissure bottoms. Select Add fissure depth, click near the corresponding blue line and enter the measured depth in millimetres. Repeat at other measured locations. The marked intervals remain visible. Hover over one to read its depth. Right-click the marker and select the removal command to correct a mistake. Press Esc when finished.
 
-Show fissure bottoms. Select Add fissure depth, click near the corresponding blue line and enter the measured depth in millimetres. Repeat at other measured locations. The marked intervals remain visible. Hover over one to read its depth. Right-click the marker and select the removal command to correct a mistake. Press Esc when finished.
+The fissure statistics include sample details and settings, fissures, ridges, depth readings, side area and ecological indices. Check the measured length and the number of excluded readings before comparing samples. For estimates of extra surface area you need both sides and depth readings.
 
-Statistics lists sample details and settings, fissures, ridges, depth readings, side area and finally ecological indices. Check the measured length and the number of excluded readings before comparing samples. For estimates of extra surface area you need both sides and depth readings.
+## 8. Count and outline bark features
 
-## 9. Save, export or start again
+Open a rectified photograph and check its physical width, or straighten and crop a field photo first. Go straight to 4/b. Pattern analysis. You can leave the fissure tone unset and skip 4/a.
 
-Save .bark session to resume work later. Keep the original photo separately. Export CSV saves one row for a spreadsheet. CSV merger combines results with the same columns. Check the labels if a merge fails. Save canvas as PNG captures the current view, frame and enabled layers. Hover labels disappear when the pointer leaves.
+To practise, open 4/b before loading a photo and choose Try a synthetic 10 cm sample. Run pattern analysis with the default settings. The four rows contain eight horizontal ellipses, eight vertical diamonds and eight circles in total. With 24 features in 80 cm², the density is 30 per 100 cm². This example lets you check the geometric measurements.
 
-Use Show / Hide all to change the visibility of overlays without losing results. To repeat an analysis, adjust the settings and choose Run analysis. Clear image empties the workspace. Save before clearing, replacing a picture or closing the tab.
+Choose what you will count. For example, on a trunk with rows of lenticels, decide how you will treat two that touch. Keep this rule for the whole study. A long peeling edge or a shadow can look like several joined lenticels.
 
-## 10. Process several pictures
+Set Trunk tilt in degrees clockwise from the top of the image. Use 0° for an upright trunk. This angle describes the trunk in the photo. The compass direction recorded in metadata describes which side of the tree you photographed.
+
+Set Counting margin in millimetres to move the counting frame in from all four edges. This leaves surrounding bark visible so you can trace objects near the frame. Use 0 for the full picture. Decide on the margin before counting. Changes to tilt or margin update the measurements immediately. A new search uses the revised tilt when ranking suggestions.
+
+To work by hand, choose Add centre and mark each feature once. This gives a count and location. For measurements of size and shape, choose Outline, mark points around the boundary in order and choose Finish outline. Use one record per feature. You can do all of this without running automatic detection.
+
+For automatic detection, choose the Target and the Contrast of the features against the bark. Set the shortest and longest features to look for in millimetres. Adjust Sensitivity and choose Run pattern analysis. Compare the overlay with the photo. If many small features are missing, check the lower length limit and try higher sensitivity. Check for extra detections in shadows.
+
+## 9. Review and correct patterns
+
+Choose Review and select a feature. Accept a real observation or Reject a false detection. Use Next to continue. Accept all confirms every pending proposal after a warning. Inspect the entire image before using it. Add any missing features by hand.
+
+Correct the kind and shape separately. For example, a diamond describes an outline. Lenticel is an identification that may need confirmation on the tree. A single frontal photo shows the footprint of a knob but cannot tell you its height.
+
+Use Redraw to replace a poor boundary. If one outline encloses two features, choose Split and mark two points on a line between them. To combine fragments, choose Merge and select the second feature. Check the new outline because it encloses the space between the fragments.
+
+Reject keeps a false detection as a negative example. Delete removes a record. Undo reverses an edit. Clear patterns removes the pattern records. Save a copy of the session before clearing or trying a different approach.
+
+To guide another search, accept a few typical features and reject some lookalikes. Turn on Use reviewed examples and run pattern analysis again. The new proposals replace pending ones. Your reviewed records remain available. Check the new proposals too.
+
+While results are provisional, the displayed totals include accepted and pending features. Review the remaining proposals before comparing samples. A group of marks in a transverse row shows local banding. To establish a continuous ring you need views around the trunk.
+
+## 10. Save, export or start again
+
+Choose Save .bark session to keep the picture, scale and work from both analyses together. Keep the original photograph separately. Save canvas as PNG captures the current view, frame and visible overlays. Hover labels disappear when the pointer leaves.
+
+Under Export options, Export CSV saves one row of fissure results. CSV merger combines files with matching columns. Check the labels if a merge fails.
+
+Pattern analysis has separate CSV files for the sample summary and individual objects. The summary distinguishes provisional results from confirmed observations. Use the object file to check individual decisions and measurements. Both exports are available even if a search finds nothing. A missing measurement, such as the area of a centre without an outline, differs from zero.
+
+Clear image empties the workspace. Save before clearing, replacing a picture or closing the tab.
+
+## 11. Process several pictures for fissures
 
 Use pre-rectified photographs of the same physical width. Give each a distinct name before the extension. Choose Open folder for batch analysis, select the folder or multiple images, enter the common width and check the preview. Set the tone, thresholds and sides option, then start the batch. The preview uses the shared width. Crop a picture or enter its individual metadata outside the batch.
 
 With folder access, the app writes a .bark and CSV beside each image. Review the choice to skip existing pairs or process them again. A .bark.pending file marks an interrupted save. Check the original files before approving replacement of an incomplete pair. With file selection, save each ZIP download. Large batches pause between downloads. You can also download completed results while paused. Stop finishes the current file. Continue applies current settings to the remaining pictures. Stay on the page until the files are saved. Review warnings and failed files in the final summary.
 
-## 11. Language, help and contact
+## 12. Language, help and contact
 
 A Hungarian browser opens the Hungarian interface. Switch languages with EN and HU. Help opens this manual. The book opens Technical details. Both have a section menu. The play icon starts a demo. Info shows the version, author and contact. Cite copies the software reference. Close a reading window with Close, Esc or a click outside.
 

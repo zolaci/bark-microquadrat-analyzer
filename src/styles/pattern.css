@@ -1,0 +1,88 @@
+#pattern-panel [hidden], #pattern-layers[hidden], #pattern-review[hidden],
+#pattern-stats[hidden], #export-controls [hidden] {display:none}
+#pattern-setup, #pattern-review {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+}
+#pattern-setup label:not(.toggle-row), #pattern-review label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  color: #c8dce2;
+  overflow-wrap: anywhere;
+}
+#pattern-panel .panel-select, #pattern-review .panel-select,
+#pattern-setup input[type=number] {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px;
+  background: #16252d;
+  border: 1px solid #536a74;
+  border-radius: 5px;
+  color: #f0f7f9;
+  font-size: 13px;
+}
+.pattern-help, .pattern-warning, .pattern-measures {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color: #c7d9de;
+}
+.pattern-warning { color:#ffda8b }
+.pattern-measures {font-variant-numeric:tabular-nums; color:#d5f3ed}
+.pattern-pair, #pattern-layers {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+}
+#pattern-layers { border-top: 1px solid #475960; padding-top: 6px }
+#pattern-review button, #pattern-setup button { white-space: normal; overflow-wrap: anywhere }
+#pattern-options summary, .pattern-refine summary {
+  cursor: pointer;
+  padding: 7px 0;
+  font-weight: 600;
+  color: #98e3dd;
+}
+#pattern-options label {margin:6px 0}
+.pattern-head, .pattern-selected {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  line-height:1.45;
+}
+.pattern-head span, .pattern-selected strong { min-width:0; overflow-wrap:anywhere }
+.pattern-head {border-bottom:1px solid #48636b; padding-bottom:7px}
+.pattern-head button, .pattern-selected button {width:auto; flex:none}
+.pattern-selected div {display:flex; gap:4px}
+#pattern-done {color:#b2f6ec; border-color:#579c96}
+#pattern-reject, #pattern-delete, #btn-clear-pattern {color:#ffc0bd}
+.status-pending {color:#ffda8b}
+.status-accepted {color:#79e6d3}
+.status-rejected {color:#ffafa9}
+#pattern-stats {font-size:12px;line-height:1.45; margin-bottom:16px}
+#pattern-stats :is(h3,h4) {font-size:1.06em; margin:9px 0 5px; color:#92e3db}
+#pattern-stats h3 {margin-top:0}
+#pattern-stats dl div {display:flex; justify-content:space-between; gap:6px; border-bottom:1px solid #304049; padding:3px 0}
+#pattern-stats dd {text-align:right; font-variant-numeric:tabular-nums}
+#pattern-stats p {margin:7px 0}
+#pattern-stats:not([hidden]) ~ #stats-empty {display:none}
+.pattern-totals {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:8px 0}
+.pattern-totals div {background:#22373d; padding:6px 0; border-radius:5px; text-align:center; font-size:.94em; overflow-wrap:anywhere}
+.pattern-totals b {display:block; font-size:1.35em; color:#9ceadd}
+.compact :is(#pattern-setup,#pattern-review,#pattern-stats) {font-size:var(--text-size)}
+.compact :is(#pattern-setup,#pattern-review) .panel-select,
+.compact #pattern-setup input[type=number] {min-height:var(--control-size); font-size:var(--text-size)}
+.compact :is(#pattern-options,.pattern-refine) summary {min-height:48px; padding-block:12px}
+.compact #pattern-review {padding-bottom:10px; order:-1}
+.compact #pattern-review .panel-btn {font-size:var(--text-size); min-height:52px; padding:7px 5px}
+.compact #canvas-actions:has(#pattern-review:not([hidden])) :is(#touch-guide,#touch-done,#touch-coords,#arrow-hint) {display:none}
+.compact #canvas-actions:has(#pointer-tools:not([hidden])) #pattern-review {display:none}
+.compact .pattern-selected {flex-wrap:wrap}
+.compact #pattern-panel .pattern-pair, .compact #pattern-review .pattern-pair {gap:8px}
+.compact #pattern-stats dd {max-width:48%; overflow-wrap:anywhere}

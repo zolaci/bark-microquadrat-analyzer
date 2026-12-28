@@ -1,4 +1,5 @@
 import { fitWithScale, paintMobileScale } from './mobileScale.js';
+import { drawPatterns } from '../pattern/overlay.js';
 import { initPrecisionPointer } from '../ui/precision.js';
 import {cursorCm,scrollAxis,panAt,attachScrollbars,gestureView,touchCentre,graduationStyle} from '../ui/viewport.js';
 import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotations.js';
@@ -374,7 +375,10 @@ export function render(png = false) {
       ? r => t('note.'+r.cls)+' '+r.kind+' #'+r.id : undefined);
   const tip=commands.findIndex(c=>c.type==='box');
   paintLayers({
-    frameAndPreviews:()=>_drawGuides(iw,ih,view,mode,rectification),
+    frameAndPreviews:()=>{
+      drawPatterns(_ctx, getState(), png);
+      _drawGuides(iw,ih,view,mode,rectification);
+    },
     junctions:()=>paintVx(_ctx,tip<0?commands:commands.slice(0,tip),compact() && !png),
     depths:()=>{
       const note=r=>paintNote(_ctx,[depthNote(r)],r.projected_pt??r.click_pt,view,r.id===hoverDepthId);
@@ -1097,7 +1101,7 @@ function _onMouseDown(e) {
     }
 
     if (_onLeftClick) {
-      const p = mode==='INSPECT' ? canvasToImage(cx,cy) : canvasToImageClamped(cx, cy);
+      const p = mode==='INSPECT' || mode==='PATTERN' ? canvasToImage(cx,cy) : canvasToImageClamped(cx, cy);
       _onLeftClick(p.x, p.y, { previewGraduationPt: _previewGraduationPt });
     }
     return;

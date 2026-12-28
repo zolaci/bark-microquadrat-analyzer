@@ -17,6 +17,7 @@ import { APP_VERSION } from '../../js/config/citation.js';
  */
 
 import { snapshotRun } from '../algorithms/analyzePicture.js';
+import { restorePatterns, defaultLayers } from '../pattern/model.js';
 import { initAnalysisWorker, runFissureAnalysisInWorker } from '../workers/workerClient.js';
 import {resultRow} from '../../js/v53/result.js';
 import {getInitialAnalysisState} from '../state/AppState.js';
@@ -162,6 +163,10 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     analysis_version: analysis.analysisVersion || 'v50-web',
     spine_settings: analysis.lineSettings || resolveLineSettings(),
   };
+  if (state.pattern) {
+    saved.pattern_analysis = state.pattern;
+    saved.pattern_layers = state.patternLayers ?? defaultLayers;
+  }
   if (!modern) return saved;
   // v53 uses the unrounded result table instead of v50's cached scalar summaries.
   for (const key of ['fissure_count_per_m2','v_index_per_m2','x_index_per_m2','mean_fissure_length_cm']) delete saved[key];
@@ -641,6 +646,9 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
   return {
     session,
     rectification: restoreScales(session.rectification,imgW,imgH),
+    pattern: restorePatterns(session.pattern_analysis, imgW, imgH, pxPerCm),
+    patternLayers: Object.fromEntries(Object.entries(defaultLayers).map(([key, fallback]) =>
+      [key, typeof session.pattern_layers?.[key] === 'boolean' ? session.pattern_layers[key] : fallback])),
     image: decodedImg.element || null,
     imageObjectUrl: decodedImg.objectUrl || null,
     imageData: decodedImg.imageData,

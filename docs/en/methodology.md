@@ -1,10 +1,10 @@
 # Bark Microquadrat Analyzer · Methods and interpretation · 1.0
 
-How much of a trunk surface is fissured, how are the fissures arranged, and what can field depths tell us about their shape? This guide defines the browser implementation, its assumptions and the limits of each answer. Numerical examples are illustrative. No biological response or validation accuracy is inferred from them.
+Sections 1–3 cover sampling and calibration for both analyses. Sections 4–16 describe the fissure network in 4/a. Fissure analysis. Sections 17–21 cover the individual features in 4/b. Pattern analysis. The methods can share one photograph and scale. The numerical examples illustrate the calculations. Biological interpretation and accuracy require independent observations.
 
 ## 1. Sampling unit and research design
 
-One observation is the final rectangular working image after rectification and cropping. The method assigns every pixel to a fissure, ridge or side. A fissure is a groove identified by optical contrast and geometry. A ridge represents raised bark. A side is a candidate slope between ridge and groove when that distinction is enabled. These are operational classes. Colour alone cannot establish relative elevation.
+One observation is the final rectangular working image after rectification and cropping. Fissure analysis assigns every pixel to a fissure, ridge or side. A fissure is a groove identified by optical contrast and geometry. A ridge represents raised bark. A side is a candidate slope between ridge and groove when that distinction is enabled. These are operational classes. Colour alone cannot establish relative elevation.
 
 Specify tree selection, quadrat placement and exclusion criteria before imaging. Align the trunk axis vertically. Standardize sampling height, compass aspect, illumination, focus, camera distance and wetness. Record tree and quadrat identifiers, species, circumference, diameter at breast height (DBH), bark thickness and date. Orientation in metadata indicates aspect. Image angles refer to the displayed axes. Rotating a photograph changes their interpretation.
 
@@ -112,7 +112,7 @@ Let T = Σℓᵢ. Mean μ = Σℓᵢwᵢ/T and population SD = √[Σℓᵢ(wᵢ
 
 For perimeter, count horizontal and vertical changes between fissure and other pixels inside the image as U. In each 2 × 2 block add one corner to C when the top and bottom rows differ in whether they change class. Add two for a checkerboard. Otherwise add zero. Corrected edge length P = [U − (1 − 1/√2)C]/p cm. Edge density P/A measures interface per projected area. The outer frame does not contribute. A winding narrow groove can have small cover and high edge density.
 
-## 12. Orientation and pattern classification
+## 12. Fissure orientation and network classification
 
 At each sampling midpoint s form a chord between positions s − 0.05 and s + 0.05 cm on the same line, clipped at its ends. Discard negligible chords. Let θᵢ = atan2(Δy, Δx) from image horizontal. Reversing the path does not change its axis. Vertical_Orientation_Ratio_pct is 100 times the fraction of valid length within 45° of vertical, including exactly 45°, modulo 180°.
 
@@ -152,15 +152,89 @@ Example. Take A = 100 cm², S = 20 cm² and L = 20 cm. One 4 mm reading represen
 
 Unmeasured surface stays planar in this estimate. Curved slopes, undercuts, fine roughness, water retention and true internal void geometry are unresolved. Report coverage and fallback count alongside RI and volume. A 3D scan or independent profile measurements are needed to evaluate these geometric assumptions.
 
-## 16. Reading the results and quality flags
+## 16. Fissure results and quality flags
 
 Analysis_Status = ok indicates a measurable network. zero_detected is a usable outcome with no retained fissures. The entire window is assigned to ridge, fissure count and length are zero and quantities requiring a fissure, such as mean width or orientation, are blank. Verify that tone, focus and filtering did not suppress actual grooves before accepting a biological absence.
 
 low_contrast applies when either dimension is below three pixels or all RGB channel ranges are below six intensity levels. mask_saturated indicates an all-fissure mask. incomplete signals missing or inconsistent geometry. not_run indicates no completed measurement. For unusable statuses retain identity and settings, exclude the measurement fields and investigate before rerunning. Preserve missing values in statistical software.
 
-The 70-column CSV starts with metadata, source name, scale, area, status, analysis and segmentation versions, tone, side option and three physical thresholds. Analyzer_Version identifies the application release (1.0). Segmentation_Version retains the source of the masks, which can differ for an imported session. Min_Line_Length_cm applies to both fissure bottoms and ridge tops. Sample_ID falls back to the filename stem. ID is the stem. Image_Name retains the extension. Use unique identifiers across folders. The remaining fields follow the definitions in sections 10–15. Units appear in suffixes. Numeric export uses up to 12 significant digits. Display rounding does not set measurement precision.
+The 70-column fissure CSV starts with metadata, source name, scale, area, status, analysis and segmentation versions, tone, side option and three physical thresholds. Analyzer_Version identifies the application release (1.0). Segmentation_Version retains the source of the masks, which can differ for an imported session. Min_Line_Length_cm applies to both fissure bottoms and ridge tops. Sample_ID falls back to the filename stem. ID is the stem. Image_Name retains the extension. Use unique identifiers across folders. The remaining fields follow the definitions in sections 10–15. Units appear in suffixes. Numeric export uses up to 12 significant digits. Display rounding does not set measurement precision.
 
-## 17. Ecological inference and validation design
+## 17. Pattern analysis and the counting frame
+
+Use 4/b. Pattern analysis for discrete surface features. A calibrated, rectified working image supplies the pixel scale. Fissure masks, tone and depth measurements play no role. A centre records one location. An outline records a projected footprint and supplies its area centroid as the location. The same record can carry a biological interpretation (lenticel, knob-like feature, other or unknown), a shape class and a review decision. Keep these distinctions when interpreting the results.
+
+Write q = p/10 for pixels per mm, with p in pixels per cm. With image dimensions W and H in pixels and a margin m in millimetres, the counting frame has sides W/q − 2m and H/q − 2m in mm. Its area F in mm² is their product. Frame coordinates include the top and left limits and exclude the bottom and right limits. Set m before viewing the density results and photograph sufficient extra bark to follow complete outlines.
+
+Count N centres inside the frame. The area in cm² is F/100. Density per 100 cm² is 10,000N/F. For example, a 100 × 80 mm photo with a 5 mm margin has a 90 × 70 mm frame covering 63 cm². With 21 counted centres, density is 33.3 per 100 cm². The same conversion applies to a count of one kind of feature. A margin changes the population sampled as well as the denominator.
+
+A centre can contribute to counts and spacing without an area estimate. An outline can contribute to cover even when its centre lies outside the frame. Clip footprints to the frame, take their union and report 100 × union area / F. This counts overlaps once. To integrate polygon union area, split the frame into horizontal strips at vertex levels and edge intersections, including crossings with the frame. Within each strip the covered width varies linearly. Multiply its value at mid-height by strip height and sum. The implementation leaves cover blank if the calculation exceeds 12 million active-edge visits.
+
+Cover is zero for an empty inventory. When the inventory contains only centres and at least one lies in the frame, cover is unavailable. If only some have outlines, the percentage describes the traced footprints. An outline may cross the counting frame and still be complete. An outline touching the edge of the photograph may be incomplete. Such counted objects contribute to the edge count and have unknown shape in the summary. Size and direction summaries use counted outlines clear of that boundary.
+
+## 18. Pattern detection, examples and review
+
+The detector searches the photograph at its working resolution. Default settings use All features, either contrast polarity, lengths 0.8–12 mm and sensitivity s = 50 on a 1–100 scale. Trunk tilt and margin start at zero. Length means the longer span of an outline along its principal axes. Convert the search bounds to pixels with q, enforce a minimum of two pixels and cap the maximum at the image diagonal.
+
+Use a summed-area table of integer brightness Y = floor((77R + 150G + 29B + 128)/256). Split the search range into successive bands [a,b] with b = min(3a, maximum). Compare square neighbourhoods of radii floor(a/12) and ceil(0.8b) pixels, truncated to the image. Let D be the smaller-window mean minus the larger-window mean. Retain light pixels with D ≥ 20 − 0.16s or dark pixels with D ≤ −(20 − 0.16s), according to the contrast choice. A higher sensitivity lowers both contrast and score thresholds.
+
+Join pixels of the same polarity by eight-neighbour connectivity. Discard regions within the outer two pixel rows or columns, those with fewer than max(5, a²/24) pixels and those occupying less than 20% of their axis-aligned bounding box. The box diagonal must reach a and its longer side must be at most 1.42b. At the box centre require at least half the local contrast threshold in the selected polarity. When the inner radius is positive, trim weak pixels at a cutoff 40% of the way from the outer to the inner mean. Retain at least five pixels.
+
+Construct a convex polygon around the remaining pixel corners, retaining at most 128 vertices. This fills inward bends in the boundary. Keep the candidate in the band containing its longer span L. Let U be the retained pixel count divided by hull area, capped at one. Reject a candidate if width B < 2 px, L/B > 8 or U < 0.63. The exported solidity describes the final outline.
+
+Compare the brightness at the centre to 16 equally spaced angular positions on an ellipse with semiaxes 0.73L + 1 and 0.73B + 1 pixels. Average each sample over a square of radius floor(B/8). Reverse the contrast sign for dark candidates. Use only sample positions inside the image with alpha ≥ 128. At least ten surrounding probes must be valid, at least 69% must have signed contrast ≥ 5, and mean contrast C must reach 5. Let f be the fraction passing and σ the population SD of signed contrasts.
+
+Let g(x) clamp x to [0,1], e = L/B and θ be the long-axis angle relative to the trunk's transverse direction. Define I = g((1 − U)/0.37) and J = (1 − |cos θ|)g((e − 2)/3). Write T for the population SD of brightness among retained pixels. The initial score is g(0.56C/(C + σ + 1.5T + 8) + 0.23g(C/35) + 0.21f − 0.30I − wJ). Use w = 0.15 for box fill ≤ 0.64 and 0.30 otherwise. The J penalty downweights long axial grooves, with a smaller penalty for tapered outlines such as diamonds. It can also suppress genuine elongated axial features. Treat the score as a ranking heuristic. It has no probability calibration.
+
+A provisional lenticel label requires e ≥ 1.8 or box fill ≤ 0.64. A knob label requires e ≤ 1.45 and fill ≥ 0.68 but < 0.90. Other candidates start as unknown. The All features option retains every kind. Selecting a specific biological target filters the proposals by suggested kind. Other emergence assigns the other category. These shortcuts use appearance, so anatomical identification requires independent evidence.
+
+The search suppresses candidates at reviewed locations. With Use reviewed examples enabled, the best nearby candidate supplies a comparison template for each accepted or rejected record. Without a local match, an outline passing the contrast checks can serve directly as a template. A centre alone needs a local match.
+
+For the same contrast polarity compare candidate i with example j by similarity exp(−2 ln²(Lᵢ/Lⱼ) − 3 ln²(eᵢ/eⱼ) − (ΔY/48)² − (ΔC/55)² − (Δfill/0.18)²). ΔY compares central brightness. Opposite polarities give zero. Let u and v be the highest similarities to accepted and rejected examples, respectively, or zero when absent. A known positive kind can transfer if u ≥ 0.55 and u > v. Adjust the score by +0.24u − 0.50v, clamp it and require at least 0.85 − 0.0045s.
+
+Rank eligible candidates by decreasing score. Two candidates compete if one centre lies inside a rectangle aligned with the other's principal axes and extending 0.52 times each full span on either side of its centre. This suppresses repeat proposals across scales but can hide touching objects. Check omissions as well as false positives. Reviewed records persist on subsequent runs and pending proposals are replaced. There is no model training across sessions.
+
+Manual editing can correct concavities smoothed by the convex detector. A valid polygon has 3–128 vertices, no self-intersections and at least one square pixel of area. Splitting uses the infinite line through two selected points and requires two valid pieces. Merging constructs a convex hull that can fill a gap between features. Inspect both operations and redraw as needed. A sample can store at most 1,000 records, including rejected ones. To bound memory, the search reduces 8,000 temporary candidates to the highest-scoring 4,000 before continuing. A truncated search cannot support a complete inventory.
+
+## 19. Projected shape and orientation
+
+For polygon vertices (xᵢ,yᵢ) in pixel coordinates, close the path with the first vertex. Let cᵢ = xᵢyᵢ₊₁ − xᵢ₊₁yᵢ. Area a = |Σcᵢ|/(2q²) mm² and perimeter P = Σ√(Δxᵢ² + Δyᵢ²)/q mm. The x coordinate of the centroid in pixels is Σ(xᵢ + xᵢ₊₁)cᵢ/(3Σcᵢ), and similarly for y. Measurements refer to the enclosed polygon. Tracing more vertices along one straight side does not give it extra weight.
+
+From the area covariance matrix take the principal angle ½atan2(2cov(x,y), var(x) − var(y)). When the eigenvalue gap is at most 10⁻⁹ times their sum, the angles are indeterminate. In that case the direction from the centroid to a farthest vertex provides a reference for shape fitting only. Project vertices onto this axis and its perpendicular. Divide each maximum minus minimum by q. The larger span L and smaller span B are the length and width in millimetres. Elongation is L/B, box fill is a/(LB), circularity is 4πa/P² and solidity is a divided by convex hull area. Fine boundary roughness increases P and can reduce circularity. Use comparable image resolution and tracing detail.
+
+An ellipse and a diamond with spans 8 × 3 mm both have elongation 2.67. The ideal ellipse fills π/4 of its box and covers 6π ≈ 18.85 mm². The diamond fills half and covers 12 mm². Measuring elongation alone cannot distinguish them.
+
+For the automatic shape label, centre the enclosing principal-axis rectangle and scale both half-spans to one. Compare the transformed polygon against the ellipse x² + y² ≤ 1 and diamond |x| + |y| ≤ 1. Each fit is intersection area divided by union area. Width below three pixels gives unknown. Solidity below 0.78 gives irregular. A score difference below 0.06 gives unknown. Otherwise the winning diamond requires a score ≥ 0.76 and the winning ellipse ≥ 0.82. The latter is round if L/B < 1.2. A poor winning fit is irregular. These are operational thresholds. Retain uncertain forms and document any manual overrides.
+
+Average length, width, area, elongation, circularity, solidity and fill across complete counted outlines with equal weight. For length, width and area also report medians, averaging the two middle observations for even sample sizes. Shape counts use the assigned class when overridden. With K known shapes and nⱼ in class j, the diamond percentage is 100n_diamond/K and shape diversity is −Σ(nⱼ/K)ln(nⱼ/K) over nonempty classes, in nats. Both are unavailable if K = 0. Report the unknown count and its share of all counted features alongside them. The interquartile range (IQR) is the difference between the 75th and 25th percentiles. Interpolate linearly at position (n − 1)p in the sorted sample, counting from zero, where p is 0.75 or 0.25. Multiply the density per 100 cm² by 100 for features per square metre. This entropy measures diversity of observed shapes.
+
+Use the image of the trunk to set tilt α clockwise from vertical. The transverse axis then lies α clockwise from image horizontal. Subtract α from the clockwise image angle of the longer span and reduce modulo 180° to obtain θ. Exclude centre-only records, isotropic outlines, widths below three pixels and shapes with L/B < 1.2 from orientation summaries. Within 20° of 0° or 180° counts as transverse, within 20° of 90° as axial. Remaining angles are oblique. Compass aspect is a separate field.
+
+Direction percentages use the n usable angles as denominator. For these angles compute C = Σcos(2θ)/n, S = Σsin(2θ)/n and R = √(C² + S²), converting degrees to radians in the trigonometric functions. Each object has equal weight. Direction balance C ranges from +1 for fully transverse to −1 for fully axial features. Orientation strength R measures concentration about any one axis. Equal numbers of axial and transverse features give C ≈ 0, as does a set of 45° features. R separates these examples, approaching zero for the first and one for the second. Angular dispersion is (180/π)√(−2 ln R)/2 degrees for R > 10⁻¹². Section 12 uses fissure path lengths and image axes, so its outputs answer a different question.
+
+## 20. Nearest neighbours and transverse bands
+
+For each of N ≥ 2 counted centres, take the shortest Euclidean distance to another counted centre. Report the median of these distances in mm. The aggregation ratio uses their arithmetic mean divided by the expected mean under complete spatial randomness. With rectangular frame area F in mm² and perimeter P_f in mm, the Donnelly approximation for the expected mean is 0.5√(F/N) + (0.0514 + 0.041/√N)P_f/N. The boundary correction applies to the expectation. The reported median is uncorrected.
+
+Ratios below one suggest clustering relative to this reference. Values above one suggest regular spacing. Treat these ratios as descriptive. Small N, exclusion between finite objects, duplicated centres, heterogeneous detection and gradients across the trunk all affect them. Use independent simulations with comparable geometry and size constraints to test a spatial hypothesis.
+
+Bands describe the arrangement of centres. Elongated transverse shapes can be scattered and vertical diamonds can form transverse rows. Fit parallel strips at each of three offsets from the transverse axis (0°, −4°, +4°). Project the window onto the normal to the strips to get span D in mm. Set strip width w = min(3 mm, 0.10D), μ = Nw/D and the minimum group size to max(3, ceil(μ + 2√μ)). This threshold is a search rule, with no associated significance level.
+
+Sort centres by their normal coordinate. Starting at each centre, collect successive centres within w. Place the centreline halfway between the extreme normal coordinates. Require the projected distance between the outermost centres along the line to cover at least 30% of its visible length in the frame. Prefer groups with more members, then smaller normal spread. Reject repeated members and lines closer together than w. Choose the offset giving the most assigned centres, then the least summed spread.
+
+Band membership is 100 × assigned centres / N. Band spacing is the median perpendicular separation of adjacent centrelines in mm and requires at least two bands. For continuity, project each member outline onto the line, clip the intervals to its visible segment and divide the length of their union by the segment length. Report the mean percentage across bands. It is unavailable with no bands or if a member lacks an outline. Continuous projected occupancy can arise from separate objects. The photograph shows only a local segment of the trunk.
+
+For example, place four vertical diamonds 16 mm long and 5 mm wide in each of three horizontal rows on a 100 × 100 mm quadrat with an upright trunk. Space their centres 25 mm apart along each row and the rows 30 mm apart. All 12 centres belong to bands, but each row occupies just 20% of its visible length. Direction balance is −1. These values describe a strong transverse arrangement of individually axial features.
+
+## 21. Pattern records and result tables
+
+The review totals accepted, pending and rejected refer to the full photograph. The count used for density also depends on the frame. The pattern summary CSV has two rows for the same sample. The reviewed scope uses accepted records. The inclusive scope uses accepted and pending records and matches the displayed statistics. Both omit rejected records. Report the scope explicitly. After full review the two rows agree apart from the scope field. Use just one row per sample in a comparison.
+
+The pattern objects CSV includes rejected and out-of-frame records. The edge field flags incomplete outlines at the photo boundary. The detectionAxisDeg field gives the tilt at the last automatic search. The axisDeg field gives the current tilt used for measurement. Use status and inFrame to reconstruct the count for a given scope. Coordinates centerXmm and centerYmm start at the upper left of the working image. The source field distinguishes manual entries, detector proposals, splits and merges. The fields suggestedKind and score refer to the proposal. Read kind as the current interpretation, measuredShape as the calculated class, shapeOverride as the manual choice and shape as the resulting label. The inclusiveBand identifier refers to the inclusive fit. Removing pending records can change the entire fit.
+
+A point recorded without an outline has no measured area, perimeter, axes or direction. Keep unavailable values blank. With no accepted objects a reviewed count of zero can mean that review has yet to start. Check pending and truncated, the image and the physical detection limits before interpreting absence. The object table of an empty inventory contains only the header.
+
+## 22. Ecological inference and validation design
 
 Cover measures projected occupancy, edge density measures interface, and branching intensity measures attachments per path length. They answer different habitat questions. For example, compare high and low edge density at similar cover to study an association with epiphyte occurrence. Measure the organism independently. Do not equate any single index with habitat quality, biodiversity, moisture or bark age.
 
@@ -168,9 +242,13 @@ Select calibration trees and separate validation trees before tuning. Have indep
 
 Repeat reference scale placement and segmentation across observers. Vary scale and one physical threshold at a time around the chosen protocol, then check combinations. Tabulate the change in each endpoint and any changes of pattern class. Report tree-level uncertainty, for example by resampling trees with all their quadrats together. Correlated pixels and regularly spaced width samples are unsuitable as independent biological replicates.
 
-## 18. Software architecture and reproducibility
+For discrete features, have at least two independent observers mark representative images, including shadows, lichen, scars and peeling bark. Agree on a one-to-one matching rule before assessing detection. Count a matched feature as TP, an unmatched proposal as FP and a missed reference feature as FN. Precision = TP/(TP + FP), recall = TP/(TP + FN). Report count bias, outline overlap, the smaller angle between unoriented axes and the confusion matrix for kinds and shapes. Assess raw proposals separately from the reviewed results.
 
-Fresh classifications record 1.0-r2 in Segmentation_Version. The application version remains 1.0. OpenCV starts each image with random seed 0. Both k-means calls use the iteration limit and centre displacement tolerance. Each directional closing starts from the original colour mask. The union therefore cannot propagate a bridge from one direction into another. Measurements use stable copies of component statistics when WebAssembly memory grows. Older masks retain their recorded source when reopened. Reclassification can change measurements, so keep the original sessions and apply the same revision to a comparison series.
+Validate band membership against independently drawn rows. Compare the same search on random placements with matched density, frame, feature sizes and exclusion distances. The search across positions and slopes can find apparent rows by chance. A single frontal photograph cannot confirm that a band encircles the tree, distinguish all lenticels from scars or recover knob height. Check biological identity and relief in the field.
+
+## 23. Software architecture and reproducibility
+
+Fresh fissure classifications record 1.0-r2 in Segmentation_Version. The application version remains 1.0. OpenCV starts each image with random seed 0. Both k-means calls use the iteration limit and centre displacement tolerance. Each directional closing starts from the original colour mask. The union therefore cannot propagate a bridge from one direction into another. Measurements use stable copies of component statistics when WebAssembly memory grows. Older masks retain their recorded source when reopened. Reclassification can change measurements, so keep the original sessions and apply the same revision to a comparison series.
 
 The importer checks calibration, mask dimensions and class membership, distinct fissure identifiers and junction totals. A missing ridge mask can be reconstructed as the complement of the fissure and side masks. A missing side mask is ambiguous when side analysis was enabled. Inconsistent coverage or geometry can produce an incomplete result. A depth with conflicting units is excluded. Derived display lines in older archives need not match the original raster pixel for pixel.
 
@@ -180,15 +258,21 @@ src/main.js coordinates loading and interaction. src/state/AppState.js holds the
 
 OpenCV.js runs in a Web Worker. js/v53/analysis.js validates the scale and geometry and invokes js/pipeline/analysis_v50.js. Inspect src/algorithms/segmentation.js and ridgeSideClassify.js for pixel classification, js/algorithms for fissure bottoms, ridge tops and junctions, js/v53/network.js for length-weighted measurements and js/v53/depth.js for field readings. js/v53/result.js builds the shared result row from the run snapshot. Changing a slider cannot retroactively change the settings used for an existing result.
 
+The pattern modules in src/pattern use a dedicated detection.worker.js for the image search. detect.js and detectorShape.js generate proposals. model.js validates geometry and stores decisions, geometry.js computes individual measurements and metrics.js computes frame summaries. results.js caches the measurements while the record, image dimensions and calibration stay unchanged. csv.js produces the two pattern tables. The optional pattern_analysis and pattern_layers fields in session.json preserve pattern records and overlay choices. Reopening validates the saved outlines and recalculates statistics.
+
 src/io/session.js packages a .bark ZIP with session.json, image.png and available masks and geometry. Opening a compatible older session can remeasure stored geometry under the current definitions. Preserve the original photo and original archive separately, and record both version fields. A PNG overlay documents visual choices. A CSV alone cannot reconstruct a segmentation. The browser processes files locally. Bug Report opens a mailto link with the application version and a prompt. The user can download and manually attach the .bark file. The link carries no session data.
 
 For a repeatable build use Node 24, npm ci and npm run dev. Run npm test and npm run build. Vite produces the static site. Record the Git revision, dependency lockfile, browser, input dimensions and any custom line extraction settings. Compare tests/v53 fixed geometry and CSV fixtures before changing algorithms. Check mask partition, units, missing values, overlapping depths, frame exits and saved-session round trips. Software regression tests establish consistency on those fixtures. Field accuracy requires independent observations.
 
-## 19. Reporting and methodological references
+## 24. Reporting and methodological references
 
-Cite the software using the citation tool. Include the build revision, acquisition protocol, physical scale, crop, tone, thresholds, side setting, exclusion rules, number of independent trees and depth coverage. Report departures from defaults. The following references explain the underlying methods. Application-specific thresholds and decision rules are defined by the software.
+Cite the software using the citation tool. Include the build revision, acquisition protocol, physical scale, crop, tone, thresholds, side setting, exclusion rules, number of independent trees and depth coverage. For pattern analysis also report patternVersion, target, contrast, length range, sensitivity, tilt, margin, use of examples, record limits, review protocol, numbers of complete and uncertain features, and the exported scope. Report departures from defaults. The following references explain the underlying methods. Application-specific thresholds and decision rules are defined by the software.
 
 CIE (2018). Colorimetry, 4th edition. CIE 015:2018.
+
+Clark, P. J. & Evans, F. C. (1954). Distance to nearest neighbor as a measure of spatial relationships in populations. Ecology 35, 445–453. doi:10.2307/1931034.
+
+Donnelly, K. (1978). Simulations to determine the variance and edge-effect of total nearest-neighbour distance. In I. Hodder (ed.), Simulation Studies in Archaeology. Cambridge University Press.
 
 Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. Numerische Mathematik 1, 269–271. doi:10.1007/BF01386390.
 

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./src/styles/canvas.css" />
   <link rel="stylesheet" href="./src/styles/components.css" />
   <link rel="stylesheet" href="./src/styles/mobile.css" />
+  <link rel="stylesheet" href="./src/styles/pattern.css" />
   <link rel="stylesheet" href="./src/styles/demo.css" />
   <meta name="theme-color" content="#19242d" />
 </head>
@@ -125,11 +126,11 @@
           </div>
         </section>
 
-        <!-- SECTION 4: QUANTITATIVE ANALYSIS & PARAMETERS (matches Python left panel) -->
+        <!-- Independent analyses share the calibrated working image. -->
         <section class="collapsible-section" data-section="analysis">
           <button class="section-header" aria-expanded="true">
             <span class="section-arrow">▼</span>
-            <span data-i18n="section.analysis">4. Quantitative Analysis</span>
+            <span data-i18n="section.analysis">4/a. Fissure analysis</span>
           </button>
           <div class="section-body">
             <div class="param-row">
@@ -185,7 +186,61 @@
           </div>
         </section>
 
-              <button id="btn-clear-image" class="panel-btn danger hidden" data-i18n="btn.clearImage">Clear image</button>
+        <section class="collapsible-section" data-section="pattern">
+          <button class="section-header" aria-expanded="false">
+            <span class="section-arrow">►</span>
+            <span data-i18n="section.pattern">4/b. Pattern analysis</span>
+          </button>
+          <div class="section-body" id="pattern-panel" style="display:none">
+            <div id="pattern-setup">
+              <p class="pattern-help" id="pattern-instruction"></p>
+              <button id="btn-pattern-practice" class="panel-btn" data-i18n="pattern.practice">Try a synthetic 10 cm sample</button>
+              <label><span data-i18n="pattern.target">Target</span>
+                <select id="pattern-target" class="panel-select">
+                  <option value="mixed" data-i18n="pattern.mixed">All features</option>
+                  <option value="lenticel" data-i18n="pattern.lenticel">Lenticel</option>
+                  <option value="knob" data-i18n="pattern.knob">Knob-like</option>
+                  <option value="other" data-i18n="pattern.other">Other emergence</option>
+                </select>
+              </label>
+              <label><span data-i18n="pattern.tone">Contrast</span>
+                <select id="pattern-tone" class="panel-select">
+                  <option value="both" data-i18n="pattern.both">Light and dark</option>
+                  <option value="dark" data-i18n="pattern.dark">Dark features</option>
+                  <option value="light" data-i18n="pattern.light">Light features</option>
+                </select>
+              </label>
+              <div class="pattern-pair">
+                <label><span data-i18n="pattern.min">Min length (mm)</span>
+                  <input id="pattern-minMm" type="number" step="any" min="0.01" max="1000" inputmode="decimal" value="0.8"></label>
+                <label><span data-i18n="pattern.max">Max length (mm)</span>
+                  <input id="pattern-maxMm" type="number" step="any" min="0.01" max="1000" inputmode="decimal" value="12"></label>
+              </div>
+              <details id="pattern-options">
+                <summary data-i18n="pattern.options">Detection and sampling</summary>
+                <label><span data-i18n="pattern.sensitivity">Sensitivity (1–100)</span>
+                  <input id="pattern-sensitivity" type="number" min="1" max="100" step="1" value="50" inputmode="numeric"></label>
+                <label><span data-i18n="pattern.axis">Trunk tilt (° clockwise from vertical)</span>
+                  <input id="pattern-axisDeg" type="number" min="-90" max="90" value="0" step="any"></label>
+                <label><span data-i18n="pattern.margin">Counting margin (mm)</span>
+                  <input id="pattern-marginMm" type="number" min="0" max="1000" value="0" step="any" inputmode="decimal"></label>
+                <label class="toggle-row"><input id="pattern-useExamples" type="checkbox" checked>
+                  <span data-i18n="pattern.examples">Use reviewed examples</span></label>
+              </details>
+              <button id="btn-run-pattern" class="panel-btn accent" disabled data-i18n="pattern.run">Run pattern analysis</button>
+              <button id="btn-stop-pattern" hidden class="panel-btn" data-i18n="pattern.stop">Stop detection</button>
+              <div class="pattern-pair">
+                <button id="btn-pattern-add" class="panel-btn" disabled data-i18n="pattern.add">Add centre</button>
+                <button id="btn-pattern-outline" class="panel-btn" disabled data-i18n="pattern.outline">Outline</button>
+              </div>
+              <button id="btn-review-pattern" class="panel-btn" hidden data-i18n="pattern.review">Review</button>
+              <button id="btn-pattern-metadata" class="panel-btn" data-i18n="btn.metadata">Add metadata</button>
+              <button id="btn-clear-pattern" class="panel-btn" hidden data-i18n="pattern.clear">Clear patterns</button>
+            </div>
+            <div id="pattern-review" hidden></div>
+          </div>
+        </section>
+        <button id="btn-clear-image" class="panel-btn danger hidden" data-i18n="btn.clearImage">Clear image</button>
       </div><!-- /left-panel-content -->
     </aside>
 
@@ -325,6 +380,12 @@
             </label>
           </div>
           <div class="btn-group vertical">
+            <div id="pattern-layers" hidden>
+              <label class="toggle-row"><input type="checkbox" id="pattern-show" checked><span data-i18n="pattern.layer">Features</span></label>
+              <label class="toggle-row"><input type="checkbox" id="pattern-numbers"><span data-i18n="pattern.ids">Numbers</span></label>
+              <label class="toggle-row"><input type="checkbox" id="pattern-bands" checked><span data-i18n="pattern.bands">Bands</span></label>
+              <label class="toggle-row"><input type="checkbox" id="pattern-rejected"><span data-i18n="pattern.rejected">Rejected</span></label>
+            </div>
             <button id="btn-toggle-all-overlays" class="panel-btn" data-i18n="btn.toggleAllOverlays">Show / Hide all overlays</button>
           </div>
         </div>
@@ -342,6 +403,8 @@
             <button id="btn-export-csv-panel" class="panel-btn success" disabled data-i18n="btn.exportCsv">Export CSV…</button>
             <button id="btn-export-canvas" class="panel-btn" disabled data-i18n="btn.exportCanvas">Save canvas as PNG…</button>
             <button id="btn-merge-csv" class="panel-btn" data-i18n="btn.mergeCsv">CSV merger…</button>
+            <button id="btn-pattern-summary" class="panel-btn success" hidden data-i18n="pattern.csvSummary">Pattern summary CSV</button>
+            <button id="btn-pattern-objects" class="panel-btn success" hidden data-i18n="pattern.csvObjects">Pattern objects CSV</button>
           </div>
         </div>
       </section>
@@ -354,6 +417,7 @@
         </button>
         <div class="section-body">
           <div id="stats-panel">
+            <div id="pattern-stats" hidden></div>
             <p id="stats-empty" data-i18n="stats.noAnalysis">No analysis run yet.</p>
             <pre id="stats-content" class="hidden"></pre>
           </div>

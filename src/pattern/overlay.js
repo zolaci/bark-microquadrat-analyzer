@@ -1,0 +1,122 @@
+import { contains } from './model.js';
+import { patternResults } from './results.js';
+
+export function pickFeature(state, point, compact) {
+  if (!state.pattern || !state.patternLayers.show) return null;
+  let hit = null;
+  let nearest = Infinity;
+  for (const { object, center } of patternResults(state).entries) {
+    if (object.status === 'rejected' && !state.patternLayers.rejected) continue;
+    const [x, y] = center;
+    const d = Math.hypot(x - point[0], y - point[1]) * state.view.scale;
+    const inside = contains(object.points, point);
+    if (!inside && d > (compact ? 20 : 10)) continue;
+    const rank = inside ? d : d + 1000;
+    if (rank < nearest) {
+      nearest = rank;
+      hit = object;
+    }
+  }
+  return hit;
+}
+
+export function drawPatterns(ctx, state, png) {
+  const { mode, view, patternLayers, pattern } = state;
+  const edit = mode === 'PATTERN' && !png ? state.patternEdit : null;
+  if (!pattern && !edit) return;
+  const { scale, panX, panY } = view;
+  const x = u => u * scale + panX;
+  const y = v => v * scale + panY;
+  const path = (points, close) => {
+    ctx.beginPath();
+    for (const [u, v] of points) ctx.lineTo(x(u), y(v));
+    if (close) ctx.closePath();
+  };
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  const compact = document.documentElement.classList.contains('compact');
+  ctx.font = 'bold ' + (compact ? 16 : 12) + 'px sans-serif';
+  if (pattern && patternLayers.show) {
+    const { entries, margin, bands, width, height } = patternResults(state);
+    if (margin) {
+      ctx.beginPath();
+      ctx.rect(panX, panY, width * scale, height * scale);
+      ctx.rect(x(margin), y(margin), (width - 2*margin)*scale, (height - 2*margin)*scale);
+      ctx.fillStyle = '#10181d88';
+      ctx.fill('evenodd');
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+    }
+    if (patternLayers.bands) {
+      ctx.setLineDash([7, 5]);
+      for (const { start, end } of bands) {
+        path([start, end]);
+        ctx.strokeStyle = '#1c244b';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.strokeStyle = '#a4caff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+    for (const { object, center } of entries) {
+      const selected = object.id === edit?.selected;
+      if (object.status === 'rejected' && !patternLayers.rejected && !selected) continue;
+      const color = { accepted: '#5dffe3', pending: '#ffd45f', rejected: '#ff91a1' }[object.status];
+      const cx = x(center[0]), cy = y(center[1]);
+      const radius = compact ? 4 : 3;
+      if (object.points.length > 1) {
+        path(object.points, true);
+        ctx.fillStyle = color + (selected ? '66' : '25');
+        ctx.fill();
+        ctx.strokeStyle = '#10171eca';
+        ctx.lineWidth = selected ? 5 : 3.5;
+        ctx.stroke();
+        ctx.strokeStyle = selected ? '#ffffff' : color;
+        ctx.lineWidth = selected ? 3 : 1.8;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      if (object.status === 'pending') {
+        ctx.rect(cx - radius, cy - radius, radius * 2, radius * 2);
+      } else if (object.status === 'rejected') {
+        ctx.moveTo(cx - 4, cy - 4); ctx.lineTo(cx + 4, cy + 4);
+        ctx.moveTo(cx - 4, cy + 4); ctx.lineTo(cx + 4, cy - 4);
+      } else ctx.arc(cx, cy, radius + 1, 0, 2 * Math.PI);
+      ctx.strokeStyle = '#09171b';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8;
+      if (object.status === 'rejected') ctx.stroke();
+      else ctx.fill();
+      if (selected) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 10, 0, 2 * Math.PI);
+        ctx.lineWidth = 4; ctx.strokeStyle = '#0e1723'; ctx.stroke();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      }
+      if (selected || patternLayers.numbers) {
+        ctx.lineWidth = 3; ctx.strokeStyle = '#10171e';
+        ctx.strokeText(String(object.id), cx + 7, cy - 8);
+        ctx.fillStyle = selected ? '#fff' : color;
+        ctx.fillText(String(object.id), cx + 7, cy - 8);
+      }
+    }
+  }
+  if (edit?.draft.length) {
+    path(edit.draft, edit.draft.length >= 3);
+    ctx.strokeStyle = '#12242e'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    for (const [u, v] of edit.draft) {
+      ctx.beginPath();
+      ctx.arc(x(u), y(v), 4, 0, 2 * Math.PI);
+      ctx.fillStyle = '#093d3b'; ctx.fill(); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}

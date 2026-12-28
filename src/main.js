@@ -1,4 +1,7 @@
 import { downloadBlob } from './io/download.js';
+import { initPatterns } from './pattern/controller.js';
+import { patternClick, editAction } from './pattern/editor.js';
+import { defaultLayers } from './pattern/model.js';
 import { APP_VERSION } from '../js/config/citation.js';
 import { openDemo, runDemo } from './ui/demo.js';
 import { takePhoto } from './ui/camera.js';
@@ -85,6 +88,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   _initStateReactions();
   _initPanelButtons();
+  initPatterns(_loadImage);
   initMobile({
     resetView, dismissPointer, cancel: cancelTool, zoom: _handleToggleBoxZoom,
     finish: () => _handleCanvasRightClick(),
@@ -126,7 +130,7 @@ function _initUI() {
       async load(file, width, tone) {
         if (tone && getState().image) {
           clearImage();
-          setState({image:null, imageData:null, analysis:getInitialAnalysisState()});
+          setState({image:null, imageData:null, mode:null, pattern:null, analysis:getInitialAnalysisState()});
         }
         const input = file.getFile ? await file.getFile() : file;
         await _loadImage(input, width, tone);
@@ -263,6 +267,7 @@ function _initFileInputs() {
 
 function cancelTool() {
   const st = getState();
+  if (st.mode === 'PATTERN') return editAction(st.patternEdit.tool === 'review' ? 'done' : 'cancel');
   if (st.mode === null && !st.view.zoomBoxActive) return;
   clearTransientPreviews();
   setState({
@@ -330,6 +335,7 @@ function _initPanelButtons() {
 
 function _initStateReactions() {
   let prevRenderKey = null;
+  let pattern, edit, layers;
 
   subscribe((state) => {
     if (state.mode!=='INSPECT') inspectionId++;
@@ -361,8 +367,11 @@ function _initStateReactions() {
       state.analysis?.timingMs ?? 0,
     ].join('|');
 
-    if (renderKey !== prevRenderKey) {
+    if (renderKey !== prevRenderKey || pattern !== state.pattern || edit !== state.patternEdit || layers !== state.patternLayers) {
       prevRenderKey = renderKey;
+      pattern = state.pattern;
+      edit = state.patternEdit;
+      layers = state.patternLayers;
       if (state.image) render();
     }
   });
@@ -485,6 +494,8 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
       imageInfo:      loaded.info,
       imageObjectUrl: loaded.objectUrl,
       imageData:      imageData,
+      pattern: null,
+      patternLayers: defaultLayers,
       pxPerCm:        pxPerCm,
       inspectedPatch: null,
       hoverDepthId:   null,
@@ -597,8 +608,9 @@ async function _handleSetScale() {
   const pxPerCm = imageInfo.width / widthCm;
   try { checkScale(imageInfo.width, pxPerCm); }
   catch (error) { notify.error(error.message); return; }
-  if (getState().analysis.status !== 'not_run' && pxPerCm !== getState().pxPerCm) {
+  if ((getState().analysis.status !== 'not_run' || getState().pattern) && pxPerCm !== getState().pxPerCm) {
     if (!confirm(t('v53.scaleReset'))) return;
+    setState({ pattern: null, mode: null });
     _handleClearAnalysis();
   }
   setState({ pxPerCm });
@@ -797,6 +809,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
   if (!state.image || state.busy || !state.mode) return;
 
   const p = [imgX, imgY];
+  if (state.mode === 'PATTERN') return patternClick(p);
   if (state.mode === 'INSPECT') return _inspect(state,p);
 
   if (state.mode === 'DRAW_POLYLINE') {
@@ -944,6 +957,10 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
 async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
   const state = getState();
   if (!state.image || state.busy) return;
+  if (state.mode === 'PATTERN') {
+    if (['redraw', 'outline'].includes(state.patternEdit.tool)) editAction('finish');
+    return;
+  }
 
   if (state.mode === 'DRAW_POLYLINE') {
     const tempPoly = state.rectification.tempPolyline || [];
@@ -1200,6 +1217,7 @@ async function _applyTransformedWorkingImage(newImageData, extraState = {}) {
     image: element,
     imageObjectUrl: objectUrl,
     imageData: newImageData,
+    pattern: null,
     imageInfo: prevState.imageInfo
       ? { ...prevState.imageInfo, width: newImageData.width, height: newImageData.height }
       : { filename: 'transformed.png', width: newImageData.width, height: newImageData.height, format: 'PNG', filesize: 0 },
@@ -1408,7 +1426,7 @@ async function _handleExecuteRectification() {
 }
 
 function confirmTransform(state) {
-  return !(canExport(state.analysis) || hasDepths(state.analysis)) || confirm(t('crop.reset'));
+  return !(state.pattern || canExport(state.analysis) || hasDepths(state.analysis)) || confirm(t('crop.reset'));
 }
 
 async function applyCrop(state, src, cropped) {
@@ -1422,7 +1440,8 @@ async function applyCrop(state, src, cropped) {
     return false;
   }
   return _applyTransformedWorkingImage(new ImageData(cropped.data, cropped.width, cropped.height), {
-    crop: {undoImageData:src, undo:{analysis, rectification, pxPerCm, params, fissureTone}},
+    crop: {undoImageData:src, undo:{analysis, rectification, pxPerCm, params, fissureTone,
+      pattern:state.pattern, patternLayers:state.patternLayers}},
     rectification: {lines:[], currentLine:null, tempPolyline:[], calibRef1Idx:null, calibRef2Idx:null},
   });
 }
@@ -1564,6 +1583,8 @@ async function _handleLoadSessionFile(file) {
       overlays: restored.overlays,
       metadata: restored.metadata,
       analysis: restored.analysis,
+      pattern: restored.pattern,
+      patternLayers: restored.patternLayers,
       inspectedPatch: null,
       hoverDepthId: null,
       hoverVx: null,

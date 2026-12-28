@@ -109,14 +109,29 @@ class Checks:
         row = self.row()
         assert row['Measured_Depths_Count'] == '2' and row['Species'] == 'Tölgy', row
         assert self.export('canvas', '.png').startswith(b'\x89PNG\r\n\x1a\n')
+
+        # Exercise the pattern worker, then add a known centre regardless of
+        # how many candidates the fissure fixture contains.
+        self.click('[data-section="pattern"] .section-header')
+        self.click('#btn-run-pattern')
+        self.click('#pattern-add')
+        self.click('#main-canvas')
+        self.until("document.querySelector('#pattern-review .status-accepted')")
+        self.click('#pattern-done')
+        self.click('[data-section="analysis"] .section-header')
+        total = "document.querySelector('#pattern-stats:not([hidden]) .pattern-totals b')?.textContent"
+        count = self.until(total)
         archive = self.export('session', '.bark')
         with zipfile.ZipFile(io.BytesIO(archive)) as saved:
-            assert len(json.loads(saved.read('session.json'))['fissure_depth_records']) == 2
+            session = json.loads(saved.read('session.json'))
+            assert len(session['fissure_depth_records']) == 2
+            assert session['pattern_analysis']['objects'][-1]['source'] == 'manual'
         self.click('#btn-clear-image')
         self.load('saved.bark', archive)
         self.until("document.querySelector('#tool-inspect:enabled')")
+        assert self.until(total) == count, 'Pattern count changed on reopen'
         assert self.row() == row, 'CSV changed on reopen'
-        print('Session, PNG and 70 CSV fields passed', flush=True)
+        print('Combined pattern and fissure session, PNG and 70 CSV fields passed', flush=True)
 
         self.click('#btn-clear-image')
         with zipfile.ZipFile(FIXTURE) as source:

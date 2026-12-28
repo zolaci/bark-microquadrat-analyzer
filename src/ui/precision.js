@@ -60,7 +60,8 @@ export function resolveTip([x, y], state, removing, corner, guided) {
     return invalid('phone.aimImage');
   if (mode === 'INSPECT' && state.analysis && !patchInput(state.analysis, point, state.pxPerCm))
     return invalid('phone.aimPatch');
-  const label = { DRAW_POLYLINE: 'phone.place', INSPECT: 'phone.measure', ADD_DEPTH: 'phone.enterDepth' }[
+  const label = { DRAW_POLYLINE: 'phone.place', INSPECT: 'phone.measure', ADD_DEPTH: 'phone.enterDepth',
+    PATTERN: state.patternEdit?.tool === 'review' ? 'pattern.pick' : 'phone.place' }[
     mode
   ];
   return { point, label: label || 'phone.done' };

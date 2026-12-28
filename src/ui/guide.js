@@ -15,12 +15,14 @@ const modeGuide = {
 export function nextStep(state) {
   if (state.opencvStatus !== 'ready') return null;
   if (state.batch) return 'guide.batch.' + state.batch.phase;
+  if (state.busy && state.progress?.stage === 'pattern') return 'pattern.working';
   if (state.busy)
     return state.progress?.stage === 'rectify' || state.progress?.stage === 'graduations'
       ? state.progress.messageKey
       : 'guide.working';
   if (!state.image) return 'guide.load';
   if (state.view?.zoomBoxActive) return 'guide.zoom';
+  if (state.mode === 'PATTERN') return 'pattern.hint.' + state.patternEdit.tool;
   if (modeGuide[state.mode]) return 'guide.' + modeGuide[state.mode];
   const { lines = [], currentLine } = state.rectification ?? {};
   if (!state.pxPerCm) {
@@ -28,6 +30,7 @@ export function nextStep(state) {
     if (currentLine) return lines.length ? 'guide.calibrate' : 'guide.check';
     return lines.length ? 'guide.bottom' : 'guide.top';
   }
+  if (state.pattern && !state.analysis?.fissureMask) return 'pattern.reviewDone';
   if (state.analysis?.fissureMask)
     return state.analysis.status === 'zero_detected' ? 'guide.zero' : 'guide.done';
   if (state.analysis?.status && state.analysis.status !== 'not_run') return 'guide.review';

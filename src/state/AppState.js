@@ -13,6 +13,9 @@ import { APP_VERSION } from '../../js/config/citation.js';
 
 const _initialState = {
   batch: null,
+  pattern: null,
+  patternEdit: null,
+  patternLayers: { show: true, numbers: false, bands: true, rejected: false },
   // ── Image ──────────────────────────────────────────────────
   /** @type {HTMLImageElement|null} Currently loaded HTMLImageElement */
   image: null,
@@ -210,6 +213,7 @@ export function setState(patch) {
     if (_state.mode === 'INSPECT') _state.mode = null;
   }
   if (_state.mode && _state.view.zoomBoxActive) _state.view = {..._state.view, zoomBoxActive:false};
+  if (_state.mode !== 'PATTERN' && _state.patternEdit) _state = { ..._state, patternEdit: null };
   _notifySubscribers();
 }
 

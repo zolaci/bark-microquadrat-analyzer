@@ -3,9 +3,11 @@
 Usage: python tools/check_demo.py http://localhost:5173/
 """
 
+import json
 from pathlib import Path
 import shutil
 import sys
+import zipfile
 
 from playwright.sync_api import sync_playwright
 
@@ -19,7 +21,7 @@ def exercise(browser, url, mobile):
     )
     errors = []
     samples = []
-    page.on("response", lambda r: samples.append(r.url) if r.ok and "35_2_CS_" in r.url else None)
+    page.on("response", lambda r: samples.append(r.url) if r.ok and "/for_" in r.url else None)
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(20000)
     page.goto(url)
@@ -140,6 +142,23 @@ def exercise(browser, url, mobile):
         for button in ("#btn-export-session", "#btn-export-canvas"):
             assert frame.locator(button).is_enabled()
         assert page.get_attribute(".demo-coach a", "href").endswith("/main/test_images")
+        # Check the actual working image and scale saved by each independent tour.
+        with page.expect_download() as save:
+            activate("#btn-export-session", frame)
+        with zipfile.ZipFile(save.value.path()) as archive:
+            data = json.loads(archive.read("session.json"))
+            with archive.open("image.png") as picture:
+                header = picture.read(24)
+        width = int.from_bytes(header[16:20], "big")
+        height = int.from_bytes(header[20:24], "big")
+        assert abs(width / data["current_pxcm"] - 10) < 0.01
+        if analyzed:
+            assert data["original_path"] == "for_analysis.png"
+            assert (width, height) == (1225, 1211)
+        else:
+            assert data["original_path"] == "for_rectification.jpg"
+            # Replacing the 5 cm mark by hand can shift the result slightly.
+            assert abs(width - 1430) <= 2 and abs(height - 1402) <= 2, (width, height)
 
     frame = start("rectification")
     introduction(frame)
@@ -149,8 +168,13 @@ def exercise(browser, url, mobile):
         activate("#btn-rect-draw-line", frame)
         if not line:
             toggle_arrow(frame, True)
-        for cm in [0, 5, 10]:
+        for cm in [0, 3, 5, 8, 10]:
             pin = f'#demo-pin[value="{cm}"]'
+            assert frame.locator(pin).evaluate("""el => {
+                const r = el.getBoundingClientRect(), canvas = el.parentElement.getBoundingClientRect();
+                return r.left >= canvas.left && r.right <= canvas.right &&
+                       r.top >= canvas.top && r.bottom <= canvas.bottom;
+            }"""), (line, cm)
             if mobile and cm == 0:
                 aim(frame, pin, cancel=True)
             aim(frame, pin)
@@ -192,7 +216,9 @@ def exercise(browser, url, mobile):
         assert frame.locator("html").get_attribute("data-page") == "workflow"
     activate("#btn-rect-execute", frame)
     activate("#demo-next")
-    assert frame.locator("#input-crop-top").input_value() == "29"
+    assert frame.locator("#input-crop-top").input_value() == "25"
+    assert frame.locator("#input-crop-bottom").input_value() == "16"
+    assert all(value in page.locator(".demo-coach").inner_text() for value in ("25 mm", "16 mm"))
     activate("#btn-crop-margins", frame)
     page.locator("#demo-next").wait_for()
     assert frame.locator("#btn-crop-undo").is_enabled()
@@ -230,15 +256,16 @@ def exercise(browser, url, mobile):
             toggle_arrow(frame, False)
             if mobile:
                 assert frame.locator("html").get_attribute("data-page") == "results"
-            assert "_overlay.png" in frame.locator("#stats-content").text_content()
+            assert "for_analysis.png" in frame.locator("#stats-content").text_content()
             activate("#demo-next")
             exports(frame, True)
             activate("#demo-next")
         restored()
-    from urllib.parse import unquote
-    files = [unquote(url) for url in samples]
-    assert any("35_2_CS_É (2)" in path and path.endswith(".jpg") for path in files), files
-    assert any("35_2_CS_É (2)_overlay" in path and path.endswith(".png") for path in files), files
+    for name in ("for_rectification.jpg", "for_analysis.png"):
+        sample = Path(__file__).resolve().parents[1] / "demo" / name
+        urls = {url for url in samples if "/" + sample.stem in url}
+        assert len(urls) == 1, samples
+        assert page.request.get(urls.pop()).body() == sample.read_bytes()
     assert not errors, errors
     page.close()
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { imageFormat, imageAccept } from '../src/image/formats.js';
 import { isSupportedFormat } from '../src/image/ImageLoader.js';
 import { inventory } from '../src/io/batch.js';
-import { listing, rawUrl, repositoryWidth, supportedPaths } from '../src/io/repository.js';
+import { demoPaths, listing, rawUrl, repositoryWidth, supportedPaths } from '../src/io/repository.js';
 
 test('local, batch and repository imports recognize the same image extensions', () => {
   const names = ['HEIC', 'heif', 'WeBp', 'GIF', 'avif', 'jfif', 'PNG', 'jpg', 'JPEG', 'bmp', 'tif', 'Tiff'];
@@ -37,10 +37,17 @@ test('repository navigation shows only relevant directories and escapes filename
   assert.ok(rawUrl(paths[0]).endsWith('/main/test_images/%C3%89%20%231.png'));
 });
 
-test('only _overlay repository samples receive the fixed width in cm', () => {
+test('only the analysis demo and _overlay test images have a known 10 cm width', () => {
+  assert.equal(demoPaths.rectification, 'demo/for_rectification.jpg');
+  assert.equal(demoPaths.analysis, 'demo/for_analysis.png');
+  assert.equal(repositoryWidth(demoPaths.analysis), 10);
   assert.equal(repositoryWidth('test_images/example_overlay.JPG'), 10);
   assert.equal(repositoryWidth('test_images/nested/É #1_overlay.heic'), 10);
   for (const path of [
+    demoPaths.rectification,
+    'demo/other.png',
+    'other/for_analysis.png',
+    'for_analysis.png',
     'test_images/35_2_CS_É (2).jpg',
     'test_images/raw.png',
     'other/a_overlay.png',

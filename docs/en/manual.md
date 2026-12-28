@@ -6,13 +6,17 @@ A microquadrat is a small, measured area of bark. Use a photograph to map cracks
 
 On opening, read the privacy and citation notice. Agree opens the workspace. Agree and start a guided demo opens the demo chooser. Cancel goes back. Use Cite to copy the software reference when using the data.
 
-Choose the play icon in the header. Both demos use the same photograph in a separate workspace. Rectification opens the original JPEG and Analysis opens the rectified 10 cm sample. On a phone, follow the moving circle and swipe right on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
+Choose the play icon in the header to start a demo. Each demo uses a different bark photograph and runs in a separate workspace. On a phone, follow the moving circle and swipe right on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
 
 Both phone demos ask you to switch on the precision arrow. Hold your finger below the point you want. Slide until the small ring at the tip reaches the target, then lift. In Rectification the large glowing circle shows where to put your finger. The smaller circle marks the printed division. In Analysis, aim at a coloured patch and lift to measure it. Tap the arrow icon again when prompted to return to direct touch.
 
-Rectification starts with a field photo. Follow each reference scale from left to right. Finish the trace and choose Edit graduation marks. Keep one mark per centimetre from 0 to 10. On a computer, click to add and right-click to remove. On a phone, pinch to zoom, choose Add or Delete under Mark modification and use the arrow. Load cm marks gives you an editable starting set. Check the marks against the printed divisions and finish editing. Calibrate from 4 to 5 cm and confirm 1 cm. This central interval reduces the influence of lens distortion at the edges. Rectify the image and apply the suggested crop to remove the reference scales.
+Rectification opens demo/for_rectification.jpg. Find the reference scales on the two wide horizontal blue bands. Follow the curve of the upper scale from left to right, selecting the marks at 0, 3, 5, 8 and 10 cm. Finish the trace and choose Edit graduation marks.
 
-Analysis starts with a rectified 10 cm sample. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders, leave the defaults and side analysis off, then run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics. Each demo ends with the export tools and a link to free samples in test_images on GitHub.
+Keep one mark per centimetre from 0 to 10. On a computer, click to add and right-click to remove. On a phone, pinch to zoom, choose Add or Delete under Mark modification and use the arrow. Load cm marks gives you an editable starting set. Check the marks against the printed divisions and finish editing.
+
+Choose Calibrate scale. Select the 4 and 5 cm marks and confirm the 1 cm interval. This central interval reduces the influence of lens distortion at the edges. Repeat these steps on the lower scale, again from left to right. Choose Rectify image, then Crop by margins. The suggested margins remove both bands.
+
+Analysis opens demo/for_analysis.png, a rectified sample 10 cm wide. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders and keep their default values. Leave side analysis off and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics. Each demo ends with the export tools and a link to free samples in test_images on GitHub.
 
 To explore a saved result at your own pace, use the GitHub examples.
 
@@ -30,7 +34,11 @@ Use Rectification to calibrate a new photo before analysis. The app opens images
 
 For a field photo with reference scales, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load pre-rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the reference scale step.
 
-Open .bark session restores the saved working picture and available results. You can also drop a .bark file. Open from GitHub browses the main branch. Choose a folder or go up to see other examples. In test_images and its subfolders, files ending in _overlay before the extension open as straightened samples 10 cm wide. Other photos include the frame and open without a scale. In other folders, select the pre-rectified option before choosing a picture of known width. Sessions use their saved scale.
+Open .bark session restores the saved picture, scale and available results. You can also drop a .bark file on the canvas.
+
+Open from GitHub starts in test_images on the main branch. In this folder and its subfolders, files ending in _overlay before the extension open as rectified samples 10 cm wide. Other photos there open without a scale.
+
+To practise on your own, go up one level from test_images and open the demo folder. The app sets the width of demo/for_analysis.png to 10 cm automatically. Calibrate demo/for_rectification.jpg using the two reference scales. For other rectified photos of known width, select the pre-rectified option before opening the file.
 
 Local images stay in your browser. The GitHub option requests a file listing and downloads the chosen file. If GitHub cannot list files, the app offers examples included with this release.
 

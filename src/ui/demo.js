@@ -201,8 +201,8 @@ function guide(frame) {
     await clicked(next);
     next.hidden = true;
   }
-  async function action(step, key, id) {
-    show(step, key, id);
+  async function action(step, key, id, vars) {
+    show(step, key, id, vars);
     await clicked(byId(id));
   }
   async function complete() {
@@ -250,34 +250,34 @@ function guide(frame) {
   return { show, advance, action, complete, message, introduction };
 }
 
-// Reviewed 0–10 cm graduation marks on 35_2_CS_É (2).jpg, measured on a 765 × 1020
-// preview. Use image coordinates, never viewport coordinates, for calibration.
+// Centres of the long 0–10 cm divisions in demo/for_rectification.jpg.
+// Native pixels, measured below the shorter millimetre divisions on each band.
 const referenceScales = [
   [
-    [215, 280],
-    [246, 279],
-    [278, 279],
-    [311, 279],
-    [345, 279],
-    [379, 279],
-    [412, 279],
-    [445, 280],
-    [476, 281],
-    [508, 282],
-    [538, 283],
+    [755, 952],
+    [897, 944],
+    [1043, 935],
+    [1196, 932],
+    [1352, 929],
+    [1510, 927],
+    [1668, 929],
+    [1825, 932],
+    [1977, 940],
+    [2119, 952],
+    [2242, 966],
   ],
   [
-    [224, 716],
-    [254, 716],
-    [284, 716],
-    [314, 715],
-    [344, 714],
-    [375, 713],
-    [405, 712],
-    [434, 711],
-    [462, 709],
-    [489, 706],
-    [517, 703],
+    [766, 2967],
+    [902, 2976],
+    [1042, 2983],
+    [1185, 2985],
+    [1329, 2980],
+    [1471, 2977],
+    [1612, 2972],
+    [1752, 2967],
+    [1889, 2961],
+    [2018, 2947],
+    [2132, 2923],
   ],
 ];
 
@@ -323,7 +323,7 @@ async function editGraduations(reference) {
 async function trace(index, ui, tools) {
   const start = index ? 6 : 2;
   const referenceScale = t(index ? 'demo.bottom' : 'demo.top');
-  const reference = referenceScales[index].map((pair) => pair.map((value) => value * 4));
+  const reference = referenceScales[index];
   let points = reference;
   const wrapper = byId('canvas-wrapper');
   await ui.action(start, index ? 'demo.drawBottom' : 'demo.drawTop', 'btn-rect-draw-line');
@@ -337,10 +337,13 @@ async function trace(index, ui, tools) {
   function fit() {
     const calibrating = document.documentElement.classList.contains('compact') &&
       ['CALIB_P1', 'CALIB_P2'].includes(getState().mode);
+    const [x, y] = points[5];
+    // Keep 5 cm centred for editing, with room for the entire glowing disc
+    // at both ends even on a narrow phone. The bands have different spans.
+    const halfSpan = Math.max(x - points[0][0], points[10][0] - x);
     const scale = calibrating
       ? Math.min(wrapper.clientWidth / 540, wrapper.clientHeight / 240)
-      : Math.min(wrapper.clientWidth / 1650, wrapper.clientHeight / 560);
-    const [x, y] = points[5];
+      : Math.min(Math.max(1, wrapper.clientWidth / 2 - 38) / halfSpan, wrapper.clientHeight / 560);
     const lift = compact() && !pin.hidden ? arrowLift(wrapper.clientHeight) : 0;
     setState({
       view: { scale, panX: wrapper.clientWidth / 2 - x * scale, panY: (wrapper.clientHeight - lift) / 2 - y * scale },
@@ -373,7 +376,8 @@ async function trace(index, ui, tools) {
     pin.hidden = true;
     return tools.place(...selected);
   }
-  for (const cm of [0, 5, 10]) await mark(cm, 'demo.path');
+  // Follow the curvature on both sides of the midpoint, especially below.
+  for (const cm of [0, 3, 5, 8, 10]) await mark(cm, 'demo.path');
   ui.show(start + 1, 'demo.trace');
   await ui.advance('phone.finish');
   ui.show(start + 1, 'demo.detect');
@@ -412,15 +416,14 @@ async function rectification(ui, tools) {
   if (!getState().pxPerCm) throw Error('Rectification failed');
   ui.show(10, 'demo.straight');
   await ui.advance();
-  for (const [edge, value] of [
-    ['top', 29],
-    ['bottom', 16],
-  ]) {
+  // The straightened blue frame extends about 24 mm and 15 mm into this photo.
+  const margins = { top: 25, bottom: 16 };
+  for (const [edge, value] of Object.entries(margins)) {
     const field = byId('input-crop-' + edge);
     field.value = value;
     field.dispatchEvent(new Event('input'));
   }
-  await ui.action(11, 'demo.crop', 'btn-crop-margins');
+  await ui.action(11, 'demo.crop', 'btn-crop-margins', margins);
   ui.show(11, 'demo.working');
   await waitFor((s) => s.crop.undoImageData, 30000);
   ui.show(12, 'demo.cropped');

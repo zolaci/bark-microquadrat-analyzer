@@ -1,11 +1,12 @@
 import { showModal } from './modals.js';
 import { t } from '../i18n/index.js';
-import { treeUrl, rawUrl, supportedPaths, listing, sampleFolder, repositoryWidth } from '../io/repository.js';
+import { treeUrl, rawUrl, supportedPaths, listing, sampleFolder, demoFolder, demoPaths, repositoryWidth } from '../io/repository.js';
 
 // GitHub may rate-limit shared networks. Include the repository's examples in
 // the deployment too. Only the selected file is downloaded.
 const examples = import.meta.glob(
   [
+    '/demo/*.{jpg,png}',
     '/test_images/**/*.{png,jpg,jpeg,jfif,heic,heif,avif,webp,gif,bmp,tif,tiff,bark,PNG,JPG,JPEG,HEIC,HEIF,BARK}',
     '/tests/v53/*.bark',
   ],
@@ -16,16 +17,14 @@ const examples = import.meta.glob(
   },
 );
 
-// Use the checked-in pair so the guided reference scale coordinates match the exact photo,
-// even when the GitHub API is unavailable or main has newer samples.
+// The guided marks belong to the bundled photo, even if main changes later.
 export async function demoSample(kind) {
-  const analysisName = '35_2_CS_É (2)_overlay.png';
-  const name = kind === 'analysis' ? analysisName : analysisName.replace('_overlay.png', '.jpg');
-  const path = sampleFolder + '/' + name;
+  const path = demoPaths[kind];
   const url = examples['/' + path];
   if (!url) throw Error(path);
   const response = await fetch(url);
   if (!response.ok) throw Error(response.status);
+  const name = path.split('/').pop();
   return { file: new File([await response.blob()], name), widthCm: repositoryWidth(path) };
 }
 
@@ -70,8 +69,10 @@ export function chooseRepositoryFile() {
         function browse(folder) {
           const { files, folders } = listing(paths, folder);
           const full = (name) => (folder ? folder + '/' + name : name);
-          const samples = folder === sampleFolder || folder.startsWith(sampleFolder + '/');
-          overlay.querySelector('#repo-width').hidden = !samples;
+          const samples = folder === sampleFolder || folder.startsWith(sampleFolder + '/') || folder === demoFolder;
+          const width = overlay.querySelector('#repo-width');
+          width.hidden = !samples;
+          width.textContent = t(folder === demoFolder ? 'repo.demoWidth' : 'repo.width');
           const option = overlay.querySelector('#repo-rectified');
           option.closest('label').hidden = samples || !files.some((name) => !/\.bark$/i.test(name));
           option.checked = false;

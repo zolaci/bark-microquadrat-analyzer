@@ -6,13 +6,17 @@ A mikro­kvadrát a kéreg egy kisméretű, ismert méretű mintaterülete. A f�
 
 Induláskor olvassa el az adatkezelési és hivatkozási tájékoztatót. Az Elfogadom gombbal megnyílik a munkafelület. Az Elfogadom és elindítom a bemutatót gombbal bemutatót választhat. A Mégse gomb visszalép. Az adatok felhasználásakor idézze a szoftvert a hivatkozás gombbal elérhető formában.
 
-Válassza a felső sáv lejátszás ikonját. Mindkét bemutató külön munkafelületen fut. A rektifikáció az eredeti JPEG-felvételt használja, az elemzés ugyanennek a képnek a rektifikált, 10 cm széles változatát. Telefonon kövesse a mozgó kört, és húzza jobbra a képet a Lépések lap eléréséhez. A Lépések megnyitása gombra is koppinthat. Kövesse a kiemelt vezérlőket és a felső sáv útmutatását. A × gombbal feldolgozás közben is bármikor visszatérhet a saját munkájához.
+A bemutató elindításához válassza a felső sáv lejátszás ikonját. A két bemutató különböző kéregfotókat használ, és mindkettő külön munkafelületen fut. Telefonon kövesse a mozgó kört, és húzza jobbra a képet a Lépések lap eléréséhez. A Lépések megnyitása gombra is koppinthat. Kövesse a kiemelt vezérlőket és a felső sáv útmutatását. A × gombbal feldolgozás közben is bármikor visszatérhet a saját munkájához.
 
 Mindkét telefonos bemutatóban ki kell próbálnia a célzónyilat. Kapcsolja be a nyíl ikonnal. Tartsa az ujját a kívánt pont alatt. Csúsztassa addig, amíg a nyíl hegyénél lévő kis kör a célpontra kerül, majd emelje fel. A rektifikáció során a nagy világító kör mutatja, hová tegye az ujját, a kis kör pedig a nyomtatott osztásjelet jelöli. Az elemzésnél célozzon egy színes foltra, majd a méréshez emelje fel az ujját. Amikor a bemutató kéri, koppintson újra a nyíl ikonra a közvetlen érintéshez.
 
-A Rektifikáció terepi felvétellel indul. Kövesse mindkét referenciaskálát balról jobbra. Fejezze be a rajzolást, majd szerkessze az osztásjeleket. 0 és 10 között centiméterenként egy jel maradjon. Számítógépen bal kattintással hozzáadhat, jobb kattintással törölhet jelet. Telefonon két ujjal nagyíthat. Az Osztásjelek módosítása alatt válassza a Hozzáadás vagy a Törlés gombot, majd célozzon a nyíllal. A centiméteres jelek betöltése után is javíthatja a pontokat. Ellenőrizze őket a nyomtatott skálán, majd fejezze be a szerkesztést. A 4 és 5 cm-es jel között kalibráljon, és erősítse meg az 1 cm-t. Középen kisebb a széleken jelentkező objektívtorzítás hatása. Egyenesítse ki a képet, majd a javasolt margók levágásával távolítsa el a referenciaskálákat.
+A Rektifikáció a demo/for_rectification.jpg képet nyitja meg. Keresse meg a referenciaskálákat a két széles, vízszintes kék sávon. Kövesse a felső skála ívét balról jobbra a 0, 3, 5, 8 és 10 cm-es osztásjelek kijelölésével. Fejezze be a kijelölést, majd szerkessze az osztásjeleket.
 
-Az Elemzés 10 cm széles, rektifikált mintával indul. A sötét és vörösesbarna repedések miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, hagyja meg az alapértékeket és az oldalelemzést kikapcsolva, majd indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával. Mindkét bemutató végén láthatók az exportálási lehetőségek és az ingyenes mintaképek hivatkozása a GitHub test_images mappájához.
+0 és 10 cm között centiméterenként egy jel maradjon. Számítógépen bal kattintással hozzáadhat, jobb kattintással törölhet jelet. Telefonon két ujjal nagyíthat. Az Osztásjelek módosítása alatt válassza a Hozzáadás vagy a Törlés gombot, majd célozzon a nyíllal. A centiméteres jelek betöltése után is javíthatja a pontokat. Ellenőrizze őket a nyomtatott skálán, majd fejezze be a szerkesztést.
+
+Kalibráláskor jelölje ki a 4 és az 5 cm-es osztásjelet, majd erősítse meg az 1 cm-es távolságot. A kép közepén általában kisebb az objektív torzítása. Ismételje meg a lépéseket az alsó skálán is, szintén balról jobbra haladva. Válassza a Kép rektifikálása, majd a Vágás margók alapján gombot. A javasolt margókkal mindkét kék sávot levághatja.
+
+Az Elemzés a demo/for_analysis.png fájlt nyitja meg. Ez egy 10 cm széles, rektifikált minta. A sötét és vörösesbarna repedések miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, és hagyja meg az alapértékeket. Az oldalelemzés maradjon kikapcsolva. Indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával. Mindkét bemutató végén láthatók az exportálási lehetőségek és az ingyenes mintaképek hivatkozása a GitHub test_images mappájához.
 
 A GitHub példái között egy mentett eredményt is kipróbálhat.
 
@@ -30,7 +34,11 @@ Elemzés előtt kalibrálja az új felvételt a Rektifikáció részben. A progr
 
 Két referenciaskálát tartalmazó terepi felvételhez kattintson a Kép betöltése gombra, vagy húzza a fájlt a vászonra. Ha a fénykép már rektifikált, vagyis a perspektivikus torzítást már javították, válassza a Rektifikált kép betöltése lehetőséget. Adja meg a teljes kép valós szélességét centiméterben. Ha a két széle között 10 cm a távolság, írjon be 10-et. A referenciaskálás lépés kimarad.
 
-A .bark munkamenet megnyitásakor visszakapja a munkaképet és a mentett eredményeket. A fájlt a vászonra is húzhatja. A GitHubról a main ág mappái érhetők el. A test_images mappában és almappáiban a kiterjesztés előtt _overlay végződésű képek rektifikált, 10 cm széles mintaként nyílnak meg. A többi felvételen a keret is látszik, ezek lépték nélkül nyílnak meg. Más mappában ismert szélességű, javított fénykép kiválasztása előtt jelölje be a rektifikált kép lehetőségét. A mentett munkamenet a saját léptékével nyílik meg.
+A .bark munkamenet megnyitásakor visszakapja a mentett képet, a léptéket és az eredményeket. A fájlt a vászonra is húzhatja.
+
+A Megnyitás a GitHubról gombbal először a main ág test_images mappájába jut. Itt és az almappákban a kiterjesztés előtt _overlay végződésű képek rektifikált, 10 cm széles mintaként nyílnak meg. A mappa többi fényképe lépték nélkül nyílik meg.
+
+Ha önállóan szeretne gyakorolni, lépjen egy szinttel feljebb a test_images mappából, majd nyissa meg a demo mappát. A program a demo/for_analysis.png kép szélességét automatikusan 10 cm-re állítja. A demo/for_rectification.jpg képet a két referenciaskála segítségével kalibrálja. Más, ismert szélességű rektifikált fénykép megnyitása előtt jelölje be a rektifikált kép lehetőségét.
 
 A helyi képek a böngészőben maradnak. A GitHub megnyitásakor a program lekéri a fájllistát és letölti a kiválasztott fájlt. Ha a lista nem érhető el, a kiadáshoz mellékelt példák közül választhat.
 

@@ -155,7 +155,7 @@ class Checks:
         if kind == 'rectification':
             for _ in range(2):
                 self.click('#btn-rect-draw-line.demo-target')
-                for i in [0,5,10]:
+                for i in [0,3,5,8,10]:
                     self.click(f'#demo-pin[value="{i}"]')
                 self.next_step()
                 for name in ['btn-rect-edit-points', 'demo-checked', 'demo-edited', 'btn-rect-calibrate']:
@@ -166,6 +166,7 @@ class Checks:
                 self.click('#modal-calib-ok')
             self.click('#btn-rect-execute')
             self.next_step()
+            self.until("document.querySelector('#input-crop-top').value === '25' && document.querySelector('#input-crop-bottom').value === '16'")
             self.click('#btn-crop-margins.demo-target')
             self.until("document.querySelector('#btn-crop-undo:enabled')")
             self.next_step()
@@ -183,7 +184,7 @@ class Checks:
             self.click('#tool-inspect.demo-target')
             self.click('#main-canvas.demo-target')
             self.next_step()
-            self.until("document.querySelector('#stats-content').textContent.includes('_overlay.png')")
+            self.until("document.querySelector('#stats-content').textContent.includes('for_analysis.png')")
             self.next_step()
         self.until("document.querySelector('#export-controls.demo-target')")
         self.driver.switch_to.default_content()

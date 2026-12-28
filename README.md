@@ -4,9 +4,16 @@
 
 [User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md) · [Verification results](docs/reliability.md)
 
-Choose **Agree and start a guided demo** on the welcome screen or use the **play icon** in the header to try **Rectification** (reference scales and cropping) or **Analysis** (classification, patch measurements and statistics). Edit the graduation marks from 0 to 10 and calibrate between 4 and 5 cm (1 cm). For analysis choose Mixed and review the default parameters. Both tours use the same photograph and teach swipe navigation on phones. Both tours end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
+Choose **Agree and start a guided demo** on the welcome screen or use the **play icon** in the header. Each tour uses a different bark photograph.
 
-Choose **Open from GitHub** to browse `test_images` on `main`. Photos ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Sessions keep their saved calibration. For an analyzed example, go up one level and open `tests/v53/geometry.bark`. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
+- **Rectification** opens [for_rectification.jpg](demo/for_rectification.jpg). Trace the scales on the two wide blue bands. Check the graduation marks from 0 to 10 cm and calibrate each scale using the 1 cm interval between 4 and 5 cm. Rectify the photo and choose **Crop by margins** to remove the bands.
+- **Analysis** opens [for_analysis.png](demo/for_analysis.png), a rectified sample 10 cm wide. Choose **Mixed** for the dark and reddish-brown fissures, keep the default parameters and explore patch measurements and statistics.
+
+Both tours teach swipe navigation on phones and end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
+
+Choose **Open from GitHub** to start in `test_images` on `main`. Photos there ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Go up one level and open the `demo` folder to practise independently. The app automatically sets the width of `demo/for_analysis.png` to 10 cm. The JPEG needs calibration.
+
+Sessions keep their saved calibration. For an analyzed example, open `tests/v53/geometry.bark` from the repository root. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
 On a phone, choose **Workflow → Image loading → Take photo**. Allow camera access, frame both reference scales and tap **Capture photo**. Check the focus and choose **Retake** or **Use photo**. The picture opens locally, ready for calibration. If the live preview is unavailable, choose **Use phone camera app** or select a picture from the gallery with **Load image**.
 

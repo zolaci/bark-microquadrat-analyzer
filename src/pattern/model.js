@@ -1,3 +1,4 @@
+import { validRidge } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 
 export const PATTERN_VERSION = 1;
@@ -7,10 +8,10 @@ const methods = ['contrast', 'warm', 'groups', 'strips'];
 export const kinds = ['lenticel', 'knob', 'other', 'unknown'];
 export const shapes = ['round', 'ellipse', 'diamond', 'irregular', 'unknown'];
 export const defaultSettings = Object.freeze({
-  target: 'mixed', tone: 'both', minMm: 0.8, maxMm: 80, sensitivity: 50,
+  area: 'whole', target: 'mixed', tone: 'both', minMm: 0.8, maxMm: 80, sensitivity: 50,
   axisDeg: 0, marginMm: 0, useExamples: true,
 });
-export const defaultLayers = Object.freeze({ show: true, numbers: false, bands: false, rejected: false });
+export const defaultLayers = Object.freeze({ show: true, added: true, numbers: false, areaLayer: false, rejected: false });
 
 function requireValid(value) {
   if (!value) throw Error('Invalid pattern analysis data');
@@ -18,7 +19,7 @@ function requireValid(value) {
 
 export function validSettings(s, width, height, pxPerCm) {
   const within = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
-  return !!s && ['mixed', 'lenticel', 'knob', 'other'].includes(s.target) &&
+  return !!s && ['whole', 'ridge'].includes(s.area) && ['mixed', 'lenticel', 'knob', 'other'].includes(s.target) &&
     ['both', 'light', 'dark'].includes(s.tone) &&
     within(s.minMm, 0.01, 1000) && within(s.maxMm, 0.01, 1000) && s.minMm < s.maxMm &&
     Number.isInteger(s.sensitivity) && within(s.sensitivity, 1, 100) &&
@@ -145,13 +146,16 @@ export function withDetections(pattern, result, width, height) {
 
 // Import only known fields. Never trust a saved summary, object count or
 // screen position. Geometry and statistics are recomputed from the outlines.
-export function restorePatterns(saved, width, height, pxPerCm) {
+export function restorePatterns(saved, width, height, pxPerCm, ridgeMask = null) {
   if (saved == null) return null;
   checkDimensions(width, height, true);
   checkScale(width, pxPerCm);
-  requireValid(saved.version === PATTERN_VERSION && validSettings(saved.settings, width, height, pxPerCm));
+  // Version 1 archives written before the ridge option always sampled the full frame.
+  const source = { area: 'whole', ...saved.settings };
+  requireValid(saved.version === PATTERN_VERSION && validSettings(source, width, height, pxPerCm));
+  if (source.area === 'ridge') requireValid(validRidge(ridgeMask, width, height, source.marginMm * pxPerCm / 10));
   requireValid(Array.isArray(saved.objects) && saved.objects.length <= MAX_OBJECTS);
-  const settings = Object.fromEntries(Object.keys(defaultSettings).map(k => [k, saved.settings[k]]));
+  const settings = Object.fromEntries(Object.keys(defaultSettings).map(k => [k, source[k]]));
   const ids = new Set();
   const validId = n => Number.isSafeInteger(n) && n > 0 && n < 1e9;
   const objects = saved.objects.map(o => {

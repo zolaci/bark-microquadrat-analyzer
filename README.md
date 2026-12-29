@@ -18,7 +18,7 @@ All three tours teach swipe navigation on phones and end with exports and a link
 
 Four supplier labels were removed from the reference scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
-Choose **Open from GitHub** to start in `test_images` on `main`. Select one of the five photos under **4/b. Pattern analysis** to load it at 10 cm and run the search automatically. The other rectified samples also open at 10 cm. The five original field photographs with printed scales need rectification. Go up one level and open the `demo` folder to practise independently. The app automatically sets the width of `demo/for_analysis.png` to 10 cm. The JPEG needs calibration.
+Choose **Open from GitHub** to start in `test_images` on `main`. Unrectified field photographs appear first, followed by **4/a. Fissure analysis** and **4/b. Pattern analysis**. Both analysis groups open at a calibrated width of 10 cm. Opening a photo lets you check it and choose settings before starting the analysis. To practise independently, go up one level and open the `demo` folder. The app sets the width of `demo/for_analysis.png` to 10 cm. The JPEG needs calibration.
 
 Sessions keep their saved calibration. For an analyzed example, open `tests/v53/geometry.bark` from the repository root. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
@@ -44,7 +44,7 @@ Measure fissure and ridge networks locally in a Web Worker. The numerical refere
 
 - Load and calibrate a picture, select its fissure tone and run analysis. Hover near a junction or enable **V / X segments** for yellow V and cyan X labels on screen and in PNG exports.
 - Review **Ecological Indices** in the fissure statistics. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure bottoms. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
-- The UTF-8 fissure CSV contains 70 fields. Minimum line length (`Min_Line_Length_cm`) applies to both fissure bottoms and ridge tops. CSV merger recognizes the earlier column heading. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
+- The UTF-8 fissure-only CSV contains 67 fields. Minimum line length (`Min_Line_Length_cm`) applies to both fissure bottoms and ridge tops. CSV merger recognizes the earlier column heading. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
 - Opening a legacy session recalculates measurements from its stored masks, fissure bottoms and ridge tops. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
 - For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and select a tone. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Use unique file names even before the extension. A .bark.pending file flags an interrupted pair. Confirm replacement only after checking earlier results. Without folder access, save each ZIP download and choose Continue when the batch pauses.
 
@@ -54,10 +54,12 @@ New fissure classifications use method revision `1.0-r2`, recorded in `Segmentat
 
 Open a rectified photo, check its physical width and go directly to **Pattern analysis**. You can skip fissure tone selection and fissure detection. To try the workflow without a photo, open 4/b and choose **Try a synthetic 10 cm sample**. Run with the defaults to measure 24 shapes in four rows.
 
-1. Choose **Run pattern analysis**. The search uses colour, local shading or contrast to propose outlines. Statistics appear immediately. Open **Review** if you want to check or correct the results.
-2. **Advanced settings** are optional. Higher sensitivity can also pick up shadows. Trunk tilt changes the reference for direction. The counting margin moves the sampling boundary inward. **Use reviewed examples** favours matches to accepted features and downweights matches to rejected ones on a repeat search. A repeat search keeps reviewed objects and replaces pending proposals.
-3. Under **Manual marking (optional)**, choose **Add centre** for a missing count or **Outline** for a footprint and its shape. You can also redraw, split and merge outlines during review. Turn on **Row guides** to see estimated rows across the trunk.
-4. Save the session and export separate pattern CSVs for the sample summary and individual objects. Pending proposals contribute to provisional results. Check the confirmed summary before comparing trees.
+1. Keep **Whole microquadrat** to measure the entire photograph. To restrict sampling to ridges, run 4/a on the same image first and choose **Ridges only** in 4/b. Use **Analysed area** to check the sampling region. Density and cover use the selected area.
+2. Choose **Run pattern analysis**. The search uses colour, local shading or contrast to propose outlines. Statistics appear immediately. **Advanced settings** are optional. Hover over the labels or focus the controls for help.
+3. Choose **Review** to inspect and correct the results if needed. Use **Add centre** for a missing count or **Outline** for a footprint and its shape. You can also redraw, split and merge outlines. **Patch inspector** gives details about the feature under the pointer. **Added features** controls the visibility of manual additions.
+4. Save the `.bark` session to retain individual records, geometry and review decisions. A repeat search keeps reviewed objects and replaces pending proposals.
+
+**Export CSV** writes one row per sample to `*_results.csv`. The available results determine the columns. For 4/b alone the file includes sample metadata and pattern measurements. When both analyses are present, pattern fields follow the fissure measurements. `Pattern_count` includes pending and accepted features within the sampling area. `Pattern_reviewed_count` includes only accepted ones. Check the pending total before comparing trees. The CSV merger matches columns across these formats and leaves unavailable measurements blank.
 
 Outline, direction and arrangement answer separate questions. A diamond-shaped outline alone cannot establish that a feature is a lenticel. Transverse rows within one photograph can show local banding. A complete ring requires views around the trunk. See the [technical guide](docs/en/methodology.md) for formulas, sampling rules and limitations.
 

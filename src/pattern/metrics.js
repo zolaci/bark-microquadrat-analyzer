@@ -1,3 +1,4 @@
+import { inRidge, ridgeFootprints, ridgePixels, validRidge } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 import { kinds, shapes, MAX_OBJECTS } from './model.js';
 import { boxGeometry, measureObject } from './geometry.js';
@@ -27,13 +28,14 @@ export function touchesEdge(points, width, height) {
   return points.length > 1 && points.some(([u, v]) => u <= 0 || v <= 0 || u >= width || v >= height);
 }
 
-function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly = false) {
+function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly = false, ridgeMask = null) {
   checkDimensions(width, height, true);
   checkScale(width, pxPerCm);
   const px = pxPerCm / 10;
   const x0 = marginMm * px, x1 = width - x0, y0 = x0, y1 = height - y0;
   if (!Array.isArray(objects) || objects.length > MAX_OBJECTS || !Number.isFinite(axisDeg) ||
       !Number.isFinite(marginMm) || marginMm < 0 || x0 >= x1 || y0 >= y1) throw Error('Invalid sampling window.');
+  if (ridgeMask && !validRidge(ridgeMask, width, height, x0)) throw Error('Invalid ridge sampling area.');
   const members = [], outlines = [];
   for (const o of objects) {
     if (o.status === 'rejected') continue;
@@ -44,9 +46,10 @@ function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly 
       m = { center: [x, y] };
     } else {
       m = measureObject(points, pxPerCm, axisDeg);
-      if (points.length > 1) outlines.push({ points, area: m.areaMm2 * px * px });
     }
     const [x, y] = m.center;
+    if (ridgeMask && !inRidge(ridgeMask, x, y)) continue;
+    if (!centersOnly && points.length > 1) outlines.push({ points, area: m.areaMm2 * px * px });
     if (x < x0 || y < y0 || x >= x1 || y >= y1) continue;
     // The counting inset is distinct from the physical photograph boundary.
     // An outline can cross the inset and still be completely visible.
@@ -54,7 +57,16 @@ function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly 
     const shape = edge ? 'unknown' : o.shapeOverride ?? m.shape;
     members.push({ ...m, points, edge, shape, kind: o.kind ?? 'unknown', id: o.id });
   }
-  return { members, outlines, x0, x1, y0, y1, px, axisDeg };
+  const area = ridgeMask ? ridgePixels(ridgeMask, x0) : (x1 - x0) * (y1 - y0);
+  const footprints = ridgeMask && outlines.length ? ridgeFootprints(ridgeMask, x0, outlines) : null;
+  if (footprints) {
+    for (const m of members) {
+      if (!footprints.clipped.has(m.points)) continue;
+      m.edge = true;
+      m.shape = 'unknown';
+    }
+  }
+  return { members, outlines, x0, x1, y0, y1, px, axisDeg, area, footprints };
 }
 
 // Exact polygon union in a rectangular window. Horizontal slices have linear
@@ -62,7 +74,8 @@ function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly 
 // for each such slab. Orient every polygon consistently so nested or duplicate
 // outlines have nonzero winding and are counted once. Window edges act as
 // stationary crossings for clipping. Cap pathological overlapping imports.
-function coverage({ members, outlines, x0, x1, y0, y1 }) {
+function coverage({ members, outlines, x0, x1, y0, y1, footprints, area: samplingArea }) {
+  if (footprints) return footprints.covered == null ? null : percent(footprints.covered, samplingArea);
   if (!outlines.length) return members.length ? null : 0;
   // Most real footprints are small and separated. Integrate their area
   // directly if their bounding box cannot touch another outline or an edge.
@@ -141,7 +154,7 @@ function coverage({ members, outlines, x0, x1, y0, y1 }) {
 
 // Nearest-neighbour distance uses all counted centres, with the Donnelly
 // rectangular-boundary correction applied to the expected mean under CSR.
-function spacing(members, width, height, px) {
+function spacing(members, width, height, px, rectangular) {
   const n = members.length;
   if (n < 2) return { nearestNeighborMm: null, aggregationRatio: null };
   const nn2 = new Array(n).fill(Infinity);
@@ -155,8 +168,9 @@ function spacing(members, width, height, px) {
     }
   }
   const nn = nn2.map(Math.sqrt);
+  // The rectangular Donnelly correction does not describe a perforated mask.
   const expected = Math.sqrt(width * height / n) / 2 + (0.0514 + 0.041 / Math.sqrt(n)) * 2 * (width + height) / n;
-  return { nearestNeighborMm: median(nn) / px, aggregationRatio: mean(nn) / expected };
+  return { nearestNeighborMm: median(nn) / px, aggregationRatio: rectangular ? mean(nn) / expected : null };
 }
 
 function directions(complete) {
@@ -258,14 +272,15 @@ export function findBands(objects, width, height, pxPerCm, axisDeg = 0, marginMm
     .map(({ start, end, ids }) => ({ start, end, ids }));
 }
 
-export function summarizePatterns(objects, width, height, pxPerCm, axisDeg = 0, marginMm = 0) {
-  const window = sample(objects, width, height, pxPerCm, axisDeg, marginMm);
+export function analyzePatterns(objects, width, height, pxPerCm, axisDeg = 0, marginMm = 0, ridgeMask = null) {
+  const window = sample(objects, width, height, pxPerCm, axisDeg, marginMm, false, ridgeMask);
   const { members, x0, x1, y0, y1, px } = window;
   const count = members.length;
-  const areaCm2 = (x1 - x0) * (y1 - y0) / (pxPerCm * pxPerCm);
+  const areaCm2 = window.area / (pxPerCm * pxPerCm);
   const complete = members.filter(m => !m.edge && m.points.length > 1);
   const values = key => complete.map(m => m[key]);
-  const bands = bandsIn(window);
+  // Row support and continuity use the full transverse span of a rectangle.
+  const bands = ridgeMask ? [] : bandsIn(window);
   const known = members.filter(m => m.shape !== 'unknown').length;
   const stats = { areaCm2, count, densityPer100Cm2: 100 * count / areaCm2,
     densityPerM2: 10000 * count / areaCm2 };
@@ -281,7 +296,7 @@ export function summarizePatterns(objects, width, height, pxPerCm, axisDeg = 0, 
     stats[shape === 'unknown' ? 'unknownShapeCount' : shape + 'Count'] = n;
     if (shape !== 'unknown' && n) entropy -= n / known * Math.log(n / known);
   }
-  return {
+  const summary = {
     ...stats, outlinedCount: complete.length, edgeCount: members.filter(m => m.edge).length,
     coveragePct: coverage(window), centerOnlyCount: members.filter(m => m.points.length === 1).length,
     unknownShapePct: percent(count - known, count),
@@ -292,9 +307,14 @@ export function summarizePatterns(objects, width, height, pxPerCm, axisDeg = 0, 
     meanElongation: mean(values('elongation')), meanCircularity: mean(values('circularity')),
     meanSolidity: mean(values('solidity')), meanFill: mean(values('fill')),
     diamondPct: percent(stats.diamondCount, known), shapeDiversity: known ? entropy : null,
-    ...directions(complete), ...spacing(members, x1 - x0, y1 - y0, px),
-    bandCount: bands.length, bandMembershipPct: percent(bands.reduce((sum, b) => sum + b.ids.length, 0), count),
+    ...directions(complete), ...spacing(members, x1 - x0, y1 - y0, px, !ridgeMask),
+    bandCount: ridgeMask ? null : bands.length, bandMembershipPct: ridgeMask ? null : percent(bands.reduce((sum, b) => sum + b.ids.length, 0), count),
     bandSpacingMm: median(bands.slice(1).map((b, i) => (b.t - bands[i].t) / px)),
     bandContinuityPct: bands.some(b => b.continuity == null) ? null : mean(bands.map(b => b.continuity)),
   };
+  return { summary, bands, clipped: window.footprints?.clipped };
+}
+
+export function summarizePatterns(...args) {
+  return analyzePatterns(...args).summary;
 }

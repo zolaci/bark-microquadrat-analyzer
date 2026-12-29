@@ -143,8 +143,8 @@ def exercise(browser, url, mobile):
 
     def exports(frame, analyzed, patterns=False):
         frame.locator("#export-controls.demo-target").wait_for()
-        assert frame.locator("#btn-export-csv-panel").is_enabled() == analyzed
-        assert frame.locator("#btn-export-csv-panel").is_visible() == analyzed
+        assert frame.locator("#btn-export-csv-panel").is_enabled() == (analyzed or patterns)
+        assert frame.locator("#btn-export-csv-panel").is_visible() == (analyzed or patterns)
         for button in ("#btn-export-session", "#btn-export-canvas"):
             assert frame.locator(button).is_enabled()
         assert page.get_attribute(".demo-coach a", "href").endswith("/main/test_images")
@@ -162,7 +162,7 @@ def exercise(browser, url, mobile):
             assert data["original_path"] == "MCS 26 (3).jpg"
             assert (width, height) == (820, 820)
             assert data["pattern_analysis"]["run"]["found"] > 0
-            assert all(frame.locator("#btn-pattern-" + kind).is_enabled() for kind in ("summary", "objects"))
+            assert frame.locator("#btn-export-csv-panel").is_enabled()
         elif analyzed:
             assert data["original_path"] == "for_analysis.png"
             assert (width, height) == (1225, 1211)

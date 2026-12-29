@@ -1,25 +1,6 @@
 import { flood, outline, shape } from './detectorShape.js';
 import { hull, MAX_OBJECTS, MAX_VERTICES } from './model.js';
-
-// Reuse one summed-area table for colour contrast and dark-pixel density.
-// The image stays in working pixel coordinates throughout.
-function fieldMean(table, w, h, sample) {
-  const pitch = w + 1;
-  for (let y = 0; y < h; y++) {
-    let row = 0;
-    for (let x = 0; x < w; x++) {
-      const k = y * pitch + x + 1;
-      row += sample(x, y, (y*w+x)*4);
-      table[k+pitch] = table[k] + row;
-    }
-  }
-  return (x, y, r) => {
-    const l = Math.max(0, x-r), t = Math.max(0, y-r);
-    const b = Math.min(h, y+r+1), a = Math.min(w, x+r+1);
-    return (table[b*pitch+a] - table[b*pitch+l] - table[t*pitch+a] + table[t*pitch+l]) /
-      ((a-l) * (b-t));
-  };
-}
+import { fieldMean } from './summed.js';
 
 // Reserve a one-pixel sentinel for the flood fill. Snap a component that
 // reaches it to the photo edge so it is excluded from whole-shape statistics.
@@ -31,7 +12,7 @@ function boundary(f, w, h) {
   return box ? { ...f, ...box, points } : f;
 }
 
-function components({ width: w, height: h }, mask, mean, px, response, warm, peakThreshold) {
+function components({ width: w, height: h, eligible }, mask, mean, px, response, warm, peakThreshold) {
   const left = new Int32Array(h), right = new Int32Array(h);
   const list = [];
   for (let p = w+1; p < mask.length-w; p++) {
@@ -41,6 +22,7 @@ function components({ width: w, height: h }, mask, mean, px, response, warm, pea
     const contour = outline(mask, p, w, left, right, y0, y1, mean, -1, -Infinity);
     if (!contour || contour.solidity < 0.44) continue;
     const f = boundary(contour, w, h);
+    if (!eligible(f.x, f.y)) continue;
     if (warm ? f.major < 1.2*px || f.major > 16*px || f.minor < 0.4*px || f.aspect > 10 :
       f.major < 1.6*px || f.minor < 0.75*px || f.minor > 16*px) continue;
     let peak = 0, sum = 0;
@@ -65,7 +47,15 @@ function components({ width: w, height: h }, mask, mean, px, response, warm, pea
 
 // Broken texture can interrupt a strip. Only bridge short end-to-end gaps
 // on a surface with several long aligned marks. Never join parallel rows.
-function joinStrips(strips) {
+function joinStrips(strips, image) {
+  function connected(a, b) {
+    if (!image.support) return true;
+    const n = Math.ceil(Math.hypot(a.x-b.x, a.y-b.y));
+    for (let i = 1; i < n; i++) {
+      if (!image.eligible(a.x + (b.x-a.x)*i/n, a.y + (b.y-a.y)*i/n)) return false;
+    }
+    return true;
+  }
   const result = [];
   for (const f of strips.sort((a,b) => b.major-a.major)) {
     const neighbor = result.find(g => {
@@ -73,12 +63,12 @@ function joinStrips(strips) {
       const gap = Math.abs(dx*c+dy*s) - (f.major+g.major)/2;
       const width = Math.min(f.minor,g.minor);
       return Math.abs(Math.sin(f.angle-g.angle)) < 0.3 && Math.abs(dx*s-dy*c) < width*0.65 &&
-        gap <= width*0.68 && gap >= -width*0.5;
+        gap <= width*0.68 && gap >= -width*0.5 && connected(f, g);
     });
     if (neighbor) {
       const points = hull([...neighbor.points, ...f.points]);
       const box = shape(points);
-      if (box && points.length <= MAX_VERTICES) {
+      if (box && image.eligible(box.x, box.y) && points.length <= MAX_VERTICES) {
         Object.assign(neighbor, box, { points });
         continue;
       }
@@ -89,13 +79,13 @@ function joinStrips(strips) {
 }
 
 export function texturedSearch(image, mean, mask, px, settings) {
-  const { width: w, height: h, data } = image;
+  const { width: w, height: h, data, included, sizePx: n } = image;
   // Clean backgrounds with isolated high-contrast shapes benefit from
   // looking for both polarities independently. Probe grain before grouping.
   let grain = 0, samples = 0;
   const step = Math.max(1, Math.floor(Math.sqrt(w*h / 18000)));
   for (let y = 1; y < h-1; y += step) for (let x = 1; x < w-1; x += step) {
-    if (data[(y*w+x)*4+3] < 128) continue;
+    if (!included(y*w+x)) continue;
     if (Math.abs(mean(x,y,0) - mean(x,y,1)) >= 8) grain++;
     samples++;
   }
@@ -103,9 +93,10 @@ export function texturedSearch(image, mean, mask, px, settings) {
   // Use fixed thresholds to sample the background. Relax the
   // component thresholds when looking for weaker colour or shadow.
   const relaxation = Math.max(0, settings.sensitivity - 50) / 50;
-  const n = w*h, table = new Float32Array((w+1)*(h+1));
+  // Reuse a single table for both colour contrast and dark-pixel density.
+  const table = new Float32Array((w+1)*(h+1));
   if (settings.tone === 'both') {
-    const colour = fieldMean(table, w, h, (_, __, i) => {
+    const colour = fieldMean(table, image, (_, __, i) => {
       const r = data[i], g = data[i+1], b = data[i+2];
       return 1.8*(r-g) + 0.4*(r-b) - 0.03*(0.30*r + 0.59*g + 0.11*b);
     });
@@ -113,7 +104,7 @@ export function texturedSearch(image, mean, mask, px, settings) {
     const warmth = (x,y) => colour(x,y,fine) - colour(x,y,wide);
     let warm = 0;
     for (let y = 1; y < h-1; y++) for (let x = 1; x < w-1; x++) {
-      const i = y*w+x, v = data[i*4+3] >= 128 ? warmth(x,y) : 0;
+      const i = y*w+x, v = included(i) ? warmth(x,y) : 0;
       if (v >= 14) warm++;
       mask[i] = v >= 10.5 - 2*relaxation ? 1 : 0;
     }
@@ -127,7 +118,7 @@ export function texturedSearch(image, mean, mask, px, settings) {
   // An isolated bright flake or crack inside the mark need not split it.
   const background = Math.round(6*px), radius = Math.max(2, Math.round(0.76*px));
   let dark = 0;
-  const density = fieldMean(table, w, h, (x, y, i) => {
+  const density = fieldMean(table, image, (x, y, i) => {
     const base = mean(x, y, background);
     if (data[i+3] < 128 || base - mean(x,y,0) < Math.max(27, Math.min(45, base*0.39))) return 0;
     dark++;
@@ -137,7 +128,7 @@ export function texturedSearch(image, mean, mask, px, settings) {
   const response = (x,y) => density(x,y,radius);
   for (let y = 1; y < h-1; y++) for (let x = 1; x < w-1; x++) {
     const i = y*w+x;
-    mask[i] = data[i*4+3] >= 128 && response(x,y) >= 0.225 ? 1 : 0;
+    mask[i] = included(i) && response(x,y) >= 0.225 ? 1 : 0;
   }
   const features = components(image, mask, mean, px, response, false, 0.36 - 0.09*relaxation);
   const large = features.filter(f => f.major >= 4*px && f.texture >= 14);
@@ -147,7 +138,7 @@ export function texturedSearch(image, mean, mask, px, settings) {
   const strips = large.filter(f => f.major >= 10*px && f.aspect >= 1.6 && transverse(f));
   const long = strips.filter(f => f.major >= 18*px && f.aspect >= 3);
   if (long.length >= 3 && strips.length >= large.length * 0.5) {
-    return { method: 'strips', features: joinStrips(strips) };
+    return { method: 'strips', features: joinStrips(strips, image) };
   }
   const across = large.filter(f => transverse(f) && f.aspect >= 1.45).length >= large.length * 0.45;
   for (const f of features) {

@@ -1,12 +1,15 @@
+import { visibleFeature } from './view.js';
+import { paintNote } from '../image/annotations.js';
+import { t } from '../i18n/index.js';
 import { contains } from './model.js';
 import { patternResults } from './results.js';
 
 export function pickFeature(state, point, compact) {
-  if (!state.pattern || !state.patternLayers.show) return null;
+  if (!state.pattern) return null;
   let hit = null;
   let nearest = Infinity;
   for (const { object, center } of patternResults(state).entries) {
-    if (object.status === 'rejected' && !state.patternLayers.rejected) continue;
+    if (!visibleFeature(object, state.patternLayers)) continue;
     const [x, y] = center;
     const d = Math.hypot(x - point[0], y - point[1]) * state.view.scale;
     const inside = contains(object.points, point);
@@ -37,9 +40,9 @@ export function drawPatterns(ctx, state, png) {
   ctx.lineCap = 'round';
   const compact = document.documentElement.classList.contains('compact');
   ctx.font = 'bold ' + (compact ? 16 : 12) + 'px sans-serif';
-  if (pattern && patternLayers.show) {
-    const { entries, margin, bands, width, height } = patternResults(state);
-    if (margin) {
+  if (pattern) {
+    const { entries, margin, width, height } = patternResults(state);
+    if (patternLayers.areaLayer && margin) {
       ctx.beginPath();
       ctx.rect(panX, panY, width * scale, height * scale);
       ctx.rect(x(margin), y(margin), (width - 2*margin)*scale, (height - 2*margin)*scale);
@@ -50,23 +53,12 @@ export function drawPatterns(ctx, state, png) {
       ctx.setLineDash([6, 4]);
       ctx.stroke();
     }
-    if (patternLayers.bands) {
-      ctx.setLineDash([7, 5]);
-      for (const { start, end } of bands) {
-        path([start, end]);
-        ctx.strokeStyle = '#1c244b';
-        ctx.lineWidth = 4;
-        ctx.stroke();
-        ctx.strokeStyle = '#a4caff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-    }
     ctx.setLineDash([]);
     const dense = entries.length > 100 && width * scale < 1100;
+    const preview = edit && state.featurePreview && entries.find(e => e.object.id === state.featurePreview.id);
     for (const { object, center } of entries) {
-      const selected = object.id === edit?.selected;
-      if (object.status === 'rejected' && !patternLayers.rejected && !selected) continue;
+      if (!visibleFeature(object, patternLayers)) continue;
+      const selected = object.id === edit?.selected || preview?.object === object;
       const color = { accepted: '#5dffe3', pending: '#ffd45f', rejected: '#ff91a1' }[object.status];
       const cx = x(center[0]), cy = y(center[1]);
       const radius = compact ? 4 : 3;
@@ -111,6 +103,16 @@ export function drawPatterns(ctx, state, png) {
         ctx.fillStyle = selected ? '#fff' : color;
         ctx.fillText(String(object.id), cx + 7, cy - 8);
       }
+    }
+    if (preview && visibleFeature(preview.object, patternLayers)) {
+      const { object, lengthMm, widthMm, areaMm2, center } = preview;
+      const shape = object.shapeOverride ?? preview.shape;
+      const title = '#' + object.id + ' · ' + t('pattern.' + (shape === 'unknown' ? 'otherShape' : shape));
+      const lines = [title];
+      if (lengthMm != null) {
+        lines.push(lengthMm.toFixed(2) + ' × ' + widthMm.toFixed(2) + ' mm', areaMm2.toFixed(2) + ' mm²');
+      }
+      paintNote(ctx, lines, center, view, true);
     }
   }
   if (edit?.draft.length) {

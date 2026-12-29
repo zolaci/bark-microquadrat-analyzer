@@ -7,6 +7,9 @@ on:
     paths:
       - '.github/workflows/browser-checks.yml'
       - 'tools/check_browsers.py'
+      - 'tools/check_patterns.py'
+      - 'demo/**'
+      - 'test_images/**'
       - 'index.html'
       - 'src/**'
       - 'js/**'
@@ -56,3 +59,38 @@ jobs:
         run: python tools/check_browsers.py ${{ matrix.browser }}
       - name: Record browser version
         run: echo "::notice::Verified ${{ matrix.browser }} ${{ steps.check.outputs.version }}"
+
+  phones:
+    name: Touch tests on ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build production site
+        run: |
+          npm ci
+          npm run build
+      - name: Install touch browser
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify phone layouts, pattern analysis, demo and downloads
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --fail --silent --output /dev/null http://127.0.0.1:4173/
+          python tools/check_patterns.py http://127.0.0.1:4173/ --phone ${{ matrix.engine }}

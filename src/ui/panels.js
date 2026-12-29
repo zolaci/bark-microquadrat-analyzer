@@ -1,3 +1,4 @@
+import { viewingPatterns } from '../pattern/view.js';
 import {formatStats53} from './stats53.js';
 import { updateGuide } from './guide.js';
 import { getState, setState, subscribe } from '../state/AppState.js';
@@ -48,6 +49,11 @@ function _initCollapsibles() {
         if (open?.getAttribute('aria-expanded') === 'true') return;
       }
       _setExpanded(header, body, arrow, !isExpanded);
+      if (!isExpanded && ['pattern', 'analysis'].includes(section.dataset.section)) {
+        const analysisView = section.dataset.section === 'pattern' ? 'pattern' : 'fissure';
+        const { mode } = getState();
+        setState({ analysisView, ...(['INSPECT', 'ADD_DEPTH'].includes(mode) ? { mode: null } : {}) });
+      }
     });
   });
 }
@@ -80,25 +86,23 @@ function _initOverlayToggles() {
     });
   }
 
-  document.getElementById('btn-toggle-all-overlays')
-    ?.addEventListener('click', () => {
-      const { overlays, analysis, pattern, patternLayers } = getState();
-      const anyOn = (pattern && patternLayers.show) ||
-        ((!pattern || analysis.fissureMask) && Object.values(overlays).some(Boolean));
-      const newVal = !anyOn;
-      setState({
-        patternLayers: { ...patternLayers, show: newVal },
-        overlays: {
-          fissures:    newVal,
-          ridge:       newVal,
-          side:        newVal,
-          fissureBottoms:      newVal,
-          ridgeTops: newVal,
-          vxSegments: newVal,
-        },
-      });
-    });
-
+  for (const analysisView of ['pattern', 'fissure']) {
+    document.getElementById('view-' + analysisView).onclick = () => {
+      if (getState().mode === 'PATTERN') return;
+      setState({ analysisView, mode: null });
+    };
+  }
+  document.getElementById('btn-toggle-all-overlays').onclick = () => {
+    const state = getState();
+    if (viewingPatterns(state)) {
+      const visible = !Object.values(state.patternLayers).some(Boolean);
+      setState({ patternLayers: Object.fromEntries(Object.keys(state.patternLayers).map(key => [key, visible])) });
+    } else {
+      const active = Object.entries(mapping).filter(([id]) => !document.getElementById(id).parentElement.hidden);
+      const visible = !active.some(([, key]) => state.overlays[key]);
+      setState({ overlays: Object.fromEntries(active.map(([, key]) => [key, visible])) });
+    }
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -205,7 +209,8 @@ function _initAnalysisControls() {
     ?.addEventListener('click', () => _callbacks.onRetryOpenCV?.());
 
 }
-export function updateStatsPanel(statsText) {
+let previousStats;
+export function updateStatsPanel(statsText, structured = false) {
   const empty   = document.getElementById('stats-empty');
   const content = document.getElementById('stats-content');
   if (!empty || !content) return;
@@ -217,8 +222,13 @@ export function updateStatsPanel(statsText) {
   } else {
     empty.classList.add('hidden');
     content.classList.remove('hidden');
-    if (content.textContent !== statsText) content.textContent = statsText;
+    if (previousStats !== statsText) {
+      // Only the escaped markup from formatStats53 is interpreted as HTML.
+      if (structured) content.innerHTML = statsText;
+      else content.textContent = statsText;
+    }
   }
+  previousStats = statsText;
 }
 
 function _formatStatsText(state) {
@@ -357,7 +367,7 @@ function _translateTone(tone) {
 function _subscribeToState() {
   // Dragging and hovering only change the viewport. Keep panel text and focus intact.
   let previous = getState();
-  const canvasOnly = new Set(['view', 'hoverVx', 'hoverDepthId', 'inspectedPatch']);
+  const canvasOnly = new Set(['view', 'hoverVx', 'hoverDepthId', 'inspectedPatch', 'featurePreview']);
   subscribe((state) => {
     const changed = state.view.zoomBoxActive !== previous.view.zoomBoxActive ||
       Object.keys(state).some(key => !canvasOnly.has(key) && state[key] !== previous[key]);
@@ -367,6 +377,19 @@ function _subscribeToState() {
 }
 
 function _syncFromState(state) {
+  const patterns = viewingPatterns(state);
+  const a = state.analysis;
+  const fissures = !!a.fissureMask;
+  const empty = !state.pattern && !fissures;
+  document.getElementById('overlay-empty').hidden = !empty;
+  document.getElementById('btn-toggle-all-overlays').hidden = empty;
+  document.getElementById('overlay-view').hidden = !(state.pattern && fissures) || state.mode === 'PATTERN';
+  document.getElementById('view-fissure').setAttribute('aria-pressed', String(!patterns));
+  document.getElementById('view-pattern').setAttribute('aria-pressed', String(patterns));
+  document.getElementById('pattern-layers').hidden = !patterns;
+  document.getElementById('fissure-layers').hidden = patterns || !fissures;
+  const available = { fissures, ridge: a.ridgeMask, side: a.sideMask,
+    fissureBottoms: a.fissureSkeleton, ridgeTops: a.ridgeSkeleton, vxSegments: a.vxRecords?.length };
   // Overlay checkboxes
   const mapping = {
     'toggle-fissures':     'fissures',
@@ -378,7 +401,10 @@ function _syncFromState(state) {
   };
   for (const [id, key] of Object.entries(mapping)) {
     const el = document.getElementById(id);
-    if (el) el.checked = state.overlays[key];
+    if (el) {
+      el.checked = state.overlays[key];
+      el.parentElement.hidden = !available[key];
+    }
   }
 
   // Tone & sliders
@@ -454,7 +480,7 @@ function _syncFromState(state) {
   _syncCroppingUI(state);
 
   // Statistics
-  updateStatsPanel(_formatStatsText(state));
+  updateStatsPanel(_formatStatsText(state), !!state.analysis?.status);
 }
 
 function _syncRectificationUI(state) {

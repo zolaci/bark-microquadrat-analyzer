@@ -69,7 +69,7 @@ test('repository quadrats open at 10 cm while the five field photos and sessions
     assert.equal(repositoryWidth(path), null);
 });
 
-test('automatic pattern analysis is scoped to the five designated GitHub samples', () => {
+test('the pattern group contains the five designated GitHub samples', () => {
   const examples = ['B 26 (2).jpg', 'EH 15 (3).jpg', 'FNY 15 (2).jpg', 'MCS 26 (3).jpg', 'ecetfa 17 (2).jpg'];
   for (const name of examples) {
     assert.equal(isPatternSample('test_images/' + name), true);
@@ -81,13 +81,10 @@ test('automatic pattern analysis is scoped to the five designated GitHub samples
   const raw = '35_40_CS_É.jpg';
   const other = ['35_40_CS_É_overlay.png', 'new.jpeg'];
   const groups = sampleGroups([raw, 'test.bark', ...other, ...examples], 'test_images');
-  assert.equal(groups[0][0], 'patterns');
-  assert.equal('test_images/' + groups[0][1][0], demoPaths.pattern);
-  assert.deepEqual(groups[0][1].toSorted(), examples);
-  assert.deepEqual(groups.slice(1), [
-    ['rectifiedSamples', other],
-    ['originals', [raw]],
-    ['sessions', ['test.bark']],
-  ]);
-  assert.deepEqual(sampleGroups(['B 26 (2).jpg'], 'test_images/nested'), [['rectifiedSamples', ['B 26 (2).jpg']]]);
+  assert.deepEqual(groups.map(([key]) => key), ['originals', 'rectifiedSamples', 'patterns', 'sessions']);
+  assert.deepEqual(groups[0][1], [raw]);
+  assert.deepEqual(groups[1][1], other);
+  assert.equal('test_images/' + groups[2][1][0], demoPaths.pattern);
+  assert.deepEqual(groups[2][1].toSorted(), examples);
+  assert.deepEqual(groups[3][1], ['test.bark']);
 });

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv } from '../src/io/csv.js';
+import { parseCsv, buildCsvString, canExportCsv, CSV_HEADERS, mergeCsvTexts } from '../src/io/csv.js';
 import { createBarkArchive, decodeBarkArchive, loadBarkSession } from '../src/io/session.js';
-import { patternCSV } from '../src/pattern/csv.js';
+import { shapeLabel, statisticsHTML } from '../src/pattern/presentation.js';
 import {
   appendObjects, defaultLayers, defaultSettings, hull, MAX_OBJECTS, MAX_VERTICES,
   newPattern, restorePatterns, splitOutline, validOutline, withDetections,
@@ -38,8 +38,10 @@ function fixture() {
   };
 }
 
-function rows(state, objects = false) {
-  const [headers, ...records] = parseCsv(patternCSV(state, objects));
+function rows(state) {
+  const [headers, ...records] = parseCsv(buildCsvString(state));
+  assert.equal(records.length, 1);
+  assert.equal(headers.some(k => /median|iqr/i.test(k)), false);
   assert.equal(new Set(headers).size, headers.length);
   return records.map(row => {
     assert.equal(row.length, headers.length);
@@ -74,29 +76,75 @@ test('split and convex merge preserve a diamond and avoid disconnected or degene
   assert.equal(splitOutline(u, [0, 5], [10, 5]), null);
 });
 
-test('pattern CSVs separate reviewed and inclusive counts, retain metadata and distinguish missing geometry', () => {
+test('a single pattern CSV row retains reviewed and provisional measurements, area and metadata', () => {
   const state = fixture();
-  const [reviewed, inclusive] = rows(state);
-  assert.deepEqual([reviewed.scope, reviewed.count, reviewed.densityPer100Cm2], ['reviewed', '1', '5']);
-  assert.deepEqual([inclusive.scope, inclusive.count, inclusive.densityPer100Cm2], ['inclusive', '2', '10']);
-  assert.equal(reviewed.meanAreaMm2, '');
-  assert.equal(inclusive.meanAreaMm2, '50');
-  const [point, rejected, pending] = rows(state, true);
-  assert.equal(point.areaMm2, '');
-  assert.equal(point.centerXmm, '5');
-  assert.equal(rejected.status, 'rejected');
-  assert.equal(pending.status, 'pending');
-  assert.equal(pending.direction, 'transverse');
-  assert.equal(pending.measuredShape, 'diamond');
-  assert.equal(pending.suggestedKind, 'lenticel');
-  for (const row of [reviewed, inclusive, point, rejected, pending]) {
-    assert.equal(row.comment, state.metadata.comment);
-    assert.equal(row.sampleId, "'=1+2");
-    assert.equal(row.dbhCm, '20');
-    assert.equal(row.circumferenceCm, '62.83');
-    assert.equal(row.barkThicknessMm, '4.5');
-    assert.deepEqual([row.accepted, row.pending, row.rejected], ['1', '1', '1']);
+  const [row] = rows(state);
+  assert.equal(canExportCsv(state), true);
+  assert.equal(canExportCsv({ ...state, pattern: null }), false);
+  assert.equal(row.Pattern_area, 'whole');
+  assert.equal(row.Pattern_areaCm2, '20');
+  assert.equal(row.Pattern_reviewed_count, '1');
+  assert.equal(row.Pattern_reviewed_densityPer100Cm2, '5');
+  assert.equal(row.Pattern_count, '2');
+  assert.equal(row.Pattern_densityPer100Cm2, '10');
+  assert.equal(row.Pattern_reviewed_meanAreaMm2, '');
+  assert.equal(row.Pattern_meanAreaMm2, '50');
+  assert.equal(row.Pattern_otherShapeCount, '1');
+  assert.equal(row.Pattern_diamondCount, '1');
+  assert.equal(row.Pattern_transversePct, '100');
+  assert.equal(row.Comment, state.metadata.comment);
+  assert.equal(row.Sample_ID, "'=1+2");
+  assert.equal(row.DBH_cm, '20');
+  assert.equal(row.Circumference_cm, '62.83');
+  assert.equal(row.Bark_thickness_mm, '4.5');
+  assert.equal(row.Image_Name, 'minta.png');
+  assert.equal(row.Scale_px_per_cm, '20');
+  assert.equal(row.Image_Area_cm2, '20');
+  assert.equal('Total_Fissures' in row, false);
+  assert.deepEqual([row.Pattern_accepted, row.Pattern_pending, row.Pattern_rejected], ['1', '1', '1']);
+  const html = statisticsHTML(state);
+  assert.equal(shapeLabel('unknown'), 'Other');
+  assert.match(html, /<dt>Other<\/dt><dd>1<\/dd>/);
+  assert.doesNotMatch(html, /median|iqr/i);
+  assert.match(html, /Whole microquadrat/);
+});
+
+test('one combined row distinguishes overall area and sampled ridge area, including when merged', () => {
+  const state = fixture();
+  const patternOnly = buildCsvString(state);
+  state.analysis = { ...state.analysis, status: 'ok', network: { ridge: 10, fissure: 10 },
+    snapshot: { ...state.imageInfo, metadata: state.metadata },
+    paramsUsed: { pxPerCm: state.pxPerCm, kernelCm: 0.05, minAreaCm2: 0.15, minLineLengthCm: 0.05 },
+    ridgeMask: { ...frame, data: Uint8Array.from({ length: 8000 }, (_, i) => i % 100 >= 50 ? 255 : 0) },
+  };
+  state.pattern.settings.area = 'ridge';
+  const [row] = rows(state);
+  assert.equal(row.Image_Area_cm2, '20');
+  assert.equal(row.Ridge_Area_cm2, '10');
+  assert.equal(row.Kernel_cm, '0.05');
+  assert.equal(row.Pattern_area, 'ridge');
+  assert.equal(row.Pattern_areaCm2, '10');
+  assert.equal(row.Pattern_count, '1');
+  assert.equal(row.Pattern_densityPer100Cm2, '10');
+  assert.equal(row.Pattern_reviewed_count, '0');
+  assert.equal(row.Pattern_bandCount, '');
+  assert.equal(row.Pattern_aggregationRatio, '');
+  assert.match(statisticsHTML(state), /Ridges only/);
+  const fissures = buildCsvString({ ...state, pattern: null });
+  assert.deepEqual(parseCsv(fissures)[0], CSV_HEADERS);
+  const files = [patternOnly, fissures, buildCsvString(state)].map(text => ({ text }));
+  for (const pair of [files, files.slice().reverse()]) {
+    const { csvString } = mergeCsvTexts(pair);
+    const [names, ...records] = parseCsv(csvString);
+    assert.equal(names.length, new Set(names).size);
+    assert.equal(records.length, 3);
+    const patternCol = names.indexOf('Pattern_area');
+    const ridgeCol = names.indexOf('Ridge_Area_cm2');
+    assert.equal(records[1][patternCol], '');
+    assert.equal(records.find(record => record[patternCol] === 'whole')[ridgeCol], '');
+    assert.equal(records.find(record => record[patternCol] === 'ridge')[ridgeCol], '10');
   }
+  assert.throws(() => mergeCsvTexts([...files, {text:'Pattern_area,ID\nwhole,1'}]), /fields differ/);
 });
 
 test('changing the counting inset or trunk tilt remeasures the original objects', () => {
@@ -134,13 +182,14 @@ test('a pattern-only .bark preserves edited and proposed labels and ignores untr
   assert.equal(restored.rectification.locked, true);
   assert.deepEqual(restored.pattern, expected);
   assert.deepEqual(restored.patternLayers, state.patternLayers);
-  const object = rows(restored, true)[2];
-  assert.equal(object.shape, 'ellipse');
-  assert.equal(object.measuredShape, 'diamond');
-  assert.equal(object.suggestedKind, 'lenticel');
-  assert.equal(object.kind, 'other');
-  assert.equal(object.areaMm2, '50');
-  assert.equal(rows(restored)[0].count, '2');
+  const entry = patternResults(restored).entries[2];
+  assert.equal(entry.object.shapeOverride, 'ellipse');
+  assert.equal(entry.shape, 'diamond');
+  assert.equal(entry.object.proposal.kind, 'lenticel');
+  assert.equal(entry.object.kind, 'other');
+  assert.equal(entry.areaMm2, 50);
+  assert.equal(rows(restored)[0].Pattern_count, '2');
+  assert.equal(rows(restored)[0].Pattern_ellipseCount, '1');
   const previous = await createBarkArchive({ ...state, pattern: null }, codecs);
   const legacy = await loadBarkSession(previous, codecs);
   assert.equal(legacy.pattern, null);
@@ -156,8 +205,8 @@ test('one archive keeps fissure masks and depth measurements alongside pattern o
   const restored = await decodeBarkArchive(archive, { ...codecs, decodeMask: data => ({ ...frame, data }) });
   assert.deepEqual(restored.analysis.fissureMask, state.analysis.fissureMask);
   assert.deepEqual(restored.analysis.fissureDepths, state.analysis.fissureDepths);
-  assert.equal(patternCSV(restored, true), patternCSV(state, true));
-  assert.equal(patternCSV(restored), patternCSV(state));
+  assert.deepEqual(restored.pattern, state.pattern);
+  assert.deepEqual(patternResults(restored).summary, patternResults(state).summary);
 });
 
 test('session import rejects invalid IDs, scales, settings, outlines and detector provenance', async () => {

@@ -200,10 +200,7 @@
 }
 
 #stats-content {
-  font-family: var(--font-mono);
-  font-size: 11px;
   color: var(--color-text-primary);
-  line-height: 1.6;
 }
 
 /* ── Analysis Parameters & Engine Status ─────────────────── */
@@ -358,5 +355,5 @@
 
 [data-section=export] .btn-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 [data-section=export] .panel-btn { padding:5px; font-size:11px; }
-#stats-content { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; line-height:1.65; }
+#stats-content:not(:has(h3)) { white-space:pre-wrap; }
 #right-panel [data-section=statistics] { flex-grow:1; }

@@ -30,7 +30,7 @@ export function nextStep(state) {
     if (currentLine) return lines.length ? 'guide.calibrate' : 'guide.check';
     return lines.length ? 'guide.bottom' : 'guide.top';
   }
-  if (state.pattern && !state.analysis?.fissureMask) return 'pattern.reviewDone';
+  if (state.pattern && (state.analysisView === 'pattern' || !state.analysis?.fissureMask)) return 'pattern.reviewDone';
   if (state.analysis?.fissureMask)
     return state.analysis.status === 'zero_detected' ? 'guide.zero' : 'guide.done';
   if (state.analysis?.status && state.analysis.status !== 'not_run') return 'guide.review';

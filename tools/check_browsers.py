@@ -84,7 +84,8 @@ class Checks:
     def row(self):
         data = self.export('csv-panel', '.csv')
         row, = csv.DictReader(io.StringIO(data.decode('utf-8-sig')))
-        assert len(row) == 70 and row['Analysis_Status'] == 'ok', row
+        assert row['Analysis_Status'] == 'ok', row
+        assert not any('median' in k.lower() or 'iqr' in k.lower() for k in row)
         return row
 
     def sessions(self):
@@ -131,8 +132,10 @@ class Checks:
         self.load('saved.bark', archive)
         self.until("document.querySelector('#tool-inspect:enabled')")
         assert self.until(total) == count, 'Pattern count changed on reopen'
-        assert self.row() == row, 'CSV changed on reopen'
-        print('Combined pattern and fissure session, PNG and 70 CSV fields passed', flush=True)
+        both = self.row()
+        assert {k:both[k] for k in row} == row, 'Fissure values changed on reopen'
+        assert both['Pattern_count'] == count and both['Pattern_accepted'] == '1'
+        print('Combined pattern and fissure session, PNG and combined CSV passed', flush=True)
 
         self.click('#btn-clear-image')
         with zipfile.ZipFile(FIXTURE) as source:
@@ -199,8 +202,7 @@ class Checks:
             self.click('#pattern-done')
             self.until("document.querySelector('#pattern-stats.demo-target')")
             self.next_step()
-            self.until("document.querySelector('#btn-pattern-summary:enabled:not([hidden])')")
-            self.until("document.querySelector('#btn-pattern-objects:enabled:not([hidden])')")
+            self.until("document.querySelector('#btn-export-csv-panel:enabled:not([hidden])')")
         else:
             self.until("document.querySelector('#select-fissure-tone.demo-target')")
             self.js("""

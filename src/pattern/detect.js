@@ -1,5 +1,7 @@
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 import { MAX_OBJECTS, defaultSettings, validSettings } from './model.js';
+import { validRidge } from './area.js';
+import { fieldMean, searchDomain } from './summed.js';
 import { texturedSearch } from './textured.js';
 import { flood, outline, shape } from './detectorShape.js';
 
@@ -8,39 +10,27 @@ const strongerFirst = (a, b) => b.score - a.score;
 
 // 255 × 13 MP fits in a Uint32. Share the integral image between all
 // scales, including the small probes used to test each candidate's border.
-function luminance({ width: w, height: h, data }) {
-  const pitch = w + 1;
-  const integral = new Uint32Array(pitch * (h + 1));
-  for (let y = 0, i = 0; y < h; y++) {
-    let row = 0;
-    for (let x = 1; x <= w; x++, i += 4) {
-      row += (77 * data[i] + 150 * data[i+1] + 29 * data[i+2] + 128) >> 8;
-      const p = y * pitch + x;
-      integral[p+pitch] = integral[p] + row;
-    }
-  }
-  return (x, y, r) => {
-    const l = Math.max(0, x-r), t = Math.max(0, y-r);
-    const b = Math.min(h, y+r+1), a = Math.min(w, x+r+1);
-    return (integral[b*pitch+a] - integral[b*pitch+l] - integral[t*pitch+a] + integral[t*pitch+l]) /
-      ((a-l) * (b-t));
-  };
+function luminance(image) {
+  const { width, height, data } = image;
+  const table = new Uint32Array((width+1)*(height+1));
+  return fieldMean(table, image, (_, __, i) =>
+    (77 * data[i] + 150 * data[i+1] + 29 * data[i+2] + 128) >> 8);
 }
 
 // Require a contrast of the same sign around the object. Long cracks and
 // the bright flank of a dark edge rarely have a closed, consistent rim.
 function appearance(f, image, mean, sign) {
-  const { width, height, data } = image;
+  const { width, height, included } = image;
   const { x, y, major, minor, angle } = f;
   const c = Math.cos(angle), s = Math.sin(angle), r = Math.floor(minor / 8);
-  if (data[4*(Math.floor(y)*width+Math.floor(x))+3] < 128) return false;
+  if (!included(Math.floor(y)*width+Math.floor(x))) return false;
   const center = mean(Math.floor(x), Math.floor(y), r);
   let total = 0, sum = 0, squares = 0, good = 0;
   for (let j = 0; j < 16; j++) {
     const a = j * Math.PI / 8;
     const u = (major * 0.73 + 1) * Math.cos(a), v = (minor * 0.73 + 1) * Math.sin(a);
     const i = Math.floor(x + u*c - v*s), k = Math.floor(y + u*s + v*c);
-    if (i < 0 || k < 0 || i >= width || k >= height || data[4*(k*width+i)+3] < 128) continue;
+    if (i < 0 || k < 0 || i >= width || k >= height || !included(k*width+i)) continue;
     const d = sign * (center - mean(i, k, r));
     if (d >= 5) good++;
     total++;
@@ -101,7 +91,7 @@ function rank(candidates, examples, config, image, mean, truncated) {
   for (const { points, status, kind, id } of examples) {
     if (!points?.length || (status !== 'accepted' && status !== 'rejected')) continue;
     const marker = points.length > 2 ? shape(points) : { x: points[0][0], y: points[0][1] };
-    if (!marker) continue;
+    if (!marker || !image.eligible(marker.x, marker.y)) continue;
     let match = null;
     for (const f of candidates) {
       if (!samePosition(f, marker) && (!marker.major || !samePosition(marker, f))) continue;
@@ -152,7 +142,7 @@ function rank(candidates, examples, config, image, mean, truncated) {
 
 const result = ({ points, kind, score }) => ({ points, kind, score });
 
-export function detectPatterns(imageData, pxPerCm, settings, examples = [], progress = () => {}) {
+export function detectPatterns(imageData, pxPerCm, settings, examples = [], progress = () => {}, ridgeMask = null) {
   const { width: w, height: h, data } = imageData;
   checkDimensions(w, h, true);
   checkScale(w, pxPerCm);
@@ -163,15 +153,19 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
   const axis = axisDeg * Math.PI / 180;
   const minPx = Math.max(2, minMm * pxPerCm / 10), maxPx = Math.min(Math.hypot(w, h), maxMm * pxPerCm / 10);
   progress(0);
-  const mean = luminance(imageData);
+  const ridge = config.area === 'ridge';
+  if (ridge && !validRidge(ridgeMask, w, h, config.marginMm * pxPerCm / 10))
+    throw Error('A ridge mask with a nonempty counting area is required.');
+  const image = searchDomain(imageData, ridge ? ridgeMask : null);
+  const mean = luminance(image);
   const mask = new Int32Array(w*h);
   const px = pxPerCm / 10;
   if (tone !== 'light' && config.target !== 'knob' && px >= 3 && minPx <= maxPx) {
-    const field = texturedSearch(imageData, mean, mask, px, config);
+    const field = texturedSearch(image, mean, mask, px, config);
     if (field) {
       progress(85);
       const features = field.features.filter(f => f.major >= minPx && f.major <= maxPx);
-      const output = rank(features, examples, config, imageData, mean, false);
+      const output = rank(features, examples, config, image, mean, false);
       progress(100);
       return { ...output, method: field.method };
     }
@@ -187,9 +181,12 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
     const r = Math.floor(lo / 12), outer = Math.ceil(hi * 0.8);
     for (let y = 1; y < h-1; y++) {
       for (let x = 1, p = y*w+1; x < w-1; x++, p++) {
+        if (!image.included(p)) {
+          mask[p] = 0;
+          continue;
+        }
         const d = mean(x, y, r) - mean(x, y, outer);
-        mask[p] = data[4*p+3] < 128 ? 0
-          : d >= threshold && tone !== 'dark' ? 1
+        mask[p] = d >= threshold && tone !== 'dark' ? 1
           : d <= -threshold && tone !== 'light' ? 2 : 0;
       }
     }
@@ -203,12 +200,13 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
           Math.max(dx,dy) > hi * 1.42 || Math.hypot(dx,dy) < lo || count < dx * dy * 0.20) continue;
       const sign = polarity === 1 ? 1 : -1;
       const x = (x0 + x1) >> 1, y = (y0 + y1) >> 1;
+      if (!image.eligible(x, y)) continue;
       const local = mean(x, y, outer), center = mean(x, y, r);
       if (sign * (center - local) < threshold * 0.5) continue;
       const cutoff = r ? sign * (0.6 * local + 0.4 * center) : -Infinity;
       const f = outline(mask, p, w, left, right, y0, y1, mean, sign, cutoff);
       if (!f || f.major < lo || (band && f.major === lo) || f.major > hi) continue;
-      if (!evaluate(f, imageData, mean, sign, axis)) continue;
+      if (!evaluate(f, image, mean, sign, axis)) continue;
       candidates.push(f);
       // Limit temporary outlines on dense textures while still examining
       // every part of the photograph, including the last row of objects.
@@ -220,7 +218,7 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
     }
     progress(Math.round(10 + 80 * (band+1) / bands));
   }
-  const output = rank(candidates, examples, config, imageData, mean, truncated);
+  const output = rank(candidates, examples, config, image, mean, truncated);
   progress(100);
   return output;
 }

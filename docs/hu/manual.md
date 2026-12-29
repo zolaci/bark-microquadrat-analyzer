@@ -44,9 +44,9 @@ Két referenciaskálát tartalmazó terepi felvételhez kattintson a Kép betöl
 
 A .bark munkamenet megnyitásakor visszakapja a mentett képet, a léptéket és az eredményeket. A fájlt a vászonra is húzhatja.
 
-A Megnyitás a GitHubról gombbal először a main ág test_images mappájába jut. Válasszon képet az első, 4/b. Mintázatelemzés nevű csoportból. A program 10 cm széles, rektifikált mintaként nyitja meg a képet, és automatikusan elindítja a keresést. Az MCS 26 (3).jpg képen hosszú, vízszintes képleteket, az FNY 15 (2).jpg képen szögletes alakzatokat, az ecetfa 17 (2).jpg képen rövidebb képleteket vizsgálhat. Az EH 15 (3).jpg és a B 26 (2).jpg képen sok apró képlet látszik. Nagyítással ellenőrizze a körvonalakat.
+A Megnyitás a GitHubról gombbal először a main ág test_images mappájába jut. Elöl a még nem rektifikált, skálás terepi képek állnak, utánuk a 4/a. Repedéselemzés, majd a 4/b. Mintázatelemzés mintái. Mindkét csoport rektifikált képei 10 cm szélességgel nyílnak meg. A kép kiválasztása csak betölti a fájlt. Az elemzést a beállítások ellenőrzése után Ön indítja el.
 
-A test_images többi rektifikált képe is 10 cm széles mintaként nyílik meg. Ezeknél Ön választhatja ki az elemzést. A referenciaskálákat tartalmazó terepi fotókat előbb rektifikálja. A mentett munkamenetek megőrzik saját léptéküket. Ha egy rektifikált mintát letöltött a készülékére, megnyitásához válassza a Rektifikált kép betöltése lehetőséget, és adja meg a szélességét.
+Hosszú, vízszintes képletekhez próbálja ki az MCS 26 (3).jpg, szögletes alakzatokhoz az FNY 15 (2).jpg képet. Az ecetfa 17 (2).jpg képen rövidebb, az EH 15 (3).jpg és a B 26 (2).jpg képen sok apró képlet látszik. A mentett munkamenetek megőrzik a léptéküket. Helyi másolat esetén rektifikált képként nyissa meg a mintát, és adja meg a szélességet.
 
 Ha önállóan szeretne gyakorolni, lépjen egy szinttel feljebb a test_images mappából, majd nyissa meg a demo mappát. A program a demo/for_analysis.png kép szélességét automatikusan 10 cm-re állítja. A demo/for_rectification.jpg képet a két referenciaskála segítségével kalibrálja. Más, ismert szélességű rektifikált fénykép megnyitása előtt jelölje be a rektifikált kép lehetőségét.
 
@@ -114,13 +114,17 @@ A repedéselemzés statisztikájában a mintaadatok és a beállítások után a
 
 ## 8. A kéreg felszínén látható képletek számlálása és mérése
 
-Kezdésként válasszon egyet a GitHub öt mintázati példája közül. Saját felvétel esetén töltsön be egy rektifikált képet a valós szélesség megadásával, vagy előbb rektifikálja és vágja körbe a terepi fotót. Nyissa meg a 4/b. Mintázatelemzés részt, és válassza a Mintázatelemzés indítása gombot. A 4/a. lépést kihagyhatja. Hagyja meg az alapbeállításokat. Példákat sem kell előre megjelölnie.
+Töltsön be egy ismert szélességű rektifikált képet. Nyissa meg a 4/b. Mintázatelemzés részt, hagyja a Vizsgálati terület mezőt a Teljes mikrokvadrát értéken, és indítsa el a mintázatelemzést. Ehhez nem kell elvégeznie a 4/a lépést, és nem szükséges előre példákat jelölnie.
+
+Ha csak a gerinceket szeretné vizsgálni, előbb végezze el a 4/a elemzést, és ellenőrizze a gerincek besorolását. A 4/b részben válassza a Csak a gerincek lehetőséget, majd indítsa el az elemzést. A Vizsgált terület bekapcsolásával zölden látható a figyelembe vett felszín. A sűrűség és a borítás alapja a számlálókereten belüli gerincek területe. Ha 40 cm² gerincen 12 képlet található, a sűrűség 100 cm² gerincfelületre vetítve 30. A teljes 100 cm²-es képen ugyanez a darabszám 12-es sűrűséget adna.
+
+A képlet középpontjának a gerincre kell esnie. A borításba csak a gerincre eső rész számít bele. A gerinc szélén csonka körvonalakat a méret és az alak összesítéséből kihagyjuk. Más terület elemzése vagy a gerincek újraosztályozása előtt mentse a .bark munkamenetet, mert ezek a műveletek törlik a korábbi gerincvizsgálatot.
 
 A program ismétlődő színfoltokat, mintázott felületű képleteket, hosszú keresztirányú képleteket vagy helyi fényességkülönbségeket keres. Az alkalmazott módszert a Statisztika részben találja. Hasonlítsa össze a sárga körvonalakat a kéreggel, különösen az összeérő képleteknél és a kép szélein. Az automatikus eredmények azonnal megtekinthetők és menthetők. Telefonon az Eredmények lapon találja a statisztikát.
 
 A darabszámba azok a képletek kerülnek be, amelyek középpontja a számlálókereten belül van. A sűrűség az egységnyi területre, például 100 cm²-re jutó darabszám. A borítás megmutatja, hogy a keret területének hány százalékát fedik le a körberajzolt képletek. A kép szélén levágott képlet beleszámíthat a darabszámba, látható része pedig a borításba. A méret és az alak összesítésében csak teljes körvonalak szerepelnek. A keresztirányú képlet a törzsre merőlegesen, a tengelyirányú a törzs mentén, a ferde pedig e két irány között helyezkedik el.
 
-A Nézet és rétegek részben kapcsolja ki és be a Képletek réteget, hogy összevesse a körvonalakat az eredeti képpel. A Sorszámok segítenek az egyes találatok azonosításában. A Sorjelző vonalak bekapcsolásával szaggatott kék vonalak jelzik a becsült keresztirányú sorokat. Ezek a segédvonalak alaphelyzetben rejtve vannak. A sorok helyi sávosságra utalnak. Annak megállapításához, hogy egy gyűrű teljesen körbeéri-e a törzset, több oldalról készült felvételek szükségesek.
+A Nézet és rétegek az aktuális elemzés rétegeit mutatja. Ha mindkét elemzés elkészült, itt válthat a 4/a és a 4/b nézet között. Az észlelt és a hozzáadott képletek, a sorszámok és az elvetett képletek külön kapcsolhatók. A Vizsgált terület megmutatja a mintavétel határait. A láthatóság nem befolyásolja a mérést. Egyetlen fényképből nem állapítható meg, hogy egy sor körbeéri-e a törzset.
 
 Ha ismert alakzatokon ellenőrizné a mérést, kép betöltése előtt nyissa meg a 4/b. részt, és válassza a 10 cm-es mesterséges minta kipróbálása gombot. Indítsa el a mintázatelemzést az alapbeállításokkal. A négy sorban összesen nyolc vízszintes ellipszis, nyolc függőleges rombusz és nyolc kör látható. A 80 cm²-en észlelt 24 képlet sűrűsége 30 képlet 100 cm²-enként.
 
@@ -128,15 +132,17 @@ Ha ismert alakzatokon ellenőrizné a mérést, kép betöltése előtt nyissa m
 
 A sárga körvonalak javaslatok. Az előzetes összesítés az elfogadott és a függőben lévő képleteket együtt tartalmazza. Minták összehasonlítása előtt keressen kimaradt képleteket és tévesen megjelölt árnyékokat. Döntse el, hogyan számolja az összeérő párokat, és minden mintán ugyanazt a szabályt kövesse. Ha a program eléri az 1000 képletes korlátot, a sűrűség értékelése előtt szűkítse a keresést, vagy vágja körbe a mintát.
 
-Válassza az Ellenőrzés gombot, majd jelöljön ki egy körvonalat. Az Elfogadás hatására a valódi találat türkiz színűre vált. Az Elvetés kizárja a téves találatot. A Következő gombbal továbbléphet. A Mindet elfogadja gomb megerősítés után minden függőben lévő találatot elfogad. Előtte nézze át a teljes képet. A Kész gombbal zárhatja le az ellenőrzést.
+A keresés után válassza az Ellenőrzés gombot. A foltvizsgáló is bekapcsol. Vigye a mutatót egy képlet fölé vagy érintse meg a képletet a sorszám, az alak és a méret megtekintéséhez. Az eszköztár foltvizsgáló ikonjával ellenőrzés közben ki- és bekapcsolhatja a mérési feliratot. Ha mindkét elemzés elkészült, a képleteken kívüli pontra kattintva az ottani repedést, gerincet vagy oldalfelületet is megvizsgálhatja.
+
+Az Elfogadás hatására a valódi találat türkiz színűre vált. Az Elvetés kizárja a téves találatot. A Következő gombbal továbbléphet. A Mindet elfogadja gomb megerősítés után minden függőben lévő találatot elfogad. Előtte nézze át a teljes képet. A Kész gombbal zárhatja le az ellenőrzést.
 
 A képlet típusát és alakját külön ellenőrizze. A rombusz például a körvonalat írja le. Annak eldöntéséhez, hogy a képlet lenticella-e, szükség lehet terepi ellenőrzésre. A szemből készített fényképen a dudor vetülete látszik, magassága ebből nem állapítható meg.
 
 A Körvonal szerkesztése vagy törlés részben az Újrarajzolás gombbal javíthatja a pontatlan körvonalat. Ha egy körvonal két képletet fog közre, válassza a Szétvágás gombot, és két ponttal jelölje ki a köztük húzódó választóvonalat. Az Egyesítés gomb után jelölje ki a második képletet is. Ellenőrizze az új körvonalat, mert az a két rész közötti területet is magában foglalja.
 
-A kimaradt képletek pótlásához nyissa ki a Kézi jelölés (választható) részt. A Középpont eszközzel egy érintéssel rögzítheti a képlet helyét és beleszámíthatja a darabszámba. Ha a méretét és az alakját is mérné, válassza a Körberajzolás gombot. Jelöljön ki sorban legalább három pontot a határ mentén, majd válassza a Körvonal lezárása gombot. A kettős számlálás elkerülésére képletenként egy eszközt használjon. A teljes felmérést kézzel is elvégezheti.
+Az Ellenőrzés során a Középpont eszközzel egy érintéssel rögzítheti a kimaradt képlet helyét és beleszámíthatja a darabszámba. Ha a méretét és az alakját is mérné, válassza a Körberajzolás gombot. Jelöljön ki sorban legalább három pontot a határ mentén, majd válassza a Körvonal lezárása gombot. A kettős számlálás elkerülésére képletenként egy eszközt használjon. Akkor is hozzáadhat képletet, ha a keresés nem talált egyet sem.
 
-A Speciális beállítások részt csak akkor nyissa meg, ha változtatni szeretne a keresésen vagy a mérésen.
+A Speciális beállítások részt csak akkor nyissa meg, ha változtatni szeretne a keresésen vagy a mérésen. A rövid magyarázat megjelenítéséhez vigye a mutatót a vezérlő vagy a felirat fölé, vagy lépjen rá a Tab billentyűvel. Telefonon érintse meg hosszan a gombot vagy annak feliratát. A csúszkánál a feliratot tartsa lenyomva, így az érték nem változik.
 
 Az Érzékenység alapértéke 50. Halvány képleteknél próbálja növelni, ha pedig a keresés árnyékokat is megjelöl, csökkentse. A Vizsgált képlet és a Kontraszt mezővel a képletek típusa és világossága szerint szűkítheti a keresést. Az alapértelmezett hossztartomány 0,8–80 mm. Ha apró vagy hosszú képletek maradnak ki, ellenőrizze ezeket a határokat.
 
@@ -152,9 +158,9 @@ Az elvetett találat ellenpéldaként megmarad. A Nézet és rétegek részben a
 
 A .bark munkamenetben együtt mentheti a képet, a léptéket és mindkét elemzés adatait. Az eredeti fényképet külön őrizze meg. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti. A lebegő feliratok eltűnnek, ha elmozdítja a mutatót.
 
-Az exportálási lehetőségek között a CSV exportálása a repedéselemzés egy eredménysorát menti. A CSV összefűzése azonos oszlopkészletű fájlokat egyesít. Hiba esetén ellenőrizze a fejléceket.
+A CSV exportálása mintánként egy sort ment. A 4/a után a repedéselemzés, a 4/b után a mintázatelemzés oszlopait tartalmazza. Ha mindkettőt elvégezte, mindkét eredmény ugyanabba a sorba kerül. A rétegek láthatósága nem módosítja az exportot. A CSV összefűzése az összeillő fájlokat egyesíti, és üresen hagyja a hiányzó mezőket.
 
-A mintázatelemzéshez külön CSV-fájlba mentheti a minta összesítését és az egyes képletek adatait. Az összesítésben elkülönülnek az előzetes és az elfogadott megfigyeléseken alapuló eredmények. A képletenkénti táblázatban ellenőrizheti az egyedi döntéseket és méréseket. Mindkét fájl elérhető akkor is, ha a keresés nem adott találatot. A hiányzó mérés, például egy körvonal nélkül jelölt középponthoz tartozó terület, különbözik a nullától.
+A mintázat oszlopai közé tartozik a vizsgált terület, a keresés beállításai, a darabszám, a borítás és az alak szerinti eloszlás. A Pattern_count az elfogadott és függőben lévő, a Pattern_reviewed_count csak az elfogadott képleteket számolja a kereten belül. Az egyedi körvonalak és döntések megőrzéséhez mentse a .bark munkamenetet. Az üres mező különbözik a mért nullától.
 
 A kép törlése kiüríti a munkaterületet. Törlés, képcsere vagy a lap bezárása előtt mentsen.
 

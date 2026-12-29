@@ -73,25 +73,28 @@ for (const name of ['geometry', 'legacy', ...images]) {
       a = state.analysis;
     const [header, row] = parseCsv(fixture(name + '.csv').toString());
     const [actual, values] = parseCsv(buildCsvString(state));
-    // The browser release keeps the numerical contract with a shared length threshold.
-    assert.deepEqual(actual, header.map(key => key === 'Min_Spine_cm' ? 'Min_Line_Length_cm' : key));
-    assert.equal(values.length, 70);
+    // Preserve all 70 fields in historical sessions, while omitting three
+    // obsolete quantiles from new single-record CSVs.
+    const expected = header.map(key => key === 'Min_Spine_cm' ? 'Min_Line_Length_cm' : key);
+    assert.deepEqual(actual, expected.filter(key => !/Median|IQR/.test(key)));
+    assert.equal(values.length, 67);
     const summary = buildSessionJson(state, state.imageData.width, state.imageData.height).summary;
     assert.deepEqual(summary, resultRow(a));
-    header.forEach((field, i) => {
+    expected.forEach((field, i) => {
+      const col = actual.indexOf(field);
+      const exported = col < 0 ? summary[field] ?? '' : values[col];
       if (field === 'Analyzer_Version') {
-        assert.equal(values[i], '1.0');
+        assert.equal(exported, '1.0');
         return;
       }
-      field = actual[i];
       if (
         typeof summary[field] === 'number' &&
         row[i] !== '' &&
         !/Count$|^Total_Fissures$|^[VX]_Index(_Fissure|_Ridge)?$/.test(field)
       ) {
-        assert.notEqual(values[i], '', field);
-        close(+values[i], +row[i], field);
-      } else assert.equal(values[i], row[i], field);
+        assert.notEqual(exported, '', field);
+        close(+exported, +row[i], field);
+      } else assert.equal(exported, row[i], field);
     });
     const archive = await JSZip.loadAsync(fixture(name + '.bark'));
     const session = JSON.parse(await archive.file('session.json').async('string'));
@@ -193,12 +196,15 @@ test('overlapping readings integrate once, survive duplication and keep increasi
 test('panel has one ecological section in order with units and no extra quantiles', async () => {
   const a = (await load('geometry')).analysis;
   const text = formatStats53(a);
-  const sections = text.split('── ECOLOGICAL INDICES ──');
+  const sections = text.split('<h4>ECOLOGICAL INDICES</h4>');
   assert.equal(sections.length, 2);
-  assert.match(sections[0], /^── QUADRAT ──/);
-  assert.match(sections[0], /── FISSURES ──/);
-  assert.doesNotMatch(sections[1], /──/);
-  const lines = sections[1].trim().split('\n');
+  assert.match(sections[0], /^<h3>4\/a. Fissure analysis<\/h3>/);
+  assert.match(sections[0], /class="pattern-totals"/);
+  assert.match(sections[0], /<h4>QUADRAT<\/h4>/);
+  assert.match(sections[0], /<h4>FISSURES<\/h4>/);
+  assert.doesNotMatch(sections[1], /<h4>/);
+  const lines = [...sections[1].matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)]
+    .map(([, key, value]) => key + '  ' + value);
   assert.equal(lines.length, 9);
   [
     'Rugosity Index (RI)  1.11111',
@@ -207,12 +213,18 @@ test('panel has one ecological section in order with units and no extra quantile
     'Fissure pattern  Longitudinal',
     'Fissure edge density  0.6667 cm/cm²',
     'Fissure branching intensity  0.000 /cm',
-    'Ridge branching intensity  N/A',
+    'Ridge branching intensity  —',
     'Fissure volume density  0.011111 cm³/cm²',
     'Enclosed ridge patch density  0.00 /m²',
   ].forEach((line, i) => assert.equal(lines[i], line));
   assert.doesNotMatch(text, /P90|IQR|harmonic/);
   assert.equal(formatStats53({ status: 'not_run' }), null);
+  const copy = { ...a, snapshot: { ...a.snapshot, filename: 'A & B.png',
+    metadata: { ...a.snapshot.metadata, comment: '<img src=x>' } } };
+  const rendered = formatStats53(copy);
+  assert.ok(rendered.includes('A &amp; B.png'));
+  assert.ok(rendered.includes('&lt;img src=x&gt;'));
+  assert.ok(!rendered.includes('<img'));
 });
 
 test('quality states leave conditional values blank and reject inconsistent geometry', async () => {
@@ -222,7 +234,7 @@ test('quality states leave conditional values blank and reject inconsistent geom
   assert.equal(analysis.status, 'incomplete');
   assert.equal(analysis.excludedDepthRecords.length, 2);
   assert.equal(analysis.widthMap, undefined);
-  assert.deepEqual(parseCsv(buildCsvString({ ...state, analysis }))[1].slice(19), Array(51).fill(''));
+  assert.deepEqual(parseCsv(buildCsvString({ ...state, analysis }))[1].slice(19), Array(48).fill(''));
   assert.throws(() => buildCsvString({ analysis: { status: 'not_run' } }));
   const zero = resultRow((await load('zero')).analysis);
   assert.equal(zero.Total_Fissures, 0);
@@ -277,7 +289,7 @@ test('failed rerun and live edits preserve the snapshot, superseded runs cannot 
   for (const pxPerCm of [null, -1, 0, Infinity, NaN]) assert.throws(() => snapshotRun({ ...state, pxPerCm }));
   assert.throws(() => mergeCsvTexts([{ name: 'duplicate', text: 'id,id\n1,2' }]));
   assert.throws(() => mergeCsvTexts([{ name: 'short', text: 'id,value\n1' }]));
-  assert.equal(CSV_HEADERS.length, 70);
+  assert.equal(CSV_HEADERS.length, 67);
 });
 
 test('original Python v50 sample retains source tag and stored lines', async () => {
@@ -353,7 +365,7 @@ test('completed run settings agree in Statistics, CSV and reopened .bark despite
     ['Min_Area_cm2', 'minAreaCm2', 'Minimum fissure area (cm²)', 0.21],
     ['Min_Line_Length_cm', 'minLineLengthCm', 'Minimum line length (cm)', 0.09],
   ]) {
-    assert.ok(table.includes(label + '  ' + value));
+    assert.ok(table.includes(`<dt>${label}</dt><dd>${value}</dd>`));
     assert.equal(+values[header.indexOf(field)], value);
     assert.equal(restored.params[param], value);
     assert.equal(restored.analysis.paramsUsed[param], value);
@@ -377,7 +389,10 @@ test('new analyses use release 1.0 and CSV merger understands the historical lin
   for (const pair of [[prior, current], [current, prior]]) {
     const { csvString } = mergeCsvTexts(pair.map((text, i) => ({name: i + '.csv', text})));
     const [names, first, second] = parseCsv(csvString);
-    assert.deepEqual(names, CSV_HEADERS);
+    assert.deepEqual(names, parseCsv(prior)[0].map(k => k === 'Min_Spine_cm' ? 'Min_Line_Length_cm' : k));
+    const median = names.indexOf('Median_Fissure_Width_cm');
+    assert.equal((pair[0] === prior ? first : second)[median], parseCsv(prior)[1][median]);
+    assert.equal((pair[0] === current ? first : second)[median], '');
     assert.ok(names.includes('Min_Line_Length_cm'));
     assert.equal(first.length, second.length);
     assert.equal(first[names.indexOf('Analyzer_Version')], parseCsv(pair[0])[1][names.indexOf('Analyzer_Version')]);

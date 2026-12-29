@@ -1,11 +1,14 @@
 import { downloadBlob } from './download.js';
-/** Python v53 export and merge. V50_HEADERS supports the legacy comparison tool. */
+import { APP_VERSION } from '../../js/config/citation.js';
+import { PATTERN_HEADERS, patternValues } from '../pattern/csv.js';
 import { countNonZeroUint8 } from '../algorithms/cvUtils.js';
 import { pyRound } from '../../js/pipeline/analysis_v50.js';
 
 import {resultRow,formatted} from '../../js/v53/result.js';
 
-export const CSV_HEADERS = [
+// Earlier single-row v53 exports contained three extra quantile fields.
+// Keep their names and order when merging historical files.
+const v53Headers = [
   'Sample_ID', 'Species', 'Circumference_cm',
   'DBH_cm', 'Bark_thickness_mm', 'Orientation',
   'Comment', 'ID', 'Image_Name',
@@ -32,12 +35,48 @@ export const CSV_HEADERS = [
   'X_Index_per_m2',
 ];
 
+export const CSV_HEADERS = v53Headers.filter(name => !/Median|IQR/.test(name));
+const sampleHeaders = [...CSV_HEADERS.slice(0, 11), 'Analyzer_Version'];
+const patternOnlyHeaders = [...sampleHeaders, ...PATTERN_HEADERS];
+const combinedHeaders = [...CSV_HEADERS, ...PATTERN_HEADERS];
+
+const hasFissures = a => a?.status ? a.status !== 'not_run' : !!a?.fissureMetrics?.length;
+const hasPatterns = p => !!(p?.run || p?.objects?.length);
+export const canExportCsv = state => hasFissures(state.analysis) || hasPatterns(state.pattern);
+
+function sampleValues({ imageInfo, pxPerCm, metadata = {} }) {
+  const { filename, width, height } = imageInfo;
+  const stem = filename.replace(/\.[^.]+$/, '');
+  return [
+    metadata.id || stem, metadata.species, metadata.circumference_cm, metadata.dbh_cm,
+    metadata.bark_thickness_mm, metadata.orientation, metadata.comment, stem, filename,
+    pxPerCm, width * height / pxPerCm ** 2, APP_VERSION,
+  ];
+}
+
+function csvRecord(state) {
+  const { analysis, pattern } = state;
+  const fissures = hasFissures(analysis);
+  const patterns = hasPatterns(pattern);
+  if (!fissures && !patterns) throw Error('No completed analysis');
+  let headers, values;
+  if (!fissures) {
+    headers = patternOnlyHeaders;
+    values = sampleValues(state);
+  } else if (analysis.status) {
+    headers = patterns ? combinedHeaders : CSV_HEADERS;
+    const row = resultRow(analysis);
+    values = CSV_HEADERS.map(key => row[key]);
+  } else {
+    headers = patterns ? [...V50_HEADERS, ...PATTERN_HEADERS] : V50_HEADERS;
+    values = buildV50Row(state);
+  }
+  if (patterns) values.push(...patternValues(state));
+  return { headers, values };
+}
+
 export function buildCsvRow(state) {
-  const a = state.analysis;
-  if (!a?.status) return buildV50Row(state);
-  if (a.status==='not_run') throw Error('No completed analysis');
-  const row = resultRow(a);
-  return CSV_HEADERS.map(key=>row[key]);
+  return csvRecord(state).values;
 }
 
 export const V50_HEADERS = [
@@ -190,9 +229,13 @@ export function buildV50Row(state) {
  * @returns {string}
  */
 export function buildCsvString(state) {
-  const row = buildCsvRow(state);
-  const headerLine = (state.analysis.status ? CSV_HEADERS : V50_HEADERS).map(csvEscape).join(',');
-  const rowLine = row.map(value=>csvEscape(state.analysis.status ? formatted(value) : value)).join(',');
+  const { headers, values } = csvRecord(state);
+  const headerLine = headers.map(csvEscape).join(',');
+  const rowLine = values.map(value => {
+    // Preserve the pattern export's spreadsheet protection for all metadata.
+    if (typeof value === 'string' && /^\s*[=+@-]/.test(value)) value = "'" + value;
+    return csvEscape(headers === V50_HEADERS ? value : formatted(value));
+  }).join(',');
   return `${headerLine}\r\n${rowLine}\r\n`;
 }
 
@@ -275,23 +318,32 @@ export function parseCsv(text) {
 
 // Validate the full input set before offering any merged download.
 export function mergeCsvTexts(files) {
-  const rows = [];
-  let header;
-  for (const file of files) {
-    const [fields,...body] = parseCsv(file.text);
-    // Normalize older CSV labels before validating and reordering the columns.
+  if (!files.length) throw Error('No CSV files');
+  const tables = files.map(file => {
+    const [fields, ...body] = parseCsv(file.text);
     const names = fields?.map(field => field === 'Min_Spine_cm' ? 'Min_Line_Length_cm' : field);
-    if (!names?.length || names.some(n=>!n.trim()) || new Set(names).size!==names.length)
-      throw Error('Invalid or duplicate CSV headers in '+file.name);
-    header ??= names;
-    const order = header.map(n=>names.indexOf(n));
-    if (names.length!==header.length || order.includes(-1)) throw Error('CSV fields differ in '+file.name);
-    for (const row of body) {
-      if (row.length!==header.length) throw Error('Malformed CSV row in '+file.name);
-      rows.push(order.map(i=>row[i]));
+    if (!names?.length || names.some(n => !n.trim()) || new Set(names).size !== names.length)
+      throw Error('Invalid or duplicate CSV headers in ' + file.name);
+    if (body.some(row => row.length !== names.length)) throw Error('Malformed CSV row in ' + file.name);
+    return { names, body, file: file.name, keys: new Set(names) };
+  });
+  const matches = (table, schema) => table.keys.size === schema.length && schema.every(name => table.keys.has(name));
+  let header = tables[0].names;
+  if (tables.some(table => !matches(table, header))) {
+    // Only compatible one-row analyzer formats may be combined with missing
+    // columns. Unrelated or damaged files still fail the strict schema check.
+    const allHeaders = [...v53Headers, ...PATTERN_HEADERS];
+    const schemas = [CSV_HEADERS, v53Headers, patternOnlyHeaders, combinedHeaders, allHeaders];
+    for (const table of tables) {
+      if (!schemas.some(schema => matches(table, schema))) throw Error('CSV fields differ in ' + table.file);
     }
+    header = allHeaders.filter(name => tables.some(table => table.keys.has(name)));
   }
-  if (!header) throw Error('No CSV files');
+  const rows = [];
+  for (const { names, body } of tables) {
+    const order = header.map(name => names.indexOf(name));
+    for (const row of body) rows.push(order.map(i => i === -1 ? '' : row[i]));
+  }
   const csvString = [header,...rows].map(row=>row.map(csvEscape).join(',')).join('\r\n')+'\r\n';
   return {csvString,fileCount:files.length,rowCount:rows.length,headerMismatchFiles:[]};
 }

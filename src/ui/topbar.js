@@ -19,30 +19,20 @@ const icons = {
   cite: '<path d="M3 6h7v7q0 5-6 6l3-6H3ZM14 6h7v7q0 5-6 6l3-6h-4Z"/>',
 };
 
-export function toolState({ image, analysis, mode }) {
+export function toolState({ image, analysis, mode, patternEdit, patternInspector }) {
   return {
     zoomIn: { enabled: !!image },
     demo: { enabled: true },
     zoomOut: { enabled: !!image },
-    inspect: { enabled: !!(image && analysis.fissureMask), active: mode === 'INSPECT' },
+    inspect: mode === 'PATTERN'
+      ? { enabled: patternEdit?.tool === 'review', active: !!patternInspector && patternEdit?.tool === 'review' }
+      : { enabled: !!(image && analysis.fissureMask), active: mode === 'INSPECT' },
   };
 }
 
 export function initTopBar(callbacks) {
   const tools = document.getElementById('tools');
   const controls = {};
-  // Closing a dialog can fire pointerenter on its opener without any motion.
-  // Show its tooltip again only after a real return or keyboard navigation.
-  let previousTool = null;
-  document.addEventListener('pointermove', (event) => {
-    const tool = event.target.closest?.('#tools span');
-    if (tool && tool !== previousTool) tool.classList.remove('dismissed');
-    previousTool = tool;
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Tab' && !document.querySelector('.modal-overlay'))
-      tools.querySelectorAll('.dismissed').forEach((el) => el.classList.remove('dismissed'));
-  });
   for (const [name, svg] of Object.entries(icons)) {
     const wrap = document.createElement('span');
     const el = document.createElement('button');
@@ -57,10 +47,6 @@ export function initTopBar(callbacks) {
       '</svg>';
     if (name === 'bug') el.onclick = bugReport;
     else el.onclick = callbacks[name] ?? (() => showDocument(name));
-    el.addEventListener('click', () => {
-      previousTool = wrap;
-      wrap.classList.add('dismissed');
-    });
     wrap.append(el);
     tools.append(wrap);
     controls[name] = el;
@@ -75,7 +61,6 @@ export function initTopBar(callbacks) {
     });
     for (const [name, el] of Object.entries(controls)) {
       const label = t('tool.' + name);
-      el.parentElement.dataset.tip = label;
       el.setAttribute('aria-label', label);
     }
     for (const id of ['pan-x', 'pan-y', 'tools', 'lang-selector', 'left-panel', 'right-panel'])

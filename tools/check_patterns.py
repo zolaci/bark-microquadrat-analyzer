@@ -1,14 +1,15 @@
-"""Check 4/b on desktop and a touch viewport with Chromium and Python Playwright.
+"""Check 4/b on desktop and touch layouts with Python Playwright.
 
-Usage: python tools/check_patterns.py http://localhost:5173/
+Usage: python tools/check_patterns.py http://localhost:5173/ [--phone chromium|webkit]
 """
 
+import argparse
 import base64
 import csv
 import io
 import json
+from pathlib import Path
 import shutil
-import sys
 import zipfile
 
 from playwright.sync_api import expect, sync_playwright
@@ -37,10 +38,74 @@ def fixture(page):
     return {"name": "features.png", "mimeType": "image/png", "buffer": base64.b64decode(png)}
 
 
-def exercise(browser, url, mobile):
+def rotate_phone(page, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    page.wait_for_function(
+        "([w,h]) => innerWidth === w && innerHeight === h", arg=[width, height])
+    # Let the canvas ResizeObserver and responsive layout settle.
+    page.evaluate("() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok(true))))")
+
+
+def phone_review(page):
+    # Check actual scrollable extents. Playwright can otherwise scroll a
+    # clipped button sideways to tap it, hiding an unusable layout.
+    def check_controls(width, height):
+        rotate_phone(page, width, height)
+        expect(page.locator("#main-canvas")).to_be_visible()
+        expect(page.locator("#canvas-actions #pattern-layers")).to_be_visible()
+        for selector in ("#canvas-actions", "#phone-nav", "#phone-dock"):
+            visible, content = page.locator(selector).evaluate("el => [el.clientWidth, el.scrollWidth]")
+            assert 0 < visible and content <= visible + 1, (selector, width, height, visible, content)
+
+    expect(page.locator("html")).to_have_attribute("data-page", "image")
+    for w, h in [(320, 568), (568, 320)]:
+        check_controls(w, h)
+    page.tap("#phone-nav [data-page=workflow]")
+    page.tap("#btn-review-pattern")
+    expect(page.locator("#pattern-review .status-pending")).to_be_visible()
+    check_controls(568, 320)
+    page.tap("#pattern-accept")
+    check_controls(320, 568)
+    page.tap("#pattern-undo")
+    page.tap("#pattern-done")
+    expect(page.locator("#pattern-review")).to_be_hidden()
+    rotate_phone(page, 390, 844)
+
+
+def phone_tour(page):
+    previous = page.locator("#pattern-stats").text_content()
+    rotate_phone(page, 320, 568)
+    page.tap("#tool-demo")
+    for width, height in [(320, 568), (568, 320)]:
+        rotate_phone(page, width, height)
+        for option in ("rectification", "analysis", "pattern"):
+            expect(page.locator(f'[data-demo="{option}"]')).to_be_in_viewport(ratio=0.99)
+    rotate_phone(page, 390, 844)
+    page.tap("[data-demo=pattern]")
+    page.wait_for_selector("#demo-workspace.ready")
+    frame = page.frame_locator("#demo-workspace")
+    # Use the skip-swipe path here. check_demo.py tests real Chromium swipes.
+    frame.locator(".swipe-example").wait_for()
+    page.tap("#demo-next")
+    frame.locator("#pattern-header.demo-target").tap()
+    frame.locator("#btn-run-pattern.demo-target").tap()
+    page.tap("#demo-next")
+    frame.locator("#btn-review-pattern.demo-target").tap()
+    frame.locator("#pattern-review.demo-target #pattern-accept").tap()
+    frame.locator("#pattern-done").tap()
+    expect(frame.locator("#pattern-stats.demo-target")).to_contain_text("100 cm²")
+    page.tap("#demo-next")
+    expect(frame.locator("#export-controls.demo-target #btn-export-csv-panel")).to_be_enabled()
+    page.tap("#demo-next")
+    page.wait_for_selector("#demo-dialog", state="detached")
+    assert page.locator("#pattern-stats").text_content() == previous
+
+
+def exercise(browser, url, mobile, *, device=None):
     page = browser.new_page(
-        viewport={"width": 390, "height": 844} if mobile else {"width": 1440, "height": 940},
-        has_touch=mobile, is_mobile=mobile, locale="hu-HU" if mobile else "en-US",
+        **(device or dict(viewport={"width": 390, "height": 844} if mobile else {"width": 1440, "height": 940},
+                          has_touch=mobile, is_mobile=mobile)),
+        locale="hu-HU" if mobile else "en-US",
     )
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -64,9 +129,14 @@ def exercise(browser, url, mobile):
             activate(selector)
         return save.value.path().read_bytes()
 
-    def rows(name):
-        data = download("#btn-pattern-" + name)
-        return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
+    def csv_row():
+        data = download("#btn-export-csv-panel")
+        row, = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+        assert not any("median" in key.lower() or "iqr" in key.lower() for key in row)
+        return row
+
+    def summary():
+        return {key[8:]: value for key, value in csv_row().items() if key.startswith("Pattern_")}
 
     def results():
         tab("results")
@@ -77,7 +147,7 @@ def exercise(browser, url, mobile):
         assert "pattern." not in page.inner_text("#pattern-stats")
         assert "mm²" in page.inner_text("#pattern-stats")
         expand("export")
-        assert page.is_disabled("#btn-export-csv-panel")
+        assert page.is_enabled("#btn-export-csv-panel")
 
     page.goto(url)
     activate("#welcome-agree")
@@ -96,15 +166,24 @@ def exercise(browser, url, mobile):
     activate("#btn-run-pattern")
     page.locator("#btn-review-pattern:not([hidden]):enabled").wait_for(state="attached")
     assert page.is_hidden("#pattern-review")
-    assert not page.is_checked("#pattern-bands")
+    assert page.locator("#pattern-bands, #pattern-manual, #btn-pattern-objects, #btn-pattern-summary").count() == 0
     tab("workflow")
     activate("#btn-review-pattern")
     expect(page.locator("#pattern-review .status-pending")).to_be_visible(timeout=30000)
+    expect(page.locator("#tool-inspect")).to_have_attribute("aria-pressed", "true")
+    activate("#tool-inspect")
+    expect(page.locator("#tool-inspect")).to_have_attribute("aria-pressed", "false")
+    activate("#tool-inspect")
+    expect(page.locator("#pattern-review")).to_be_visible()
     assert "pattern." not in page.inner_text("#pattern-review")
     assert "mm²" in page.inner_text(".pattern-measures")
 
     # Review two of three proposals and leave one pending. A rejected
     # feature must stay available for correction but leave the totals.
+    if not mobile:
+        expand("view-overlays")
+        activate("#pattern-added")
+        assert not page.is_checked("#pattern-added")
     page.select_option("#pattern-kind", "other")
     page.select_option("#pattern-shape", "irregular")
     activate("#pattern-accept")
@@ -112,6 +191,9 @@ def exercise(browser, url, mobile):
     activate("#pattern-undo")
     activate("#pattern-reject")
     expect(page.locator("#pattern-review .status-pending")).to_be_visible()
+    if not mobile:
+        assert not page.is_checked("#pattern-added")
+        activate("#pattern-added")
     activate("#pattern-add")
     page.select_option("#pattern-new-kind", "lenticel")
     activate("#main-canvas")
@@ -126,7 +208,7 @@ def exercise(browser, url, mobile):
     page.fill("#pattern-marginMm", "2")
     page.locator("#pattern-marginMm").blur()
     results()
-    changed = rows("summary")[1]
+    changed = summary()
     assert changed["axisDeg"] == "90" and changed["detectionAxisDeg"] == "0"
     assert changed["axialPct"] == "100" and changed["centerOnlyCount"] == "1"
     assert float(changed["areaCm2"]) == 5.04
@@ -143,18 +225,10 @@ def exercise(browser, url, mobile):
     expect(page.locator("#pattern-numbers")).to_be_checked()
     page.wait_for_function("previous => document.querySelector('#main-canvas').toDataURL() !== previous", arg=before)
     results()
-    summary = {row["scope"]: row for row in rows("summary")}
-    assert summary["reviewed"]["count"] == "2"
-    assert summary["inclusive"]["count"] == "3"
-    assert float(summary["inclusive"]["areaCm2"]) == 6
-    objects = rows("objects")
-    assert len(objects) == 4
-    assert [row["status"] for row in objects] == ["accepted", "rejected", "pending", "accepted"]
-    assert {row["measuredShape"] for row in objects[:3]} == {"round", "ellipse", "diamond"}
-    assert objects[0]["kind"] == "other" and objects[0]["shapeOverride"] == "irregular"
-    assert objects[3]["source"] == "manual" and objects[3]["kind"] == "lenticel"
-    assert objects[3]["areaMm2"] == "" and objects[3]["centerXmm"]
-
+    saved_summary = summary()
+    assert saved_summary["reviewed_count"] == "2"
+    assert saved_summary["count"] == "3" and float(saved_summary["areaCm2"]) == 6
+    assert "Total_Fissures" not in csv_row()
     archive = download("#btn-export-session")
     with zipfile.ZipFile(io.BytesIO(archive)) as saved:
         assert "fissure_mask.png" not in saved.namelist()
@@ -162,7 +236,12 @@ def exercise(browser, url, mobile):
     assert data["analysis_status"] == "not_run" and data["current_pxcm"] == 100
     assert data["pattern_layers"]["numbers"]
     assert data["pattern_analysis"]["run"]["found"] == 3
-    assert len(data["pattern_analysis"]["objects"]) == 4
+    objects = data["pattern_analysis"]["objects"]
+    assert len(objects) == 4
+    assert [row["status"] for row in objects] == ["accepted", "rejected", "pending", "accepted"]
+    assert objects[0]["kind"] == "other" and objects[0]["shapeOverride"] == "irregular"
+    assert objects[3]["source"] == "manual" and objects[3]["kind"] == "lenticel"
+    assert len(objects[3]["points"]) == 1
 
     # Start clean so a stale DOM or worker cannot masquerade as restoration.
     page.reload()
@@ -173,7 +252,7 @@ def exercise(browser, url, mobile):
     page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")
     results()
     assert page.is_checked("#pattern-numbers")
-    assert rows("objects") == objects
+    assert summary() == saved_summary
 
     tab("workflow")
     expand("cropping")
@@ -182,12 +261,12 @@ def exercise(browser, url, mobile):
     activate("#btn-crop-margins")
     page.locator("#btn-crop-undo:enabled").wait_for(state="attached")
     assert page.locator("#pattern-stats[hidden]").count() == 1
-    assert page.locator("#btn-pattern-summary[hidden]").count() == 1
+    assert page.is_disabled("#btn-export-csv-panel")
     tab("workflow")
     activate("#btn-crop-undo")
     page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")
     results()
-    assert rows("objects") == objects
+    assert summary() == saved_summary
     # Exercise a separate hand-traced outline through the canvas. These
     # positions are CSS pixels around the fitted photo's centre.
     def mark(dx, dy):
@@ -204,8 +283,16 @@ def exercise(browser, url, mobile):
     activate("#btn-pattern-practice")
     page.locator("#btn-run-pattern:enabled").wait_for(state="attached")
     tab("workflow")
-    activate("#pattern-manual summary")
-    activate("#btn-pattern-outline")
+    # A search limited to sub-millimetre features produces no proposals.
+    # Review must still let the operator add a missed outline.
+    activate("#pattern-options summary")
+    page.fill("#pattern-minMm", "0.1")
+    page.fill("#pattern-maxMm", "0.4")
+    activate("#btn-run-pattern")
+    page.locator("#btn-review-pattern:not([hidden]):enabled").wait_for(state="attached")
+    tab("workflow")
+    activate("#btn-review-pattern")
+    activate("#pattern-outline")
     for dx, dy in [(-55, -35), (55, -35), (55, 35), (-55, 35)]:
         mark(dx, dy)
     activate("#pattern-finish")
@@ -226,10 +313,12 @@ def exercise(browser, url, mobile):
     tab("workflow")
     page.once("dialog", lambda dialog: dialog.accept())
     activate("#btn-clear-pattern")
+    page.fill("#pattern-minMm", "0.8")
+    page.fill("#pattern-maxMm", "80")
     activate("#btn-run-pattern")
     page.locator("#btn-review-pattern:not([hidden]):enabled").wait_for(state="attached")
     assert page.is_hidden("#pattern-review")
-    assert not page.is_checked("#pattern-bands")
+    assert page.locator("#pattern-bands, #pattern-manual, #btn-pattern-objects, #btn-pattern-summary").count() == 0
     tab("workflow")
     activate("#btn-review-pattern")
     expect(page.locator("#pattern-review .status-pending")).to_be_visible(timeout=30000)
@@ -238,11 +327,65 @@ def exercise(browser, url, mobile):
     activate("#pattern-done")
     tab("results")
     expand("export")
-    confirmed, inclusive = rows("summary")
-    for record in (confirmed, inclusive):
-        assert record["count"] == "24" and record["areaCm2"] == "80"
-        assert record["bandCount"] == "4" and record["diamondCount"] == "8"
-        assert record["ellipseCount"] == record["roundCount"] == "8"
+    record = summary()
+    for prefix in ("", "reviewed_"):
+        assert record[prefix+"count"] == "24" and record[prefix+"areaCm2"] == "80"
+        assert record[prefix+"bandCount"] == "4" and record[prefix+"diamondCount"] == "8"
+        assert record[prefix+"ellipseCount"] == record[prefix+"roundCount"] == "8"
+
+    # Existing calibrated 4/a session. Compare ridge area with the source
+    # mask independently of both the detector and its statistics panel.
+    tab("workflow")
+    activate("#btn-clear-image")
+    expand("image-loading")
+    source = Path(__file__).resolve().parents[1] / "tests/v53/geometry.bark"
+    page.set_input_files("#file-input-session", source)
+    page.locator("#tool-inspect:enabled").wait_for(state="attached")
+    tab("results")
+    expand("export")
+    fissure = csv_row()
+    assert "Total_Fissures" in fissure and "Pattern_count" not in fissure
+    tab("workflow")
+    expand("pattern")
+    assert page.input_value("#pattern-area") == "whole"
+    page.select_option("#pattern-area", "ridge")
+    activate("#btn-run-pattern")
+    page.locator("#btn-review-pattern:not([hidden]):enabled").wait_for(state="attached")
+    tab("image")
+    expand("view-overlays")
+    assert page.is_visible("#pattern-area-layer") and page.is_checked("#pattern-area-layer")
+    assert page.is_hidden("#fissure-layers")
+    activate("#view-fissure")
+    assert page.is_visible("#fissure-layers") and page.is_hidden("#pattern-layers")
+    activate("#view-pattern")
+    tab("results")
+    combined = csv_row()
+    assert combined["Pattern_area"] == "ridge"
+    assert {k: combined[k] for k in fissure} == fissure
+    with zipfile.ZipFile(source) as saved:
+        mask = base64.b64encode(saved.read("ridge_mask.png")).decode()
+    pixels = page.evaluate("""async mask => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + mask;
+        await image.decode();
+        const c = document.createElement('canvas');
+        c.width = image.width; c.height = image.height;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(image, 0, 0);
+        const data = ctx.getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i=0; i<data.length; i+=4) if (data[i]) n++;
+        return n;
+    }""", mask)
+    assert abs(float(combined["Pattern_areaCm2"]) - pixels / float(combined["Scale_px_per_cm"])**2) < 1e-6
+    assert 0 < float(combined["Pattern_areaCm2"]) < float(combined["Image_Area_cm2"])
+    joint = download("#btn-export-session")
+    tab("workflow")
+    activate("#btn-clear-image")
+    page.set_input_files("#file-input-session", {"name":"both.bark", "mimeType":"application/zip", "buffer":joint})
+    page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")
+    tab("results")
+    assert csv_row() == combined
 
     # Exercise the GitHub picker without depending on network availability or
     # API quotas. These are regression ranges for suggestions, not true counts.
@@ -254,7 +397,7 @@ def exercise(browser, url, mobile):
         ("ecetfa 17 (2).jpg", "groups", 25, 70),
     ]
     page.route("https://api.github.com/**", lambda route: route.abort())
-    for name, method, lo, hi in (photos[:1] if mobile else photos):
+    for name, method, lo, hi in photos:
         tab("workflow")
         activate("#btn-clear-image")
         expand("image-loading")
@@ -263,32 +406,61 @@ def exercise(browser, url, mobile):
         assert page.is_hidden("#repo-rectified")
         item = page.get_by_role("button", name=name, exact=True)
         expect(item).to_have_attribute("aria-describedby", "repo-patterns")
+        assert page.locator(".repo-list h3").evaluate_all("hs => hs.map(h => h.id).slice(0,3)") == [
+            "repo-originals", "repo-rectifiedSamples", "repo-patterns"]
         item.tap() if mobile else item.click()
+        page.locator("#btn-run-pattern:enabled").wait_for(state="attached")
+        assert page.is_hidden("#pattern-stats")
+        assert page.is_disabled("#btn-export-csv-panel")
+        tab("workflow")
+        expect(page.locator("#pattern-header")).to_have_attribute("aria-expanded", "true")
+        activate("#btn-run-pattern")
         page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")
         assert page.is_hidden("#modal-width-input")
         assert page.is_hidden("#pattern-review")
-        assert not page.is_checked("#pattern-bands")
+        assert page.locator("#pattern-bands, #pattern-manual, #btn-pattern-objects, #btn-pattern-summary").count() == 0
+        if mobile and method == "strips":
+            phone_review(page)
         tab("results")
         expand("export")
-        reviewed, proposed = rows("summary")
-        assert proposed["image"] == name and proposed["method"] == method, name
-        assert abs(float(proposed["imageWidthPx"]) / float(proposed["pxPerCm"]) - 10) < 1e-6
-        assert reviewed["count"] == "0" and proposed["pending"] == proposed["count"]
+        row = csv_row()
+        proposed = {k[8:]: v for k,v in row.items() if k.startswith("Pattern_")}
+        assert row["Image_Name"] == name and proposed["method"] == method, name
+        assert abs(float(proposed["imageWidthPx"]) / float(row["Scale_px_per_cm"]) - 10) < 1e-6
+        assert proposed["reviewed_count"] == "0" and proposed["pending"] == proposed["count"]
         assert lo <= int(proposed["count"]) <= hi, (name, proposed["count"])
         if method == "strips":
             assert float(proposed["transversePct"]) == 100
-            assert float(proposed["medianLengthMm"]) > 35
+            assert float(proposed["meanLengthMm"]) > 35
             assert int(proposed["edgeCount"]) >= 3
         print(name, proposed["method"], proposed["count"], "suggestions", flush=True)
 
+    if mobile:
+        phone_tour(page)
     assert not errors, errors
     page.close()
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("url")
+    parser.add_argument("--phone", choices=("chromium", "webkit"), help="Use a Playwright phone profile only")
+    args = parser.parse_args()
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
-        for phone in (False, True):
-            exercise(browser, sys.argv[1], phone)
-            print("Phone" if phone else "Desktop", "pattern checks passed", flush=True)
+        if args.phone:
+            profile = "iPhone 13" if args.phone == "webkit" else "Pixel 5"
+            browser = getattr(playwright, args.phone).launch()
+            print(profile, args.phone, browser.version, flush=True)
+            try:
+                exercise(browser, args.url, True, device=playwright.devices[profile])
+            except Exception:
+                import traceback
+                print("::error::" + traceback.format_exc().replace("%", "%25").replace("\n", "%0A")[:2400])
+                raise
+            print(profile, "touch checks passed", flush=True)
+        else:
+            browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
+            for phone in (False, True):
+                exercise(browser, args.url, phone)
+                print("Phone" if phone else "Desktop", "pattern checks passed", flush=True)
         browser.close()

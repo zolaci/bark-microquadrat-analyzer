@@ -1,0 +1,29 @@
+#control-help {
+  position: fixed;
+  z-index: 20000;
+  max-width: min(292px, calc(100vw - 16px));
+  border: 1px solid #536a74;
+  border-radius: 6px;
+  padding: 8px 11px;
+  background: #101a23;
+  color: #eef6fa;
+  font-size: 13px;
+  font-weight: normal;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 14px #0006;
+  pointer-events: none;
+  text-align: left;
+}
+#control-help strong { display: block; color: #98e3dd; margin-bottom: 2px }
+.compact #control-help { max-width: min(370px, calc(100vw - 16px)); font-size: 17px }
+.control-help-hint { display: none }
+@media (any-pointer: coarse) {
+  .control-help-hint { display: block; font-size: .9em; color: #a4d5d4; line-height: 1.35 }
+  #phone-more .control-help-hint { padding: 8px 18px; font-size: 17px }
+  button, summary, label { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none }
+}
+#pattern-options label > span, #pattern-area-field > span, .param-header label {
+  text-decoration: underline dotted #86a3ac;
+  text-underline-offset: 3px;
+}

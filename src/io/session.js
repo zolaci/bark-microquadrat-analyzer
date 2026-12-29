@@ -17,6 +17,7 @@ import { APP_VERSION } from '../../js/config/citation.js';
  */
 
 import { snapshotRun } from '../algorithms/analyzePicture.js';
+import { ridgeAvailable } from '../pattern/area.js';
 import { restorePatterns, defaultLayers } from '../pattern/model.js';
 import { initAnalysisWorker, runFissureAnalysisInWorker } from '../workers/workerClient.js';
 import {resultRow} from '../../js/v53/result.js';
@@ -580,6 +581,10 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
   if (pxPerCm) checkScale(imgW,pxPerCm);
   if (!pxPerCm && (fissureMask || session.analysis_status === 'ok' || session.fissure_depth_records?.length))
     throw Error('Missing image calibration in analyzed session.');
+  if (session.pattern_analysis?.settings?.area === 'ridge' &&
+      (!fissureMask || session.analysis_status === 'not_run')) {
+    throw Error('Ridge pattern analysis requires classified ridges.');
+  }
   const fissureMetrics = Array.isArray(session.fissure_metrics) ? session.fissure_metrics : [];
 
   const fissureDepths = {};
@@ -646,7 +651,7 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
   return {
     session,
     rectification: restoreScales(session.rectification,imgW,imgH),
-    pattern: restorePatterns(session.pattern_analysis, imgW, imgH, pxPerCm),
+    pattern: restorePatterns(session.pattern_analysis, imgW, imgH, pxPerCm, ridgeMask),
     patternLayers: Object.fromEntries(Object.entries(defaultLayers).map(([key, fallback]) =>
       [key, typeof session.pattern_layers?.[key] === 'boolean' ? session.pattern_layers[key] : fallback])),
     image: decodedImg.element || null,
@@ -758,6 +763,11 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
     }
     const result = await pipeline(state.imageData,{...snapshotRun(state),stored});
     state.analysis = {...getInitialAnalysisState(),...result,verifyAspect};
+    // A corrupt saved partition can be rejected by the measurement worker
+    // even when the PNG itself was valid. Never report whole-image totals.
+    if (state.pattern?.settings.area === 'ridge' && !ridgeAvailable(state, state.pattern.settings)) {
+      throw Error('Ridge pattern analysis requires classified ridges.');
+    }
     return state;
   } catch (error) {
     if (state.imageObjectUrl) URL.revokeObjectURL(state.imageObjectUrl);

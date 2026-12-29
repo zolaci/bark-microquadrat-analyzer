@@ -72,9 +72,9 @@ export function repositoryWidth(path) {
     : null;
 }
 
-// Keep the practice photo first, and never list examples missing from main.
+// Follow the workflow order, keeping the example used in the tour first within 4/b.
 export function sampleGroups(files, folder) {
-  const groups = { patterns: [], rectifiedSamples: [], originals: [], sessions: [] };
+  const groups = { originals: [], rectifiedSamples: [], patterns: [], sessions: [] };
   for (const path of patternSamples) {
     const name = path.slice(sampleFolder.length + 1);
     if (folder === sampleFolder && files.includes(name)) groups.patterns.push(name);

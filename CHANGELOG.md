@@ -2,12 +2,12 @@
 
 ## Browser edition 1.0
 
-- Open any of the five pattern photographs from GitHub to load it at 10 cm and run 4/b. The detector groups textured marks, traces long transverse features and searches for repeated colour differences. Statistics, CSVs and saved sessions record the method.
-- See provisional measurements immediately. Review, manual marking and advanced settings are optional. Row guides start off.
+- Open unrectified photos, 4/a fissure samples or 4/b pattern samples from GitHub. Rectified samples load at 10 cm wide. Start the analysis when ready.
+- Run 4/b on the whole microquadrat or restrict it to the ridges classified in 4/a. The analysed area overlay shows the pixels used for density and cover.
+- Review detected features with the patch inspector active. Add missing centres or outlines during review and toggle added features separately.
+- Switch between the 4/a and 4/b overlays and compare grouped statistics. Export one CSV row per sample with all available analyses. Save a `.bark` session to retain individual records and review decisions.
+- Hover over controls, focus with the keyboard or press and hold a button or label on touchscreens for help.
 - Try the guided Pattern analysis demo on MCS 26 (3).jpg. The rectification demo leaves space beside the 0 and 100 mm marks.
-- Choose 4/a. Fissure analysis, 4/b. Pattern analysis or both for a calibrated image. Pattern analysis runs independently of the fissure settings.
-- Mark centres or trace outlines by hand. Search for candidate features by target, contrast and length, review the overlay and use accepted and rejected examples to refine the search.
-- Inspect counts, projected cover, shape, orientation, spacing and transverse bands. Export the pattern summary and object records to separate CSVs, and keep both analyses in the same `.bark` session.
 - Take a photo in a live camera preview, review it and retake it if needed. The phone’s camera app is also available as a fallback.
 - The longer precision arrow keeps the tip visible above your thumb. The rectification and fissure demos let you practise aiming and lifting to select.
 - Phone tabs now follow the order Workflow → Image → Results. Swipe left across a slider to open Image without changing its value.
@@ -19,7 +19,7 @@
 - Use larger controls and text in the mobile layout. Bug Report opens an email draft and offers a separate session download for manual attachment.
 - The English and Hungarian interfaces, demos and guides now use consistent terms for reference scales, graduation marks, fissure bottoms and ridge tops.
 - The CSV heading for the shared length threshold is now `Min_Line_Length_cm`. CSV merge accepts the previous heading. Existing .bark sessions retain their original segmentation provenance.
-- Fissure calculations and the 70-column fissure CSV format are unchanged.
+- Fissure-only CSVs contain 67 fields. CSV merge also accepts earlier 70-column files.
 
 ## Earlier development milestones
 

@@ -1,3 +1,5 @@
+import { inspectingFeatures } from '../pattern/view.js';
+import { defaultLayers } from '../pattern/model.js';
 import { APP_VERSION } from '../../js/config/citation.js';
 /**
  * state/AppState.js — Central application state
@@ -15,7 +17,10 @@ const _initialState = {
   batch: null,
   pattern: null,
   patternEdit: null,
-  patternLayers: { show: true, numbers: false, bands: false, rejected: false },
+  patternLayers: defaultLayers,
+  analysisView: 'fissure',
+  patternInspector: false,
+  featurePreview: null,
   // ── Image ──────────────────────────────────────────────────
   /** @type {HTMLImageElement|null} Currently loaded HTMLImageElement */
   image: null,
@@ -191,6 +196,7 @@ export function getState() {
  * @param {Partial<typeof _initialState>} patch
  */
 export function setState(patch) {
+  const oldMask = _state.analysis.ridgeMask;
   const DEEP_MERGE_KEYS = ['view', 'overlays', 'metadata', 'params', 'progress', 'rectification', 'crop'];
 
   for (const [key, value] of Object.entries(patch)) {
@@ -207,8 +213,20 @@ export function setState(patch) {
     }
   }
 
+  // A ridge-only search and its reviewed objects belong to one classification.
+  // Restoring a saved session or crop supplies a matching pattern explicitly.
+  if (!('pattern' in patch) && _state.pattern?.settings.area === 'ridge' &&
+      oldMask !== _state.analysis.ridgeMask) {
+    _state.pattern = null;
+    if (_state.mode === 'PATTERN') _state.mode = null;
+  }
+  if (_state.mode !== 'PATTERN') _state.patternInspector = false;
+  if (!inspectingFeatures(_state) || (!patch.featurePreview &&
+      (patch.pattern || patch.patternEdit || patch.patternLayers))) _state.featurePreview = null;
+
   // The selected patch is meaningful only while its tool and masks are current.
-  if (_state.mode !== 'INSPECT' || !_state.analysis.fissureMask) {
+  if ((_state.mode !== 'INSPECT' && !inspectingFeatures(_state)) || !_state.analysis.fissureMask ||
+      (inspectingFeatures(_state) && (patch.patternEdit || _state.featurePreview))) {
     _state.inspectedPatch = null;
     if (_state.mode === 'INSPECT') _state.mode = null;
   }

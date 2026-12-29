@@ -1,5 +1,6 @@
 import { fitWithScale, paintMobileScale } from './mobileScale.js';
-import { drawPatterns } from '../pattern/overlay.js';
+import { inspectingFeatures, viewingPatterns } from '../pattern/view.js';
+import { drawPatterns, pickFeature } from '../pattern/overlay.js';
 import { initPrecisionPointer } from '../ui/precision.js';
 import {cursorCm,scrollAxis,panAt,attachScrollbars,gestureView,touchCentre,graduationStyle} from '../ui/viewport.js';
 import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotations.js';
@@ -92,12 +93,18 @@ function updateCursor() {
     const img = _image && pointer && canvasToImage(...pointer);
     const point = img && [img.x,img.y];
     const aiming = touchPointer && compact();
-    const hoverDepthId = state.overlays.fissureBottoms && !_isPanning && !(touchPointer && state.mode) &&
+    const patterns = viewingPatterns(state);
+    if (inspectingFeatures(state) && !touchPointer) {
+      const feature = point && !_isPanning && pickFeature(state, point, false);
+      const id = feature?.id;
+      if (id !== state.featurePreview?.id) setState({featurePreview: id ? {id} : null});
+    }
+    const hoverDepthId = !patterns && state.overlays.fissureBottoms && !_isPanning && !(touchPointer && state.mode) &&
       !(aiming && state.view.zoomBoxActive)
       ? nearestDepth(state.analysis.fissureDepthRecords ?? [], point, state.view.scale) : null;
     if (aiming) {
       const { vxRecords, fissureDepthRecords } = state.analysis;
-      const hoverVx = point && !state.mode && !state.view.zoomBoxActive
+      const hoverVx = !patterns && point && !state.mode && !state.view.zoomBoxActive
         ? findHoveredVx(vxRecords, point[0], point[1], state.view.scale) : null;
       // Keep values visible below the finger and
       // update both highlights once per frame even on fast touch displays.
@@ -310,7 +317,10 @@ export function render(png = false) {
     const panX=panAt(x,x.fraction), panY=panAt(y,y.fraction);
     if(Math.abs(panX-v.panX)>1e-6 || Math.abs(panY-v.panY)>1e-6) setState({view:{panX,panY}});
   }
-  const {view,overlays,analysis,inspectedPatch,hoverDepthId,mode,rectification}=getState();
+  const current = getState();
+  const {view,analysis,inspectedPatch,hoverDepthId,mode,rectification} = current;
+  const patterns = viewingPatterns(current);
+  const overlays = patterns ? {} : current.overlays;
   syncScrollbars(view,_image);
   updateCursor();
   const { scale, panX, panY, zoomBoxActive } = view;
@@ -353,6 +363,21 @@ export function render(png = false) {
   // Keep binary segmentation masks & 1-px skeletons crisp and aligned
   _ctx.imageSmoothingEnabled = false;
 
+  if (patterns && current.patternLayers.areaLayer) {
+    const { area, marginMm } = current.pattern.settings;
+    const inset = marginMm * current.pxPerCm / 10;
+    _ctx.save();
+    _ctx.beginPath();
+    _ctx.rect(inset, inset, iw - 2*inset, ih - 2*inset);
+    _ctx.clip();
+    _ctx.globalAlpha = 0.23;
+    if (area === 'ridge') drawLayers(maskLayers, [[analysis.ridgeMask, RIDGE_COLOR]]);
+    else {
+      _ctx.fillStyle = '#50edba';
+      _ctx.fillRect(0, 0, iw, ih);
+    }
+    _ctx.restore();
+  }
   _ctx.globalAlpha = 0.35;
   drawLayers(maskLayers, [
     [overlays.ridge && analysis.ridgeMask, RIDGE_COLOR],
@@ -370,13 +395,13 @@ export function render(png = false) {
   if (inspectedPatch && (!png || !inspectedPatch.preview)) _drawSelectedPatchHighlight(inspectedPatch,scale,panX,panY);
   const depths=overlays.fissureBottoms ? analysis.fissureDepthRecords : [];
   if (depths.length) _drawDepthSubsegments(depths,hoverDepthId,scale,panX,panY);
-  const commands=buildVxDrawCommands(analysis.vxRecords, overlays.vxSegments,
+  const commands=buildVxDrawCommands(patterns ? [] : analysis.vxRecords, !!overlays.vxSegments,
     blocksHover(mode) ? null : getState().hoverVx, view, png === true, getLanguage()==='hu'
       ? r => t('note.'+r.cls)+' '+r.kind+' #'+r.id : undefined);
   const tip=commands.findIndex(c=>c.type==='box');
   paintLayers({
     frameAndPreviews:()=>{
-      drawPatterns(_ctx, getState(), png);
+      if (patterns) drawPatterns(_ctx, current, png);
       _drawGuides(iw,ih,view,mode,rectification);
     },
     junctions:()=>paintVx(_ctx,tip<0?commands:commands.slice(0,tip),compact() && !png),
@@ -448,7 +473,7 @@ function drawLayers(cache, layers) {
   if (!first) return;
   const {width,height} = first[0];
   const refs = layers.map(([mask]) => mask?.data);
-  if (!cache.refs || refs.some((ref,i) => ref !== cache.refs[i])) {
+  if (!cache.refs || cache.refs.length !== refs.length || refs.some((ref,i) => ref !== cache.refs[i])) {
     const canvas = cache.canvas ??= document.createElement('canvas');
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
@@ -1155,7 +1180,7 @@ function _onMouseMove(e) {
 
   const { mode, rectification, analysis, view } = getState();
 
-  const hoverVx = blocksHover(mode) ? null : findHoveredVx(analysis.vxRecords, img.x, img.y, view.scale);
+  const hoverVx = viewingPatterns(getState()) || blocksHover(mode) ? null : findHoveredVx(analysis.vxRecords, img.x, img.y, view.scale);
   if (hoverVx !== getState().hoverVx) setState({ hoverVx });
 
   // Rubber-band polyline preview during DRAW_POLYLINE
@@ -1359,7 +1384,7 @@ function _onTouchEnd(e) {
   const point = canvasToImage(x,y);
   const state = getState();
   if (!mode) {
-    const hoverVx = findHoveredVx(state.analysis.vxRecords, point.x, point.y, state.view.scale);
+    const hoverVx = viewingPatterns(state) ? null : findHoveredVx(state.analysis.vxRecords, point.x, point.y, state.view.scale);
     if (hoverVx !== state.hoverVx) setState({hoverVx});
     return;
   }

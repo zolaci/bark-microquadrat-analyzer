@@ -1,3 +1,5 @@
+import { inRidge } from './area.js';
+import { measureObject } from './geometry.js';
 import { getState, setState } from '../state/AppState.js';
 import { notify } from '../ui/toast.js';
 import { setCanvasStatus } from '../ui/guide.js';
@@ -13,15 +15,26 @@ export const hasHistory = () => history.length > 0;
 export const resetHistory = () => { history.length = 0; };
 
 export function startReview(pattern, edit) {
-  const { patternLayers } = getState();
+  const { patternLayers, mode, patternInspector } = getState();
   setState({ pattern, mode: 'PATTERN', patternEdit: edit, busy: false,
-    patternLayers: { ...patternLayers, show: true }, hoverVx: null, hoverDepthId: null,
+    analysisView: 'pattern', patternInspector: mode === 'PATTERN' ? patternInspector : true,
+    patternLayers: mode === 'PATTERN' ? patternLayers : { ...patternLayers, show: true, added: true },
+    hoverVx: null, hoverDepthId: null,
     view: { zoomBoxActive: false } });
 }
 
 function update(pattern, selected, tool = 'review', kind = getState().patternEdit.kind) {
   const { pattern: old, patternEdit } = getState();
   if (pattern.objects.length > MAX_OBJECTS) return notify.warn(label('limit'));
+  if (pattern.settings.area === 'ridge') {
+    const unchanged = new Set(old.objects);
+    const { analysis, pxPerCm } = getState();
+    for (const object of pattern.objects) {
+      if (unchanged.has(object)) continue;
+      const { center } = measureObject(object.points, pxPerCm);
+      if (!inRidge(analysis.ridgeMask, ...center)) return notify.warn(label('outsideRidge'));
+    }
+  }
   history.push({ pattern: old, edit: newEdit('review', patternEdit.selected, patternEdit.kind) });
   if (history.length > 24) history.shift();
   startReview(pattern, newEdit(tool, selected, kind));
@@ -98,7 +111,7 @@ function focusFeature(state, target, magnify) {
     ...(pan && { view: { scale, panX: w/2 - x*scale, panY: h/2 - y*scale } }) });
 }
 
-export function patternClick(point) {
+export function patternClick(point, inspectPatch) {
   const state = getState();
   const { pattern, patternEdit: edit, imageInfo: { width, height } } = state;
   if (!edit || state.mode !== 'PATTERN' || state.busy || point[0] < 0 || point[0] >= width ||
@@ -141,6 +154,14 @@ export function patternClick(point) {
       [merged]), pattern.nextId);
     return;
   }
-  if (hit) setState({ patternEdit: { ...edit, selected: hit.id } });
-  else notify.info(label(state.patternLayers.show ? 'pick' : 'showFirst'));
+  if (hit) {
+    setState({ patternEdit: { ...edit, selected: hit.id }, inspectedPatch: null,
+      featurePreview: state.patternInspector ? { id: hit.id, pinned: true } : null });
+  } else if (state.patternInspector && state.analysis.fissureMask && inspectPatch) {
+    setState({ featurePreview: null });
+    inspectPatch(state, point);
+  } else {
+    setState({ featurePreview: null });
+    notify.info(label(state.patternLayers.show || state.patternLayers.added ? 'pick' : 'showFirst'));
+  }
 }

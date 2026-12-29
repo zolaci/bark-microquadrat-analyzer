@@ -1,5 +1,7 @@
+import { inspectingFeatures } from './pattern/view.js';
+import { initControlHelp } from './ui/controlHelp.js';
 import { downloadBlob } from './io/download.js';
-import { initPatterns, analyzePatternSample } from './pattern/controller.js';
+import { initPatterns, openPatternPanel } from './pattern/controller.js';
 import { patternClick, editAction } from './pattern/editor.js';
 import { defaultLayers } from './pattern/model.js';
 import { APP_VERSION } from '../js/config/citation.js';
@@ -56,7 +58,7 @@ import { welcome, askImageWidthCm, askFissureDepthMm,
 import { notify }                                      from './ui/toast.js';
 import { resetAnalysisState, getInitialAnalysisState, getInitialMetadata } from './state/AppState.js';
 import { saveBarkSession, loadBarkSession }            from './io/session.js';
-import { exportCsv, mergeCsvFiles }                    from './io/csv.js';
+import { exportCsv, mergeCsvFiles, canExportCsv }                    from './io/csv.js';
 import { openFilePicker }                              from './utils/index.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -68,6 +70,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.documentElement.lang = demo ? window.frameElement.lang : /^hu(?:-|$)/i.test(navigator.language) ? 'hu' : 'en';
   setLanguage(document.documentElement.lang);
   _initI18n();
+  initControlHelp();
   document.title = 'Bark Microquadrat Analyzer ' + APP_VERSION;
   let launchDemo = false;
   if (!demo) {
@@ -316,7 +319,10 @@ function _initPanelButtons() {
     if (/\.bark$/i.test(selection.file.name)) return _handleLoadSessionFile(selection.file);
     if (selection.widthCm) {
       const loaded = await _loadImage(selection.file, selection.widthCm);
-      if (selection.patternSample && loaded && loaded === getState().image) analyzePatternSample();
+      if (loaded && loaded === getState().image) {
+        if (selection.patternSample) openPatternPanel();
+        else document.querySelector('[data-section="analysis"] .section-header[aria-expanded=false]')?.click();
+      }
       return;
     }
     if (selection.rectified) return _loadWithWidth(selection.file);
@@ -343,7 +349,8 @@ function _initStateReactions() {
   let pattern, edit, layers;
 
   subscribe((state) => {
-    if (state.mode!=='INSPECT') inspectionId++;
+    _setRightPanelButtonState('btn-export-csv-panel', !state.busy && !state.batch && canExportCsv(state));
+    if (state.mode !== 'INSPECT' && !inspectingFeatures(state)) inspectionId++;
     // Trigger canvas redraw whenever overlay toggles, analysis masks,
     // selected patch, calibration scale, rectification lines, or view mode changes.
     const renderKey = [
@@ -358,6 +365,7 @@ function _initStateReactions() {
 
       state.inspectedPatch?.id, state.inspectedPatch?.kind, state.inspectedPatch?.preview,
       state.hoverDepthId,
+      state.analysisView, state.patternInspector, state.featurePreview?.id, state.featurePreview?.pinned,
       state.mode,
       state.view.zoomBoxActive,
       state.pxPerCm,
@@ -501,6 +509,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
       imageData:      imageData,
       pattern: null,
       patternLayers: defaultLayers,
+      analysisView: 'fissure',
       pxPerCm:        pxPerCm,
       inspectedPatch: null,
       hoverDepthId:   null,
@@ -543,7 +552,6 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
     // Update export buttons in right panel
     _setRightPanelButtonState('btn-export-session',  true);
     _setRightPanelButtonState('btn-export-canvas',   true);
-    _setRightPanelButtonState('btn-export-csv-panel', false);
 
     if (batchTone !== null) {
       setStatusIndicator('ok', t('status.loaded'));
@@ -589,7 +597,6 @@ function _handleClearImage(internal = false) {
 
   _setRightPanelButtonState('btn-export-session',  false);
   _setRightPanelButtonState('btn-export-canvas',   false);
-  _setRightPanelButtonState('btn-export-csv-panel', false);
   setStatusIndicator('idle', t('status.idle'));
   setCanvasStatus('');
 }
@@ -652,7 +659,14 @@ async function _handleRunAnalysis() {
     return;
   }
 
-  if ((hasDepths(state.analysis) || state.analysis.snapshot) && !confirm(t('v53.rerun'))) return;
+  const resetRidge = state.pattern?.settings.area === 'ridge';
+  const resetDepths = hasDepths(state.analysis) || state.analysis.snapshot;
+  if (resetRidge || resetDepths) {
+    const warning = resetRidge
+      ? (resetDepths ? 'pattern.resetRidgeDepths' : 'pattern.resetRidge')
+      : 'v53.rerun';
+    if (!confirm(t(warning))) return;
+  }
   const imageData = state.imageData || extractImageData(state.image);
   if (!state.imageData) {
     setState({ imageData });
@@ -685,10 +699,9 @@ async function _handleRunAnalysis() {
         fissureBottoms: true,
       },
       analysis: result,
+      analysisView: 'fissure',
     });
 
-    const hasAnalysis = canExport(result);
-    _setRightPanelButtonState('btn-export-csv-panel', hasAnalysis);
 
     if (result.status && result.status !== 'ok') {
       const msg = () => t('v53.'+result.status);
@@ -722,10 +735,10 @@ async function _handleRunAnalysis() {
 }
 
 function _handleClearAnalysis() {
+  if (getState().pattern?.settings.area === 'ridge' && !confirm(t('pattern.resetRidge'))) return;
   clearOverlayCache();
   resetAnalysisState();
   render();
-  _setRightPanelButtonState('btn-export-csv-panel', false);
   setStatusIndicator('ok', t('status.loaded'));
   setCanvasStatus(() => t('toast.analysisCleared'));
   notify.info(t('toast.analysisCleared'), 2000);
@@ -751,10 +764,14 @@ function _handleEnableAddDepth() {
 let inspectionId = 0;
 function _toggleInspector() {
   const state=getState();
+  if (state.mode === 'PATTERN') {
+    setState({ patternInspector: !state.patternInspector, featurePreview: null });
+    return;
+  }
   if (!state.analysis.fissureMask) return;
   clearTransientPreviews();
   const active=state.mode!=='INSPECT';
-  setState({mode:active?'INSPECT':null, inspectedPatch:null});
+  setState({mode:active?'INSPECT':null, inspectedPatch:null, analysisView:'fissure'});
   if (!active) setCanvasStatus(() => t('note.off'));
 }
 
@@ -795,7 +812,11 @@ async function _inspect(state,point) {
   const id = ++inspectionId;
   const input = patchInput(state.analysis,point,state.pxPerCm);
   if (!input) { setState({inspectedPatch:null}); setCanvasStatus(''); return; }
-  const current = () => id === inspectionId && getState().mode === 'INSPECT' && getState().analysis === state.analysis;
+  const current = () => {
+    const now = getState();
+    return id === inspectionId && now.analysis === state.analysis && now.mode === state.mode &&
+      (now.mode === 'INSPECT' || (inspectingFeatures(now) && now.patternEdit === state.patternEdit && !now.featurePreview));
+  };
   try {
     // Re-evaluate the exact click for fused fissures with multiple measured IDs.
     const reuse = input.kind !== 'fissure' && containsPixel(state.inspectedPatch,point);
@@ -815,7 +836,7 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
   if (!state.image || state.busy || !state.mode) return;
 
   const p = [imgX, imgY];
-  if (state.mode === 'PATTERN') return patternClick(p);
+  if (state.mode === 'PATTERN') return patternClick(p, _inspect);
   if (state.mode === 'INSPECT') return _inspect(state,p);
 
   if (state.mode === 'DRAW_POLYLINE') {
@@ -1236,7 +1257,6 @@ async function _applyTransformedWorkingImage(newImageData, extraState = {}) {
   });
 
   setImage(element);
-  _setRightPanelButtonState('btn-export-csv-panel', canExport(getState().analysis));
   return true;
 }
 
@@ -1575,7 +1595,6 @@ async function _handleLoadSessionFile(file) {
     clearOverlayCache();
     clearTransientPreviews();
 
-    const hasAnalysis = canExport(restored.analysis);
 
     setState({
       busy:false,
@@ -1591,6 +1610,7 @@ async function _handleLoadSessionFile(file) {
       analysis: restored.analysis,
       pattern: restored.pattern,
       patternLayers: restored.patternLayers,
+      analysisView: restored.pattern ? 'pattern' : 'fissure',
       inspectedPatch: null,
       hoverDepthId: null,
       hoverVx: null,
@@ -1615,7 +1635,6 @@ async function _handleLoadSessionFile(file) {
 
     _setRightPanelButtonState('btn-export-session', true);
     _setRightPanelButtonState('btn-export-canvas', true);
-    _setRightPanelButtonState('btn-export-csv-panel', hasAnalysis);
 
 
     setStatusIndicator('ok', t('status.loaded'));
@@ -1653,7 +1672,7 @@ async function _handleSaveSession() {
 
 async function _handleExportCsv() {
   const state = getState();
-  if (!canExport(state.analysis)) {
+  if (!canExportCsv(state)) {
     notify.warn(t('error.noAnalysis'));
     return;
   }

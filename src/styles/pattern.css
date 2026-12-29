@@ -65,27 +65,69 @@
 .status-pending {color:#ffda8b}
 .status-accepted {color:#79e6d3}
 .status-rejected {color:#ffafa9}
-#pattern-stats {font-size:12px;line-height:1.45; margin-bottom:16px}
-#pattern-stats :is(h3,h4) {font-size:1.06em; margin:9px 0 5px; color:#92e3db}
-#pattern-stats h3 {margin-top:0}
-#pattern-stats dl div {display:flex; justify-content:space-between; gap:6px; border-bottom:1px solid #304049; padding:3px 0}
-#pattern-stats dd {text-align:right; font-variant-numeric:tabular-nums}
-#pattern-stats p {margin:7px 0}
+:is(#stats-content,#pattern-stats) {font-size:12px;line-height:1.45; margin-bottom:16px; overflow-wrap:anywhere}
+:is(#stats-content,#pattern-stats) :is(h3,h4) {font-size:1.06em; margin:9px 0 5px; color:#92e3db}
+:is(#stats-content,#pattern-stats) h3 {margin-top:0}
+:is(#stats-content,#pattern-stats) dl div {display:flex; justify-content:space-between; gap:6px; border-bottom:1px solid #304049; padding:3px 0}
+:is(#stats-content,#pattern-stats) dd {text-align:right; max-width:55%; white-space:pre-wrap;  font-variant-numeric:tabular-nums}
+:is(#stats-content,#pattern-stats) p {margin:7px 0}
 #pattern-stats:not([hidden]) ~ #stats-empty {display:none}
 .pattern-totals {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:8px 0}
 .pattern-totals div {background:#22373d; padding:6px 0; border-radius:5px; text-align:center; font-size:.94em; overflow-wrap:anywhere}
 .pattern-totals b {display:block; font-size:1.35em; color:#9ceadd}
-.compact :is(#pattern-setup,#pattern-review,#pattern-stats) {font-size:var(--text-size)}
+.compact :is(#pattern-setup,#pattern-review,#pattern-stats,#stats-content) {font-size:var(--text-size)}
 .compact :is(#pattern-setup,#pattern-review) .panel-select,
 .compact #pattern-setup input[type=number] {min-height:var(--control-size); font-size:var(--text-size)}
 .compact :is(#pattern-options,.pattern-refine) summary {min-height:48px; padding-block:12px}
-.compact #pattern-review {padding-bottom:10px; order:-1}
+.compact #pattern-review {padding-bottom:10px; order:-1; container-type:inline-size}
 .compact #pattern-review .panel-btn {font-size:var(--text-size); min-height:52px; padding:7px 5px}
 .compact #canvas-actions:has(#pattern-review:not([hidden])) :is(#touch-guide,#touch-done,#touch-coords,#arrow-hint) {display:none}
 .compact #canvas-actions:has(#pointer-tools:not([hidden])) #pattern-review {display:none}
-.compact .pattern-selected {flex-wrap:wrap}
 .compact #pattern-panel .pattern-pair, .compact #pattern-review .pattern-pair {gap:8px}
-.compact #pattern-stats dd {max-width:48%; overflow-wrap:anywhere}
+.compact :is(#stats-content,#pattern-stats) dd {max-width:48%; overflow-wrap:anywhere}
+
+/* The phone's image sidebar can be far narrower than the viewport after
+   rotation. Wrap layers and selectors to fit the space they actually have. */
+.compact #pattern-layers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr));
+}
+.compact #pattern-layers .toggle-row span { min-width: 0; overflow-wrap: anywhere }
+.compact #pattern-review .pattern-pair {
+  grid-template-columns:repeat(auto-fit, minmax(min(100%, 6.5em), 1fr));
+}
+.compact #pattern-review .pattern-pair:has(select) {
+  grid-template-columns:repeat(auto-fit, minmax(min(100%, 9em), 1fr));
+}
+
+/* Put the selected feature, Done and both decisions in the first two
+   rows. The photo stays in view while checking successive candidates. */
+.compact #pattern-review:has(.pattern-selected) {
+  grid-template-columns:minmax(0, 1fr) auto;
+  gap:6px;
+}
+.compact #pattern-review:has(.pattern-selected) > * { grid-column:1 / -1 }
+.compact #pattern-review:has(.pattern-selected) .pattern-head,
+.compact #pattern-review .pattern-selected { display:contents }
+.compact #pattern-review .pattern-selected strong { grid-area:1 / 1; align-self:center }
+.compact #pattern-review:has(.pattern-selected) #pattern-done { grid-area:1 / 2 }
+.compact #pattern-review .pattern-selected + .pattern-pair {
+  grid-area:2 / 1 / 3 / -1;
+  grid-template-columns:1.15fr 1fr;
+}
+.compact #pattern-review .pattern-selected div {
+  grid-area:3 / 1 / 4 / -1;
+  flex-wrap:wrap;
+}
+.compact #pattern-review .pattern-selected div button { flex:1 1 auto }
+.compact #pattern-review .pattern-selected + .pattern-pair button,
+.compact #pattern-review .pattern-selected div button {
+  font-size:clamp(18px, 8.5cqi, var(--text-size));
+}
+.compact #pattern-review:has(.pattern-selected) .pattern-head span {
+  grid-column:1 / -1;
+  overflow-wrap:anywhere;
+}
+
 #pattern-setup details > summary {
   cursor:pointer;
   font-weight:600;
@@ -95,6 +137,15 @@
 #pattern-setup details {border-top:1px solid #475960}
 #pattern-setup details > label {margin:9px 0 4px}
 #pattern-setup details p {margin:0 0 8px}
-#pattern-setup small, #pattern-row-help {font-size:0.95em; line-height:1.45}
-#pattern-row-help {grid-column:1 / -1}
 .compact #pattern-setup details > summary {min-height:48px; padding-block:12px}
+
+#overlay-view[hidden], #overlay-empty[hidden], #btn-toggle-all-overlays[hidden],
+#fissure-layers[hidden], #fissure-layers [hidden] {display:none}
+#overlay-view {margin-bottom:10px}
+#overlay-view .panel-btn {white-space:normal; overflow-wrap:anywhere; min-width:0}
+#overlay-view [aria-pressed=true] {border-color:#7be3ca; color:#b6ffec; background:#174c49}
+#pattern-area-field {margin:0}
+#pattern-area-field select {min-width:0; width:100%}
+#pattern-area-layer {accent-color:#61df94}
+#pattern-added {accent-color:#5dffe3}
+.compact #overlay-view {grid-template-columns:repeat(auto-fit,minmax(min(100%, 7em),1fr))}

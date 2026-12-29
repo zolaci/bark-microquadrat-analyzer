@@ -18,6 +18,15 @@ With Python Playwright installed and Chromium on the system path, run these chec
 - [Phone controls](../tools/check_mobile.py) with `python tools/check_mobile.py http://localhost:4173/` exercises taps and swipes across all four settings, the native camera picker, cancellation, one-finger aiming, direct touch, pinching, calibration, rectification, patch and depth tools, crop, box zoom and rotation. It supplies a fixture to the file chooser and checks the exported session after edits.
 - [Guided demos](../tools/check_demo.py) with `python tools/check_demo.py http://localhost:4173/` exercises all three tours on desktop and a touch viewport. It checks the bundled files against the originals in `demo` and `test_images`, swipe navigation, canceling and retrying an arrow selection, editing graduation marks, calibration, cropping and analysis. It opens the exported .bark archives to verify the source name, image dimensions and 10 cm width, then checks that the original session survives each tour.
 
+The [pattern checks](../tools/check_patterns.py) use Playwright’s Pixel 5 and iPhone 13 profiles. Install the matching engines with `python -m pip install playwright==1.62.0` and `python -m playwright install --with-deps chromium webkit`. Run both cases against the preview.
+
+```sh
+python tools/check_patterns.py http://localhost:4173/ --phone chromium
+python tools/check_patterns.py http://localhost:4173/ --phone webkit
+```
+
+These checks cover the bundled GitHub fallback, opening samples without starting a search, review and manual corrections, ridge sampling, adaptive CSV export, session restoration and the guided pattern demo. They also check for clipped controls after viewport rotation.
+
 Use a physical device over HTTPS to check camera permissions, the rear camera or system picker, photo orientation and available memory. Cancel a capture with a session open, then accept a fresh photo. Verify that only accepting a new photo replaces the session and that the photo has no preset scale.
 
 Check the phone tabs in order from left to right (Workflow → Image → Results). Loading a photo should open Image. Swipe right on the fitted photo to return to Workflow. Swipe left across each slider and verify that Image opens with the setting unchanged. Test a tap, a rightward drag followed by a reversal, and a brief hold on the knob followed by a leftward drag. Each should adjust the setting and leave Workflow open. Check that vertical scrolling preserves the value. Swipe left twice from Workflow to reach Results.
@@ -34,7 +43,7 @@ The [compatibility workflow](../.github/workflows/browser-checks.yml) runs [the 
 | Microsoft Edge | `python tools/check_browsers.py edge` | Windows |
 | Safari | `python tools/check_browsers.py safari` | macOS with Safari remote automation enabled |
 
-The checks open a saved sample with two depth readings, verify a PNG export, reopen the generated archive and compare all 70 CSV fields. They also import an image, set its width, run mixed-tone classification with side analysis and complete all three guided demos. The original workspace must remain intact after each tour. A narrow-window check then exercises the arrow, camera input, status and overlay controls before restoring the desktop layout.
+The checks open a saved sample with two depth readings, verify a PNG export, run 4/b, add a centre and reopen the saved session. They compare all 67 fissure columns with the original export and check the feature count and accepted total in the combined CSV. They also import an image, set its width, run mixed-tone classification with side analysis and complete all three guided demos. The original workspace must remain intact after each tour. A narrow-window check then exercises the arrow, camera input, status and overlay controls before restoring the desktop layout.
 
 The tests supply a File object and capture export bytes at the download link. Operating system file pickers, save dialogs and physical touchscreens require separate testing. The desktop Safari check uses Apple's SafariDriver and does not cover iOS.
 
@@ -56,7 +65,7 @@ The tests supply a File object and capture export bytes at the download link. Op
 
 ## Results and interpretation
 
-Five rectified sample images at 10 cm width were processed with Mixed tone and default thresholds, once with side analysis off and once on. Across the ten runs, all 30 classification masks matched their Node reference pixel for pixel. Opening the saved sessions preserved all 70 CSV fields and the image and class layers. For the three photographs common to the two batch runs, zero CSV fields and zero fissure pixels differed.
+Five rectified sample images at 10 cm width were processed with Mixed tone and default thresholds, once with side analysis off and once on. Across the ten runs, all 30 classification masks matched their Node reference pixel for pixel. In that earlier build, opening the saved sessions preserved all 70 original CSV fields and the image and class layers. For the three photographs common to the two batch runs, zero CSV fields and zero fissure pixels differed.
 
 The threshold selection benchmark used a 1,225 × 1,211 score map derived from the mixed-tone fissure mask of `35_2_CS_É (2)_overlay.png` with sides enabled. Gaussian blur had a standard deviation of 5 pixels. The target was the number of foreground pixels. After warm-up, the two implementations ran in alternating order for ten repetitions, checking the output masks each time.
 

@@ -79,19 +79,20 @@ export function showModal(builder) {
  * @returns {Promise<number>} Resolves with the entered width in cm.
  *                            Rejects if the user cancels.
  */
-export function askImageWidthCm() {
+export function askImageWidthCm({ batchCount = 0, zip = false } = {}) {
   return showModal((overlay) => {
     return new Promise((resolve, reject) => {
       const modal = document.createElement('div');
       modal.className = 'modal';
       modal.innerHTML = `
-        <div class="modal-header">${t('modal.loadRectified.title')}</div>
+        <div class="modal-header">${t(batchCount ? 'batch.mode' : 'modal.loadRectified.title')}</div>
         <div class="modal-body">
-          <p class="info-placeholder">${t('modal.loadRectified.prompt')}</p>
+          <p class="info-placeholder">${batchCount ? t('batch.width', { n: batchCount }) : t('modal.loadRectified.prompt')}</p>
+          ${zip ? `<p class="info-placeholder">${t('batch.zip')}</p>` : ''}
           <label>
             ${t('modal.loadRectified.label')}
             <input type="number" id="modal-width-input"
-                   min="0.1" max="10000" step="0.1" value=""
+                   min="0.1" max="${batchCount ? 1000 : 10000}" step="any" value="${batchCount ? 10 : ''}" inputmode="decimal"
                    autocomplete="off" />
           </label>
         </div>

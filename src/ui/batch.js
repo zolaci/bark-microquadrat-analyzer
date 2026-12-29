@@ -3,6 +3,7 @@ import {imageAccept} from '../image/formats.js';
 import { Batch, inventory, outputSink, stem } from '../io/batch.js';
 import { getState, setState } from '../state/AppState.js';
 import { t } from '../i18n/index.js';
+import { askImageWidthCm } from './modals.js';
 import { settingsFromForm } from '../pattern/controller.js';
 
 let batch;
@@ -78,11 +79,9 @@ export function initBatch({load, analyze, release, single}) {
     const {pictures,duplicates,existing,remaining,partial} = inventory(entries);
     const overwrite = new Set();
     if (!pictures.length) return alert(t('batch.none'));
-    const raw = prompt(t('batch.width',{n:pictures.length}),'10');
-    if (raw === null) return;
-    const width = Number(raw.replace(',','.'));
-    if (!(width >= 0.1 && width <= 1000)) return alert(t('batch.invalid'));
     if (duplicates.size) return alert(t('batch.duplicate',{name:[...duplicates][0]}));
+    const width = await askImageWidthCm({ batchCount: pictures.length, zip: !folder }).catch(() => null);
+    if (width === null) return;
     if (folder && partial.size) {
       if (!confirm(t('batch.partial',{n:partial.size}))) return;
       for (const f of partial) overwrite.add(stem(f.name));
@@ -111,6 +110,16 @@ export function initBatch({load, analyze, release, single}) {
     options.scrollIntoView({ block: 'nearest' });
   }
 
+  // WebKit needs a live input throughout the native chooser handoff. Copy
+  // the files before clearing it so selecting the same photos works again.
+  const picker = document.getElementById('file-input-batch');
+  picker.accept = imageAccept;
+  picker.onchange = () => {
+    const files = [...picker.files];
+    picker.value = '';
+    if (files.length) prepare(files, null).catch(err => alert(t('batch.error', { reason: err.message })));
+  };
+
   document.getElementById('btn-open-batch').onclick = async () => {
     if (getState().busy || !leaveBatch()) return;
     try {
@@ -123,13 +132,6 @@ export function initBatch({load, analyze, release, single}) {
         }
         await prepare(entries,folder);
       } else {
-        alert(t('batch.zip'));
-        const picker = document.createElement('input');
-        picker.type = 'file';
-        picker.multiple = true;
-        picker.accept = imageAccept;
-        picker.onchange = () => prepare([...picker.files],null)
-          .catch(err => alert(t('batch.error',{reason:err.message})));
         picker.click();
       }
     } catch (err) {

@@ -38,14 +38,19 @@ def check_batch(browser, url, mobile, *, device=None):
 
     def accept(dialog):
         dialogs.append(dialog.message)
-        dialog.accept("3.2") if dialog.type == "prompt" else dialog.accept()
+        dialog.accept()
 
     page.on("dialog", accept)
     for mode, area in [("pattern", "whole"), ("both", "ridge"), ("both", "whole"), ("fissure", None)]:
         print("Starting", mode, area, flush=True)
         with page.expect_file_chooser() as picker:
             activate("#btn-open-batch")
+        assert picker.value.is_multiple()
         picker.value.set_files(files)
+        page.wait_for_selector("#modal-width-input")
+        assert page.input_value("#modal-width-input") == "10"
+        page.fill("#modal-width-input", "3.2")
+        activate("#modal-ok")
         page.wait_for_selector("#batch-mode:enabled")
         page.select_option("#batch-mode", mode)
         assert page.is_visible("#select-fissure-tone") == (mode != "pattern")

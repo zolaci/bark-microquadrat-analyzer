@@ -72,7 +72,11 @@ export function initBatch({load, analyze, release, single}) {
     if (batch.mode !== 'pattern') setPanelExpanded('analysis', true);
     if (batch.mode !== 'fissure') setPanelExpanded('pattern', true);
   }
-  mode.onchange = selectMode;
+  // Native pickers can commit on input before change, especially after
+  // a previous batch has reset the same select. Apply each value once.
+  mode.oninput = mode.onchange = () => {
+    if (batch?.mode !== mode.value) selectMode();
+  };
 
   async function prepare(entries, folder) {
     const {pictures,duplicates,existing,remaining,partial} = inventory(entries);

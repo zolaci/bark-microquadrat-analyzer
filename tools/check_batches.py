@@ -59,7 +59,21 @@ def check_batch(browser, url, mobile, *, device=None):
             control = page.locator(selector)
             message = f"{mode}/{area}: {selector} should be {'visible' if visible else 'hidden'}"
             if visible:
-                expect(control, message).to_be_visible()
+                # The combined controls extend beyond a phone viewport.
+                control.evaluate("el => el.scrollIntoView({block: 'center'})")
+                try:
+                    expect(control, message).to_be_visible()
+                except AssertionError:
+                    layout = control.evaluate("""el => {
+                        const rows = [];
+                        for (; el && el.id !== 'app-layout'; el = el.parentElement) {
+                            const style = getComputedStyle(el);
+                            rows.push([el.id || el.className, style.display, style.visibility,
+                                       el.offsetWidth, el.offsetHeight, el.inert]);
+                        }
+                        return rows;
+                    }""")
+                    raise AssertionError((message, layout, errors, dialogs[-2:])) from None
             else:
                 expect(control, message).to_be_hidden()
         assert page.locator("#left-panel-content").evaluate("el => el.scrollWidth <= el.clientWidth + 1")

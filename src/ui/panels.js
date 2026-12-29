@@ -59,6 +59,15 @@ function _initCollapsibles() {
   });
 }
 
+// Selecting a batch mode must reveal its controls even if a mobile
+// browser still has the file picker or the native select open. Apply
+// the panel state directly, without simulating a click on a hidden header.
+export function setPanelExpanded(name, expanded) {
+  const panel = document.querySelector('[data-section="' + name + '"]');
+  const header = panel.querySelector('.section-header');
+  _setExpanded(header, panel.querySelector('.section-body'), header.querySelector('.section-arrow'), expanded);
+}
+
 function _setExpanded(header, body, arrow, expand) {
   header.setAttribute('aria-expanded', String(expand));
   body.style.display = expand ? '' : 'none';

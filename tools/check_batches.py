@@ -53,9 +53,15 @@ def check_batch(browser, url, mobile, *, device=None):
         activate("#modal-ok")
         page.wait_for_selector("#batch-mode:enabled")
         page.select_option("#batch-mode", mode)
-        assert page.is_visible("#select-fissure-tone") == (mode != "pattern")
-        assert page.is_visible("#pattern-area") == (mode != "fissure")
-        assert page.is_hidden("#btn-run-pattern")
+        expect(page.locator("#batch-mode")).to_have_value(mode)
+        for selector, visible in [("#select-fissure-tone", mode != "pattern"),
+                                  ("#pattern-area", mode != "fissure"), ("#btn-run-pattern", False)]:
+            control = page.locator(selector)
+            message = f"{mode}/{area}: {selector} should be {'visible' if visible else 'hidden'}"
+            if visible:
+                expect(control, message).to_be_visible()
+            else:
+                expect(control, message).to_be_hidden()
         assert page.locator("#left-panel-content").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         run = page.locator("#batch-actions #btn-run-analysis")
         if mode != "pattern":

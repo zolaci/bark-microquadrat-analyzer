@@ -3,6 +3,7 @@ import {imageAccept} from '../image/formats.js';
 import { Batch, inventory, outputSink, stem } from '../io/batch.js';
 import { getState, setState } from '../state/AppState.js';
 import { t } from '../i18n/index.js';
+import { setPanelExpanded } from './panels.js';
 import { askImageWidthCm } from './modals.js';
 import { settingsFromForm } from '../pattern/controller.js';
 
@@ -19,7 +20,7 @@ export function leaveBatch() {
   const pattern = document.getElementById('pattern-header');
   const fissures = document.querySelector('[data-section="analysis"] .section-header');
   if (pattern.getAttribute('aria-expanded') === 'true' && fissures.getAttribute('aria-expanded') === 'true')
-    pattern.click();
+    setPanelExpanded('pattern', false);
   return true;
 }
 
@@ -68,10 +69,8 @@ export function initBatch({load, analyze, release, single}) {
     if (batch?.phase !== 'ready') return;
     batch.mode = mode.value;
     update();
-    for (const section of ['analysis', 'pattern']) {
-      const panel = document.querySelector('[data-section="' + section + '"]');
-      if (!panel.classList.contains('hidden')) panel.querySelector('.section-header[aria-expanded=false]')?.click();
-    }
+    if (batch.mode !== 'pattern') setPanelExpanded('analysis', true);
+    if (batch.mode !== 'fissure') setPanelExpanded('pattern', true);
   }
   mode.onchange = selectMode;
 

@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import JSZip from 'jszip';
+import { outputSink } from '../src/io/batch.js';
+import { buildCsvString, parseCsv } from '../src/io/csv.js';
+import { createBarkArchive, decodeBarkArchive, loadBarkSession } from '../src/io/session.js';
+import { defaultSettings, newPattern, appendObjects, withDetections } from '../src/pattern/model.js';
+import { getInitialAnalysisState } from '../src/state/AppState.js';
+import { formatted } from '../js/v53/result.js';
+
+// Exercise the real .bark and batch ZIP writers without browser PNG codecs.
+const frame = { width: 100, height: 100 };
+const codecs = {
+  outputType: 'uint8array',
+  encodeImage: image => new Uint8Array(image.data),
+  decodeImage: data => ({ imageData: { ...frame, data } }),
+  encodeMask: mask => mask.data,
+  decodeMask: data => ({ ...frame, data }),
+};
+
+function sample(area) {
+  const imageInfo = { ...frame, filename: 'quadrat.png' };
+  const pxPerCm = 10;
+  const analysis = getInitialAnalysisState();
+  if (area === 'ridge') {
+    const mask = predicate => ({ ...frame, data: Uint8Array.from({ length: 10000 },
+      (_, i) => predicate(i % 100) ? 255 : 0) });
+    Object.assign(analysis, {
+      status: 'ok', snapshot: { ...imageInfo, metadata: {} }, paramsUsed: { pxPerCm },
+      network: { ridge: 50, fissure: 50 },
+      ridgeMask: mask(x => x < 50), fissureMask: mask(x => x >= 50),
+    });
+  }
+  const edited = appendObjects(newPattern({ ...defaultSettings, area, marginMm: 10 }), [
+    { points: [[20, 25]], kind: 'knob', source: 'manual', status: 'accepted' },
+    { points: [[30, 55]], kind: 'other', source: 'manual', status: 'rejected' },
+  ]);
+  const pattern = withDetections(edited, {
+    method: 'groups', truncated: false, examples: [1, 2],
+    objects: [{ points: [[30,20],[35,14],[40,20],[35,26]], kind: 'lenticel', score: 0.79 }],
+  }, frame.width, frame.height);
+  return { imageData: { ...frame, data: new Uint8Array(40000) }, imageInfo, pxPerCm, analysis, pattern };
+}
+
+for (const area of ['whole', 'ridge']) {
+  test('batch .bark records every 4/b result alongside its geometry and CSV — ' + area, async () => {
+    const state = sample(area);
+    const sink = outputSink(null, codecs);
+    await sink.save('quadrat', state);
+    const file = await sink.zip.file('quadrat.bark').async('uint8array');
+    const decoded = await decodeBarkArchive(file, codecs);
+    assert.deepEqual(decoded.pattern, state.pattern);
+    const { pattern_summary: report, summary } = decoded.session;
+    if (area === 'ridge') {
+      assert.deepEqual(decoded.analysis.ridgeMask, state.analysis.ridgeMask);
+      assert.equal(summary.Ridge_Area_cm2, 50);
+    } else assert.deepEqual(summary, {});
+    assert.equal(report.Pattern_area, area);
+    assert.equal(report.Pattern_areaCm2, area === 'ridge' ? 32 : 64);
+    assert.equal(report.Pattern_count, 2);
+    assert.equal(report.Pattern_reviewed_count, 1);
+    assert.equal(report.Pattern_rejected, 1);
+    assert.equal(report.Pattern_meanAreaMm2, 60);
+    assert.equal(report.Pattern_reviewed_meanAreaMm2, null);
+    const [names, values] = parseCsv(await sink.zip.file('quadrat.csv').async('string'));
+    assert.deepEqual(Object.keys(report), names.filter(k => k.startsWith('Pattern_')));
+    for (const [k,v] of Object.entries(report)) assert.equal(formatted(v), values[names.indexOf(k)], k);
+  });
+}
+
+test('older sessions and stale pattern summaries remeasure from saved decisions and geometry', async () => {
+  const state = sample('whole');
+  const zip = await JSZip.loadAsync(await createBarkArchive(state, codecs));
+  const session = JSON.parse(await zip.file('session.json').async('string'));
+  for (const snapshot of [undefined, { Pattern_count: 900, Pattern_area: 'ridge' }]) {
+    zip.file('session.json', JSON.stringify({ ...session, pattern_summary: snapshot }));
+    const restored = await loadBarkSession(await zip.generateAsync({ type: 'uint8array' }), codecs);
+    assert.equal(buildCsvString(restored), buildCsvString(state));
+    const saved = await decodeBarkArchive(await createBarkArchive(restored, codecs), codecs);
+    assert.deepEqual(saved.session.pattern_summary, session.pattern_summary);
+  }
+});

@@ -38,6 +38,23 @@ def fixture(page):
     return {"name": "features.png", "mimeType": "image/png", "buffer": base64.b64decode(png)}
 
 
+def shape_fixture(page):
+    # Share the deterministic 24-object fixture with the detector unit test.
+    # The test supplies this module without including it in the website.
+    module = Path(__file__).resolve().parents[1] / "tests/fixtures/patterns.js"
+    page.route("**/fixtures/patterns.js", lambda route: route.fulfill(path=module, content_type="text/javascript"), times=1)
+    png = page.evaluate("""async () => {
+        const {practiceImage} = await import('/fixtures/patterns.js');
+        const {width, height, data} = practiceImage();
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
+        return canvas.toDataURL('image/png').split(',')[1];
+    }""")
+    return {"name": "shapes.png", "mimeType": "image/png", "buffer": base64.b64decode(png)}
+
+
 def rotate_phone(page, width, height):
     page.set_viewport_size({"width": width, "height": height})
     page.wait_for_function(
@@ -142,23 +159,28 @@ def exercise(browser, url, mobile, *, device=None):
         tab("results")
         expand("statistics")
         expect(page.locator("#pattern-stats")).to_be_visible()
-        expect(page.locator("#pattern-stats .pattern-totals b").first).to_have_text("3")
-        expect(page.locator("#pattern-stats .pattern-warning")).to_have_count(2)
+        expect(page.locator("#pattern-stats dd").first).to_have_text("3")
+        expect(page.locator("#pattern-stats .pattern-warning, #stats-panel .pattern-totals")).to_have_count(0)
         assert "pattern." not in page.inner_text("#pattern-stats")
         assert "mm²" in page.inner_text("#pattern-stats")
         expand("export")
         assert page.is_enabled("#btn-export-csv-panel")
 
+    def open_rectified(image, width):
+        expand("image-loading")
+        with page.expect_file_chooser() as picker:
+            activate("#btn-load-rectified-panel")
+        picker.value.set_files(image)
+        page.fill("#modal-width-input", width)
+        activate("#modal-ok")
+        page.locator("#btn-run-pattern:enabled").wait_for(state="attached")
+        tab("workflow")
+        expand("pattern")
+        expect(page.locator("#pattern-instruction")).to_be_hidden()
+
     page.goto(url)
     activate("#welcome-agree")
-    with page.expect_file_chooser() as picker:
-        activate("#btn-load-rectified-panel")
-    picker.value.set_files(fixture(page))
-    page.fill("#modal-width-input", "3.2")
-    activate("#modal-ok")
-    page.locator("#btn-run-pattern:enabled").wait_for(state="attached")
-    tab("workflow")
-    expand("pattern")
+    open_rectified(fixture(page), "3.2")
     assert page.input_value("#select-fissure-tone") == ""
     assert "4/b" in page.text_content("[data-section=pattern] .section-header")
     activate("#pattern-options summary")
@@ -275,14 +297,12 @@ def exercise(browser, url, mobile, *, device=None):
         y = box["y"] + box["height"] / 2 + dy
         page.touchscreen.tap(x, y) if mobile else page.mouse.click(x, y)
 
-    # The practice sample is available on an empty canvas. It supplies
-    # its own scale and should work without running any fissure analysis.
     tab("workflow")
     activate("#btn-clear-image")
     expand("pattern")
-    activate("#btn-pattern-practice")
-    page.locator("#btn-run-pattern:enabled").wait_for(state="attached")
-    tab("workflow")
+    expect(page.locator("#btn-pattern-practice")).to_have_count(0)
+    expect(page.locator("#pattern-instruction")).to_be_hidden()
+    open_rectified(shape_fixture(page), "10")
     # A search limited to sub-millimetre features produces no proposals.
     # Review must still let the operator add a missed outline.
     activate("#pattern-options summary")
@@ -296,7 +316,7 @@ def exercise(browser, url, mobile, *, device=None):
     for dx, dy in [(-55, -35), (55, -35), (55, 35), (-55, 35)]:
         mark(dx, dy)
     activate("#pattern-finish")
-    count = page.locator("#pattern-stats .pattern-totals b").first
+    count = page.locator("#pattern-stats dd").first
     expect(count).to_have_text("1")
     activate(".pattern-refine summary")
     activate("#pattern-split")
@@ -359,6 +379,7 @@ def exercise(browser, url, mobile, *, device=None):
     assert page.is_visible("#fissure-layers") and page.is_hidden("#pattern-layers")
     activate("#view-pattern")
     tab("results")
+    expect(page.locator("#pattern-stats + #stats-content")).to_be_visible()
     combined = csv_row()
     assert combined["Pattern_area"] == "ridge"
     assert {k: combined[k] for k in fissure} == fissure
@@ -385,6 +406,7 @@ def exercise(browser, url, mobile, *, device=None):
     page.set_input_files("#file-input-session", {"name":"both.bark", "mimeType":"application/zip", "buffer":joint})
     page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")
     tab("results")
+    expect(page.locator("#pattern-stats + #stats-content")).to_be_visible()
     assert csv_row() == combined
 
     # Exercise the GitHub picker without depending on network availability or

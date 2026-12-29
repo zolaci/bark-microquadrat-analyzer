@@ -199,7 +199,13 @@ test('panel has one ecological section in order with units and no extra quantile
   const sections = text.split('<h4>ECOLOGICAL INDICES</h4>');
   assert.equal(sections.length, 2);
   assert.match(sections[0], /^<h3>4\/a. Fissure analysis<\/h3>/);
-  assert.match(sections[0], /class="pattern-totals"/);
+  assert.doesNotMatch(text, /pattern-totals/);
+  const r = resultRow(a);
+  for (const [key, number] of [
+    ['Count', r.Total_Fissures],
+    ['Density', r.Fissure_Count_per_m2.toFixed(2) + ' /m²'],
+    ['Cover', r.Fissure_Coverage_pct.toFixed(2) + '%'],
+  ]) assert.ok(sections[0].includes(`<dt>${key}</dt><dd>${number}</dd>`));
   assert.match(sections[0], /<h4>QUADRAT<\/h4>/);
   assert.match(sections[0], /<h4>FISSURES<\/h4>/);
   assert.doesNotMatch(sections[1], /<h4>/);

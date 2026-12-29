@@ -16,7 +16,7 @@ import { APP_VERSION, citation } from '../js/config/citation.js';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const html = read('index.html');
-test('UI dictionaries and referenced labels, including icon tooltips, match in both languages', () => {
+test('UI dictionaries and referenced labels, including accessible icon names, match in both languages', () => {
   assert.deepEqual(Object.keys(en).sort(), Object.keys(hu).sort());
   for (const key of Object.keys(en)) {
     assert.ok(hu[key].trim() && en[key].trim(), key);

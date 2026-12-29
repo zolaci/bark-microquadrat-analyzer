@@ -114,9 +114,9 @@ The fissure statistics include sample details and settings, fissures, ridges, de
 
 ## 8. Count and measure bark features
 
-Open a rectified photo with a known width. Open 4/b. Pattern analysis, leave Analysis area at Whole microquadrat and choose Run pattern analysis. This works independently of 4/a. You can start without adjusting settings or marking examples.
+Open a rectified photo with a known width. Open 4/b. Pattern analysis, leave Analysis area at Microquadrat and choose Run pattern analysis. This works independently of 4/a. You can start without adjusting settings or marking examples.
 
-To study only the raised surfaces, first run 4/a and check its ridge classification. Then open 4/b, choose Ridges only under Analysis area and run the search. Turn on Analysed area to check the green region. Density and cover use the ridge area inside the counting margin. For example, 12 features on 40 cm² of ridges give 30 per 100 cm² of ridge surface. The same count over a whole 100 cm² photo would give 12 per 100 cm².
+To study only the raised surfaces, first run 4/a and check its ridge classification. Then open 4/b, choose Ridges only under Analysis area and run the search. Turn on Analysed area to check the green region. Density and cover use the ridge area inside the counting margin. For example, 12 features on 40 cm² of ridges give 30 per 100 cm² of ridge surface. The same count over a whole 100 cm² photo would give 12 per 100 cm². Statistics lists the ridge-based 4/b measurements first, followed by the 4/a results.
 
 A feature must have its centre on a ridge to count there. Only the part of its footprint on the ridges contributes to cover. Incomplete outlines at a ridge boundary are left out of size and shape measurements. Save a .bark copy before changing the area and rerunning or replacing the ridge classification, as these changes clear the previous ridge review.
 
@@ -126,11 +126,9 @@ Count includes features whose centres fall inside the counting frame. Density gi
 
 View & Overlays shows the layers for the current analysis. When both results are available, switch between 4/a and 4/b here. Toggle Detected features, Added features, Numbers or Rejected to check individual records. Analysed area shows the sampled region. Changing layer visibility leaves the measurements unchanged. A row of similar marks in one photo cannot establish that they form a continuous ring around the trunk.
 
-To check the measurements against known shapes, open 4/b with no photo loaded and choose Try a synthetic 10 cm sample. Run pattern analysis with the defaults. The four rows contain eight horizontal ellipses, eight vertical diamonds and eight circles in total. With 24 features in 80 cm², the density is 30 per 100 cm².
-
 ## 9. Check and correct patterns
 
-Yellow outlines are suggestions. Provisional totals include both pending and accepted features. Before comparing samples, check for missing features and shadows, and decide how to count touching pairs. Use the same rule throughout the study. If the search reaches the 1,000 feature limit, narrow the search or crop the sample before interpreting density.
+The yellow outlines show the features the search found. The results include these features automatically. You can change them in Review. Before comparing samples, check for missing features and shadows, and decide how to count touching pairs. Use the same rule throughout the study. If the search reaches the 1,000 feature limit, narrow the search or crop the sample before interpreting density.
 
 Choose Review after a search. Patch inspector switches on with it. Hover over a feature or tap it to see its number, shape and measured dimensions. Use the inspector icon to hide or restore the measurement label while continuing to select features. With both analyses available, clicking outside the features can also inspect the underlying fissure, ridge or side.
 
@@ -142,7 +140,7 @@ Under Edit outline or delete, use Redraw to replace a poor boundary. If one outl
 
 For a missed feature, choose Add centre inside Review to record one count. To measure size and shape as well, choose Outline, mark at least three points around its boundary in order and choose Finish outline. Use one tool per feature to avoid double counting. These tools are available even if the search found no features.
 
-Open Advanced settings only when you need to adjust the search or measurement. For a short explanation, hover over a control or its label, or move to it with Tab. On a phone, press and hold a button or label. Hold the label of a slider to read its explanation without moving the slider.
+Open Advanced settings only when you need to adjust the search or measurement.
 
 Sensitivity starts at 50. Raise it to find fainter marks, or lower it if the search picks up shadows. Target and Contrast let you narrow the search by type and by how light or dark the marks are. The default length range is 0.8–80 mm. Check these limits if small or long features are missing.
 
@@ -156,7 +154,7 @@ Reject keeps a record as a possible example. Turn on Rejected in View & Overlays
 
 ## 10. Save, export or start again
 
-Choose Save .bark session to keep the picture, scale and work from both analyses together. Keep the original photograph separately. Save canvas as PNG captures the current view, frame and visible overlays. Hover labels disappear when the pointer leaves.
+Save .bark session keeps the image, scale, settings and results from both analyses, including the ridge map, pattern outlines and review decisions. Reopening the file recalculates the pattern measurements from those records. Earlier sessions without a pattern summary still open. Keep the original photograph separately. Save canvas as PNG captures the current view, frame and visible overlays.
 
 Export CSV saves one row per sample. You get fissure measurements after 4/a, pattern measurements after 4/b, or both sets of columns when both analyses are present. Switching overlays does not change the export. CSV merger combines compatible files and leaves unavailable fields blank.
 
@@ -164,9 +162,17 @@ Pattern columns include the analysis area, settings, counts, cover and shape mea
 
 Clear image empties the workspace. Save before clearing, replacing a picture or closing the tab.
 
-## 11. Process several pictures for fissures
+## 11. Process several pictures together
 
-Use pre-rectified photographs of the same physical width. Give each a distinct name before the extension. Choose Open folder for batch analysis, select the folder or multiple images, enter the common width and check the preview. Set the tone, thresholds and sides option, then start the batch. The preview uses the shared width. Crop a picture or enter its individual metadata outside the batch.
+Use rectified photographs of the same physical width. Give each a distinct name before the extension. Choose Open folder for batch analysis, select the folder or multiple images, enter the common width and check the preview. Choose a mode under Batch analysis before starting.
+
+4/a. Fissure analysis runs the selected fissure tone, thresholds and side setting on each image.
+
+4/b. Pattern analysis searches the microquadrat on each image. You can adjust Advanced settings before starting. This mode needs no fissure tone.
+
+With 4/a + 4/b (Both analyses), the app runs fissure analysis first on each image. Under Analysis area, choose Microquadrat to search the entire frame or Ridges only to search the ridges classified in that image. If no ridge area is available inside the counting margin, that image is listed as unsaved. The batch continues with the next picture.
+
+Choose Run batch analysis below the settings. Each successfully processed image gets one .bark session and one CSV with a single data row. To inspect or change detections, open that image’s .bark file and choose Review. Decisions on one photo never train the detector for another. Crop individual images before batching and add individual metadata in the saved sessions.
 
 With folder access, the app writes a .bark and CSV beside each image. Review the choice to skip existing pairs or process them again. A .bark.pending file marks an interrupted save. Check the original files before approving replacement of an incomplete pair. With file selection, save each ZIP download. Large batches pause between downloads. You can also download completed results while paused. Stop finishes the current file. Continue applies current settings to the remaining pictures. Stay on the page until the files are saved. Review warnings and failed files in the final summary.
 

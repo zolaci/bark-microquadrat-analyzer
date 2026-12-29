@@ -1,9 +1,13 @@
-import {MAX_ZIP_BYTES} from '../algorithms/limits.js';
+import {checkDimensions, MAX_ZIP_BYTES} from '../algorithms/limits.js';
 import {imageFormat} from '../image/formats.js';
 import {flagged} from '../../js/v53/result.js';
 import JSZip from 'jszip';
 import { createBarkArchive } from './session.js';
 import { buildCsvString } from './csv.js';
+import { defaultLayers, newPattern, validSettings } from '../pattern/model.js';
+import { ridgeAvailable } from '../pattern/area.js';
+import { searchPatterns } from '../pattern/search.js';
+import { t } from '../i18n/index.js';
 
 export const stem = name => name.replace(/\.[^.]+$/, '');
 
@@ -85,11 +89,24 @@ export function outputSink(folder, codecs, overwrite = new Set()) {
   };
 }
 
+// A new inventory per photo prevents one tree's accepted or rejected features
+// from becoming examples for another. Use only this image's 4/a classification.
+export async function analyzeBatchPatterns(input, settings, search = searchPatterns) {
+  const { width, height } = input.imageInfo;
+  checkDimensions(width, height, true);
+  if (!validSettings(settings, width, height, input.pxPerCm)) throw Error(t('pattern.invalidSettings'));
+  if (settings.area === 'ridge' && !ridgeAvailable(input, settings)) throw Error(t('pattern.noRidges'));
+  const pattern = await search(input, newPattern({ ...settings, useExamples: false }));
+  return { ...input, pattern, analysisView: 'pattern',
+    patternLayers: { ...defaultLayers, areaLayer: settings.area === 'ridge' || settings.marginMm > 0 } };
+}
+
 export class Batch {
   constructor(files, width, sink) {
     this.files = files;
     this.width = width;
     this.sink = sink;
+    this.mode = 'fissure';
     this.phase = 'ready';
     this.done = 0;
     this.failed = [];
@@ -105,20 +122,25 @@ export class Batch {
     if (this.phase === 'running') this.stopping = true;
   }
 
-  async run(tone, {load, analyze, release, update, interrupted}) {
-    if (!tone || !['ready','paused'].includes(this.phase)) return;
+  async run(tone, {load, analyze, release, update, interrupted, patternSettings, search}) {
+    const fissures = this.mode !== 'pattern';
+    const patterns = this.mode !== 'fissure';
+    if ((fissures && !tone) || !['ready','paused'].includes(this.phase)) return;
+    if (patterns && (!patternSettings || (!fissures && patternSettings.area === 'ridge')))
+      throw Error(t('pattern.invalidSettings'));
     this.phase = 'running';
     this.stopping = false;
     while (this.done < this.files.length && !this.stopping) {
       update(this);
       const file = this.files[this.done];
       try {
-        const input = await load(file, this.width, tone);
-        const state = await analyze(input);
+        let state = await load(file, this.width, fissures ? tone : '');
+        if (fissures) state = await analyze(state);
+        if (patterns) state = await analyzeBatchPatterns(state, patternSettings, search);
         await this.sink.save(stem(file.name), state);
         if (flagged(state.analysis?.status)) this.flagged.push({name:file.name,status:state.analysis.status});
       } catch (error) {
-        if (interrupted?.()) {
+        if (fissures && interrupted?.()) {
           this.stopping = true;
           break; // Retry the same image after the worker restarts.
         }

@@ -72,9 +72,6 @@
 :is(#stats-content,#pattern-stats) dd {text-align:right; max-width:55%; white-space:pre-wrap;  font-variant-numeric:tabular-nums}
 :is(#stats-content,#pattern-stats) p {margin:7px 0}
 #pattern-stats:not([hidden]) ~ #stats-empty {display:none}
-.pattern-totals {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:8px 0}
-.pattern-totals div {background:#22373d; padding:6px 0; border-radius:5px; text-align:center; font-size:.94em; overflow-wrap:anywhere}
-.pattern-totals b {display:block; font-size:1.35em; color:#9ceadd}
 .compact :is(#pattern-setup,#pattern-review,#pattern-stats,#stats-content) {font-size:var(--text-size)}
 .compact :is(#pattern-setup,#pattern-review) .panel-select,
 .compact #pattern-setup input[type=number] {min-height:var(--control-size); font-size:var(--text-size)}

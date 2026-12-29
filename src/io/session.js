@@ -11,13 +11,14 @@ import { APP_VERSION } from '../../js/config/citation.js';
  *   ridge_mask.png      — ridge mask (optional, 0/255 grayscale)
  *   side_mask.png       — side mask (optional, 0/255 grayscale)
  *   skeleton.png        — fissure skeleton (optional, 0/255 grayscale)
- *   session.json        — all scalar state values, metrics, fissureBottoms, metadata
+ *   session.json        — calibration, settings, geometry, measurements and metadata
  *
  * @module io/session
  */
 
 import { snapshotRun } from '../algorithms/analyzePicture.js';
 import { ridgeAvailable } from '../pattern/area.js';
+import { PATTERN_HEADERS, patternValues } from '../pattern/csv.js';
 import { restorePatterns, defaultLayers } from '../pattern/model.js';
 import { initAnalysisWorker, runFissureAnalysisInWorker } from '../workers/workerClient.js';
 import {resultRow} from '../../js/v53/result.js';
@@ -64,7 +65,7 @@ export function fromPythonMetadata(pyMeta = {}) {
 }
 
 /**
- * Build the exact Python v37 `session.json` payload (version "32.0", 27 fields).
+ * Build the session.json payload, retaining the Python wire keys for 4/a.
  *
  * @param {object} state - Application state snapshot
  * @param {number} imgWidth
@@ -167,6 +168,15 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
   if (state.pattern) {
     saved.pattern_analysis = state.pattern;
     saved.pattern_layers = state.patternLayers ?? defaultLayers;
+    // Keep the 4/a summary compatible with existing readers. The optional
+    // 4/b snapshot uses the CSV field names at full measurement precision.
+    // Loading always remeasures the objects against the stored mask and scale.
+    if (saved.current_pxcm > 0) {
+      const values = patternValues({
+        ...state, imageInfo: { width: imgWidth, height: imgHeight }, pxPerCm: saved.current_pxcm,
+      });
+      saved.pattern_summary = Object.fromEntries(PATTERN_HEADERS.map((key, i) => [key, values[i] ?? null]));
+    }
   }
   if (!modern) return saved;
   // v53 uses the unrounded result table instead of v50's cached scalar summaries.

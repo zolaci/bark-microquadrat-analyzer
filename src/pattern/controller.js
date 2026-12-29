@@ -4,9 +4,8 @@ import { setCanvasStatus, setStatusIndicator } from '../ui/guide.js';
 import { notify } from '../ui/toast.js';
 import { compactLayout } from '../ui/mobile.js';
 import { checkDimensions } from '../algorithms/limits.js';
-import { defaultSettings, defaultLayers, newEdit, newPattern, validSettings, withDetections, MAX_OBJECTS } from './model.js';
-import { practiceFile } from './practice.js';
-import { patternResults } from './results.js';
+import { defaultSettings, defaultLayers, newEdit, newPattern, validSettings, validParameters, MAX_OBJECTS } from './model.js';
+import { searchPatterns } from './search.js';
 import { ridgeAvailable } from './area.js';
 import { editAction, startReview, resetHistory, hasHistory } from './editor.js';
 import { label, reviewHTML, statisticsHTML } from './presentation.js';
@@ -18,12 +17,21 @@ const button = key => byId('btn-' + key);
 const compact = () => document.documentElement.classList.contains('compact');
 const canUse = state => !!(state.image && state.pxPerCm && state.rectification.locked && !state.batch);
 
-function settingsFromForm(state) {
+export function settingsFromForm(state) {
   const values = {};
   for (const [key, defaultValue] of Object.entries(defaultSettings)) {
     const field = control(key);
     values[key] = typeof defaultValue === 'boolean' ? field.checked :
       typeof defaultValue === 'number' ? field.valueAsNumber : field.value;
+  }
+  if (state.batch) {
+    // Every batch image starts without examples or edits. The counting margin
+    // and availability of ridges are checked against each image separately.
+    values.useExamples = false;
+    if (validParameters(values) && values.marginMm < state.batch.width * 5) return values;
+    control('options').open = true;
+    notify.warn(label('invalidSettings'));
+    return null;
   }
   const { width, height } = state.imageInfo;
   if (!validSettings(values, width, height, state.pxPerCm)) {
@@ -67,7 +75,7 @@ function enterReview() {
 let job = null;
 function stop() {
   if (!job) return;
-  job.worker.terminate();
+  job.abort();
   job = null;
   setState({ busy: false });
   setStatusIndicator('ok', label('stopped'));
@@ -80,7 +88,7 @@ export function openPatternPanel() {
   setState({ analysisView: 'pattern' });
 }
 
-function run() {
+async function run() {
   const state = getState();
   if (job || !canUse(state) || state.busy) return;
   const settings = settingsFromForm(state);
@@ -91,68 +99,40 @@ function run() {
   const examples = pattern.objects.filter(o => o.status !== 'pending');
   if (examples.length >= MAX_OBJECTS) return notify.warn(label('limit'));
   if ((examples.length < pattern.objects.length || state.patternEdit?.draft.length) && !confirm(label('confirmRun'))) return;
-  const image = state.imageData;
   const progress = percent => ({ stage: 'pattern', percent, messageKey: 'pattern.working' });
-  const fail = error => {
+  const current = new AbortController();
+  job = { image: state.image, abort: () => current.abort() };
+  setState({ busy: true, mode: null, progress: progress(0) });
+  setStatusIndicator('working', label('working'));
+  try {
+    const updated = await searchPatterns(state, pattern, {
+      signal: current.signal,
+      onProgress: percent => setState({ progress: progress(percent) }),
+    });
+    if (current.signal.aborted) return;
+    resetHistory();
+    job = null;
+    setState({ pattern: updated, busy: false, analysisView: 'pattern',
+      patternLayers: { ...getState().patternLayers, show: true, added: true,
+        areaLayer: settings.area === 'ridge' || settings.marginMm > 0 } });
+    setStatusIndicator('ok');
+    setCanvasStatus(() => updated.run.found ? label('found', updated.run) : label('noneFound'));
+  } catch (error) {
+    if (current.signal.aborted) return;
     console.error('Pattern detection failed', error);
     stop();
     setStatusIndicator('error', label('failed'));
     notify.error(label('failed'));
-  };
-  try {
-    const worker = new Worker(new URL('./detection.worker.js', import.meta.url), { type: 'module' });
-    job = { worker, image: state.image };
-    setState({ busy: true, mode: null, progress: progress(0) });
-    setStatusIndicator('working', label('working'));
-    worker.onmessage = ({ data }) => {
-      if (worker !== job?.worker) return;
-      if (data.error) return fail(data.error);
-      if (!data.result) return setState({ progress: progress(data.percent) });
-      try {
-        const updated = withDetections(pattern, data.result, image.width, image.height);
-        patternResults({ ...state, pattern: updated });
-        resetHistory();
-        worker.terminate();
-        job = null;
-        // A completed search is usable immediately. Review is opt-in.
-        setState({ pattern: updated, busy: false, analysisView: 'pattern',
-          patternLayers: { ...getState().patternLayers, show: true, added: true,
-            areaLayer: settings.area === 'ridge' || settings.marginMm > 0 } });
-        setStatusIndicator('ok');
-        setCanvasStatus(() => updated.run.found ? label('found', updated.run) : label('noneFound'));
-      } catch (error) {
-        fail(error);
-      }
-    };
-    worker.onerror = worker.onmessageerror = e => { if (worker === job?.worker) fail(e); };
-    // Structured clone keeps the working image available to the canvas.
-    worker.postMessage({ image: { data: image.data, width: image.width, height: image.height },
-      scale: state.pxPerCm, settings, examples,
-      ridgeMask: settings.area === 'ridge' ? state.analysis.ridgeMask : null });
-  } catch (error) {
-    fail(error);
   }
 }
 
-export function initPatterns(loadImage) {
+export function initPatterns() {
   const panel = control('panel');
   const review = control('review');
   const actions = byId('canvas-actions');
   const stats = control('stats');
   const viewport = compactLayout();
   let prev = {};
-  button('pattern-practice').onclick = async ({ currentTarget }) => {
-    currentTarget.disabled = true;
-    try {
-      const file = await practiceFile();
-      const state = getState();
-      if (!state.image && !state.batch && !state.busy) await loadImage(file, 10);
-    } catch {
-      notify.error(label('failed'));
-    } finally {
-      currentTarget.disabled = false;
-    }
-  };
   button('run-pattern').onclick = run;
   button('stop-pattern').onclick = stop;
   button('review-pattern').onclick = enterReview;
@@ -198,35 +178,39 @@ export function initPatterns(loadImage) {
     prev = state;
     if (image !== old.image) {
       if (job && image !== job.image) {
-        job.worker.terminate();
+        job.abort();
         job = null;
       }
       resetHistory();
-      populateForm(pattern?.settings ?? defaultSettings);
-      control('options').open = false;
+      if (!state.batch) {
+        populateForm(pattern?.settings ?? defaultSettings);
+        control('options').open = false;
+      }
     }
     const changed = old.pattern !== pattern;
     if (!force && !changed && old.image === image && old.mode === mode && old.patternEdit === edit &&
         old.analysis?.ridgeMask === state.analysis.ridgeMask && old.busy === busy && old.patternLayers === patternLayers && old.batch === state.batch &&
         old.pxPerCm === state.pxPerCm && old.rectification.locked === state.rectification.locked) return;
     const ready = canUse(state);
-    button('pattern-practice').hidden = !!image || !!state.batch || busy;
     for (const key of Object.keys(defaultSettings)) control(key).disabled = busy;
-    const ridges = ridgeAvailable(state);
+    const ridges = state.batch ? state.batch.mode === 'both' : ridgeAvailable(state);
+    control('area').disabled = busy || !!(state.batch && state.batch.phase !== 'ready');
+    control('useExamples').closest('label').hidden = !!state.batch;
+    button('pattern-metadata').hidden = !!state.batch;
     control('area').querySelector('[value=ridge]').disabled = !ridges;
     if (!ridges) control('area').value = 'whole';
-    control('instruction').textContent = label(state.batch ? 'batch' : !ready ? 'needScale' :
-      pattern ? 'repeat' : 'intro');
     for (const id of ['run-pattern', 'review-pattern', 'clear-pattern'])
       button(id).disabled = !ready || busy;
     button('pattern-metadata').disabled = !!state.batch || !image;
     button('stop-pattern').hidden = !job;
-    button('run-pattern').hidden = !!job;
+    button('run-pattern').hidden = !!job || !!state.batch;
     button('review-pattern').hidden = button('clear-pattern').hidden = !pattern;
     control('setup').hidden = editing && !compact();
-    if (pattern?.run && !pattern.objects.length) control('instruction').textContent = label('noneFound');
-    if (pattern && control('area').value !== pattern.settings.area)
-      control('instruction').textContent = label('rerunArea');
+    const instruction = control('instruction');
+    instruction.textContent = pattern && control('area').value !== pattern.settings.area
+      ? label('rerunArea')
+      : pattern?.run && !pattern.objects.length ? label('noneFound') : '';
+    instruction.hidden = !instruction.textContent;
     for (const key of Object.keys(defaultLayers)) layerControl(key).checked = patternLayers[key];
     stats.hidden = !pattern;
     if (force || changed) stats.innerHTML = pattern ? statisticsHTML(state) : '';

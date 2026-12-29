@@ -114,9 +114,9 @@ A repedéselemzés statisztikájában a mintaadatok és a beállítások után a
 
 ## 8. A kéreg felszínén látható képletek számlálása és mérése
 
-Töltsön be egy ismert szélességű rektifikált képet. Nyissa meg a 4/b. Mintázatelemzés részt, hagyja a Vizsgálati terület mezőt a Teljes mikrokvadrát értéken, és indítsa el a mintázatelemzést. Ehhez nem kell elvégeznie a 4/a lépést, és nem szükséges előre példákat jelölnie.
+Töltsön be egy ismert szélességű rektifikált képet. Nyissa meg a 4/b. Mintázatelemzés részt, hagyja a Vizsgálati terület mezőt a Mikrokvadrát értéken, és indítsa el a mintázatelemzést. Ehhez nem kell elvégeznie a 4/a lépést, és nem szükséges előre példákat jelölnie.
 
-Ha csak a gerinceket szeretné vizsgálni, előbb végezze el a 4/a elemzést, és ellenőrizze a gerincek besorolását. A 4/b részben válassza a Csak a gerincek lehetőséget, majd indítsa el az elemzést. A Vizsgált terület bekapcsolásával zölden látható a figyelembe vett felszín. A sűrűség és a borítás alapja a számlálókereten belüli gerincek területe. Ha 40 cm² gerincen 12 képlet található, a sűrűség 100 cm² gerincfelületre vetítve 30. A teljes 100 cm²-es képen ugyanez a darabszám 12-es sűrűséget adna.
+Ha csak a gerinceket szeretné vizsgálni, előbb végezze el a 4/a elemzést, és ellenőrizze a gerincek besorolását. A 4/b részben válassza a Csak a gerincek lehetőséget, majd indítsa el az elemzést. A Vizsgált terület bekapcsolásával zölden látható a figyelembe vett felszín. A sűrűség és a borítás alapja a számlálókereten belüli gerincek területe. Ha 40 cm² gerincen 12 képlet található, a sűrűség 100 cm² gerincfelületre vetítve 30. A teljes 100 cm²-es képen ugyanez a darabszám 12-es sűrűséget adna. A Statisztika először a gerincekre vonatkozó 4/b eredményeket mutatja, majd a 4/a eredményeket.
 
 A képlet középpontjának a gerincre kell esnie. A borításba csak a gerincre eső rész számít bele. A gerinc szélén csonka körvonalakat a méret és az alak összesítéséből kihagyjuk. Más terület elemzése vagy a gerincek újraosztályozása előtt mentse a .bark munkamenetet, mert ezek a műveletek törlik a korábbi gerincvizsgálatot.
 
@@ -126,11 +126,9 @@ A darabszámba azok a képletek kerülnek be, amelyek középpontja a számlál�
 
 A Nézet és rétegek az aktuális elemzés rétegeit mutatja. Ha mindkét elemzés elkészült, itt válthat a 4/a és a 4/b nézet között. Az észlelt és a hozzáadott képletek, a sorszámok és az elvetett képletek külön kapcsolhatók. A Vizsgált terület megmutatja a mintavétel határait. A láthatóság nem befolyásolja a mérést. Egyetlen fényképből nem állapítható meg, hogy egy sor körbeéri-e a törzset.
 
-Ha ismert alakzatokon ellenőrizné a mérést, kép betöltése előtt nyissa meg a 4/b. részt, és válassza a 10 cm-es mesterséges minta kipróbálása gombot. Indítsa el a mintázatelemzést az alapbeállításokkal. A négy sorban összesen nyolc vízszintes ellipszis, nyolc függőleges rombusz és nyolc kör látható. A 80 cm²-en észlelt 24 képlet sűrűsége 30 képlet 100 cm²-enként.
-
 ## 9. A mintázatok ellenőrzése és javítása
 
-A sárga körvonalak javaslatok. Az előzetes összesítés az elfogadott és a függőben lévő képleteket együtt tartalmazza. Minták összehasonlítása előtt keressen kimaradt képleteket és tévesen megjelölt árnyékokat. Döntse el, hogyan számolja az összeérő párokat, és minden mintán ugyanazt a szabályt kövesse. Ha a program eléri az 1000 képletes korlátot, a sűrűség értékelése előtt szűkítse a keresést, vagy vágja körbe a mintát.
+A sárga körvonalak az észlelt képleteket jelölik. Ezeket a program automatikusan beszámítja, de az Ellenőrzés során módosíthatja őket. Minták összehasonlítása előtt keressen kimaradt képleteket és tévesen megjelölt árnyékokat. Döntse el, hogyan számolja az összeérő párokat, és minden mintán ugyanazt a szabályt kövesse. Ha a program eléri az 1000 képletes korlátot, a sűrűség értékelése előtt szűkítse a keresést, vagy vágja körbe a mintát.
 
 A keresés után válassza az Ellenőrzés gombot. A foltvizsgáló is bekapcsol. Vigye a mutatót egy képlet fölé vagy érintse meg a képletet a sorszám, az alak és a méret megtekintéséhez. Az eszköztár foltvizsgáló ikonjával ellenőrzés közben ki- és bekapcsolhatja a mérési feliratot. Ha mindkét elemzés elkészült, a képleteken kívüli pontra kattintva az ottani repedést, gerincet vagy oldalfelületet is megvizsgálhatja.
 
@@ -142,7 +140,7 @@ A Körvonal szerkesztése vagy törlés részben az Újrarajzolás gombbal javí
 
 Az Ellenőrzés során a Középpont eszközzel egy érintéssel rögzítheti a kimaradt képlet helyét és beleszámíthatja a darabszámba. Ha a méretét és az alakját is mérné, válassza a Körberajzolás gombot. Jelöljön ki sorban legalább három pontot a határ mentén, majd válassza a Körvonal lezárása gombot. A kettős számlálás elkerülésére képletenként egy eszközt használjon. Akkor is hozzáadhat képletet, ha a keresés nem talált egyet sem.
 
-A Speciális beállítások részt csak akkor nyissa meg, ha változtatni szeretne a keresésen vagy a mérésen. A rövid magyarázat megjelenítéséhez vigye a mutatót a vezérlő vagy a felirat fölé, vagy lépjen rá a Tab billentyűvel. Telefonon érintse meg hosszan a gombot vagy annak feliratát. A csúszkánál a feliratot tartsa lenyomva, így az érték nem változik.
+A Speciális beállítások részt csak akkor nyissa meg, ha változtatni szeretne a keresésen vagy a mérésen.
 
 Az Érzékenység alapértéke 50. Halvány képleteknél próbálja növelni, ha pedig a keresés árnyékokat is megjelöl, csökkentse. A Vizsgált képlet és a Kontraszt mezővel a képletek típusa és világossága szerint szűkítheti a keresést. Az alapértelmezett hossztartomány 0,8–80 mm. Ha apró vagy hosszú képletek maradnak ki, ellenőrizze ezeket a határokat.
 
@@ -156,7 +154,7 @@ Az elvetett találat ellenpéldaként megmarad. A Nézet és rétegek részben a
 
 ## 10. Mentés és újrakezdés
 
-A .bark munkamenetben együtt mentheti a képet, a léptéket és mindkét elemzés adatait. Az eredeti fényképet külön őrizze meg. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti. A lebegő feliratok eltűnnek, ha elmozdítja a mutatót.
+A .bark munkamenet megőrzi a képet, a léptéket, a beállításokat és mindkét elemzés eredményeit, így a gerincek térképét, a képletek körvonalait és az ellenőrzés során hozott döntéseket is. Megnyitáskor a program ezekből újraszámítja a mintázat mutatóit. A korábbi, mintázati összesítést még nem tartalmazó munkamenetek is megnyithatók. Az eredeti fényképet külön őrizze meg. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti.
 
 A CSV exportálása mintánként egy sort ment. A 4/a után a repedéselemzés, a 4/b után a mintázatelemzés oszlopait tartalmazza. Ha mindkettőt elvégezte, mindkét eredmény ugyanabba a sorba kerül. A rétegek láthatósága nem módosítja az exportot. A CSV összefűzése az összeillő fájlokat egyesíti, és üresen hagyja a hiányzó mezőket.
 
@@ -164,9 +162,17 @@ A mintázat oszlopai közé tartozik a vizsgált terület, a keresés beállít�
 
 A kép törlése kiüríti a munkaterületet. Törlés, képcsere vagy a lap bezárása előtt mentsen.
 
-## 11. Repedések kötegelt elemzése
+## 11. Több kép kötegelt elemzése
 
-Azonos valós szélességű, már rektifikált képeket használjon. A fájlnevek kiterjesztés nélkül is legyenek egyediek. Nyissa meg a mappát kötegelt elemzéshez, vagy jelöljön ki több képet. Írja be a közös szélességet, ellenőrizze az előnézetet, állítsa be a tónust, a küszöböket és az oldalak elemzését, majd indítsa a feldolgozást. Az előnézet a közös szélességet használja. Az egyedi vágást és a mintaadatok megadását a kötegelt feldolgozáson kívül végezze.
+Azonos valós szélességű, már rektifikált képeket használjon. A fájlnevek kiterjesztés nélkül is legyenek egyediek. Nyissa meg a mappát kötegelt elemzéshez, vagy jelöljön ki több képet. Írja be a közös szélességet, ellenőrizze az előnézetet, majd válasszon a Kötegelt elemzés lehetőségei közül.
+
+A 4/a. Repedéselemzés minden képen a kiválasztott repedéstónust, küszöbértékeket és az oldalelemzés beállítását használja.
+
+A 4/b. Mintázatelemzés minden képen a mikrokvadrát képleteit keresi. Indítás előtt igény szerint módosíthatja a Speciális beállításokat. Ehhez az elemzéshez nem kell repedéstónust választani.
+
+A 4/a + 4/b. Mindkét elemzés módban a program minden képen először a repedéseket elemzi. A Vizsgálati terület mezőben válassza a Mikrokvadrát lehetőséget a teljes kerethez, vagy a Csak a gerincek lehetőséget az adott képen azonosított gerincekhez. Ha a számlálókereten belül nincs gerincterület, a kép a nem mentett fájlok listájára kerül. A feldolgozás a következő képpel folytatódik.
+
+A beállítások alatt válassza a Kötegelt elemzés indítása gombot. Minden képhez egy .bark munkamenet és egyetlen adatsort tartalmazó CSV készül. A képletek ellenőrzéséhez vagy módosításához nyissa meg a kép .bark fájlját, és válassza az Ellenőrzés lehetőséget. Az egyik képen hozott döntések nem befolyásolják más képek elemzését. Az egyedi vágást a kötegelt elemzés előtt végezze el, a mintaadatokat pedig a mentett munkamenetekben adja meg.
 
 Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark és a CSV fájl. Meglévő fájlpároknál dönthet a kihagyásról vagy az újrafeldolgozásról. A .bark.pending fájl megszakadt mentést jelez. A hiányos fájlpár felülírása előtt ellenőrizze a meglévő eredményeket. Fájlkijelölés esetén mentsen el minden letöltött ZIP-fájlt. Nagy kötegnél a program a letöltések között szünetet tart. A szünetben az elkészült eredményeket is letöltheti. Leállításkor az aktuális kép még elkészül. Folytatáskor az aktuális beállítások vonatkoznak a hátralévő képekre. Mentésig ne zárja be a lapot. Nézze át az összesítés figyelmeztetéseit és a sikertelen fájlokat.
 

@@ -8,6 +8,8 @@ on:
       - '.github/workflows/browser-checks.yml'
       - 'tools/check_browsers.py'
       - 'tools/check_patterns.py'
+      - 'tools/check_batches.py'
+      - 'tests/fixtures/patterns.js'
       - 'demo/**'
       - 'test_images/**'
       - 'index.html'
@@ -87,10 +89,11 @@ jobs:
         run: |
           python -m pip install playwright==1.62.0
           python -m playwright install --with-deps ${{ matrix.engine }}
-      - name: Verify phone layouts, pattern analysis, demo and downloads
+      - name: Verify phone layouts, pattern analysis, demo, batches and downloads
         run: |
           python -m http.server 4173 --bind 127.0.0.1 --directory dist &
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused --fail --silent --output /dev/null http://127.0.0.1:4173/
           python tools/check_patterns.py http://127.0.0.1:4173/ --phone ${{ matrix.engine }}
+          python tools/check_batches.py http://127.0.0.1:4173/ --phone ${{ matrix.engine }}

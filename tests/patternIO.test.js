@@ -76,7 +76,7 @@ test('split and convex merge preserve a diamond and avoid disconnected or degene
   assert.equal(splitOutline(u, [0, 5], [10, 5]), null);
 });
 
-test('a single pattern CSV row retains reviewed and provisional measurements, area and metadata', () => {
+test('a single pattern CSV row retains reviewed and overall measurements, area and metadata', () => {
   const state = fixture();
   const [row] = rows(state);
   assert.equal(canExportCsv(state), true);
@@ -106,7 +106,12 @@ test('a single pattern CSV row retains reviewed and provisional measurements, ar
   assert.equal(shapeLabel('unknown'), 'Other');
   assert.match(html, /<dt>Other<\/dt><dd>1<\/dd>/);
   assert.doesNotMatch(html, /median|iqr/i);
-  assert.match(html, /Whole microquadrat/);
+  assert.doesNotMatch(html, /pattern-totals|Provisional|Cover uses drawn footprints/);
+  assert.match(html, /<dt>Count<\/dt><dd>2<\/dd>/);
+  assert.match(html, /<dt>Density per 100 cm²<\/dt><dd>10<\/dd>/);
+  assert.match(html, /<dt>Cover<\/dt><dd>2\.5%<\/dd>/);
+  assert.match(html, /<dt>Centres without outlines<\/dt><dd>1<\/dd>/);
+  assert.match(html, /<dd>Microquadrat<\/dd>/);
 });
 
 test('one combined row distinguishes overall area and sampled ridge area, including when merged', () => {

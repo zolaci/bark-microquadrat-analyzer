@@ -2,7 +2,7 @@ import { APP_VERSION } from '../../js/config/citation.js';
 import { t } from '../i18n/index.js';
 import { resultRow, usable } from '../../js/v53/result.js';
 
-import { statText, statRow, statTotals } from './statistics.js';
+import { statText, statRow } from './statistics.js';
 
 const label = (name, vars) => t('v53.' + name, vars);
 export function formatStats53(a) {
@@ -32,13 +32,6 @@ export function formatStats53(a) {
     for (const kind of ['V', 'X']) show(kind + '_Index_' + cls + '_per_m2', kind + 'density', 2, ' /m²');
   }
   note(a.status, a.status !== 'ok');
-  if (usable(a.status)) {
-    html.push(statTotals([
-      [label('count'), r.Total_Fissures],
-      ['/ m²', r.Fissure_Count_per_m2.toFixed(2)],
-      [label('cover'), r.Fissure_Coverage_pct.toFixed(2) + '%'],
-    ]));
-  }
   section('quadrat');
   rows.push(statRow(t('stats.fileLabel'), r.Image_Name));
   for (const key of [
@@ -77,6 +70,9 @@ export function formatStats53(a) {
   if (!usable(a.status)) return html.join('');
 
   section('fissures');
+  show('Total_Fissures', 'count');
+  show('Fissure_Count_per_m2', 'density', 2, ' /m²');
+  show('Fissure_Coverage_pct', 'cover', 2, '%');
   show('Total_Fissure_Area_cm2', 'area', 3, ' cm²');
   show('Total_Fissure_Length_cm', 'length', 3, ' cm');
   show('Mean_Fissure_Length_cm', 'meanLength', 3, ' cm');

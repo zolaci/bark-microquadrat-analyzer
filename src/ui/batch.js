@@ -3,6 +3,7 @@ import {imageAccept} from '../image/formats.js';
 import { Batch, inventory, outputSink, stem } from '../io/batch.js';
 import { getState, setState } from '../state/AppState.js';
 import { t } from '../i18n/index.js';
+import { settingsFromForm } from '../pattern/controller.js';
 
 let batch;
 const button = () => document.getElementById('btn-run-analysis');
@@ -14,12 +15,16 @@ export function leaveBatch() {
   if (batch.phase === 'paused' && !confirm(t(message, batch.progress))) return false;
   batch = null;
   setState({batch:null});
+  const pattern = document.getElementById('pattern-header');
+  const fissures = document.querySelector('[data-section="analysis"] .section-header');
+  if (pattern.getAttribute('aria-expanded') === 'true' && fissures.getAttribute('aria-expanded') === 'true')
+    pattern.click();
   return true;
 }
 
 function update() {
   const phase = batch.stopping && batch.phase === 'running' ? 'stopping' : batch.phase;
-  setState({batch:{phase,...batch.progress,canDownload:phase === 'paused' && batch.sink.hasOutput}});
+  setState({batch:{phase,mode:batch.mode,width:batch.width,...batch.progress,canDownload:phase === 'paused' && batch.sink.hasOutput}});
 }
 
 // Keep the Run/Stop button accessible while locking the rest of the interface.
@@ -56,6 +61,19 @@ function summary(job) {
 }
 
 export function initBatch({load, analyze, release, single}) {
+  const options = document.getElementById('batch-options');
+  const mode = document.getElementById('batch-mode');
+  function selectMode() {
+    if (batch?.phase !== 'ready') return;
+    batch.mode = mode.value;
+    update();
+    for (const section of ['analysis', 'pattern']) {
+      const panel = document.querySelector('[data-section="' + section + '"]');
+      if (!panel.classList.contains('hidden')) panel.querySelector('.section-header[aria-expanded=false]')?.click();
+    }
+  }
+  mode.onchange = selectMode;
+
   async function prepare(entries, folder) {
     const {pictures,duplicates,existing,remaining,partial} = inventory(entries);
     const overwrite = new Set();
@@ -88,10 +106,9 @@ export function initBatch({load, analyze, release, single}) {
     } finally {
       unlock();
     }
-    update();
-    const section = document.querySelector('[data-section="analysis"]');
-    section.querySelector('[aria-expanded="false"]')?.click();
-    section.scrollIntoView({block:'nearest'});
+    mode.value = 'fissure';
+    selectMode();
+    options.scrollIntoView({ block: 'nearest' });
   }
 
   document.getElementById('btn-open-batch').onclick = async () => {
@@ -143,12 +160,15 @@ export function initBatch({load, analyze, release, single}) {
       update();
       return;
     }
-    const tone = getState().fissureTone;
-    if (!tone || batch.phase === 'finished') return;
+    const state = getState();
+    const tone = state.fissureTone;
+    if (batch.phase === 'finished' || (batch.mode !== 'pattern' && (!tone || state.opencvStatus !== 'ready'))) return;
+    const patternSettings = batch.mode !== 'fissure' ? settingsFromForm(state) : null;
+    if (batch.mode !== 'fissure' && !patternSettings) return;
     const unlock = lock();
     try {
       if (batch.sink.full) await savePart(batch);
-      await batch.run(tone,{load,analyze,release,update,interrupted:()=>getState().opencvStatus==='error'});
+      await batch.run(tone,{load,analyze,release,update,patternSettings,interrupted:()=>getState().opencvStatus==='error'});
       if (batch.phase === 'paused' && batch.sink.full) await savePart(batch);
       if (batch.phase === 'finished') {
         if (batch.sink.hasOutput) {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { detectPatterns } from '../src/pattern/detect.js';
-import { practiceImage } from '../src/pattern/practice.js';
+import { practiceImage } from './fixtures/patterns.js';
 import { summarizePatterns } from '../src/pattern/metrics.js';
 import { measureObject } from '../src/pattern/geometry.js';
 import { validOutline, MAX_OBJECTS } from '../src/pattern/model.js';

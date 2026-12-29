@@ -126,6 +126,15 @@
           </div>
         </section>
 
+        <div id="batch-options" class="section-body hidden">
+          <label for="batch-mode" class="param-label" data-i18n="batch.mode">Batch analysis</label>
+          <select id="batch-mode" class="panel-select">
+            <option value="fissure" data-i18n="section.analysis">4/a. Fissure analysis</option>
+            <option value="pattern" data-i18n="section.pattern">4/b. Pattern analysis</option>
+            <option value="both" data-i18n="batch.both">4/a + 4/b. Both analyses</option>
+          </select>
+        </div>
+
         <!-- Independent analyses share the calibrated working image. -->
         <section class="collapsible-section" data-section="analysis">
           <button class="section-header" aria-expanded="true">
@@ -177,10 +186,9 @@
               </label>
             </div>
 
-            <div class="btn-group vertical">
+            <div id="single-actions" class="btn-group vertical">
               <button id="btn-run-analysis" class="panel-btn accent" disabled data-i18n="btn.runAnalysis">Run analysis</button>
               <button id="btn-add-depth" class="panel-btn" disabled data-i18n="btn.addDepth">Add fissure depth</button>
-              <button id="btn-batch-download" class="panel-btn hidden" data-i18n="batch.download">Download completed results</button>
               <button id="btn-metadata" class="panel-btn" data-i18n="btn.metadata">Add metadata</button>
             </div>
           </div>
@@ -193,11 +201,10 @@
           </button>
           <div class="section-body" id="pattern-panel" style="display:none">
             <div id="pattern-setup">
-              <p class="pattern-help" id="pattern-instruction"></p>
-              <button id="btn-pattern-practice" class="panel-btn" data-i18n="pattern.practice">Try a synthetic 10 cm sample</button>
+              <p class="pattern-help" id="pattern-instruction" hidden></p>
               <label id="pattern-area-field"><span data-i18n="pattern.areaLabel">Analysis area</span>
                 <select id="pattern-area" class="panel-select">
-                  <option value="whole" data-i18n="pattern.whole">Whole microquadrat</option>
+                  <option value="whole" data-i18n="pattern.whole">Microquadrat</option>
                   <option value="ridge" disabled data-i18n="pattern.ridge">Ridges only</option>
                 </select>
               </label>
@@ -242,6 +249,9 @@
             <div id="pattern-review" hidden></div>
           </div>
         </section>
+        <div id="batch-actions" class="section-body hidden">
+          <button id="btn-batch-download" class="panel-btn hidden" data-i18n="batch.download">Download completed results</button>
+        </div>
         <button id="btn-clear-image" class="panel-btn danger hidden" data-i18n="btn.clearImage">Clear image</button>
       </div><!-- /left-panel-content -->
     </aside>

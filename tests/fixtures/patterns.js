@@ -1,4 +1,4 @@
-// A reproducible 10 × 8 cm calibration exercise. Each of four transverse
+// A reproducible 10 × 8 cm detector fixture. Each of four transverse
 // rows contains two ellipses, two diamonds and two circular footprints.
 export function practiceImage() {
   const width = 1000, height = 800;
@@ -39,15 +39,4 @@ export function practiceImage() {
     }
   }
   return { width, height, data };
-}
-
-export async function practiceFile() {
-  const { width, height, data } = practiceImage();
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  canvas.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
-  const png = await new Promise(resolve => canvas.toBlob(resolve));
-  if (!png) throw Error('Could not render practice image');
-  return new File([png], 'synthetic-patterns-10cm.png', { type: 'image/png' });
 }

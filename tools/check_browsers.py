@@ -121,7 +121,7 @@ class Checks:
         self.until("document.querySelector('#pattern-review .status-accepted')")
         self.click('#pattern-done')
         self.click('[data-section="analysis"] .section-header')
-        total = "document.querySelector('#pattern-stats:not([hidden]) .pattern-totals b')?.textContent"
+        total = "document.querySelector('#stats-content + #pattern-stats:not([hidden]) dd')?.textContent"
         count = self.until(total)
         archive = self.export('session', '.bark')
         with zipfile.ZipFile(io.BytesIO(archive)) as saved:

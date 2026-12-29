@@ -1,5 +1,4 @@
 import { inspectingFeatures } from './pattern/view.js';
-import { initControlHelp } from './ui/controlHelp.js';
 import { downloadBlob } from './io/download.js';
 import { initPatterns, openPatternPanel } from './pattern/controller.js';
 import { patternClick, editAction } from './pattern/editor.js';
@@ -70,7 +69,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.documentElement.lang = demo ? window.frameElement.lang : /^hu(?:-|$)/i.test(navigator.language) ? 'hu' : 'en';
   setLanguage(document.documentElement.lang);
   _initI18n();
-  initControlHelp();
   document.title = 'Bark Microquadrat Analyzer ' + APP_VERSION;
   let launchDemo = false;
   if (!demo) {
@@ -92,7 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   _initStateReactions();
   _initPanelButtons();
-  initPatterns(_loadImage);
+  initPatterns();
   initMobile({
     resetView, dismissPointer, cancel: cancelTool, zoom: _handleToggleBoxZoom,
     finish: () => _handleCanvasRightClick(),
@@ -132,7 +130,7 @@ function _initUI() {
     onRunAnalysis: initBatch({
       single: _handleRunAnalysis,
       async load(file, width, tone) {
-        if (tone && getState().image) {
+        if (getState().batch && getState().image) {
           clearImage();
           setState({image:null, imageData:null, mode:null, pattern:null, analysis:getInitialAnalysisState()});
         }
@@ -146,9 +144,7 @@ function _initUI() {
         return {...input, analysis};
       },
       release() {
-        const {params, fissureTone, metadata, batch, overlays} = getState();
         _handleClearImage(true);
-        setState({params, fissureTone, metadata, batch, overlays});
       },
     }),
     onSetScale:             _handleSetScale,
@@ -586,7 +582,7 @@ function _handleClearImage(internal = false) {
   if (prevUrl) URL.revokeObjectURL(prevUrl);
 
   imageRequest++;
-  resetState();
+  resetState({ keepBatch: internal === true });
   clearImage();
   _hideCanvas();
 

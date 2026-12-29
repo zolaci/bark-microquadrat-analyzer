@@ -6,7 +6,9 @@
 - Run 4/b on the whole microquadrat or restrict it to the ridges classified in 4/a. The analysed area overlay shows the pixels used for density and cover.
 - Review detected features with the patch inspector active. Add missing centres or outlines during review and toggle added features separately.
 - Switch between the 4/a and 4/b overlays and compare grouped statistics. Export one CSV row per sample with all available analyses. Save a `.bark` session to retain individual records and review decisions.
-- Hover over controls, focus with the keyboard or press and hold a button or label on touchscreens for help.
+- Batch processing supports 4/a, 4/b and combined runs. A combined run can use the ridges identified separately in each photo.
+- Pattern measurements are included in the .bark file alongside editable records. Previously saved files are remeasured when reopened.
+- Statistics use plain rows, with 4/b first for ridge surveys. Open Help for control descriptions. The pattern demo uses a real photograph.
 - Try the guided Pattern analysis demo on MCS 26 (3).jpg. The rectification demo leaves space beside the 0 and 100 mm marks.
 - Take a photo in a live camera preview, review it and retake it if needed. The phone’s camera app is also available as a fallback.
 - The longer precision arrow keeps the tip visible above your thumb. The rectification and fissure demos let you practise aiming and lifting to select.

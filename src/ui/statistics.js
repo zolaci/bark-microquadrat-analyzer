@@ -7,8 +7,3 @@ export function statText(value) {
 export function statRow(title, detail) {
   return `<div><dt>${statText(title)}</dt><dd>${statText(detail)}</dd></div>`;
 }
-
-export function statTotals(items) {
-  return '<div class="pattern-totals">' + items.map(([name, value]) =>
-    `<div><b>${statText(value)}</b>${statText(name)}</div>`).join('') + '</div>';
-}

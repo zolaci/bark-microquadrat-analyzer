@@ -17,15 +17,18 @@ function requireValid(value) {
   if (!value) throw Error('Invalid pattern analysis data');
 }
 
-export function validSettings(s, width, height, pxPerCm) {
+export function validParameters(s) {
   const within = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
   return !!s && ['whole', 'ridge'].includes(s.area) && ['mixed', 'lenticel', 'knob', 'other'].includes(s.target) &&
     ['both', 'light', 'dark'].includes(s.tone) &&
     within(s.minMm, 0.01, 1000) && within(s.maxMm, 0.01, 1000) && s.minMm < s.maxMm &&
     Number.isInteger(s.sensitivity) && within(s.sensitivity, 1, 100) &&
     within(s.axisDeg, -90, 90) && within(s.marginMm, 0, 1000) &&
-    Math.min(width, height) - 2 * s.marginMm * pxPerCm / 10 >= 1 &&
     typeof s.useExamples === 'boolean';
+}
+
+export function validSettings(s, width, height, pxPerCm) {
+  return validParameters(s) && Math.min(width, height) - 2 * s.marginMm * pxPerCm / 10 >= 1;
 }
 
 export function newPattern(settings) {

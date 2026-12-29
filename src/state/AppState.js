@@ -239,12 +239,15 @@ export function setState(patch) {
  * Reset state to initial values (call when unloading an image).
  * Preserves runtime OpenCV status and active language.
  */
-export function resetState() {
+export function resetState({ keepBatch = false } = {}) {
   if (_state.imageObjectUrl) {
     URL.revokeObjectURL(_state.imageObjectUrl);
   }
-  const { language, opencvStatus, opencvError } = _state;
+  const { language, opencvStatus, opencvError, batch, params, fissureTone, overlays } = _state;
   _state = _cloneInitial(_initialState);
+  // Release all per-photo data without briefly leaving the batch UI or
+  // resetting its controls between two images.
+  if (keepBatch) Object.assign(_state, { batch, params, fissureTone, overlays });
   _state.language = language;
   _state.opencvStatus = opencvStatus;
   _state.opencvError = opencvError;

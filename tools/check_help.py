@@ -1,4 +1,4 @@
-"""Check hover, keyboard and touch help in Chromium using Python Playwright.
+"""Check uncluttered controls and access to the manual on desktop and phone.
 
 Usage: python tools/check_help.py http://localhost:4173/
 """
@@ -14,64 +14,48 @@ def exercise(browser, url, phone):
         viewport={"width": 390, "height": 844} if phone else {"width": 1370, "height": 880},
         has_touch=phone, is_mobile=phone, locale="hu-HU" if phone else "en-US",
     )
-    client = page.context.new_cdp_session(page) if phone else None
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(url)
-    tip = page.get_by_role("tooltip")
-
-    def activate(selector):
-        page.tap(selector) if phone else page.click(selector)
-        expect(tip).to_be_hidden()
-
-    def ask(selector, phrase):
-        control = page.locator(selector)
-        if phone:
-            control.scroll_into_view_if_needed()
-            page.evaluate("() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok(true))))")
-            box = control.bounding_box()
-            client.send("Input.dispatchTouchEvent", {
-                "type": "touchStart", "touchPoints": [{
-                    "x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2,
-                }],
-            })
-            expect(tip).to_be_visible()
-            client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-        else:
-            control.hover()
-        expect(tip).to_contain_text(phrase)
-        expect(tip).to_be_in_viewport(ratio=0.99)
-
-    # Reading help cannot give consent or activate the associated control.
-    ask("#welcome-agree", "elfogadása" if phone else "Accept")
-    expect(page.locator("#welcome-agree")).to_be_visible()
+    activate = page.tap if phone else page.click
     activate("#welcome-agree")
-    ask("#tool-demo", "munkamenet" if phone else "guided")
-    assert not page.is_visible("#demo-dialog")
+    assert page.locator("#tools button").evaluate_all(
+        "buttons => buttons.every(button => button.getAttribute('aria-label')?.trim())")
     activate("#tool-demo")
-    ask('[data-demo="pattern"]', "10 cm")
+    if phone:
+        expect(page.locator('[data-demo="analysis"] svg')).to_have_css("width", "42px")
     activate("#demo-exit")
     activate("#pattern-header")
+    expect(page.locator("#pattern-instruction")).to_be_hidden()
+    expect(page.locator("#pattern-area option:checked")).to_have_text("Mikrokvadrát" if phone else "Microquadrat")
     activate("#pattern-options summary")
-    ask('[data-i18n="pattern.sensitivity"]', "halványabb" if phone else "fainter")
-    ask('[data-i18n="pattern.examples"]', "újabb" if phone else "another")
-    expect(page.locator("#pattern-useExamples")).to_be_checked()
-    activate("#pattern-useExamples")
-    expect(page.locator("#pattern-useExamples")).not_to_be_checked()
-    activate('[data-section="analysis"] .section-header')
-    ask('label[for="slider-kernel"]', "simítási" if phone else "smoothing")
-    if not phone:
-        ask("#slider-kernel", "smoothing")
-        page.keyboard.press("Escape")
-        expect(tip).to_be_hidden()
-        page.focus("#slider-kernel")
+    expect(page.locator(".control-help-hint")).to_have_count(0)
+    label = page.locator('[data-i18n="pattern.sensitivity"]')
+    if phone:
+        label.scroll_into_view_if_needed()
+        box = label.bounding_box()
+        client = page.context.new_cdp_session(page)
+        client.send("Input.dispatchTouchEvent", {
+            "type": "touchStart", "touchPoints": [{
+                "x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2,
+            }],
+        })
+        page.wait_for_timeout(800)
+        expect(page.get_by_role("tooltip")).to_have_count(0)
+        client.send("Input.dispatchTouchEvent", {"type": "touchCancel", "touchPoints": []})
+        activate("#phone-more summary")
+    else:
+        label.hover()
+        page.wait_for_timeout(600)
+        expect(page.get_by_role("tooltip")).to_have_count(0)
+        page.focus("#pattern-sensitivity")
         page.keyboard.press("Tab")
-        expect(tip).to_contain_text("smaller")
-        expect(page.locator("#slider-min-area")).to_have_attribute("aria-describedby", "control-help")
-        page.keyboard.press("Escape")
-        expect(tip).to_be_hidden()
-        activate('[data-lang="hu"]')
-        ask("#slider-kernel", "simítási")
+        expect(page.locator("#pattern-axisDeg")).to_be_focused()
+        expect(page.get_by_role("tooltip")).to_have_count(0)
+    activate("#tool-help")
+    expect(page.locator(".modal.document select")).to_be_visible()
+    assert page.locator(".modal.document h3").count() > 5
+    activate(".modal.document .close")
     assert not errors, errors
     page.close()
 

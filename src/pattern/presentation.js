@@ -1,4 +1,4 @@
-import { statRow, statTotals } from '../ui/statistics.js';
+import { statRow } from '../ui/statistics.js';
 import { t, getLanguage } from '../i18n/index.js';
 import { kinds, shapes } from './model.js';
 import { patternResults } from './results.js';
@@ -86,24 +86,20 @@ export function reviewHTML(state, canUndo) {
 }
 
 export function statisticsHTML(state) {
-  const { summary: s, accepted, pending, rejected } = patternResults(state);
+  const { summary: s } = patternResults(state);
   const { settings: cfg, run } = state.pattern;
   const rows = (items) => items.map(([name, v]) => statRow(label(name), v)).join('');
   const n = (k, digits = 2) => value(s[k], digits);
   const pct = k => s[k] == null ? '—' : n(k, 1) + '%';
   const avg = (k, unit) => s[k] == null ? '—' : n(k) + ' ' + unit;
   return `<h3>${t('section.pattern')}</h3>
-    <p class="pattern-help">${label('counts', { accepted, pending, rejected })}</p>
-    ${pending ? '<p class="pattern-warning">' + label('provisional') + '</p>' : ''}
     ${run?.truncated ? '<p class="pattern-warning">' + label('limit') + '</p>' : ''}
-    ${statTotals([
-      [label('count'), n('count')],
-      ['/ 100 cm²', n('densityPer100Cm2')],
-      [label('coverage'), pct('coveragePct')],
-    ])}
-    ${s.centerOnlyCount ? '<p class="pattern-warning">' + label('incomplete') + '</p>' : ''}
-    <dl>${rows([['areaLabel', label(cfg.area ?? 'whole')], ['window', avg('areaCm2', 'cm²')], ['densityM2', n('densityPerM2')],
-      ['outlined', n('outlinedCount')], ['edges', n('edgeCount')]])}</dl>
+    <dl>${rows([
+      ['count', n('count')], ['density100', n('densityPer100Cm2')], ['densityM2', n('densityPerM2')],
+      ['coverage', pct('coveragePct')], ['areaLabel', label(cfg.area ?? 'whole')], ['window', avg('areaCm2', 'cm²')],
+      ['outlined', n('outlinedCount')], ['edges', n('edgeCount')],
+      ...(s.centerOnlyCount ? [['centresOnly', n('centerOnlyCount')]] : []),
+    ])}</dl>
     <h4>${label('byKind')}</h4>
     <dl>${rows(kinds.map(kind => [kind, n(kind + 'Count') + ' / ' + n(kind + 'DensityPer100Cm2')]))}</dl>
     <h4>${label('size')}</h4>
@@ -124,6 +120,5 @@ export function statisticsHTML(state) {
     <dl>${rows([['method', run ? label(run.method) : label('manual')], ['target', label(cfg.target)], ['tone', label(cfg.tone)],
       ['range', value(cfg.minMm) + '–' + value(cfg.maxMm) + ' mm'], ['sensitivity', cfg.sensitivity],
       ['axis', value(cfg.axisDeg) + '°'], ['margin', value(cfg.marginMm) + ' mm'],
-      ['examplesCount', run?.examples.length ?? 0]])}</dl>
-    <p class="pattern-help">${label('scope')}</p>`;
+      ['examplesCount', run?.examples.length ?? 0]])}</dl>`;
 }

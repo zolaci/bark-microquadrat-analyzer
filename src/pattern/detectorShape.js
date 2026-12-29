@@ -46,3 +46,27 @@ export function shape(points) {
     throw error;
   }
 }
+
+// A connected component doubles as its own FIFO. Positive entries are
+// unvisited polarities, negative entries link visited pixels, and 0 ends
+// the chain. This needs one int per pixel even on a single huge component.
+export function flood(mask, w, seed, tone) {
+  let x0 = w, x1 = -1, y0 = Math.floor(seed / w), y1 = y0, count = 0, tail = seed;
+  mask[seed] = 0;
+  for (let p = seed; p > 0; p = -mask[p]) {
+    const x = p % w, y = Math.floor(p / w);
+    count++;
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y > y1) y1 = y;
+    for (let row = p-w; row <= p+w; row += w) {
+      for (let q = row-1; q <= row+1; q++) {
+        if (mask[q] !== tone) continue;
+        mask[tail] = -q;
+        mask[q] = 0;
+        tail = q;
+      }
+    }
+  }
+  return { x0, x1, y0, y1, count };
+}

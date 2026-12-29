@@ -1,6 +1,7 @@
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 import { MAX_OBJECTS, defaultSettings, validSettings } from './model.js';
-import { outline, shape } from './detectorShape.js';
+import { texturedSearch } from './textured.js';
+import { flood, outline, shape } from './detectorShape.js';
 
 const clamp = x => Math.max(0, Math.min(1, x));
 const strongerFirst = (a, b) => b.score - a.score;
@@ -24,30 +25,6 @@ function luminance({ width: w, height: h, data }) {
     return (integral[b*pitch+a] - integral[b*pitch+l] - integral[t*pitch+a] + integral[t*pitch+l]) /
       ((a-l) * (b-t));
   };
-}
-
-// A connected component doubles as its own FIFO. Positive entries are
-// unvisited polarities, negative entries link visited pixels, and 0 ends
-// the chain. This needs one int per pixel even on a single huge component.
-function flood(mask, w, seed, tone) {
-  let x0 = w, x1 = -1, y0 = Math.floor(seed / w), y1 = y0, count = 0, tail = seed;
-  mask[seed] = 0;
-  for (let p = seed; p > 0; p = -mask[p]) {
-    const x = p % w, y = Math.floor(p / w);
-    count++;
-    if (x < x0) x0 = x;
-    if (x > x1) x1 = x;
-    if (y > y1) y1 = y;
-    for (let row = p-w; row <= p+w; row += w) {
-      for (let q = row-1; q <= row+1; q++) {
-        if (mask[q] !== tone) continue;
-        mask[tail] = -q;
-        mask[q] = 0;
-        tail = q;
-      }
-    }
-  }
-  return { x0, x1, y0, y1, count };
 }
 
 // Require a contrast of the same sign around the object. Long cracks and
@@ -187,7 +164,19 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
   const minPx = Math.max(2, minMm * pxPerCm / 10), maxPx = Math.min(Math.hypot(w, h), maxMm * pxPerCm / 10);
   progress(0);
   const mean = luminance(imageData);
-  const mask = new Int32Array(w*h), left = new Int32Array(h).fill(w), right = new Int32Array(h);
+  const mask = new Int32Array(w*h);
+  const px = pxPerCm / 10;
+  if (tone !== 'light' && config.target !== 'knob' && px >= 3 && minPx <= maxPx) {
+    const field = texturedSearch(imageData, mean, mask, px, config);
+    if (field) {
+      progress(85);
+      const features = field.features.filter(f => f.major >= minPx && f.major <= maxPx);
+      const output = rank(features, examples, config, imageData, mean, false);
+      progress(100);
+      return { ...output, method: field.method };
+    }
+  }
+  const left = new Int32Array(h).fill(w), right = new Int32Array(h);
   const candidates = [];
   let truncated = false;
   const bands = Math.max(1, Math.ceil(Math.log(maxPx / minPx) / Math.log(3)));

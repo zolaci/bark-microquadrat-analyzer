@@ -3,13 +3,14 @@ import { checkDimensions, checkScale } from '../algorithms/limits.js';
 export const PATTERN_VERSION = 1;
 export const MAX_OBJECTS = 1000;
 export const MAX_VERTICES = 128;
+const methods = ['contrast', 'warm', 'groups', 'strips'];
 export const kinds = ['lenticel', 'knob', 'other', 'unknown'];
 export const shapes = ['round', 'ellipse', 'diamond', 'irregular', 'unknown'];
 export const defaultSettings = Object.freeze({
-  target: 'mixed', tone: 'both', minMm: 0.8, maxMm: 12, sensitivity: 50,
+  target: 'mixed', tone: 'both', minMm: 0.8, maxMm: 80, sensitivity: 50,
   axisDeg: 0, marginMm: 0, useExamples: true,
 });
-export const defaultLayers = Object.freeze({ show: true, numbers: false, bands: true, rejected: false });
+export const defaultLayers = Object.freeze({ show: true, numbers: false, bands: false, rejected: false });
 
 function requireValid(value) {
   if (!value) throw Error('Invalid pattern analysis data');
@@ -133,6 +134,7 @@ export function withDetections(pattern, result, width, height) {
     return { points, kind, status: 'pending', source: 'detector', score, proposal: { points, kind } };
   });
   const run = {
+    method: methods.includes(result.method) ? result.method : 'contrast',
     axisDeg: pattern.settings.axisDeg,
     truncated: result.truncated || suggestions.length < result.objects.length,
     examples: pattern.settings.useExamples ? result.examples ?? [] : [],
@@ -177,5 +179,5 @@ export function restorePatterns(saved, width, height, pxPerCm) {
     Array.isArray(run.examples) && run.examples.length <= MAX_OBJECTS && run.examples.every(validId));
   return { ...newPattern(settings), objects, nextId,
     run: run ? { truncated: run.truncated, found: run.found, examples: run.examples,
-      axisDeg: run.axisDeg ?? settings.axisDeg } : null };
+      method: methods.includes(run.method) ? run.method : 'contrast', axisDeg: run.axisDeg ?? settings.axisDeg } : null };
 }

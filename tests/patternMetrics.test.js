@@ -208,3 +208,14 @@ test('bands measure the union of projected intervals without double counting', (
   close(s.bandContinuityPct, 60);
   close(s.coveragePct, 4.8);
 });
+
+test('tapered diamonds with worn tips remain distinct from round and oval outlines', () => {
+  // Cut 15% off the tips, yielding a footprint that fills 64% of its box.
+  const t = 1.5;
+  const clipped = [[-10,-t],[-t,-10],[t,-10],[10,-t],[10,t],[t,10],[-t,10],[-10,t]];
+  const points = clipped.map(([x, y]) => [20 + x, 40 + 3*y]);
+  const m = measureObject(points, 100);
+  assert.equal(m.shape, 'diamond');
+  assert.equal(m.direction, 'axial');
+  assert.equal(measureObject(shape(20,40,60,20,90,32).points, 100).shape, 'ellipse');
+});

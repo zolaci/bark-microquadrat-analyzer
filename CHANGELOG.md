@@ -2,14 +2,17 @@
 
 ## Browser edition 1.0
 
+- Open any of the five pattern photographs from GitHub to load it at 10 cm and run 4/b. The detector groups textured marks, traces long transverse features and searches for repeated colour differences. Statistics, CSVs and saved sessions record the method.
+- See provisional measurements immediately. Review, manual marking and advanced settings are optional. Row guides start off.
+- Try the guided Pattern analysis demo on MCS 26 (3).jpg. The rectification demo leaves space beside the 0 and 100 mm marks.
 - Choose 4/a. Fissure analysis, 4/b. Pattern analysis or both for a calibrated image. Pattern analysis runs independently of the fissure settings.
 - Mark centres or trace outlines by hand. Search for candidate features by target, contrast and length, review the overlay and use accepted and rejected examples to refine the search.
 - Inspect counts, projected cover, shape, orientation, spacing and transverse bands. Export the pattern summary and object records to separate CSVs, and keep both analyses in the same `.bark` session.
 - Take a photo in a live camera preview, review it and retake it if needed. The phone’s camera app is also available as a fallback.
-- The longer precision arrow keeps the tip visible above your thumb. Both phone demos let you practise aiming and lifting to select.
+- The longer precision arrow keeps the tip visible above your thumb. The rectification and fissure demos let you practise aiming and lifting to select.
 - Phone tabs now follow the order Workflow → Image → Results. Swipe left across a slider to open Image without changing its value.
 - Tap or drag right to adjust a slider. Hold the knob briefly to start dragging in either direction.
-- Start either guided demo from the welcome screen. Rectification uses the reference scales on the blue bands in `demo/for_rectification.jpg`. Analysis uses a different sample, `demo/for_analysis.png`, already rectified to a width of 10 cm. Both include swipe practice on phones.
+- Start any of the three guided demos from the welcome screen. Rectification uses the reference scales on the blue bands in `demo/for_rectification.jpg`. Fissure analysis uses a different sample, `demo/for_analysis.png`, already rectified to a width of 10 cm. All three include swipe practice on phones.
 - The rectification demo now uses 101 marks per scale, one per millimetre from 0 through 100. Load mm marks restores the checked positions. Select marks 40 and 50 (4 cm and 5 cm) to calibrate ten intervals over 1 cm.
 - Four supplier labels were removed from the scales in the demo JPEG, outside the measured markings and bark sample.
 - Open from GitHub still starts in `test_images`. Go up one level to browse `demo` and open either practice photo. The analysis PNG opens with its 10 cm scale.

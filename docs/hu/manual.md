@@ -6,11 +6,11 @@ A mikrokvadrát a kéreg egy kis, ismert méretű mintaterülete. A 4/a. Repedé
 
 Induláskor olvassa el az adatkezelési és hivatkozási tájékoztatót. Az Elfogadom gombbal megnyílik a munkafelület. Az Elfogadom és elindítom a bemutatót gombbal bemutatót választhat. A Mégse gomb visszalép. Az adatok felhasználásakor idézze a szoftvert a hivatkozás gombbal elérhető formában.
 
-A bemutató elindításához válassza a felső sáv lejátszás ikonját. A két bemutató különböző kéregfotókat használ, és mindkettő külön munkafelületen fut. Telefonon kövesse a mozgó kört, és húzza jobbra a képet a Lépések lap eléréséhez. A Lépések megnyitása gombra is koppinthat. Kövesse a kiemelt vezérlőket és a felső sáv útmutatását. A × gombbal feldolgozás közben is bármikor visszatérhet a saját munkájához.
+A bemutató elindításához válassza a felső sáv lejátszás ikonját. A három bemutató mindegyike saját kéregfotóval, külön munkafelületen fut. Telefonon kövesse a mozgó kört, és húzza jobbra a képet a Lépések lap eléréséhez. A Lépések megnyitása gombra is koppinthat. Kövesse a kiemelt vezérlőket és a felső sáv útmutatását. A × gombbal feldolgozás közben is bármikor visszatérhet a saját munkájához.
 
-Mindkét telefonos bemutatóban ki kell próbálnia a célzónyilat. Kapcsolja be a nyíl ikonnal. Tartsa az ujját a kívánt pont alatt. Csúsztassa addig, amíg a nyíl hegyénél lévő kis kör a célpontra kerül, majd emelje fel. A rektifikáció során a nagy világító kör mutatja, hová tegye az ujját, a kis kör pedig a nyomtatott osztásjelet jelöli. Az elemzésnél célozzon egy színes foltra, majd a méréshez emelje fel az ujját. Amikor a bemutató kéri, koppintson újra a nyíl ikonra a közvetlen érintéshez.
+Telefonon a Rektifikáció és a Repedéselemzés bemutatóban használja a célzónyilat. Kapcsolja be a nyíl ikonnal. Tartsa az ujját a kívánt pont alatt. Csúsztassa addig, amíg a nyíl hegyénél lévő kis kör a célpontra kerül, majd emelje fel. A rektifikáció során a nagy világító kör mutatja, hová tegye az ujját, a kis kör pedig a nyomtatott osztásjelet jelöli. A repedéselemzésnél célozzon egy színes foltra, majd a méréshez emelje fel az ujját. Amikor a bemutató kéri, koppintson újra a nyíl ikonra a közvetlen érintéshez.
 
-A Rektifikáció a demo/for_rectification.jpg képet nyitja meg. Keresse meg a referenciaskálákat a két széles, vízszintes kék sávon. A kiemelt pontokat sorban kijelölve kövesse a felső skála ívét balról jobbra. Fejezze be a kijelölést, majd szerkessze az osztásjeleket.
+A Rektifikáció a demo/for_rectification.jpg képet nyitja meg. Keresse meg a referenciaskálákat a két széles, vízszintes kék sávon. A nézet szabad helyet hagy a végpontok mellett. A felső skálán balról jobbra haladva jelölje ki a kiemelt pontokat 0, 50 és 100 mm-nél. Fejezze be a kijelölést, majd szerkessze az osztásjeleket.
 
 Nagyítsa ki a képet, és ellenőrizze, hogy a nyomtatott skála minden milliméteres osztásánál pontosan egy jel van-e. Mindkét skálán 101 jelnek kell lennie, a 0-s és a 100-as végpontot is beleértve. A Mm-jelek betöltése gombbal visszaállíthatja az ellenőrzött jeleket, amelyeket továbbra is szerkeszthet.
 
@@ -20,7 +20,11 @@ Válassza a Lépték kalibrálása gombot. Jelölje ki a 40-es jelet 4 cm-nél, 
 
 A bemutató JPEG-képén a skálákról eltávolítottuk a beszállító négy feliratát. Mind a négy felirat a méréshez használt osztásjeleken és a vizsgált kéregfelületen kívül volt.
 
-Az Elemzés bemutató a repedések mérését mutatja be a demo/for_analysis.png képen. Ez egy 10 cm széles, rektifikált minta. A sötét és vörösesbarna repedések miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, és hagyja meg az alapértékeket. Az oldalelemzés maradjon kikapcsolva. Indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával. Mindkét bemutató végén láthatók az exportálási lehetőségek és az ingyenes mintaképek hivatkozása a GitHub test_images mappájához.
+A Repedéselemzés bemutatóban a demo/for_analysis.png képen mérheti meg a repedéseket. Ez egy 10 cm széles, rektifikált minta. A sötét és vörösesbarna repedések miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, és hagyja meg az alapértékeket. Az oldalelemzés maradjon kikapcsolva. Indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával.
+
+A Mintázatelemzés bemutató az MCS 26 (3).jpg nevű, 10 cm széles, rektifikált fényképet nyitja meg. Keresse meg a törzsön keresztben futó, hosszú, sötét képleteket. Nyissa meg a 4/b. Mintázatelemzés részt, és válassza a Mintázatelemzés indítása gombot. Nézze meg, hogy a sárga körvonalak a képletek mindkét végéig elérnek-e, és mindegyikük csak egy képletet fog-e közre. Az Ellenőrzés gombbal kipróbálhatja egy találat javítását. A Kész gombbal folytassa. Az Eredmények gombbal kihagyhatja az ellenőrzést. A Statisztika részben hasonlítsa össze a darabszámot, a sűrűséget és a borítást.
+
+Mindhárom bemutató végén láthatók az exportálási lehetőségek és az ingyenes mintaképek hivatkozása a GitHub test_images mappájához.
 
 A GitHub példái között egy mentett eredményt is kipróbálhat.
 
@@ -40,7 +44,9 @@ Két referenciaskálát tartalmazó terepi felvételhez kattintson a Kép betöl
 
 A .bark munkamenet megnyitásakor visszakapja a mentett képet, a léptéket és az eredményeket. A fájlt a vászonra is húzhatja.
 
-A Megnyitás a GitHubról gombbal először a main ág test_images mappájába jut. Itt és az almappákban a kiterjesztés előtt _overlay végződésű képek rektifikált, 10 cm széles mintaként nyílnak meg. A mappa többi fényképe lépték nélkül nyílik meg.
+A Megnyitás a GitHubról gombbal először a main ág test_images mappájába jut. Válasszon képet az első, 4/b. Mintázatelemzés nevű csoportból. A program 10 cm széles, rektifikált mintaként nyitja meg a képet, és automatikusan elindítja a keresést. Az MCS 26 (3).jpg képen hosszú, vízszintes képleteket, az FNY 15 (2).jpg képen szögletes alakzatokat, az ecetfa 17 (2).jpg képen rövidebb képleteket vizsgálhat. Az EH 15 (3).jpg és a B 26 (2).jpg képen sok apró képlet látszik. Nagyítással ellenőrizze a körvonalakat.
+
+A test_images többi rektifikált képe is 10 cm széles mintaként nyílik meg. Ezeknél Ön választhatja ki az elemzést. A referenciaskálákat tartalmazó terepi fotókat előbb rektifikálja. A mentett munkamenetek megőrzik saját léptéküket. Ha egy rektifikált mintát letöltött a készülékére, megnyitásához válassza a Rektifikált kép betöltése lehetőséget, és adja meg a szélességét.
 
 Ha önállóan szeretne gyakorolni, lépjen egy szinttel feljebb a test_images mappából, majd nyissa meg a demo mappát. A program a demo/for_analysis.png kép szélességét automatikusan 10 cm-re állítja. A demo/for_rectification.jpg képet a két referenciaskála segítségével kalibrálja. Más, ismert szélességű rektifikált fénykép megnyitása előtt jelölje be a rektifikált kép lehetőségét.
 
@@ -106,35 +112,41 @@ Először a fán mérje meg a repedés mélységét. Jelenítse meg a kék reped
 
 A repedéselemzés statisztikájában a mintaadatok és a beállítások után a repedések, gerincek, mélységadatok, oldalfelületek és ökológiai mutatók következnek. Összehasonlítás előtt ellenőrizze a megmért hosszt és a kizárt adatok számát. A többletfelület becsléséhez oldalakra és mélységadatokra is szükség van.
 
-## 8. A kéreg felszínén látható képletek számlálása és körberajzolása
+## 8. A kéreg felszínén látható képletek számlálása és mérése
 
-Nyisson meg egy rektifikált képet, és ellenőrizze a valós szélességét. Ha terepi fotóval dolgozik, előbb rektifikálja és vágja körbe. Ezután közvetlenül a 4/b. Mintázatelemzés részre léphet. A repedések tónusát üresen hagyhatja, a 4/a. lépést kihagyhatja.
+Kezdésként válasszon egyet a GitHub öt mintázati példája közül. Saját felvétel esetén töltsön be egy rektifikált képet a valós szélesség megadásával, vagy előbb rektifikálja és vágja körbe a terepi fotót. Nyissa meg a 4/b. Mintázatelemzés részt, és válassza a Mintázatelemzés indítása gombot. A 4/a. lépést kihagyhatja. Hagyja meg az alapbeállításokat. Példákat sem kell előre megjelölnie.
 
-Gyakorláshoz kép betöltése előtt nyissa meg a 4/b. részt, és válassza a 10 cm széles mesterséges mintát. Indítsa el a mintázatelemzést az alapbeállításokkal. A négy sorban összesen nyolc vízszintes ellipszis, nyolc függőleges rombusz és nyolc kör látható. A 80 cm²-en észlelt 24 képlet sűrűsége 30 képlet 100 cm²-enként. A példa a geometriai mérések ellenőrzésére szolgál.
+A program ismétlődő színfoltokat, mintázott felületű képleteket, hosszú keresztirányú képleteket vagy helyi fényességkülönbségeket keres. Az alkalmazott módszert a Statisztika részben találja. Hasonlítsa össze a sárga körvonalakat a kéreggel, különösen az összeérő képleteknél és a kép szélein. Az automatikus eredmények azonnal megtekinthetők és menthetők. Telefonon az Eredmények lapon találja a statisztikát.
 
-Döntse el előre, mit tekint egy képletnek. Ha például sorokba rendeződő lenticellákat számol, határozza meg, hogyan kezeli az összeérő párokat. Minden mintán ugyanazt a szabályt kövesse. A felváló kéreg széle vagy az árnyéka összefüggő lenticellasornak tűnhet.
+A darabszámba azok a képletek kerülnek be, amelyek középpontja a számlálókereten belül van. A sűrűség az egységnyi területre, például 100 cm²-re jutó darabszám. A borítás megmutatja, hogy a keret területének hány százalékát fedik le a körberajzolt képletek. A kép szélén levágott képlet beleszámíthat a darabszámba, látható része pedig a borításba. A méret és az alak összesítésében csak teljes körvonalak szerepelnek. A keresztirányú képlet a törzsre merőlegesen, a tengelyirányú a törzs mentén, a ferde pedig e két irány között helyezkedik el.
 
-A törzs dőlését a kép függőleges irányától az óramutató járásával megegyezően, fokban adja meg. Ha a törzs a képen függőleges, használjon 0°-ot. A metaadatok között megadott égtáj azt jelzi, a fa melyik oldaláról készült a felvétel.
+A Nézet és rétegek részben kapcsolja ki és be a Képletek réteget, hogy összevesse a körvonalakat az eredeti képpel. A Sorszámok segítenek az egyes találatok azonosításában. A Sorjelző vonalak bekapcsolásával szaggatott kék vonalak jelzik a becsült keresztirányú sorokat. Ezek a segédvonalak alaphelyzetben rejtve vannak. A sorok helyi sávosságra utalnak. Annak megállapításához, hogy egy gyűrű teljesen körbeéri-e a törzset, több oldalról készült felvételek szükségesek.
 
-A milliméterben megadott margó mind a négy széltől beljebb helyezi a számlálókeretet. Így a keret közelében lévő képletek körvonalát a kereten túl is követheti. Nulla margóval a teljes képet vizsgálja. A margót számlálás előtt válassza meg. A dőlés vagy a margó módosításával a mérések azonnal frissülnek. Az új keresés a módosított dőléssel rangsorolja a találatokat.
-
-Kézi számláláskor jelölje meg minden képlet középpontját egyszer. Így a darabszámot és a helyzetet rögzíti. Ha a méretet és az alakot is mérné, a körvonal mentén sorban jelöljön ki pontokat, majd fejezze be a rajzolást. Minden képlet csak egyszer szerepeljen. A kézi felmérést automatikus keresés nélkül is elvégezheti.
-
-Automatikus kereséshez válassza ki a keresett képlettípust és a környező kéreghez viszonyított kontrasztot. Adja meg a legkisebb és a legnagyobb hosszt milliméterben. Állítsa be az érzékenységet, majd indítsa el a mintázatelemzést. Vesse össze a jelöléseket a fényképpel. Ha sok apró képlet kimaradt, ellenőrizze az alsó hosszkorlátot, és próbálja növelni az érzékenységet. Az árnyékokban keressen téves találatokat.
+Ha ismert alakzatokon ellenőrizné a mérést, kép betöltése előtt nyissa meg a 4/b. részt, és válassza a 10 cm-es mesterséges minta kipróbálása gombot. Indítsa el a mintázatelemzést az alapbeállításokkal. A négy sorban összesen nyolc vízszintes ellipszis, nyolc függőleges rombusz és nyolc kör látható. A 80 cm²-en észlelt 24 képlet sűrűsége 30 képlet 100 cm²-enként.
 
 ## 9. A mintázatok ellenőrzése és javítása
 
-Ellenőrzéskor válasszon ki egy képletet. A valódi találatot fogadja el, a téveset utasítsa el. Lépjen tovább a következőre. Az összes elfogadása megerősítés után minden függőben lévő találatot elfogad. Előtte nézze át a teljes képet. A kimaradt képleteket kézzel pótolja.
+A sárga körvonalak javaslatok. Az előzetes összesítés az elfogadott és a függőben lévő képleteket együtt tartalmazza. Minták összehasonlítása előtt keressen kimaradt képleteket és tévesen megjelölt árnyékokat. Döntse el, hogyan számolja az összeérő párokat, és minden mintán ugyanazt a szabályt kövesse. Ha a program eléri az 1000 képletes korlátot, a sűrűség értékelése előtt szűkítse a keresést, vagy vágja körbe a mintát.
 
-A képlet típusát és alakját külön javíthatja. A rombusz például a körvonalat írja le. Annak eldöntéséhez, hogy a képlet lenticella-e, szükség lehet terepi ellenőrzésre. A szemből készített fényképen a dudor vetülete látszik, magassága ebből nem állapítható meg.
+Válassza az Ellenőrzés gombot, majd jelöljön ki egy körvonalat. Az Elfogadás hatására a valódi találat türkiz színűre vált. Az Elvetés kizárja a téves találatot. A Következő gombbal továbbléphet. A Mindet elfogadja gomb megerősítés után minden függőben lévő találatot elfogad. Előtte nézze át a teljes képet. A Kész gombbal zárhatja le az ellenőrzést.
 
-A pontatlan körvonalat rajzolja újra. Ha egy körvonal két képletet fog közre, válassza a szétválasztást, és két ponttal jelölje ki a köztük húzódó választóvonalat. Összevonáskor jelölje ki a második képletet is. Ellenőrizze az új körvonalat, mert az a két rész közötti területet is magában foglalja.
+A képlet típusát és alakját külön ellenőrizze. A rombusz például a körvonalat írja le. Annak eldöntéséhez, hogy a képlet lenticella-e, szükség lehet terepi ellenőrzésre. A szemből készített fényképen a dudor vetülete látszik, magassága ebből nem állapítható meg.
 
-Az elutasított találat ellenpéldaként megmarad. A törléssel eltávolítja a bejegyzést. A visszavonással az előző módosítást vonhatja vissza. A mintázatok törlése eltávolítja a mintázatelemzés adatait. Törlés vagy új módszer kipróbálása előtt mentse el a munkamenetet.
+A Körvonal szerkesztése vagy törlés részben az Újrarajzolás gombbal javíthatja a pontatlan körvonalat. Ha egy körvonal két képletet fog közre, válassza a Szétvágás gombot, és két ponttal jelölje ki a köztük húzódó választóvonalat. Az Egyesítés gomb után jelölje ki a második képletet is. Ellenőrizze az új körvonalat, mert az a két rész közötti területet is magában foglalja.
 
-Az újabb kereséshez fogadjon el néhány jellegzetes képletet, és utasítson el néhány hasonló, de téves találatot. Kapcsolja be az ellenőrzött példák használatát, majd futtassa újra a mintázatelemzést. Az új javaslatok a függőben lévő találatokat váltják fel. Az ellenőrzött bejegyzések megmaradnak. Nézze át az új találatokat is.
+A kimaradt képletek pótlásához nyissa ki a Kézi jelölés (választható) részt. A Középpont eszközzel egy érintéssel rögzítheti a képlet helyét és beleszámíthatja a darabszámba. Ha a méretét és az alakját is mérné, válassza a Körberajzolás gombot. Jelöljön ki sorban legalább három pontot a határ mentén, majd válassza a Körvonal lezárása gombot. A kettős számlálás elkerülésére képletenként egy eszközt használjon. A teljes felmérést kézzel is elvégezheti.
 
-Az előzetes összesítés az elfogadott és a még ellenőrizetlen találatokat együtt tartalmazza. Minták összehasonlítása előtt fejezze be az ellenőrzést. A keresztirányú sorok helyi sávosságra utalnak. Annak megállapításához, hogy egy gyűrű teljesen körbeéri-e a törzset, több oldalról készült felvételek szükségesek.
+A Speciális beállítások részt csak akkor nyissa meg, ha változtatni szeretne a keresésen vagy a mérésen.
+
+Az Érzékenység alapértéke 50. Halvány képleteknél próbálja növelni, ha pedig a keresés árnyékokat is megjelöl, csökkentse. A Vizsgált képlet és a Kontraszt mezővel a képletek típusa és világossága szerint szűkítheti a keresést. Az alapértelmezett hossztartomány 0,8–80 mm. Ha apró vagy hosszú képletek maradnak ki, ellenőrizze ezeket a határokat.
+
+A Törzs dőlése adja meg az irányok és a sorok mérésének viszonyítási alapját. Függőleges törzsnél hagyja 0°-on. Ha a törzs teteje 10°-kal jobbra dől, írjon be 10-et. Ugyanekkora balra dőlésnél −10-et adjon meg. A metaadatok között megadott égtáj azt jelzi, a fa melyik oldaláról készült a felvétel.
+
+A Számlálókeret margója alaphelyzetben 0 mm, így a teljes kép számít. Az 5 mm-es margó mind a négy széltől 5 mm-rel beljebb helyezi a keretet. Egy 10 × 10 cm-es képen így 9 × 9 cm-es terület marad. A sűrűség erre a kisebb területre vonatkozik. A dőlés vagy a margó módosításával a mérések azonnal frissülnek.
+
+Az Ellenőrzött példák használata lehetőség bekapcsolásával a program ugyanazon kép újabb keresésekor előnyben részesíti az elfogadott képletekhez hasonlókat, és ritkábban javasol az elvetettekhez hasonlókat. Ellenőrzött példák nélkül a kapcsoló nem befolyásolja az eredményt. A keresés beállításainak módosítása után indítsa újra a mintázatelemzést. Az új javaslatok a függőben lévő találatokat váltják fel. Az elfogadott és elvetett bejegyzések megmaradnak.
+
+Az elvetett találat ellenpéldaként megmarad. A Nézet és rétegek részben az Elvetve bekapcsolásával ismét megtekintheti. A Törlés eltávolítja a bejegyzést, a Visszavonás az előző módosítást vonja vissza. A Mintázatok törlése eltávolítja a mintázatelemzés adatait, a repedéselemzés eredményei megmaradnak. Törlés vagy új módszer kipróbálása előtt mentse el a munkamenetet.
 
 ## 10. Mentés és újrakezdés
 

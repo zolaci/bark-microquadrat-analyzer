@@ -11,13 +11,14 @@ Use one calibrated photograph for **4/a. Fissure analysis** (fissures, ridges an
 Choose **Agree and start a guided demo** on the welcome screen or use the **play icon** in the header. Each tour uses a different bark photograph.
 
 - **Rectification** opens [for_rectification.jpg](demo/for_rectification.jpg). Trace the highlighted positions on each blue band. Keep one mark per millimetre, including 0 and 100, for 101 marks per scale. **Load mm marks** restores an editable reference set. Calibrate each scale with marks 40 and 50 (4 cm and 5 cm). Confirm 1 cm for the ten intervals between them. Rectify the photo and choose **Crop by margins** to remove the bands.
-- **Analysis** opens [for_analysis.png](demo/for_analysis.png), a rectified sample 10 cm wide. Choose **Mixed** for the dark and reddish-brown fissures, keep the default parameters and explore patch measurements and statistics.
+- **Fissure analysis** opens [for_analysis.png](demo/for_analysis.png), a rectified sample 10 cm wide. Choose **Mixed** for the dark and reddish-brown fissures, keep the default parameters and explore patch measurements and statistics.
+- **Pattern analysis** opens [MCS 26 (3).jpg](test_images/MCS%2026%20%283%29.jpg). Run 4/b, inspect the yellow outlines of the long horizontal marks, try optional corrections and compare density with projected cover.
 
-Both tours teach swipe navigation on phones and end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
+All three tours teach swipe navigation on phones and end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
 
 Four supplier labels were removed from the reference scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
-Choose **Open from GitHub** to start in `test_images` on `main`. Photos there ending in `_overlay` before the extension open as rectified, 10 cm wide. Other pictures in that folder open uncalibrated. Go up one level and open the `demo` folder to practise independently. The app automatically sets the width of `demo/for_analysis.png` to 10 cm. The JPEG needs calibration.
+Choose **Open from GitHub** to start in `test_images` on `main`. Select one of the five photos under **4/b. Pattern analysis** to load it at 10 cm and run the search automatically. The other rectified samples also open at 10 cm. The five original field photographs with printed scales need rectification. Go up one level and open the `demo` folder to practise independently. The app automatically sets the width of `demo/for_analysis.png` to 10 cm. The JPEG needs calibration.
 
 Sessions keep their saved calibration. For an analyzed example, open `tests/v53/geometry.bark` from the repository root. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
@@ -53,9 +54,9 @@ New fissure classifications use method revision `1.0-r2`, recorded in `Segmentat
 
 Open a rectified photo, check its physical width and go directly to **Pattern analysis**. You can skip fissure tone selection and fissure detection. To try the workflow without a photo, open 4/b and choose **Try a synthetic 10 cm sample**. Run with the defaults to measure 24 shapes in four rows.
 
-1. Set the trunk tilt in degrees clockwise from vertical and a counting margin in millimetres. A margin leaves the surrounding bark visible while moving the counting frame inward.
-2. Choose **Add centre** for a count or **Outline** for a footprint and shape. To search automatically, set the target, contrast, length range in millimetres and sensitivity, then choose **Run pattern analysis**.
-3. Review the overlay. Accept or reject proposals, add missing features, and redraw, split or merge outlines. **Use reviewed examples** lets accepted features and rejected lookalikes guide another search. Rerunning replaces pending proposals and keeps reviewed records.
+1. Choose **Run pattern analysis**. The search uses colour, local shading or contrast to propose outlines. Statistics appear immediately. Open **Review** if you want to check or correct the results.
+2. **Advanced settings** are optional. Higher sensitivity can also pick up shadows. Trunk tilt changes the reference for direction. The counting margin moves the sampling boundary inward. **Use reviewed examples** favours matches to accepted features and downweights matches to rejected ones on a repeat search. A repeat search keeps reviewed objects and replaces pending proposals.
+3. Under **Manual marking (optional)**, choose **Add centre** for a missing count or **Outline** for a footprint and its shape. You can also redraw, split and merge outlines during review. Turn on **Row guides** to see estimated rows across the trunk.
 4. Save the session and export separate pattern CSVs for the sample summary and individual objects. Pending proposals contribute to provisional results. Check the confirmed summary before comparing trees.
 
 Outline, direction and arrangement answer separate questions. A diamond-shaped outline alone cannot establish that a feature is a lenticel. Transverse rows within one photograph can show local banding. A complete ring requires views around the trunk. See the [technical guide](docs/en/methodology.md) for formulas, sampling rules and limitations.

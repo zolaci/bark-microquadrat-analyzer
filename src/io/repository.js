@@ -43,10 +43,48 @@ export const demoFolder = 'demo';
 export const demoPaths = {
   rectification: demoFolder + '/for_rectification.jpg',
   analysis: demoFolder + '/for_analysis.png',
+  pattern: sampleFolder + '/MCS 26 (3).jpg',
 };
+
+// These original field photos still include the printed scales. Newly added
+// quadrats are rectified irrespective of the extension or an _overlay suffix.
+const originals = new Set([
+  'test_images/35_1_KTT_D (2).jpg',
+  'test_images/35_1_KTT_É (1).jpg',
+  'test_images/35_2_CS_É (2).jpg',
+  'test_images/35_40_CS_É.jpg',
+  'test_images/IMG_20260922_1_CS_D.jpg',
+]);
+
+const patternSamples = new Set([
+  demoPaths.pattern,
+  'test_images/FNY 15 (2).jpg',
+  'test_images/ecetfa 17 (2).jpg',
+  'test_images/EH 15 (3).jpg',
+  'test_images/B 26 (2).jpg',
+]);
+export const isPatternSample = path => patternSamples.has(path);
+
 export function repositoryWidth(path) {
   if (path === demoPaths.analysis) return 10;
-  return path.startsWith(sampleFolder + '/') && /_overlay\.[^.]+$/i.test(path) && imageFormat({ name: path })
+  return path.startsWith(sampleFolder + '/') && !originals.has(path) && imageFormat({ name: path })
     ? 10
     : null;
+}
+
+// Keep the practice photo first, and never list examples missing from main.
+export function sampleGroups(files, folder) {
+  const groups = { patterns: [], rectifiedSamples: [], originals: [], sessions: [] };
+  for (const path of patternSamples) {
+    const name = path.slice(sampleFolder.length + 1);
+    if (folder === sampleFolder && files.includes(name)) groups.patterns.push(name);
+  }
+  for (const name of files) {
+    const path = folder + '/' + name;
+    if (isPatternSample(path)) continue;
+    if (/\.bark$/i.test(name)) groups.sessions.push(name);
+    else if (repositoryWidth(path)) groups.rectifiedSamples.push(name);
+    else groups.originals.push(name);
+  }
+  return Object.entries(groups).filter(([, names]) => names.length);
 }

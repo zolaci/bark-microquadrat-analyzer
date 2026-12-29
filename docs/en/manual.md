@@ -6,11 +6,11 @@ A microquadrat is a small, measured area of bark. Use 4/a. Fissure analysis to m
 
 On opening, read the privacy and citation notice. Agree opens the workspace. Agree and start a guided demo opens the demo chooser. Cancel goes back. Use Cite to copy the software reference when using the data.
 
-Choose the play icon in the header to start a demo. Each demo uses a different bark photograph and runs in a separate workspace. On a phone, follow the moving circle and swipe right on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
+Choose the play icon in the header to start one of three demos. Each demo uses a different bark photograph and runs in a separate workspace. On a phone, follow the moving circle and swipe right on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
 
-Both phone demos ask you to switch on the precision arrow. Hold your finger below the point you want. Slide until the small ring at the tip reaches the target, then lift. In Rectification the large glowing circle shows where to put your finger. The smaller circle marks the printed division. In Analysis, aim at a coloured patch and lift to measure it. Tap the arrow icon again when prompted to return to direct touch.
+On a phone, the Rectification and Fissure analysis demos ask you to switch on the precision arrow. Hold your finger below the point you want. Slide until the small ring at the tip reaches the target, then lift. In Rectification the large glowing circle shows where to put your finger. The smaller circle marks the printed division. In Fissure analysis, aim at a coloured patch and lift to measure it. Tap the arrow icon again when prompted to return to direct touch.
 
-Rectification opens demo/for_rectification.jpg. Find the reference scales on the two wide horizontal blue bands. Trace the curve of the upper scale from left to right by selecting the highlighted positions. Finish the trace and choose Edit graduation marks.
+Rectification opens demo/for_rectification.jpg. Find the reference scales on the two wide horizontal blue bands. The view leaves room beside the endpoints. Select the highlighted positions at 0, 50 and 100 mm from left to right along the upper scale. Finish the trace and choose Edit graduation marks.
 
 Zoom in and check that each printed millimetre division has exactly one mark. Each scale needs 101 marks, including both endpoints numbered 0 and 100. Choose Load mm marks to restore a checked set that you can still edit.
 
@@ -20,7 +20,11 @@ Choose Calibrate scale. Select mark 40 at 4 cm and mark 50 at 5 cm. These marks 
 
 Four supplier labels were removed from the scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
-The Analysis demo shows how to measure fissures. It opens demo/for_analysis.png, a rectified sample 10 cm wide. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders and keep their default values. Leave side analysis off and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics. Each demo ends with the export tools and a link to free samples in test_images on GitHub.
+The Fissure analysis demo shows how to measure cracks. It opens demo/for_analysis.png, a rectified sample 10 cm wide. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders and keep their default values. Leave side analysis off and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics.
+
+Pattern analysis opens MCS 26 (3).jpg, a rectified photo 10 cm wide. Look for long dark marks running across the trunk. Open 4/b. Pattern analysis and choose Run pattern analysis. Compare the yellow outlines with the marks. Do the outlines reach both ends? Does each one enclose a single mark? Choose Review to try correcting a suggestion, then Done. To skip this step, choose See results. Compare the count, density and cover in Statistics.
+
+Each demo ends with the export tools and a link to free samples in test_images on GitHub.
 
 To explore a saved result at your own pace, use the GitHub examples.
 
@@ -40,7 +44,9 @@ For a field photo with reference scales, choose Load image or drop the file on t
 
 Open .bark session restores the saved picture, scale and available results. You can also drop a .bark file on the canvas.
 
-Open from GitHub starts in test_images on the main branch. In this folder and its subfolders, files ending in _overlay before the extension open as rectified samples 10 cm wide. Other photos there open without a scale.
+Open from GitHub starts in test_images on the main branch. Choose a picture in the first group, 4/b. Pattern analysis, to open a rectified sample at 10 cm and run the search automatically. Start with MCS 26 (3).jpg for long horizontal marks, FNY 15 (2).jpg for angular shapes or ecetfa 17 (2).jpg for shorter marks. Try EH 15 (3).jpg and B 26 (2).jpg for many small features. Zoom in to check the outlines.
+
+Other rectified images in test_images also open at 10 cm. Select the analysis yourself for these. Field photos still contain reference scales and need rectification. Saved sessions keep their own scale. If you download a sample and open it from your device, use Load pre-rectified and enter its width yourself.
 
 To practise on your own, go up one level from test_images and open the demo folder. The app sets the width of demo/for_analysis.png to 10 cm automatically. Calibrate demo/for_rectification.jpg using the two reference scales. For other rectified photos of known width, select the pre-rectified option before opening the file.
 
@@ -106,35 +112,41 @@ Measure depth on the tree first. Show fissure bottoms. Select Add fissure depth,
 
 The fissure statistics include sample details and settings, fissures, ridges, depth readings, side area and ecological indices. Check the measured length and the number of excluded readings before comparing samples. For estimates of extra surface area you need both sides and depth readings.
 
-## 8. Count and outline bark features
+## 8. Count and measure bark features
 
-Open a rectified photograph and check its physical width, or straighten and crop a field photo first. Go straight to 4/b. Pattern analysis. You can leave the fissure tone unset and skip 4/a.
+For a quick start, choose one of the five pattern examples in Open from GitHub. For your own photo, load a single rectified image with its physical width, or straighten and crop a field photo first. Open 4/b. Pattern analysis and choose Run pattern analysis. You can skip 4/a. Leave the settings as they are and start without marking any examples.
 
-To practise, open 4/b before loading a photo and choose Try a synthetic 10 cm sample. Run pattern analysis with the default settings. The four rows contain eight horizontal ellipses, eight vertical diamonds and eight circles in total. With 24 features in 80 cm², the density is 30 per 100 cm². This example lets you check the geometric measurements.
+The search looks for repeating colour differences, textured patches, long transverse marks or local differences in brightness. Statistics shows the method used. Compare the yellow outlines with the bark, especially where features touch or meet the edge of the photo. The automatic results are ready to view or export. On a phone, open Results to see Statistics.
 
-Choose what you will count. For example, on a trunk with rows of lenticels, decide how you will treat two that touch. Keep this rule for the whole study. A long peeling edge or a shadow can look like several joined lenticels.
+Count includes features whose centres fall inside the counting frame. Density gives the count for a standard area, such as 100 cm². Cover is the percentage of the frame occupied by outlines. A mark cut off by the photo edge can count and contribute visible area to cover. Only complete outlines contribute to size and shape summaries. Transverse means across the trunk, axial means along it and oblique means at an angle.
 
-Set Trunk tilt in degrees clockwise from the top of the image. Use 0° for an upright trunk. This angle describes the trunk in the photo. The compass direction recorded in metadata describes which side of the tree you photographed.
+In View & Overlays, switch Features off and on to compare the original photo with the outlines. Choose Numbers to identify individual records. Turn on Row guides to see dashed blue lines through estimated rows across the trunk. These optional guides are off by default. They show how features line up. Establishing a continuous ring requires photographs around the trunk.
 
-Set Counting margin in millimetres to move the counting frame in from all four edges. This leaves surrounding bark visible so you can trace objects near the frame. Use 0 for the full picture. Decide on the margin before counting. Changes to tilt or margin update the measurements immediately. A new search uses the revised tilt when ranking suggestions.
+To check the measurements against known shapes, open 4/b with no photo loaded and choose Try a synthetic 10 cm sample. Run pattern analysis with the defaults. The four rows contain eight horizontal ellipses, eight vertical diamonds and eight circles in total. With 24 features in 80 cm², the density is 30 per 100 cm².
 
-To work by hand, choose Add centre and mark each feature once. This gives a count and location. For measurements of size and shape, choose Outline, mark points around the boundary in order and choose Finish outline. Use one record per feature. You can do all of this without running automatic detection.
+## 9. Check and correct patterns
 
-For automatic detection, choose the Target and the Contrast of the features against the bark. Set the shortest and longest features to look for in millimetres. Adjust Sensitivity and choose Run pattern analysis. Compare the overlay with the photo. If many small features are missing, check the lower length limit and try higher sensitivity. Check for extra detections in shadows.
+Yellow outlines are suggestions. Provisional totals include both pending and accepted features. Before comparing samples, check for missing features and shadows, and decide how to count touching pairs. Use the same rule throughout the study. If the search reaches the 1,000 feature limit, narrow the search or crop the sample before interpreting density.
 
-## 9. Review and correct patterns
+Choose Review and select an outline. Accept a real feature to turn it turquoise, or Reject a false detection to exclude it. Next moves to another feature. Accept all confirms every pending proposal after a warning. Check the entire image before using it. Choose Done to leave Review.
 
-Choose Review and select a feature. Accept a real observation or Reject a false detection. Use Next to continue. Accept all confirms every pending proposal after a warning. Inspect the entire image before using it. Add any missing features by hand.
+Check Type and Shape separately. A diamond describes an outline. Identifying a lenticel may require examining the tree. A frontal photo shows the footprint of a knob but cannot tell you its height.
 
-Correct the kind and shape separately. For example, a diamond describes an outline. Lenticel is an identification that may need confirmation on the tree. A single frontal photo shows the footprint of a knob but cannot tell you its height.
+Under Edit outline or delete, use Redraw to replace a poor boundary. If one outline encloses two features, choose Split and mark two points on a line between them. To combine fragments, choose Merge and select the second feature. Check the result because the new outline encloses the gap too.
 
-Use Redraw to replace a poor boundary. If one outline encloses two features, choose Split and mark two points on a line between them. To combine fragments, choose Merge and select the second feature. Check the new outline because it encloses the space between the fragments.
+For missed features, expand Manual marking (optional). Add centre records the location and counts a feature with one tap. To measure size and shape as well, choose Outline, mark at least three points around its boundary in order and choose Finish outline. Use one tool per feature to avoid double counting. You can also mark an entire photo by hand.
 
-Reject keeps a false detection as a negative example. Delete removes a record. Undo reverses an edit. Clear patterns removes the pattern records. Save a copy of the session before clearing or trying a different approach.
+Open Advanced settings only when you need to adjust the search or measurement.
 
-To guide another search, accept a few typical features and reject some lookalikes. Turn on Use reviewed examples and run pattern analysis again. The new proposals replace pending ones. Your reviewed records remain available. Check the new proposals too.
+Sensitivity starts at 50. Raise it to find fainter marks, or lower it if the search picks up shadows. Target and Contrast let you narrow the search by type and by how light or dark the marks are. The default length range is 0.8–80 mm. Check these limits if small or long features are missing.
 
-While results are provisional, the displayed totals include accepted and pending features. Review the remaining proposals before comparing samples. A group of marks in a transverse row shows local banding. To establish a continuous ring you need views around the trunk.
+Trunk tilt sets the reference direction for orientation and row measurements. Leave it at 0° for an upright trunk. If the top leans 10° to the right, enter 10. For a lean to the left, enter −10. The compass direction in metadata records which side of the tree you photographed.
+
+Counting margin starts at 0 mm for the full picture. A 5 mm margin moves the frame inward by 5 mm on each side. In a 10 × 10 cm picture the counting area then becomes 9 × 9 cm. Density uses this smaller area. Changes to tilt or margin update measurements immediately.
+
+Use reviewed examples lets your decisions guide another search on this photo. Leave it on to favour features like those you accepted and reduce suggestions like those you rejected. It has no effect before you review any features. Run pattern analysis again to apply search changes. The new proposals replace pending ones and keep your accepted and rejected records.
+
+Reject keeps a record as a possible example. Turn on Rejected in View & Overlays to revisit it. Delete removes a record. Undo reverses an edit. Clear patterns removes all pattern records and keeps fissure results. Save a copy of the session before clearing or trying a different approach.
 
 ## 10. Save, export or start again
 

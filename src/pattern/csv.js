@@ -18,7 +18,7 @@ export function patternCSV(state, objects = false) {
     barkThicknessMm: metadata.bark_thickness_mm, comment: metadata.comment,
     version: APP_VERSION, patternVersion: pattern.version,
     imageWidthPx: imageInfo.width, imageHeightPx: imageInfo.height, pxPerCm,
-    ...settings, detectionRun: !!run, detectionAxisDeg: run?.axisDeg, truncated: run?.truncated ?? false,
+    ...settings, detectionRun: !!run, method: run?.method, detectionAxisDeg: run?.axisDeg, truncated: run?.truncated ?? false,
     examplesUsed: run?.examples.length ?? 0, proposed: run?.found ?? null,
     accepted: results.accepted, pending: results.pending, rejected: results.rejected,
   };

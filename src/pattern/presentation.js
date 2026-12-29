@@ -125,7 +125,7 @@ export function statisticsHTML(state) {
       ['bands', n('bandCount')], ['membership', pct('bandMembershipPct')],
       ['distance', mm('bandSpacingMm')], ['continuity', pct('bandContinuityPct')]])}</dl>
     <h4>${label('options')}</h4>
-    <dl>${rows([['target', label(cfg.target)], ['tone', label(cfg.tone)],
+    <dl>${rows([['method', run ? label(run.method) : label('manual')], ['target', label(cfg.target)], ['tone', label(cfg.tone)],
       ['range', value(cfg.minMm) + '–' + value(cfg.maxMm) + ' mm'], ['sensitivity', cfg.sensitivity],
       ['axis', value(cfg.axisDeg) + '°'], ['margin', value(cfg.marginMm)],
       ['examplesCount', run?.examples.length ?? 0]])}</dl>

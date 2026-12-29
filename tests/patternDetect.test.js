@@ -124,3 +124,34 @@ test('dense fields report truncation and invalid or oversized inputs fail before
   assert.throws(() => detectPatterns({ ...sample, data: [] }, 100, {}));
   assert.throws(() => detectPatterns({ width: 4000, height: 3300 }, 100, {}), /13 MP/);
 });
+
+test('texture grouping keeps interrupted strips together and flags cropped ends', () => {
+  const img = image(600, 600, (x, y) => {
+    const grain = (x+y) % 2 ? 10 : -10;
+    const bar = Math.abs(y % 150 - 75) < 11 && x > (y < 150 ? -1 : 155) && x < 385;
+    return grain - (bar && x % 9 < 6 && Math.abs(x-270) > 5 ? 86 : 0);
+  });
+  const result = detectPatterns(img, 60);
+  assert.equal(result.method, 'strips');
+  assert.equal(result.objects.length, 4);
+  const stats = summarizePatterns(result.objects, img.width, img.height, 60);
+  assert.equal(stats.transversePct, 100);
+  assert.equal(stats.edgeCount, 1);
+  assert.equal(detectPatterns(img, 60, {maxMm: 10}).objects.length, 0);
+  assert.equal(detectPatterns(img, 60, {tone: 'light'}).method, undefined);
+});
+
+test('repeated warm marks can be found with little luminance contrast', () => {
+  const img = image(360, 360, (x, y) => (x+y) % 2 ? 9 : -9);
+  for (let y = 0; y < 360; y++) for (let x = 0; x < 360; x++) {
+    if (((x%60 - 30)/7)**2 + ((y%60 - 30)/18)**2 > 1) continue;
+    const i = 4*(y*360+x);
+    img.data[i] += 18;
+    img.data[i+1] -= 9;
+  }
+  const found = detectPatterns(img, 36);
+  assert.equal(found.method, 'warm');
+  assert.equal(found.objects.length, 36);
+  assert.equal(summarizePatterns(found.objects, 360, 360, 36).axialPct, 100);
+  assert.equal(detectPatterns(img, 36, {tone: 'dark'}).objects.length, 0);
+});

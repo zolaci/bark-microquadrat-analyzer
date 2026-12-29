@@ -207,9 +207,12 @@
 .modal-btn.cancel-copy { background:var(--color-bg-btn); color:var(--color-text-primary); }
 .repository .repo-path { color:var(--color-accent-cyan); overflow-wrap:anywhere; }
 .repository .repo-list { display:grid; gap:5px; }
+.repository .repo-list h3 { margin:8px 0 2px; color:var(--color-accent-cyan); font-size:1em; line-height:1.35; }
 .repository .repo-list button { text-align:left; overflow-wrap:anywhere; }
 .repository .folder { color:var(--color-accent-cyan); background:transparent; }
 .repository .modal-footer { align-items:center; justify-content:space-between; }
+.repository #repo-width:empty { display:none; }
+.repository .modal-footer .cancel { margin-left:auto; }
 .repository .modal-footer label { flex-direction:row; align-items:center; gap:6px; }
 .repository .modal-footer button { width:auto; }
 .modal.reader { max-width:750px; max-height:94vh; }

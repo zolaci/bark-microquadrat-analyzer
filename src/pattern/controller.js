@@ -70,6 +70,13 @@ function stop() {
   setStatusIndicator('ok', label('stopped'));
 }
 
+export function analyzePatternSample() {
+  const header = control('header');
+  if (header.getAttribute('aria-expanded') === 'false') header.click();
+  if (!compact()) header.scrollIntoView({ block: 'nearest' });
+  run();
+}
+
 function run() {
   const state = getState();
   if (job || !canUse(state) || state.busy) return;
@@ -102,17 +109,10 @@ function run() {
         resetHistory();
         worker.terminate();
         job = null;
-        const id = updated.objects.find(o => o.status === 'pending')?.id;
-        const kind = settings.target === 'mixed' ? 'unknown' : settings.target;
-        // If the user moved to a different tool while detection was
-        // working, leave the results available without a hidden editor.
-        if (control('panel').closest('section').querySelector('.section-header').getAttribute('aria-expanded') === 'true') {
-          startReview(updated, newEdit('review', id, kind));
-        } else {
-          setState({ pattern: updated, busy: false });
-        }
+        // A completed search is usable immediately. Review is opt-in.
+        setState({ pattern: updated, busy: false, patternLayers: { ...getState().patternLayers, show: true } });
         setStatusIndicator('ok');
-        setCanvasStatus(() => label('found', updated.run));
+        setCanvasStatus(() => updated.run.found ? label('found', updated.run) : label('noneFound'));
       } catch (error) {
         fail(error);
       }
@@ -195,6 +195,7 @@ export function initPatterns(loadImage) {
       }
       resetHistory();
       populateForm(pattern?.settings ?? defaultSettings);
+      control('options').open = control('manual').open = false;
     }
     const changed = old.pattern !== pattern;
     if (!force && !changed && old.image === image && old.mode === mode && old.patternEdit === edit &&
@@ -213,6 +214,8 @@ export function initPatterns(loadImage) {
     button('review-pattern').hidden = button('clear-pattern').hidden = !pattern;
     control('setup').hidden = editing && !compact();
     control('layers').hidden = !pattern;
+    control('row-help').hidden = !patternLayers.bands;
+    if (pattern?.run && !pattern.objects.length) control('instruction').textContent = label('noneFound');
     for (const key of Object.keys(defaultLayers)) control(key).checked = patternLayers[key];
     for (const key of ['summary', 'objects']) {
       const btn = button('pattern-' + key);

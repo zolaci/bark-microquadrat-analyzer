@@ -1,5 +1,5 @@
 import { downloadBlob } from './io/download.js';
-import { initPatterns } from './pattern/controller.js';
+import { initPatterns, analyzePatternSample } from './pattern/controller.js';
 import { patternClick, editAction } from './pattern/editor.js';
 import { defaultLayers } from './pattern/model.js';
 import { APP_VERSION } from '../js/config/citation.js';
@@ -80,7 +80,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     viewport.removeEventListener('change', fit);
   }
   _initUI();
-  _initOpenCVWorker();
+  // The pattern tour uses a separate, lightweight detector in its iframe.
+  if (!demo || window.frameElement.dataset.kind !== 'pattern') _initOpenCVWorker();
   if (!demo) {
     _initDropZone();
     _initFileInputs();
@@ -313,7 +314,11 @@ function _initPanelButtons() {
     const selection = await chooseRepositoryFile();
     if (!selection) return;
     if (/\.bark$/i.test(selection.file.name)) return _handleLoadSessionFile(selection.file);
-    if (selection.widthCm) return _loadImage(selection.file, selection.widthCm);
+    if (selection.widthCm) {
+      const loaded = await _loadImage(selection.file, selection.widthCm);
+      if (selection.patternSample && loaded && loaded === getState().image) analyzePatternSample();
+      return;
+    }
     if (selection.rectified) return _loadWithWidth(selection.file);
     return _loadImage(selection.file);
   };
@@ -552,6 +557,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
     setCanvasStatus(statusMsg);
 
     notify.success(t('toast.imageLoaded', { filename: loaded.info.filename }), 2500);
+    return loaded.element;
 
   } catch (err) {
     if (loaded?.objectUrl && getState().imageObjectUrl !== loaded.objectUrl) URL.revokeObjectURL(loaded.objectUrl);

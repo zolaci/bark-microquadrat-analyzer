@@ -86,3 +86,15 @@
 .compact .pattern-selected {flex-wrap:wrap}
 .compact #pattern-panel .pattern-pair, .compact #pattern-review .pattern-pair {gap:8px}
 .compact #pattern-stats dd {max-width:48%; overflow-wrap:anywhere}
+#pattern-setup details > summary {
+  cursor:pointer;
+  font-weight:600;
+  color:#98e3dd;
+  padding:8px 0;
+}
+#pattern-setup details {border-top:1px solid #475960}
+#pattern-setup details > label {margin:9px 0 4px}
+#pattern-setup details p {margin:0 0 8px}
+#pattern-setup small, #pattern-row-help {font-size:0.95em; line-height:1.45}
+#pattern-row-help {grid-column:1 / -1}
+.compact #pattern-setup details > summary {min-height:48px; padding-block:12px}

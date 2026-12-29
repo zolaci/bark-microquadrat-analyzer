@@ -94,6 +94,11 @@ def exercise(browser, url, mobile):
     activate("#pattern-options summary")
     page.fill("#pattern-marginMm", "1")
     activate("#btn-run-pattern")
+    page.locator("#btn-review-pattern:not([hidden]):enabled").wait_for(state="attached")
+    assert page.is_hidden("#pattern-review")
+    assert not page.is_checked("#pattern-bands")
+    tab("workflow")
+    activate("#btn-review-pattern")
     expect(page.locator("#pattern-review .status-pending")).to_be_visible(timeout=30000)
     assert "pattern." not in page.inner_text("#pattern-review")
     assert "mm²" in page.inner_text(".pattern-measures")
@@ -199,6 +204,7 @@ def exercise(browser, url, mobile):
     activate("#btn-pattern-practice")
     page.locator("#btn-run-pattern:enabled").wait_for(state="attached")
     tab("workflow")
+    activate("#pattern-manual summary")
     activate("#btn-pattern-outline")
     for dx, dy in [(-55, -35), (55, -35), (55, 35), (-55, 35)]:
         mark(dx, dy)
@@ -221,6 +227,11 @@ def exercise(browser, url, mobile):
     page.once("dialog", lambda dialog: dialog.accept())
     activate("#btn-clear-pattern")
     activate("#btn-run-pattern")
+    page.locator("#btn-review-pattern:not([hidden]):enabled").wait_for(state="attached")
+    assert page.is_hidden("#pattern-review")
+    assert not page.is_checked("#pattern-bands")
+    tab("workflow")
+    activate("#btn-review-pattern")
     expect(page.locator("#pattern-review .status-pending")).to_be_visible(timeout=30000)
     page.once("dialog", lambda dialog: dialog.accept())
     activate("#pattern-all")
@@ -232,6 +243,44 @@ def exercise(browser, url, mobile):
         assert record["count"] == "24" and record["areaCm2"] == "80"
         assert record["bandCount"] == "4" and record["diamondCount"] == "8"
         assert record["ellipseCount"] == record["roundCount"] == "8"
+
+    # Exercise the GitHub picker without depending on network availability or
+    # API quotas. These are regression ranges for suggestions, not true counts.
+    photos = [
+        ("MCS 26 (3).jpg", "strips", 6, 9),
+        ("B 26 (2).jpg", "warm", 250, 600),
+        ("EH 15 (3).jpg", "warm", 150, 450),
+        ("FNY 15 (2).jpg", "groups", 25, 70),
+        ("ecetfa 17 (2).jpg", "groups", 25, 70),
+    ]
+    page.route("https://api.github.com/**", lambda route: route.abort())
+    for name, method, lo, hi in (photos[:1] if mobile else photos):
+        tab("workflow")
+        activate("#btn-clear-image")
+        expand("image-loading")
+        activate("#btn-open-repo")
+        expect(page.locator("#repo-patterns")).to_be_visible()
+        assert page.is_hidden("#repo-rectified")
+        item = page.get_by_role("button", name=name, exact=True)
+        expect(item).to_have_attribute("aria-describedby", "repo-patterns")
+        item.tap() if mobile else item.click()
+        page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")
+        assert page.is_hidden("#modal-width-input")
+        assert page.is_hidden("#pattern-review")
+        assert not page.is_checked("#pattern-bands")
+        tab("results")
+        expand("export")
+        reviewed, proposed = rows("summary")
+        assert proposed["image"] == name and proposed["method"] == method, name
+        assert abs(float(proposed["imageWidthPx"]) / float(proposed["pxPerCm"]) - 10) < 1e-6
+        assert reviewed["count"] == "0" and proposed["pending"] == proposed["count"]
+        assert lo <= int(proposed["count"]) <= hi, (name, proposed["count"])
+        if method == "strips":
+            assert float(proposed["transversePct"]) == 100
+            assert float(proposed["medianLengthMm"]) > 35
+            assert int(proposed["edgeCount"]) >= 3
+        print(name, proposed["method"], proposed["count"], "suggestions", flush=True)
+
     assert not errors, errors
     page.close()
 

@@ -4,7 +4,22 @@ import { getState, setState, subscribe } from '../state/AppState.js';
 import { aimDemoPoint, dismissPointer, imageToCanvas, render, resetView } from '../image/CanvasView.js';
 import { patchNote } from '../image/annotations.js';
 import { demoSample } from './repository.js';
-import { graduationCorrections, referenceScales } from './demoScales.js';
+import { graduationCorrections, overviewScale, referenceScales } from './demoScales.js';
+
+const tours = {
+  rectification: {
+    icon: '<path d="M3 4l18 2-2 14-14-1zM8 5v4m4-4v3m4-2v4"/>',
+    summary: 'demo.rectSummary', steps: 13, exports: 'demo.exportRect',
+  },
+  analysis: {
+    icon: '<path d="M5 19v-5m7 5V5m7 14V9"/>',
+    summary: 'demo.analysisSummary', steps: 10, exports: 'demo.exportAnalysis',
+  },
+  pattern: {
+    icon: '<ellipse cx="7" cy="6" rx="5" ry="2"/><path d="M17 3l4 6-4 6-4-6z"/><circle cx="7" cy="16" r="3"/><path d="M13 20h8"/>',
+    summary: 'demo.patternSummary', steps: 7, exports: 'demo.exportPattern',
+  },
+};
 
 // The practice workspace gets its own AppState, canvas and worker. Closing it
 // also cancels pending work without having to reconstruct the user's session.
@@ -21,16 +36,12 @@ export function openDemo() {
   const menu = document.createElement('div');
   menu.className = 'demo-menu';
   menu.innerHTML = `<h2>${t('demo.choose')}</h2><p>${t('demo.intro')}</p>`;
-  for (const kind of ['rectification', 'analysis']) {
+  for (const [kind, {icon, summary}] of Object.entries(tours)) {
     const button = document.createElement('button');
     button.dataset.demo = kind;
-    const icon =
-      kind === 'analysis'
-        ? '<path d="M5 19v-5m7 5V5m7 14V9"/>'
-        : '<path d="M3 4l18 2-2 14-14-1zM8 5v4m4-4v3m4-2v4"/>';
     button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>
       <strong>${t('demo.' + kind)}</strong>
-      <span>${t(kind === 'analysis' ? 'demo.analysisSummary' : 'demo.rectSummary')}</span>`;
+      <span>${t(summary)}</span>`;
     button.onclick = () => {
       menu.remove();
       dialog.classList.add('playing');
@@ -104,7 +115,7 @@ function waitFor(check, timeout) {
 }
 
 function revealTarget(focus) {
-  const showStart = focus.matches('#stats-panel, .compact #default-parameters');
+  const showStart = focus.matches('#stats-panel, #pattern-stats, #pattern-review, .compact #default-parameters');
   focus.scrollIntoView({ block: showStart ? 'start' : 'center' });
 }
 
@@ -119,7 +130,7 @@ function spotlight(target, page = 'image') {
   if (target?.closest('#left-panel')) page = 'workflow';
   if (target?.closest('#right-panel')) page = 'results';
   const header = target?.closest('section')?.querySelector('.section-header');
-  if (header?.getAttribute('aria-expanded') === 'false') header.click();
+  if (header !== target && header?.getAttribute('aria-expanded') === 'false') header.click();
   document.querySelector('#phone-nav [data-page="' + page + '"]').click();
   document.documentElement.classList.toggle('demo-tools', !!target?.closest('#top-bar'));
   const focus = target?.closest('label') ?? target;
@@ -135,7 +146,9 @@ function spotlight(target, page = 'image') {
     };
     dim(byId(id));
   }
-  byId('main-canvas').inert = target !== byId('main-canvas');
+  const reviewing = target === byId('pattern-review');
+  document.documentElement.classList.toggle('demo-review', reviewing);
+  byId('main-canvas').inert = !reviewing && target !== byId('main-canvas');
   if (focus) {
     focus.classList.add('demo-target');
     revealTarget(focus);
@@ -152,7 +165,7 @@ function guide(frame) {
     coach.querySelector('div').scrollTop = 0;
   };
   const kind = frame.dataset.kind;
-  const total = kind === 'analysis' ? 10 : 13;
+  const total = tours[kind].steps;
   let active;
   function show(step, key, id, vars) {
     dismissPointer();
@@ -167,6 +180,7 @@ function guide(frame) {
       'demo.parameters': 'demo.parametersTouch',
       'demo.exportRect': 'demo.exportRectTouch',
       'demo.exportAnalysis': 'demo.exportAnalysisTouch',
+      'demo.exportPattern': 'demo.exportPatternTouch',
     };
     if (root.classList.contains('compact')) key = touchKeys[key] || key;
     next.hidden = true;
@@ -206,9 +220,23 @@ function guide(frame) {
     show(step, key, id, vars);
     await clicked(byId(id));
   }
+  async function optionalReview() {
+    const review = byId('btn-review-pattern');
+    show(5, 'demo.patternCheck', review.id);
+    next.textContent = t('demo.skipReview');
+    next.hidden = false;
+    const choice = await Promise.race([clicked(next), clicked(review)]);
+    next.hidden = true;
+    if (choice.target === next) return;
+    show(5, 'demo.patternEdit', 'pattern-review');
+    // Review replaces its buttons after each edit. Follow the tool's state
+    // instead of waiting for a click on a particular instance of Done.
+    await waitFor(s => s.mode !== 'PATTERN');
+    resetView();
+  }
   async function complete() {
     byId('btn-merge-csv').hidden = true;
-    show(total, kind === 'analysis' ? 'demo.exportAnalysis' : 'demo.exportRect', 'export-controls');
+    show(total, tours[kind].exports, 'export-controls');
     const link = document.createElement('a');
     link.href = 'https://github.com/zolaci/bark-microquadrat-analyzer/tree/main/test_images';
     link.target = '_blank';
@@ -224,7 +252,7 @@ function guide(frame) {
     if (!root.classList.contains('compact')) return advance();
 
     // Let the user practice the real Image → Workflow gesture before tools take over.
-    message(t('demo.swipe') + ' ' + t(key === 'demo.raw' ? 'demo.rawTouch' : 'demo.readyTouch'));
+    message(t('demo.swipe') + ' ' + t(key + 'Touch'));
     const cue = document.createElement('div');
     cue.className = 'swipe-example';
     cue.setAttribute('aria-hidden', 'true');
@@ -248,7 +276,7 @@ function guide(frame) {
     root.classList.remove('demo-swipe');
     cue.remove();
   }
-  return { show, advance, action, complete, message, introduction };
+  return { show, advance, action, complete, message, introduction, optionalReview };
 }
 
 // The operator edits the detected points with the normal canvas tools.
@@ -329,9 +357,7 @@ async function trace(index, ui, tools) {
     const { mode, rectification } = getState();
     const { clientWidth: width, clientHeight: height } = wrapper;
     let [x, y] = points[50];
-    // Leave room for the entire glowing disc at both ends of the overview.
-    const halfSpan = Math.max(x - points[0][0], points[100][0] - x);
-    let scale = Math.min(Math.max(1, width / 2 - 38) / halfSpan, height / 560);
+    let scale = overviewScale(points, width, height);
     if (mode === 'EDIT_POINTS') {
       // Start near the first extra or missing mark. Only refit on entry,
       // resize or loading the checked marks, so edits never move the view.
@@ -482,6 +508,22 @@ async function analysis(ui) {
   await ui.complete();
 }
 
+async function patternAnalysis(ui) {
+  await ui.introduction('demo.patternReady');
+  await ui.action(2, 'demo.patternOpen', 'pattern-header');
+  await ui.action(3, 'demo.patternRun', 'btn-run-pattern');
+  ui.show(3, 'demo.working');
+  await waitFor(s => !s.busy);
+  const run = getState().pattern?.run;
+  if (!run) throw Error('Pattern search failed');
+  ui.show(4, 'demo.patternPhoto', undefined, { count: run.found });
+  await ui.advance();
+  await ui.optionalReview();
+  ui.show(6, 'demo.patternStats', 'pattern-stats');
+  await ui.advance();
+  await ui.complete();
+}
+
 export async function runDemo(tools) {
   const frame = window.frameElement;
   const dialog = frame.closest('dialog');
@@ -505,16 +547,21 @@ export async function runDemo(tools) {
   try {
     const sample = await demoSample(frame.dataset.kind);
     await tools.load(sample.file, sample.widthCm);
-    await waitFor((s) => ['ready', 'error'].includes(s.opencvStatus));
+    // The pattern tour uses a separate detector and works independently of OpenCV.
+    if (frame.dataset.kind !== 'pattern') {
+      await waitFor((s) => ['ready', 'error'].includes(s.opencvStatus));
+      if (getState().opencvStatus !== 'ready') throw Error('Demo unavailable');
+    }
     const state = getState();
-    if (!state.image || state.opencvStatus !== 'ready') throw Error('Demo unavailable');
+    if (!state.image) throw Error('Sample unavailable');
     if (
       frame.dataset.kind === 'rectification' &&
       (state.imageInfo.width !== 3060 || state.imageInfo.height !== 4080)
     )
       throw Error('Reference photo has changed');
     frame.classList.add('ready');
-    if (frame.dataset.kind === 'analysis') await analysis(ui);
+    if (frame.dataset.kind === 'pattern') await patternAnalysis(ui);
+    else if (frame.dataset.kind === 'analysis') await analysis(ui);
     else await rectification(ui, tools);
   } catch (error) {
     console.error(error);

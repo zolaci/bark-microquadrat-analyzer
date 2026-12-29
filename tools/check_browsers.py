@@ -114,6 +114,7 @@ class Checks:
         # how many candidates the fissure fixture contains.
         self.click('[data-section="pattern"] .section-header')
         self.click('#btn-run-pattern')
+        self.click('#btn-review-pattern')
         self.click('#pattern-add')
         self.click('#main-canvas')
         self.until("document.querySelector('#pattern-review .status-accepted')")
@@ -189,6 +190,17 @@ class Checks:
             self.click('#btn-crop-margins.demo-target')
             self.until("document.querySelector('#btn-crop-undo:enabled')")
             self.next_step()
+        elif kind == 'pattern':
+            self.click('#pattern-header.demo-target')
+            self.click('#btn-run-pattern.demo-target')
+            self.next_step()
+            self.click('#btn-review-pattern.demo-target')
+            self.click('#pattern-review.demo-target #pattern-accept')
+            self.click('#pattern-done')
+            self.until("document.querySelector('#pattern-stats.demo-target')")
+            self.next_step()
+            self.until("document.querySelector('#btn-pattern-summary:enabled:not([hidden])')")
+            self.until("document.querySelector('#btn-pattern-objects:enabled:not([hidden])')")
         else:
             self.until("document.querySelector('#select-fissure-tone.demo-target')")
             self.js("""
@@ -277,7 +289,7 @@ class Checks:
         self.until("document.querySelector('#opencv-status-dot.dot-ok')")
         self.sessions()
         before = self.js("return document.querySelector('#stats-content').textContent")
-        for kind in ['rectification', 'analysis']:
+        for kind in ['rectification', 'analysis', 'pattern']:
             self.demo(kind)
             assert self.js("return document.querySelector('#stats-content').textContent") == before
         self.compact()

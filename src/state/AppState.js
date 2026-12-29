@@ -15,7 +15,7 @@ const _initialState = {
   batch: null,
   pattern: null,
   patternEdit: null,
-  patternLayers: { show: true, numbers: false, bands: true, rejected: false },
+  patternLayers: { show: true, numbers: false, bands: false, rejected: false },
   // ── Image ──────────────────────────────────────────────────
   /** @type {HTMLImageElement|null} Currently loaded HTMLImageElement */
   image: null,

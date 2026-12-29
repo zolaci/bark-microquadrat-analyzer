@@ -63,6 +63,7 @@ export function drawPatterns(ctx, state, png) {
       }
     }
     ctx.setLineDash([]);
+    const dense = entries.length > 100 && width * scale < 1100;
     for (const { object, center } of entries) {
       const selected = object.id === edit?.selected;
       if (object.status === 'rejected' && !patternLayers.rejected && !selected) continue;
@@ -74,26 +75,30 @@ export function drawPatterns(ctx, state, png) {
         ctx.fillStyle = color + (selected ? '66' : '25');
         ctx.fill();
         ctx.strokeStyle = '#10171eca';
-        ctx.lineWidth = selected ? 5 : 3.5;
+        ctx.lineWidth = selected ? 5 : dense ? 2 : 3.5;
         ctx.stroke();
         ctx.strokeStyle = selected ? '#ffffff' : color;
-        ctx.lineWidth = selected ? 3 : 1.8;
+        ctx.lineWidth = selected ? 3 : dense ? 1 : 1.8;
         ctx.stroke();
       }
-      ctx.beginPath();
-      if (object.status === 'pending') {
-        ctx.rect(cx - radius, cy - radius, radius * 2, radius * 2);
-      } else if (object.status === 'rejected') {
-        ctx.moveTo(cx - 4, cy - 4); ctx.lineTo(cx + 4, cy + 4);
-        ctx.moveTo(cx - 4, cy + 4); ctx.lineTo(cx + 4, cy - 4);
-      } else ctx.arc(cx, cy, radius + 1, 0, 2 * Math.PI);
-      ctx.strokeStyle = '#09171b';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      ctx.fillStyle = ctx.strokeStyle = color;
-      ctx.lineWidth = 1.8;
-      if (object.status === 'rejected') ctx.stroke();
-      else ctx.fill();
+      // A square can hide the entire feature at overview zoom. Keep
+      // centres for point counts, rejected marks and the active selection.
+      if (object.points.length === 1 || object.status === 'rejected' || selected) {
+        ctx.beginPath();
+        if (object.status === 'pending') {
+          ctx.rect(cx - radius, cy - radius, radius * 2, radius * 2);
+        } else if (object.status === 'rejected') {
+          ctx.moveTo(cx - 4, cy - 4); ctx.lineTo(cx + 4, cy + 4);
+          ctx.moveTo(cx - 4, cy + 4); ctx.lineTo(cx + 4, cy - 4);
+        } else ctx.arc(cx, cy, radius + 1, 0, 2 * Math.PI);
+        ctx.strokeStyle = '#09171b';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        if (object.status === 'rejected') ctx.stroke();
+        else ctx.fill();
+      }
       if (selected) {
         ctx.beginPath();
         ctx.arc(cx, cy, 10, 0, 2 * Math.PI);

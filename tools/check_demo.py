@@ -1,4 +1,4 @@
-"""Run both guided demos against a local build with Python Playwright and Chromium.
+"""Run all guided demos against a local build with Python Playwright and Chromium.
 
 Usage: python tools/check_demo.py http://localhost:5173/
 """
@@ -22,7 +22,7 @@ def exercise(browser, url, mobile):
     )
     errors = []
     samples = []
-    page.on("response", lambda r: samples.append(r.url) if r.ok and "/for_" in r.url else None)
+    page.on("response", lambda r: samples.append(r.url) if r.ok and r.request.resource_type == "fetch" else None)
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(20000)
     page.goto(url)
@@ -141,9 +141,10 @@ def exercise(browser, url, mobile):
         assert page.locator("#stats-content").text_content() == original
         assert page.locator("#tool-inspect").is_enabled()
 
-    def exports(frame, analyzed):
+    def exports(frame, analyzed, patterns=False):
         frame.locator("#export-controls.demo-target").wait_for()
         assert frame.locator("#btn-export-csv-panel").is_enabled() == analyzed
+        assert frame.locator("#btn-export-csv-panel").is_visible() == analyzed
         for button in ("#btn-export-session", "#btn-export-canvas"):
             assert frame.locator(button).is_enabled()
         assert page.get_attribute(".demo-coach a", "href").endswith("/main/test_images")
@@ -157,7 +158,12 @@ def exercise(browser, url, mobile):
         width = int.from_bytes(header[16:20], "big")
         height = int.from_bytes(header[20:24], "big")
         assert abs(width / data["current_pxcm"] - 10) < 0.01
-        if analyzed:
+        if patterns:
+            assert data["original_path"] == "MCS 26 (3).jpg"
+            assert (width, height) == (820, 820)
+            assert data["pattern_analysis"]["run"]["found"] > 0
+            assert all(frame.locator("#btn-pattern-" + kind).is_enabled() for kind in ("summary", "objects"))
+        elif analyzed:
             assert data["original_path"] == "for_analysis.png"
             assert (width, height) == (1225, 1211)
         else:
@@ -177,7 +183,7 @@ def exercise(browser, url, mobile):
             pin = f'#demo-pin[value="{mm}"]'
             assert frame.locator(pin).evaluate("""el => {
                 const r = el.getBoundingClientRect(), canvas = el.parentElement.getBoundingClientRect();
-                return r.left >= canvas.left && r.right <= canvas.right &&
+                return r.left >= canvas.left + 30 && r.right <= canvas.right - 30 &&
                        r.top >= canvas.top && r.bottom <= canvas.bottom;
             }"""), (line, mm)
             if mobile and mm == 0:
@@ -278,9 +284,28 @@ def exercise(browser, url, mobile):
             exports(frame, True)
             activate("#demo-next")
         restored()
-    for name in ("for_rectification.jpg", "for_analysis.png"):
-        sample = Path(__file__).resolve().parents[1] / "demo" / name
-        urls = {url for url in samples if "/" + sample.stem in url}
+    for review in (False, True):
+        frame = start("pattern")
+        introduction(frame)
+        activate("#pattern-header.demo-target", frame)
+        activate("#btn-run-pattern.demo-target", frame)
+        activate("#demo-next")
+        frame.locator("#btn-review-pattern.demo-target").wait_for()
+        if review:
+            activate("#btn-review-pattern", frame)
+            frame.locator("#pattern-review.demo-target").wait_for()
+            activate("#pattern-accept", frame)
+            activate("#pattern-done", frame)
+        else:
+            activate("#demo-next")
+        assert "100 cm²" in frame.locator("#pattern-stats.demo-target").inner_text()
+        activate("#demo-next")
+        exports(frame, False, patterns=True)
+        activate("#demo-next")
+        restored()
+    for name in ("demo/for_rectification.jpg", "demo/for_analysis.png", "test_images/MCS 26 (3).jpg"):
+        sample = Path(__file__).resolve().parents[1] / name
+        urls = {url for url in samples if "/" + sample.stem.split()[0] in url}
         assert len(urls) == 1, samples
         assert page.request.get(urls.pop()).body() == sample.read_bytes()
     assert not errors, errors

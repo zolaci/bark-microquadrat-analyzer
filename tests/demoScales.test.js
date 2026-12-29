@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { graduationCorrections, referenceScales } from '../src/ui/demoScales.js';
+import { graduationCorrections, overviewScale, referenceScales } from '../src/ui/demoScales.js';
 import { computeCalibratedCmCoords, computeRectificationGeometry } from '../src/algorithms/rectification.js';
 import { computeMarginCropRows } from '../src/image/cropUtils.js';
 
@@ -18,6 +18,18 @@ test('both demo scales follow 101 separate millimetre divisions from 0 to 10 cm'
   const { outW, outH, targetPxCm } = computeRectificationGeometry(...lines, false);
   assert.deepEqual([outW, outH], [1432, 2004]);
   assert.equal(computeMarginCropRows(29, 13, targetPxCm, outH).newHeight, 1403);
+});
+
+test('both end marks have room for the mobile target and finger in overview', () => {
+  for (const points of referenceScales) {
+    for (const [width, height] of [[220, 160], [320, 420], [390, 540], [660, 240], [900, 820]]) {
+      const zoom = overviewScale(points, width, height);
+      const x = i => width / 2 + (points[i][0] - points[50][0]) * zoom;
+      assert.ok(x(0) >= Math.min(67, width / 4) - 1e-6);
+      assert.ok(width - x(100) >= Math.min(67, width / 4) - 1e-6);
+      assert.ok(x(100) - x(0) >= width * 0.45);
+    }
+  }
 });
 
 test('a duplicate cannot compensate for a missing mark in the demo', () => {

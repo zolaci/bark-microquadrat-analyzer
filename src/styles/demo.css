@@ -269,8 +269,25 @@
 .demo-coach a {
   color: #91fff0;
 }
+.demo-running #btn-export-csv-panel:disabled,
 .demo-running #btn-merge-csv[hidden] {
   display: none;
+}
+/* The optional pattern review uses the actual editor. Leave the photo
+   visible while the user scrolls its controls on a phone. */
+.compact.demo-running.has-picture.demo-review #center-panel {
+  grid-template-rows: min(94vw, 55%) minmax(0, 1fr);
+}
+.compact.demo-running.has-picture.demo-review #canvas-actions {
+  display: grid;
+}
+.compact.demo-running.demo-review #canvas-actions > :not(#pattern-review) {
+  display: none;
+}
+@media (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
+  .compact.demo-running.has-picture.demo-review #center-panel {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) min(49vw, 340px);
+  }
 }
 .demo-graduations {
   position: absolute;

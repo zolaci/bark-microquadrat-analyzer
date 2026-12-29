@@ -115,7 +115,17 @@ function classify(poly, solidity, elongation) {
   if (solidity < 0.78) return 'irregular';
   const a = area(poly), d = diamondIntersection(poly), e = ellipseIntersection(poly);
   const diamond = d / (a + 2 - d), ellipse = e / (a + pi - e);
-  if (Math.abs(diamond - ellipse) < 0.06) return 'unknown';
+  if (Math.abs(diamond - ellipse) < 0.06) {
+    // Averaging a pointed tip rounds it off. For low-fill, ambiguous
+    // contours, test a diamond with its tips just outside the fitted box.
+    if (a / 4 <= 0.67) {
+      const k = 1.1;
+      const overlap = k*k * diamondIntersection(poly.map(([x, y]) => [x/k, y/k]));
+      const fit = overlap / (a + 2*k*k - overlap);
+      if (fit >= 0.82 && fit > ellipse + 0.02) return 'diamond';
+    }
+    return 'unknown';
+  }
   if (diamond > ellipse && diamond >= 0.76) return 'diamond';
   if (ellipse > diamond && ellipse >= 0.82) return elongation < 1.2 - 1e-9 ? 'round' : 'ellipse';
   return 'irregular';

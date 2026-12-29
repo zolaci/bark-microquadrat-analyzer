@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { imageFormat, imageAccept } from '../src/image/formats.js';
 import { isSupportedFormat } from '../src/image/ImageLoader.js';
 import { inventory } from '../src/io/batch.js';
-import { demoPaths, listing, rawUrl, repositoryWidth, supportedPaths } from '../src/io/repository.js';
+import {
+  demoPaths, isPatternSample, listing, rawUrl, repositoryWidth, sampleGroups, supportedPaths,
+} from '../src/io/repository.js';
 
 test('local, batch and repository imports recognize the same image extensions', () => {
   const names = ['HEIC', 'heif', 'WeBp', 'GIF', 'avif', 'jfif', 'PNG', 'jpg', 'JPEG', 'bmp', 'tif', 'Tiff'];
@@ -37,19 +39,26 @@ test('repository navigation shows only relevant directories and escapes filename
   assert.ok(rawUrl(paths[0]).endsWith('/main/test_images/%C3%89%20%231.png'));
 });
 
-test('only the analysis demo and _overlay test images have a known 10 cm width', () => {
+test('repository quadrats open at 10 cm while the five field photos and sessions keep their own scale', () => {
   assert.equal(demoPaths.rectification, 'demo/for_rectification.jpg');
   assert.equal(demoPaths.analysis, 'demo/for_analysis.png');
   assert.equal(repositoryWidth(demoPaths.analysis), 10);
+  assert.equal(demoPaths.pattern, 'test_images/MCS 26 (3).jpg');
+  assert.equal(repositoryWidth(demoPaths.pattern), 10);
   assert.equal(repositoryWidth('test_images/example_overlay.JPG'), 10);
   assert.equal(repositoryWidth('test_images/nested/É #1_overlay.heic'), 10);
+  assert.equal(repositoryWidth('test_images/future sample.jpeg'), 10);
+  assert.equal(repositoryWidth('test_images/new/q1.heif'), 10);
   for (const path of [
     demoPaths.rectification,
     'demo/other.png',
     'other/for_analysis.png',
     'for_analysis.png',
+    'test_images/35_1_KTT_D (2).jpg',
+    'test_images/35_1_KTT_É (1).jpg',
     'test_images/35_2_CS_É (2).jpg',
-    'test_images/raw.png',
+    'test_images/35_40_CS_É.jpg',
+    'test_images/IMG_20260922_1_CS_D.jpg',
     'other/a_overlay.png',
     'test_images/a.bark',
     'test_images/a.txt',
@@ -58,4 +67,27 @@ test('only the analysis demo and _overlay test images have a known 10 cm width',
     'a.jpg',
   ])
     assert.equal(repositoryWidth(path), null);
+});
+
+test('automatic pattern analysis is scoped to the five designated GitHub samples', () => {
+  const examples = ['B 26 (2).jpg', 'EH 15 (3).jpg', 'FNY 15 (2).jpg', 'MCS 26 (3).jpg', 'ecetfa 17 (2).jpg'];
+  for (const name of examples) {
+    assert.equal(isPatternSample('test_images/' + name), true);
+    assert.equal(repositoryWidth('test_images/' + name), 10);
+    assert.equal(isPatternSample(name), false);
+    assert.equal(isPatternSample('other/' + name), false);
+    assert.equal(repositoryWidth(name), null);
+  }
+  const raw = '35_40_CS_É.jpg';
+  const other = ['35_40_CS_É_overlay.png', 'new.jpeg'];
+  const groups = sampleGroups([raw, 'test.bark', ...other, ...examples], 'test_images');
+  assert.equal(groups[0][0], 'patterns');
+  assert.equal('test_images/' + groups[0][1][0], demoPaths.pattern);
+  assert.deepEqual(groups[0][1].toSorted(), examples);
+  assert.deepEqual(groups.slice(1), [
+    ['rectifiedSamples', other],
+    ['originals', [raw]],
+    ['sessions', ['test.bark']],
+  ]);
+  assert.deepEqual(sampleGroups(['B 26 (2).jpg'], 'test_images/nested'), [['rectifiedSamples', ['B 26 (2).jpg']]]);
 });

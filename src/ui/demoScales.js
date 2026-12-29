@@ -37,6 +37,15 @@ export const referenceScales = [
   ], 2921, 2941, 2881),
 ];
 
+// Keep the full 56 px touch disc, its glow and a finger-width of extra
+// space inside the canvas at 0 and 100. The two half-scales differ in length.
+export function overviewScale(points, width, height) {
+  const x = points[50][0];
+  const halfSpan = Math.max(x - points[0][0], points[100][0] - x);
+  const inset = Math.min(68, width / 4);
+  return Math.min((width / 2 - inset) / halfSpan, height / 560);
+}
+
 // Both lists run left to right. Even the closest divisions are over 10 px
 // apart, so a mark can belong to at most one 5 px neighbourhood. Keep the
 // nearest candidate there and flag any duplicates independently of omissions.

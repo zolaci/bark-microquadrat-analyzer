@@ -1,6 +1,16 @@
 # Bark Microquadrat Analyzer 1.0 · Felhasználói kézikönyv
 
-A mikrokvadrát a kéreg egy kis, ismert méretű mintaterülete. A 4/a. Repedéselemzés részben a repedéseket, a kiemelkedő gerinceket és a lejtős oldalakat térképezheti fel. A 4/b. Mintázatelemzés részben az egyes képleteket, például a lenticellákat (paraszemölcsöket) és a dudorokat számolhatja meg és mérheti meg. A két elemzés ugyanazt a képet és léptéket használja. Külön is elvégezheti őket, az eredményeket pedig közös .bark fájlba mentheti.
+A mikrokvadrát a kéreg egy kis, ismert méretű mintaterülete. A 4/a. Barázdaelemzés részben a barázdákat, a kiemelkedő ormókat és a lejtős oldalakat térképezheti fel. A 4/b. Mintázatelemzés részben az egyes képleteket, például a paraszemölcsöket és a dudorokat számolhatja meg és mérheti meg. A két elemzés ugyanazt a képet és léptéket használja. Külön is elvégezheti őket, az eredményeket pedig közös .bark fájlba mentheti.
+
+Melyik kéregjelleget vizsgálja?
+
+![4/a · Sűrűn, mélyen barázdált](../figures/deep.png)
+![4/a · Cserepes](../figures/tessellated.png)
+![4/b · Ripacsos](../figures/diamond.png)
+![4/b · Dudoros](../figures/knobby.png)
+![4/a + 4/b · Kombinált](../figures/combined.png)
+
+A rajzok a szerzői jelkulcsból származnak (Jelkulcs v05). Összefüggő barázdáknál kezdje a 4/a, különálló felszíni képleteknél a 4/b lépéssel. Kombinált kérgen először a 4/a, utána a 4/b elemzést végezze el. A három bemutatóban saját képének módosítása nélkül gyakorolhat.
 
 ## 1. Próbálja ki egy példán
 
@@ -8,7 +18,7 @@ Induláskor olvassa el az adatkezelési és hivatkozási tájékoztatót. Az Elf
 
 A bemutató elindításához válassza a felső sáv lejátszás ikonját. A három bemutató mindegyike saját kéregfotóval, külön munkafelületen fut. Telefonon kövesse a mozgó kört, és húzza jobbra a képet a Lépések lap eléréséhez. A Lépések megnyitása gombra is koppinthat. Kövesse a kiemelt vezérlőket és a felső sáv útmutatását. A × gombbal feldolgozás közben is bármikor visszatérhet a saját munkájához.
 
-Telefonon a Rektifikáció és a Repedéselemzés bemutatóban használja a célzónyilat. Kapcsolja be a nyíl ikonnal. Tartsa az ujját a kívánt pont alatt. Csúsztassa addig, amíg a nyíl hegyénél lévő kis kör a célpontra kerül, majd emelje fel. A rektifikáció során a nagy világító kör mutatja, hová tegye az ujját, a kis kör pedig a nyomtatott osztásjelet jelöli. A repedéselemzésnél célozzon egy színes foltra, majd a méréshez emelje fel az ujját. Amikor a bemutató kéri, koppintson újra a nyíl ikonra a közvetlen érintéshez.
+Telefonon a Rektifikáció és a Barázdaelemzés bemutatóban használja a célzónyilat. Kapcsolja be a nyíl ikonnal. Tartsa az ujját a kívánt pont alatt. Csúsztassa addig, amíg a nyíl hegyénél lévő kis kör a célpontra kerül, majd emelje fel. A rektifikáció során a nagy világító kör mutatja, hová tegye az ujját, a kis kör pedig a nyomtatott osztásjelet jelöli. A barázdaelemzésnél célozzon egy színes foltra, majd a méréshez emelje fel az ujját. Amikor a bemutató kéri, koppintson újra a nyíl ikonra a közvetlen érintéshez.
 
 A Rektifikáció a demo/for_rectification.jpg képet nyitja meg. Keresse meg a referenciaskálákat a két széles, vízszintes kék sávon. A nézet szabad helyet hagy a végpontok mellett. A felső skálán balról jobbra haladva jelölje ki a kiemelt pontokat 0, 50 és 100 mm-nél. Fejezze be a kijelölést, majd szerkessze az osztásjeleket.
 
@@ -20,15 +30,15 @@ Válassza a Lépték kalibrálása gombot. Jelölje ki a 40-es jelet 4 cm-nél, 
 
 A bemutató JPEG-képén a skálákról eltávolítottuk a beszállító négy feliratát. Mind a négy felirat a méréshez használt osztásjeleken és a vizsgált kéregfelületen kívül volt.
 
-A Repedéselemzés bemutatóban a demo/for_analysis.png képen mérheti meg a repedéseket. Ez egy 10 cm széles, rektifikált minta. A sötét és vörösesbarna repedések miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, és hagyja meg az alapértékeket. Az oldalelemzés maradjon kikapcsolva. Indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával.
+A Barázdaelemzés bemutatóban a demo/for_analysis.png képen mérheti meg a barázdákat. Ez egy 10 cm széles, rektifikált minta. A sötét és vörösesbarna barázdák miatt válassza a Vegyes tónust. Tekintse át a három csúszkát, és hagyja meg az alapértékeket. Az oldalelemzés maradjon kikapcsolva. Indítsa el az elemzést. Jelenítse meg a csomópontokat, vizsgáljon meg egy színes foltot, majd hasonlítsa össze a teljes minta statisztikájával.
 
-A Mintázatelemzés bemutató az MCS 26 (3).jpg nevű, 10 cm széles, rektifikált fényképet nyitja meg. Keresse meg a törzsön keresztben futó, hosszú, sötét képleteket. Nyissa meg a 4/b. Mintázatelemzés részt, és válassza a Mintázatelemzés indítása gombot. Nézze meg, hogy a sárga körvonalak a képletek mindkét végéig elérnek-e, és mindegyikük csak egy képletet fog-e közre. Az Ellenőrzés gombbal kipróbálhatja egy találat javítását. A Kész gombbal folytassa. Az Eredmények gombbal kihagyhatja az ellenőrzést. A Statisztika részben hasonlítsa össze a darabszámot, a sűrűséget és a borítást.
+A Mintázatelemzés bemutató a demo/for_pattern_analysis.jpg nevű, 10 cm széles, rektifikált fényképet nyitja meg. Keresse meg a törzsön keresztben futó, hosszú, sötét képleteket. Nyissa meg a 4/b. Mintázatelemzés részt, és válassza a Mintázatelemzés indítása gombot. Nézze meg, hogy a sárga körvonalak a képletek mindkét végéig elérnek-e, és mindegyikük csak egy képletet fog-e közre. Az Ellenőrzés gombbal kipróbálhatja egy találat javítását. A Kész gombbal folytassa. Az Eredmények gombbal kihagyhatja az ellenőrzést. A Statisztika részben hasonlítsa össze a darabszámot, a sűrűséget és a borítást.
 
 Mindhárom bemutató végén láthatók az exportálási lehetőségek és az ingyenes mintaképek hivatkozása a GitHub test_images mappájához.
 
 A GitHub példái között egy mentett eredményt is kipróbálhat.
 
-A Kép betöltése részben válassza a Megnyitás a GitHubról gombot. A test_images mappából lépjen a szülőmappába, majd nyissa meg a tests / v53 / geometry.bark fájlt. A példában már van lépték, színes réteg és mélységadat. Válassza a szaggatott körvonalú folt ikonját. Mozgassa a mutatót a színes sávokon, majd kattintson az egyikre a méreteiért. Az Esc billentyűvel léphet ki.
+A Kép betöltése részben válassza a Tesztképek betöltése gombot. A test_images mappából lépjen a szülőmappába, majd nyissa meg a tests / v53 / geometry.bark fájlt. A példában már van lépték, színes réteg és mélységadat. Válassza a szaggatott körvonalú folt ikonját. Mozgassa a mutatót a színes sávokon, majd kattintson az egyikre a méreteiért. Az Esc billentyűvel léphet ki.
 
 Saját méréshez olyan fényképet használjon, amelyen nincsenek hozzáadott körvonalak vagy színes jelölések. Másik fájl megnyitása előtt mentse munkáját.
 
@@ -44,11 +54,11 @@ Két referenciaskálát tartalmazó terepi felvételhez kattintson a Kép betöl
 
 A .bark munkamenet megnyitásakor visszakapja a mentett képet, a léptéket és az eredményeket. A fájlt a vászonra is húzhatja.
 
-A Megnyitás a GitHubról gombbal először a main ág test_images mappájába jut. Elöl a még nem rektifikált, skálás terepi képek állnak, utánuk a 4/a. Repedéselemzés, majd a 4/b. Mintázatelemzés mintái. Mindkét csoport rektifikált képei 10 cm szélességgel nyílnak meg. A kép kiválasztása csak betölti a fájlt. Az elemzést a beállítások ellenőrzése után Ön indítja el.
+A Tesztképek betöltése gomb a GitHub test_images mappáját nyitja meg. A fájlnév vége jelzi a kezdőlépést. A sorrend terepi képek (_rectification), 4/a (_fissure), 4/b (_pattern), kombinált kéreg (_fissure+pattern). A rektifikált képek szélessége 10 cm. A mérőkeretes képet, így a 46 cm-es Quercus pubescens példáját is, először rektifikálja. Az elemzést Ön indítja el.
 
-Hosszú, vízszintes képletekhez próbálja ki az MCS 26 (3).jpg, szögletes alakzatokhoz az FNY 15 (2).jpg képet. Az ecetfa 17 (2).jpg képen rövidebb, az EH 15 (3).jpg és a B 26 (2).jpg képen sok apró képlet látszik. A mentett munkamenetek megőrzik a léptéküket. Helyi másolat esetén rektifikált képként nyissa meg a mintát, és adja meg a szélességet.
+A Prunus avium képe keresztirányú, a Populus alba képe rombusz alakú képleteket mutat. A Tilia tomentosa és a Fagus sylvatica képén sűrűn álló apró képleteket talál. A Ginkgo biloba mintán próbálja ki a Világos tónust. A mentett munkamenetek megőrzik a léptéküket. Helyi rektifikált képhez adja meg a tényleges szélességet.
 
-Ha önállóan szeretne gyakorolni, lépjen egy szinttel feljebb a test_images mappából, majd nyissa meg a demo mappát. A program a demo/for_analysis.png kép szélességét automatikusan 10 cm-re állítja. A demo/for_rectification.jpg képet a két referenciaskála segítségével kalibrálja. Más, ismert szélességű rektifikált fénykép megnyitása előtt jelölje be a rektifikált kép lehetőségét.
+A demo mappában a for_analysis.png és a for_pattern_analysis.jpg is 10 cm széles, rektifikált kép. A for_rectification.jpg képet mindkét mérőskálával kalibrálja.
 
 A helyi képek a böngészőben maradnak. A GitHub megnyitásakor a program lekéri a fájllistát és letölti a kiválasztott fájlt. Ha a lista nem érhető el, a kiadáshoz mellékelt példák közül választhat.
 
@@ -94,31 +104,55 @@ A Vágás részben rajzoljon téglalapot a megtartandó kéreg köré, vagy adja
 
 A Metaadatok hozzáadása gombbal adja meg a minta azonosítóját, a fajt, a törzskerületet, a mellmagassági átmérőt (DBH), a kéregvastagságot, a tájolást és a megjegyzéseket. Kövesse a mezők mértékegységeit. Régebbi munkamenetnél ellenőrizze a tájolást.
 
-## 6. A repedések és a gerincek mérése
+Összehasonlítható terepi minták
 
-A 4/a. Repedéselemzés részben válassza ki a repedések tónusát. A lehetőségek a Sötét, Vörösesbarna, Vegyes és Világos. A Vegyes egyszerre keresi a sötét és vörösesbarna repedéseket. Induljon az alapértékekkel. A nagyobb szerkezeti kernel elsimítja a kis sötét részleteket. A minimális repedésterület növelésével az apró foltokat, a minimális vonalhossz növelésével a repedésfenekek és gerinctetők rövid vonalait szűrheti ki. Ha valódi részletek vesznek el, csökkentse a küszöböt.
+Válasszon egészséges, sérülésmentes fákat és száraz, árnyékos, epifitonoktól lehetőleg mentes kéregfelületet. A keret simuljon a törzsre, a fényképezőgépet tartsa a felülettel szemben. Mindig azonos területet fényképezzen, például mellmagasságban 10 × 10 cm-t az északi és a déli oldalon. A két képhez azonos faazonosítót és eltérő égtájat adjon meg. Jegyezze fel az átmérőt, a fényképezés magasságát és a termőhelyi viszonyokat. A két felvétel egyetlen fát képvisel.
 
-Az oldalak elemzésével elkülönítheti az oldalakat a gerincektől és becsülheti a felszínt. Indítsa el az elemzést. Újabb futtatás előtt mentsen, mert az új eredmények felváltják a korábbi méréseket. A csúszkák módosítása a következő futtatáskor érvényesül. A statisztika és az eredményfájlok a befejezett elemzés beállításait mutatják.
+Barázdált kéregnél a mérőeszköz talpa az ormótetőkön feküdjön. Mérje meg a barázdák mélységét milliméterben, balról jobbra, először a felső, majd az alsó szélen. A két számsort égtájanként külön jegyezze fel. A 4/a lépésben minden adatot a kék vonal megfelelő pontjához rendeljen. A kéregvastagság külön mérés, a metaadatok közé kerül. Bizonytalan mérésnél ismételje meg a mérést vagy hagyja ki az adatot. Fényképről a mélység önmagában nem állapítható meg.
 
-Vesse össze a színeket a kéreggel. Ha nincs találat, ellenőrizze a tónust és a kivágást. Gyenge kontraszt, az egész képet kitöltő repedésmaszk vagy hiányos eredmény esetén ellenőrizze a felvételt, a megvilágítást és a léptéket. Az N/A és az üres cella hiányzó értéket jelöl. Ezt különítse el a nullától.
+## 6. A barázdák és az ormók mérése
+
+A 4/a. Barázdaelemzés részben válassza ki a barázdák tónusát. A lehetőségek a Sötét, Vörösesbarna, Vegyes és Világos. A Vegyes egyszerre keresi a sötét és vörösesbarna barázdákat. Induljon az alapértékekkel. A nagyobb szerkezeti kernel elsimítja a kis sötét részleteket. A minimális barázdaterület növelésével az apró foltokat, a minimális vonalhossz növelésével a barázdaaljak és ormótetők rövid vonalait szűrheti ki. Ha valódi részletek vesznek el, csökkentse a küszöböt.
+
+A kéreg értelmezése
+
+Zoltán és Korda (2025) hat fő kéregtípust különít el a közép-európai fásszárúaknál. A pöndörödő kéreg leváló részei felkunkorodnak. A szalagos kéreg hosszú sávokban függ a törzsön. A sima kéregen apró paraszemölcsök vagy növekedési rajzolatok is lehetnek. A dudoros kéreg kiemelkedései fásak. A ripacsos kéreg rombusz alakú, gyakran függőlegesen felnyíló paraszemölcseinek átmérője eléri az 1 cm-t. A felhasadozó kérgekhez tartoznak a pikkelyes, lemezes és barázdált formák. A 4/b elemzésben kapott rombusz alak önmagában nem igazolja a ripacsos kéregtípust.
+
+![Kéregtípusok léptékkel és törzsátmérővel. Zoltán és Korda (2025), 2. ábra, CC BY 4.0.](../figures/bark-types.jpg)
+
+A hosszan kiemelkedő felület az ormó. Mély keresztbarázdák az ormókat cserepekre tagolhatják. A kiemelkedés és a barázda között lejtős oldal húzódik. Az ormótetőt és a barázdaaljat vonal jelzi a képen. A ferdén kereszteződő barázdák hálózata még nem feltétlenül cserepes kéreg. A cikk terepi szabálya szerint a 2 cm-t meghaladó átlagos távolság ritka, a 2 cm-nél magasabb ormó mély barázdáltságot jelez. Ezeket a terepen ellenőrizze. Az automatikus irányosztály egyetlen mikrokvadrátra vonatkozik.
+
+![Cserepek, hosszanti ormók, oldalak és barázdák. Zoltán és Korda (2025), 6. ábra, CC BY 4.0.](../figures/terminology.png)
+
+Az oldalak elemzésével elkülönítheti az oldalakat az ormóktól és becsülheti a felszínt. Indítsa el az elemzést. Újabb futtatás előtt mentsen, mert az új eredmények felváltják a korábbi méréseket. A csúszkák módosítása a következő futtatáskor érvényesül. A statisztika és az eredményfájlok a befejezett elemzés beállításait mutatják.
+
+Vesse össze a színeket a kéreggel. Ha nincs találat, ellenőrizze a tónust és a kivágást. Gyenge kontraszt, az egész képet kitöltő barázdamaszk vagy hiányos eredmény esetén ellenőrizze a felvételt, a megvilágítást és a léptéket. Az N/A és az üres cella hiányzó értéket jelöl. Ezt különítse el a nullától.
 
 ## 7. Foltok vizsgálata és a terepi mélységadatok felvétele
 
-A Nézet és rétegek részben kapcsolhatók a piros repedések, zöld gerincek, rózsaszín oldalak, kék repedésfenekek és narancssárga gerinctetők. A vonalak a foltok becsült közepét követik. A mélységet a fán kell megmérni. Az összes réteget együtt is megjelenítheti vagy elrejtheti. Kapcsolja be a V / X szakaszokat az elágazások és kereszteződések megtekintéséhez. Az azonosításhoz vigye a mutatót egy csomópont közelébe.
+A Nézet és rétegek részben kapcsolhatók a piros barázdák, zöld ormók, rózsaszín oldalak, kék barázdaaljak és narancssárga ormótetők. A vonalak a foltok becsült közepét követik. A mélységet a fán kell megmérni. Az összes réteget együtt is megjelenítheti vagy elrejtheti. Kapcsolja be a V / X szakaszokat az elágazások és kereszteződések megtekintéséhez. Az azonosításhoz vigye a mutatót egy csomópont közelébe.
 
-A Folt-vizsgálóval a mutató alatti összefüggő folt és a hozzá tartozó repedésfenék vagy gerinctető kiemelkedik. Kattintással láthatja a típust, sorszámot, területet, szélességet és hosszt. Az oldalak méretei a foltot legszorosabban befoglaló téglalapra vonatkoznak. A mutató elmozdításakor a kiemelés eltűnik. Kilépéshez kattintson ismét az ikonra vagy nyomja meg az Esc billentyűt.
+A Folt-vizsgálóval a mutató alatti összefüggő folt és a hozzá tartozó barázdaalj vagy ormótető kiemelkedik. Kattintással láthatja a típust, sorszámot, területet, szélességet és hosszt. Az oldalak méretei a foltot legszorosabban befoglaló téglalapra vonatkoznak. A mutató elmozdításakor a kiemelés eltűnik. Kilépéshez kattintson ismét az ikonra vagy nyomja meg az Esc billentyűt.
 
-Először a fán mérje meg a repedés mélységét. Jelenítse meg a kék repedésfenekeket. Válassza a Repedésmélység hozzáadása gombot, kattintson a megfelelő kék vonal közelébe, és írja be a mért mélységet milliméterben. Ismételje meg a többi mérési helyen. A megjelölt szakaszok láthatók maradnak. A mélységet a szakasz fölé vitt mutatóval olvashatja le. Hibás adat törléséhez kattintson jobb gombbal a jelölésre és válassza a törlést. Az Esc billentyűvel fejezheti be.
+Először a fán mérje meg a barázda mélységét. Jelenítse meg a kék barázdaaljakat. Válassza a Barázdamélység hozzáadása gombot, kattintson a megfelelő kék vonal közelébe, és írja be a mért mélységet milliméterben. Ismételje meg a többi mérési helyen. A megjelölt szakaszok láthatók maradnak. A mélységet a szakasz fölé vitt mutatóval olvashatja le. Hibás adat törléséhez kattintson jobb gombbal a jelölésre és válassza a törlést. Az Esc billentyűvel fejezheti be.
 
-A repedéselemzés statisztikájában a mintaadatok és a beállítások után a repedések, gerincek, mélységadatok, oldalfelületek és ökológiai mutatók következnek. Összehasonlítás előtt ellenőrizze a megmért hosszt és a kizárt adatok számát. A többletfelület becsléséhez oldalakra és mélységadatokra is szükség van.
+A barázdaelemzés statisztikájában a mintaadatok és a beállítások után a barázdák, ormók, mélységadatok, oldalfelületek és ökológiai mutatók következnek. Összehasonlítás előtt ellenőrizze a megmért hosszt és a kizárt adatok számát. A többletfelület becsléséhez oldalakra és mélységadatokra is szükség van.
 
 ## 8. A kéreg felszínén látható képletek számlálása és mérése
 
 Töltsön be egy ismert szélességű rektifikált képet. Nyissa meg a 4/b. Mintázatelemzés részt, hagyja a Vizsgálati terület mezőt a Mikrokvadrát értéken, és indítsa el a mintázatelemzést. Ehhez nem kell elvégeznie a 4/a lépést, és nem szükséges előre példákat jelölnie.
 
-Ha csak a gerinceket szeretné vizsgálni, előbb végezze el a 4/a elemzést, és ellenőrizze a gerincek besorolását. A 4/b részben válassza a Csak a gerincek lehetőséget, majd indítsa el az elemzést. A Vizsgált terület bekapcsolásával zölden látható a figyelembe vett felszín. A sűrűség és a borítás alapja a számlálókereten belüli gerincek területe. Ha 40 cm² gerincen 12 képlet található, a sűrűség 100 cm² gerincfelületre vetítve 30. A teljes 100 cm²-es képen ugyanez a darabszám 12-es sűrűséget adna. A Statisztika először a gerincekre vonatkozó 4/b eredményeket mutatja, majd a 4/a eredményeket.
+Kombinált kéregnél a korábbi mintázat a barázdák kialakulása után is látható. A cikk ide sorolja a kettős kérget is, amikor a törzs töve és felsőbb része eltér. A két zónát külön fényképezze. A fiatalabb kéreg mintázata gyakran az ormón marad meg. A keresési területet a tényleges felszín alapján válassza ki.
 
-A képlet középpontjának a gerincre kell esnie. A borításba csak a gerincre eső rész számít bele. A gerinc szélén csonka körvonalakat a méret és az alak összesítéséből kihagyjuk. Más terület elemzése vagy a gerincek újraosztályozása előtt mentse a .bark munkamenetet, mert ezek a műveletek törlik a korábbi gerincvizsgálatot.
+![Időskori kérgek. A D és E példa kombinált kérget mutat. Zoltán és Korda (2025), 5. ábra, CC BY 4.0.](../figures/mature-bark.jpg)
+
+Töltsön be egy kombinált mintát és futtassa a 4/a elemzést. Hasonlítsa össze a piros barázdákat, a rózsaszín oldalakat és a zöld ormókat a fotóval. Válassza a Tovább a 4/b lépésre gombot. A minta alapján javasolt terület és képlettípus az indítás előtt módosítható.
+
+A Betula pendula és az Ulmus pumila képén próbálja ki a Vörösesbarna (kombinált kéreg) tónust az oldalak elemzésével. A nyíren ellenőrizze, hogy a sötétszürke oldalak a felső szélen is elkülönülnek-e a fehér felülettől. Válassza a Csak az ormók területet, és keressen keresztirányú paraszemölcsöket. A szilen figyeljen a paraszemölcsökre emlékeztető vékony hosszanti hasadásokra.
+
+A Broussonetia papyrifera képén ugyanezt a tónust próbálja ki az oldalak elemzése nélkül. Válassza a Csak a barázdák és a Vörösesbarna paraszemölcsök beállítást. Így ellenőrizhető az a feltevés, hogy ezen a képen a képletek a barázdált részekre esnek. A tanulmány ennél a fajnál mintázott sima kérget is leír. Minden egyed besorolását külön ellenőrizze.
+
+A Vizsgált terület réteggel ellenőrizze a mintaterületet. Csak a kiválasztott osztályba és a margón belülre eső középpontok számítanak. A borításhoz a körvonalak területének ide eső részét vesszük figyelembe. A csonka körvonalak kimaradnak az alakátlagokból. A sűrűség a kiválasztott területre vonatkozik. Összehasonlításhoz jegyezze fel a választást. Területváltás előtt mentsen külön .bark fájlt.
 
 A program ismétlődő színfoltokat, mintázott felületű képleteket, hosszú keresztirányú képleteket vagy helyi fényességkülönbségeket keres. Az alkalmazott módszert a Statisztika részben találja. Hasonlítsa össze a sárga körvonalakat a kéreggel, különösen az összeérő képleteknél és a kép szélein. Az automatikus eredmények azonnal megtekinthetők és menthetők. Telefonon az Eredmények lapon találja a statisztikát.
 
@@ -130,15 +164,19 @@ A Nézet és rétegek az aktuális elemzés rétegeit mutatja. Ha mindkét elemz
 
 A sárga körvonalak az észlelt képleteket jelölik. Ezeket a program automatikusan beszámítja, de az Ellenőrzés során módosíthatja őket. Minták összehasonlítása előtt keressen kimaradt képleteket és tévesen megjelölt árnyékokat. Döntse el, hogyan számolja az összeérő párokat, és minden mintán ugyanazt a szabályt kövesse. Ha a program eléri az 1000 képletes korlátot, a sűrűség értékelése előtt szűkítse a keresést, vagy vágja körbe a mintát.
 
-A keresés után válassza az Ellenőrzés gombot. A foltvizsgáló is bekapcsol. Vigye a mutatót egy képlet fölé vagy érintse meg a képletet a sorszám, az alak és a méret megtekintéséhez. Az eszköztár foltvizsgáló ikonjával ellenőrzés közben ki- és bekapcsolhatja a mérési feliratot. Ha mindkét elemzés elkészült, a képleteken kívüli pontra kattintva az ottani repedést, gerincet vagy oldalfelületet is megvizsgálhatja.
+A keresés után válassza az Ellenőrzés gombot. A foltvizsgáló is bekapcsol. Vigye a mutatót egy képlet fölé vagy érintse meg a képletet a sorszám, az alak és a méret megtekintéséhez. Az eszköztár foltvizsgáló ikonjával ellenőrzés közben ki- és bekapcsolhatja a mérési feliratot. Ha mindkét elemzés elkészült, a képleteken kívüli pontra kattintva az ottani barázdát, ormót vagy oldalfelületet is megvizsgálhatja.
+
+A keresés után a felső sáv Foltvizsgáló ikonjával közvetlenül is megnyithatja az ellenőrzést.
 
 Az Elfogadás hatására a valódi találat türkiz színűre vált. Az Elvetés kizárja a téves találatot. A Következő gombbal továbbléphet. A Mindet elfogadja gomb megerősítés után minden függőben lévő találatot elfogad. Előtte nézze át a teljes képet. A Kész gombbal zárhatja le az ellenőrzést.
 
-A képlet típusát és alakját külön ellenőrizze. A rombusz például a körvonalat írja le. Annak eldöntéséhez, hogy a képlet lenticella-e, szükség lehet terepi ellenőrzésre. A szemből készített fényképen a dudor vetülete látszik, magassága ebből nem állapítható meg.
+A képlet típusát és alakját külön ellenőrizze. A rombusz például a körvonalat írja le. Annak eldöntéséhez, hogy a képlet paraszemölcs-e, szükség lehet terepi ellenőrzésre. A szemből készített fényképen a dudor vetülete látszik, magassága ebből nem állapítható meg.
 
 A Körvonal szerkesztése vagy törlés részben az Újrarajzolás gombbal javíthatja a pontatlan körvonalat. Ha egy körvonal két képletet fog közre, válassza a Szétvágás gombot, és két ponttal jelölje ki a köztük húzódó választóvonalat. Az Egyesítés gomb után jelölje ki a második képletet is. Ellenőrizze az új körvonalat, mert az a két rész közötti területet is magában foglalja.
 
 Az Ellenőrzés során a Középpont eszközzel egy érintéssel rögzítheti a kimaradt képlet helyét és beleszámíthatja a darabszámba. Ha a méretét és az alakját is mérné, válassza a Körberajzolás gombot. Jelöljön ki sorban legalább három pontot a határ mentén, majd válassza a Körvonal lezárása gombot. A kettős számlálás elkerülésére képletenként egy eszközt használjon. Akkor is hozzáadhat képletet, ha a keresés nem talált egyet sem.
+
+Új kereséskor a felvett középpont megtartja azonosítóját és a Hozzáadott képletek között marad. Ha a kereső megfelelő körvonalat talál körülötte, a pont annak területi súlypontjába kerül. Egyébként méret nélküli megfigyelés marad. Saját körvonalat az újrarajzolással adhat meg.
 
 A Speciális beállítások részt csak akkor nyissa meg, ha változtatni szeretne a keresésen vagy a mérésen.
 
@@ -150,34 +188,40 @@ A Számlálókeret margója alaphelyzetben 0 mm, így a teljes kép számít. Az
 
 Az Ellenőrzött példák használata lehetőség bekapcsolásával a program ugyanazon kép újabb keresésekor előnyben részesíti az elfogadott képletekhez hasonlókat, és ritkábban javasol az elvetettekhez hasonlókat. Ellenőrzött példák nélkül a kapcsoló nem befolyásolja az eredményt. A keresés beállításainak módosítása után indítsa újra a mintázatelemzést. Az új javaslatok a függőben lévő találatokat váltják fel. Az elfogadott és elvetett bejegyzések megmaradnak.
 
-Az elvetett találat ellenpéldaként megmarad. A Nézet és rétegek részben az Elvetve bekapcsolásával ismét megtekintheti. A Törlés eltávolítja a bejegyzést, a Visszavonás az előző módosítást vonja vissza. A Mintázatok törlése eltávolítja a mintázatelemzés adatait, a repedéselemzés eredményei megmaradnak. Törlés vagy új módszer kipróbálása előtt mentse el a munkamenetet.
+Az elvetett találat ellenpéldaként megmarad. A Nézet és rétegek részben az Elvetve bekapcsolásával ismét megtekintheti. A Törlés eltávolítja a bejegyzést, a Visszavonás az előző módosítást vonja vissza. A Mintázatok törlése eltávolítja a mintázatelemzés adatait, a barázdaelemzés eredményei megmaradnak. Törlés vagy új módszer kipróbálása előtt mentse el a munkamenetet.
 
 ## 10. Mentés és újrakezdés
 
-A .bark munkamenet megőrzi a képet, a léptéket, a beállításokat és mindkét elemzés eredményeit, így a gerincek térképét, a képletek körvonalait és az ellenőrzés során hozott döntéseket is. Megnyitáskor a program ezekből újraszámítja a mintázat mutatóit. A korábbi, mintázati összesítést még nem tartalmazó munkamenetek is megnyithatók. Az eredeti fényképet külön őrizze meg. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti.
+A .bark munkamenet megőrzi a képet, a léptéket, a beállításokat és mindkét elemzés eredményeit, így az osztályok térképét, a képletek körvonalait és az ellenőrzés során hozott döntéseket is. Megnyitáskor a program ezekből újraszámítja a mintázat mutatóit. A korábbi, mintázati összesítést még nem tartalmazó munkamenetek is megnyithatók. Az eredeti fényképet külön őrizze meg. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti.
 
-A CSV exportálása mintánként egy sort ment. A 4/a után a repedéselemzés, a 4/b után a mintázatelemzés oszlopait tartalmazza. Ha mindkettőt elvégezte, mindkét eredmény ugyanabba a sorba kerül. A rétegek láthatósága nem módosítja az exportot. A CSV összefűzése az összeillő fájlokat egyesíti, és üresen hagyja a hiányzó mezőket.
+A CSV exportálása mintánként egy sort ment. A 4/a után a barázdaelemzés, a 4/b után a mintázatelemzés oszlopait tartalmazza. Ha mindkettőt elvégezte, mindkét eredmény ugyanabba a sorba kerül. A rétegek láthatósága nem módosítja az exportot. A CSV összefűzése az összeillő fájlokat egyesíti, és üresen hagyja a hiányzó mezőket.
 
 A mintázat oszlopai közé tartozik a vizsgált terület, a keresés beállításai, a darabszám, a borítás és az alak szerinti eloszlás. A Pattern_count az elfogadott és függőben lévő, a Pattern_reviewed_count csak az elfogadott képleteket számolja a kereten belül. Az egyedi körvonalak és döntések megőrzéséhez mentse a .bark munkamenetet. Az üres mező különbözik a mért nullától.
 
 A kép törlése kiüríti a munkaterületet. Törlés, képcsere vagy a lap bezárása előtt mentsen.
 
-## 11. Több kép kötegelt elemzése
+## 11. Több kép tömbösített elemzése
 
-Azonos valós szélességű, már rektifikált képeket használjon. A fájlnevek kiterjesztés nélkül is legyenek egyediek. Nyissa meg a mappát kötegelt elemzéshez, vagy jelöljön ki több képet. Írja be a közös szélességet, ellenőrizze az előnézetet, majd válasszon a Kötegelt elemzés lehetőségei közül.
+Azonos valós szélességű, már rektifikált képeket használjon. A fájlnevek kiterjesztés nélkül is legyenek egyediek. Nyissa meg a mappát tömbösített elemzéshez, vagy jelöljön ki több képet. Írja be a közös szélességet, ellenőrizze az előnézetet, majd válasszon a Tömbösített elemzés lehetőségei közül.
 
-A 4/a. Repedéselemzés minden képen a kiválasztott repedéstónust, küszöbértékeket és az oldalelemzés beállítását használja.
+A 4/a. Barázdaelemzés minden képen a kiválasztott barázdatónust, küszöbértékeket és az oldalelemzés beállítását használja.
 
-A 4/b. Mintázatelemzés minden képen a mikrokvadrát képleteit keresi. Indítás előtt igény szerint módosíthatja a Speciális beállításokat. Ehhez az elemzéshez nem kell repedéstónust választani.
+A 4/b. Mintázatelemzés minden képen a mikrokvadrát képleteit keresi. Indítás előtt igény szerint módosíthatja a Speciális beállításokat. Ehhez az elemzéshez nem kell barázdatónust választani.
 
-A 4/a + 4/b. Mindkét elemzés módban a program minden képen először a repedéseket elemzi. A Vizsgálati terület mezőben válassza a Mikrokvadrát lehetőséget a teljes kerethez, vagy a Csak a gerincek lehetőséget az adott képen azonosított gerincekhez. Ha a számlálókereten belül nincs gerincterület, a kép a nem mentett fájlok listájára kerül. A feldolgozás a következő képpel folytatódik.
+A 4/a + 4/b mód minden fényképen először elvégzi az osztályozást. A Mikrokvadrát, Csak az ormók vagy Csak a barázdák közül választhat. Az eredmény mindig az adott kép maszkját használja. Ha a margón belül üres a kiválasztott terület, a kép a nem mentett fájlok közé kerül, a feldolgozás folytatódik. Az eltérő tónust vagy képlettípust igénylő képeket külön csoportban elemezze.
 
-A beállítások alatt válassza a Kötegelt elemzés indítása gombot. Minden képhez egy .bark munkamenet és egyetlen adatsort tartalmazó CSV készül. A képletek ellenőrzéséhez vagy módosításához nyissa meg a kép .bark fájlját, és válassza az Ellenőrzés lehetőséget. Az egyik képen hozott döntések nem befolyásolják más képek elemzését. Az egyedi vágást a kötegelt elemzés előtt végezze el, a mintaadatokat pedig a mentett munkamenetekben adja meg.
+A beállítások alatt válassza a Tömbösített elemzés indítása gombot. Minden képhez egy .bark munkamenet és egyetlen adatsort tartalmazó CSV készül. A képletek ellenőrzéséhez vagy módosításához nyissa meg a kép .bark fájlját, és válassza az Ellenőrzés lehetőséget. Az egyik képen hozott döntések nem befolyásolják más képek elemzését. Az egyedi vágást a tömbösített elemzés előtt végezze el, a mintaadatokat pedig a mentett munkamenetekben adja meg.
 
 Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark és a CSV fájl. Meglévő fájlpároknál dönthet a kihagyásról vagy az újrafeldolgozásról. A .bark.pending fájl megszakadt mentést jelez. A hiányos fájlpár felülírása előtt ellenőrizze a meglévő eredményeket. Fájlkijelölés esetén mentsen el minden letöltött ZIP-fájlt. Nagy kötegnél a program a letöltések között szünetet tart. A szünetben az elkészült eredményeket is letöltheti. Leállításkor az aktuális kép még elkészül. Folytatáskor az aktuális beállítások vonatkoznak a hátralévő képekre. Mentésig ne zárja be a lapot. Nézze át az összesítés figyelmeztetéseit és a sikertelen fájlokat.
 
 ## 12. Nyelv, súgó és kapcsolat
 
 Magyar nyelvű böngészőben az alkalmazás magyarul indul. Az EN és HU gombbal válthat nyelvet. A Súgó ezt a kézikönyvet, a könyv ikon a műszaki leírást nyitja meg. A menüből fejezetet választhat. A lejátszás ikon vezetett bemutatót indít. Az Információ a verziót, a szerzőt és az elérhetőséget mutatja. A hivatkozás gombbal kimásolhatja a szoftver adatait. Bezáráshoz használja a Bezárás gombot, az Esc billentyűt vagy kattintson az ablakon kívülre.
+
+A tanulmány 115 közép-európai fásszárú taxon vesszőjének, fiatal és érett kérgének bélyegeit ismerteti. Határozókulcsai a megfigyelt bélyegeket kombinálják. Az alkalmazás egy fénykép kiválasztott jellegeit méri. Fajhatározás előtt ellenőrizze a fejlődési állapotot, a termőhelyet és a további terepi bélyegeket. A cikk ábráinak licence https://creativecommons.org/licenses/by/4.0/
+
+Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark Macroscopic Morphology for Central European Woody Species. Forests 16(10), 1586. https://doi.org/10.3390/f16101586
+
+Zoltán L., Szarvas G. (2027): Bark microquadrat analyzer 1.0.
 
 A felső sáv bogár ikonjával megnyithatja az alapértelmezett levelezőprogramot. Írja le, milyen lépések után mit tapasztalt. Ha van megnyitott kép, az elemzőben válassza a .bark letöltése gombot, majd csatolja a fájlt a levélhez. A fájl tartalmazza a képet, a méréseket, a metaadatokat és a megjegyzéseket. Küldés előtt ellenőrizze őket. Melléklet nélkül is elküldheti a hibajelentést.

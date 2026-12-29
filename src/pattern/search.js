@@ -1,3 +1,4 @@
+import { samplingMask } from './area.js';
 import { withDetections } from './model.js';
 import { patternResults } from './results.js';
 
@@ -22,7 +23,7 @@ export async function searchPatterns(state, pattern, { signal, onProgress } = {}
       worker.postMessage({
         image: { data: imageData.data, width: imageData.width, height: imageData.height },
         scale: pxPerCm, settings, examples,
-        ridgeMask: settings.area === 'ridge' ? analysis.ridgeMask : null,
+        areaMask: samplingMask(analysis, settings.area),
       });
     });
     const updated = withDetections(pattern, result, imageData.width, imageData.height);

@@ -1,10 +1,11 @@
-import { validRidge } from './area.js';
+import { restricted, validSamplingMask } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 
 export const PATTERN_VERSION = 1;
 export const MAX_OBJECTS = 1000;
 export const MAX_VERTICES = 128;
-const methods = ['contrast', 'warm', 'groups', 'strips'];
+export const lenticelTargets = ['acrossLenticel', 'warmLenticel'];
+const methods = [...lenticelTargets, 'contrast', 'warm', 'groups', 'strips'];
 export const kinds = ['lenticel', 'knob', 'other', 'unknown'];
 export const shapes = ['round', 'ellipse', 'diamond', 'irregular', 'unknown'];
 export const defaultSettings = Object.freeze({
@@ -19,7 +20,7 @@ function requireValid(value) {
 
 export function validParameters(s) {
   const within = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
-  return !!s && ['whole', 'ridge'].includes(s.area) && ['mixed', 'lenticel', 'knob', 'other'].includes(s.target) &&
+  return !!s && ['whole', 'ridge', 'fissure'].includes(s.area) && ['mixed', 'lenticel', 'knob', 'other', ...lenticelTargets].includes(s.target) &&
     ['both', 'light', 'dark'].includes(s.tone) &&
     within(s.minMm, 0.01, 1000) && within(s.maxMm, 0.01, 1000) && s.minMm < s.maxMm &&
     Number.isInteger(s.sensitivity) && within(s.sensitivity, 1, 100) &&
@@ -131,7 +132,13 @@ export function appendObjects(pattern, items) {
 // Reviewed features survive each search, including the negative examples.
 // Only pending suggestions can be replaced by a subsequent detector run.
 export function withDetections(pattern, result, width, height) {
-  const kept = pattern.objects.filter(o => o.status !== 'pending');
+  const matches = new Map((result.matches ?? []).map(m => [m.id, m]));
+  const kept = pattern.objects.filter(o => o.status !== 'pending').map(o => {
+    const match = matches.get(o.id);
+    if (!match || o.source !== 'manual' || o.status !== 'accepted' || o.points.length !== 1) return o;
+    requireValid(kinds.includes(match.kind) && validOutline(match.points, width, height) && contains(match.points, o.points[0]));
+    return { ...o, points: match.points, kind: o.kind === 'unknown' ? match.kind : o.kind };
+  });
   const suggestions = result.objects.slice(0, MAX_OBJECTS - kept.length).map(({ points, kind, score }) => {
     requireValid(points.length > 2 && validOutline(points, width, height) && kinds.includes(kind) &&
       Number.isFinite(score) && score >= 0 && score <= 1);
@@ -149,14 +156,14 @@ export function withDetections(pattern, result, width, height) {
 
 // Import only known fields. Never trust a saved summary, object count or
 // screen position. Geometry and statistics are recomputed from the outlines.
-export function restorePatterns(saved, width, height, pxPerCm, ridgeMask = null) {
+export function restorePatterns(saved, width, height, pxPerCm, areaMask = null) {
   if (saved == null) return null;
   checkDimensions(width, height, true);
   checkScale(width, pxPerCm);
   // Version 1 archives written before the ridge option always sampled the full frame.
   const source = { area: 'whole', ...saved.settings };
   requireValid(saved.version === PATTERN_VERSION && validSettings(source, width, height, pxPerCm));
-  if (source.area === 'ridge') requireValid(validRidge(ridgeMask, width, height, source.marginMm * pxPerCm / 10));
+  if (restricted(source.area)) requireValid(validSamplingMask(areaMask, width, height, source.marginMm * pxPerCm / 10));
   requireValid(Array.isArray(saved.objects) && saved.objects.length <= MAX_OBJECTS);
   const settings = Object.fromEntries(Object.keys(defaultSettings).map(k => [k, source[k]]));
   const ids = new Set();

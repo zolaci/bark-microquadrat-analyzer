@@ -304,6 +304,9 @@ export function tracePatchLine(cv, compCrop, w, h, minLenPx, frameInfo = null, p
 
   const dt = lineDt(cv, mask, w, h, openFlags);
 
+  // The legacy floor overwhelms distance weighting in broad patches.
+  // Keep the medial preference even when the centre is tens of pixels deep.
+  const floor = settings?.refineLines ? 0.00005 : 0.02;
   const centreCost = new Float64Array(total);
   let maxRaw = 0.0;
   for (let p = 0; p < total; p++) {
@@ -312,7 +315,7 @@ export function tracePatchLine(cv, compCrop, w, h, minLenPx, frameInfo = null, p
     if (rc > maxRaw) maxRaw = rc;
   }
   for (let p = 0; p < total; p++) {
-    centreCost[p] = 0.02 + centreCost[p] / maxRaw;
+    centreCost[p] = floor + centreCost[p] / maxRaw;
   }
 
   // 1) Two tips of the patch
@@ -506,7 +509,7 @@ export function tracePatchLine(cv, compCrop, w, h, minLenPx, frameInfo = null, p
       }
       const denomC = Math.max(1e-9, maxRawC);
       for (let p = 0; p < totalC; p++) {
-        costC[p] = 0.02 + costC[p] / denomC;
+        costC[p] = floor + costC[p] / denomC;
       }
     }
 
@@ -728,7 +731,11 @@ export function tracePatchLine(cv, compCrop, w, h, minLenPx, frameInfo = null, p
 
     const segLenDp = _polylineLength(p);
     const epsilon = Math.min(3.0, Math.max(1.0, segLenDp * 0.015));
-    const seg = _approxPolyDP(cv, p, epsilon);
+    let seg = _approxPolyDP(cv, p, epsilon);
+    if (settings?.refineLines && seg.some((pt, i) => i && !isLineInMask(seg[i-1], pt, mask, w, h))) {
+      // Simplification can cut a bend across a neighbouring class.
+      seg = p;
+    }
 
     if (_polylineLength(seg) > minOutLen) {
       segments.push(seg);

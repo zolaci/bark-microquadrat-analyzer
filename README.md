@@ -12,13 +12,13 @@ Choose **Agree and start a guided demo** on the welcome screen or use the **play
 
 - **Rectification** opens [for_rectification.jpg](demo/for_rectification.jpg). Trace the highlighted positions on each blue band. Keep one mark per millimetre, including 0 and 100, for 101 marks per scale. **Load mm marks** restores an editable reference set. Calibrate each scale with marks 40 and 50 (4 cm and 5 cm). Confirm 1 cm for the ten intervals between them. Rectify the photo and choose **Crop by margins** to remove the bands.
 - **Fissure analysis** opens [for_analysis.png](demo/for_analysis.png), a rectified sample 10 cm wide. Choose **Mixed** for the dark and reddish-brown fissures, keep the default parameters and explore patch measurements and statistics.
-- **Pattern analysis** opens [MCS 26 (3).jpg](test_images/MCS%2026%20%283%29.jpg). Run 4/b, inspect the yellow outlines of the long horizontal marks, try optional corrections and compare density with projected cover.
+- **Pattern analysis** opens [for_pattern_analysis.jpg](demo/for_pattern_analysis.jpg). Run 4/b, inspect the yellow outlines of the long horizontal marks, try optional corrections and compare density with projected cover.
 
 All three tours teach swipe navigation on phones and end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
 
 Four supplier labels were removed from the reference scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
-Choose **Open from GitHub** to start in `test_images` on `main`. Unrectified field photographs appear first, followed by **4/a. Fissure analysis** and **4/b. Pattern analysis**. Both analysis groups open at a calibrated width of 10 cm. Opening a photo lets you check it and choose settings before starting the analysis. To practise independently, go up one level and open the `demo` folder. The app sets the width of `demo/for_analysis.png` to 10 cm. The JPEG needs calibration.
+Choose **Load test images** to start in `test_images` on `main`. Unrectified field photographs appear first, followed by **4/a. Fissure analysis**, **4/b. Pattern analysis** and **4/a + 4/b. Combined bark**. The suffixes are `_rectification`, `_fissure`, `_pattern` and `_fissure+pattern`. Rectified examples use a calibrated width of 10 cm. The framed Quercus pubescens photo requires rectification. Opening a photo lets you check it and choose settings before starting the analysis. To practise independently, go up one level and open the `demo` folder. The app sets the width of `demo/for_analysis.png` to 10 cm. The pattern demo is also 10 cm wide. Calibrate for_rectification.jpg.
 
 Sessions keep their saved calibration. For an analyzed example, open `tests/v53/geometry.bark` from the repository root. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
@@ -46,15 +46,15 @@ Measure fissure and ridge networks locally in a Web Worker. The numerical refere
 - Review **Ecological Indices** in the fissure statistics. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure bottoms. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
 - The UTF-8 fissure-only CSV contains 67 fields. Minimum line length (`Min_Line_Length_cm`) applies to both fissure bottoms and ridge tops. CSV merger recognizes the earlier column heading. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
 - Opening a legacy session recalculates measurements from its stored masks, fissure bottoms and ridge tops. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
-- For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and choose **4/a**, **4/b** or **4/a + 4/b**. Set a fissure tone for modes that use 4/a. For combined batches, choose **Microquadrat** or **Ridges only**. Each picture uses its own ridge map and starts with no reviewed examples. Each successful picture produces a .bark session and one CSV row. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Use unique file names even before the extension. A .bark.pending file flags an interrupted pair. Confirm replacement only after checking earlier results. Without folder access, save each ZIP download and choose Continue when the batch pauses.
+- For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and choose **4/a**, **4/b** or **4/a + 4/b**. Set a fissure tone for modes that use 4/a. For combined batches, choose **Microquadrat**, **Ridges only** or **Fissures only**. Each picture uses its own classification and starts with no reviewed examples. Each successful picture produces a .bark session and one CSV row. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Use unique file names even before the extension. A .bark.pending file flags an interrupted pair. Confirm replacement only after checking earlier results. Without folder access, save each ZIP download and choose Continue when the batch pauses.
 
-New fissure classifications use method revision `1.0-r2`, recorded in `Segmentation_Version` and the session method details. This revision fixes the random seed for each image, the side-analysis stopping criteria, directional colour linking and missing regions during OpenCV memory growth. Rerunning older images can change numerical results. Keep the original .bark files and use a consistent revision across a study.
+New fissure classifications use method revision `1.0-r3`, recorded in `Segmentation_Version` and the session method details. This revision traces the final classified components, improves centring in wide ridges and reconnects short breaks in light grooves. **Reddish-brown (combined bark)** is an exploratory directional colour model for upright images. For combined samples, check 4/a before starting 4/b. Verify the proposed area and lenticel target against the photograph. Rerunning older images can change numerical results. Keep the original .bark files and use a consistent revision across a study.
 
 ## 4/b. Pattern analysis
 
 Open a rectified photo, check its physical width and go directly to **Pattern analysis**. You can skip fissure tone selection and fissure detection. For a walkthrough, start the **Pattern analysis** demo.
 
-1. Keep **Microquadrat** to measure the entire photograph. To restrict sampling to ridges, run 4/a on the same image first and choose **Ridges only** in 4/b. Use **Analysed area** to check the sampling region. Density and cover use the selected area.
+1. Keep **Microquadrat** to measure the entire photograph. To restrict sampling, run 4/a on the same image first and choose **Ridges only** or **Fissures only** in 4/b. Use **Analysed area** to check the sampling region. Density and cover use the selected area.
 2. Choose **Run pattern analysis**. The search uses colour, local shading or contrast to propose outlines. Statistics appear immediately. **Advanced settings** are optional. See sections 8 and 9 of the manual for the meaning of each setting.
 3. Choose **Review** to inspect and correct the results if needed. Use **Add centre** for a missing count or **Outline** for a footprint and its shape. You can also redraw, split and merge outlines. **Patch inspector** gives details about the feature under the pointer. **Added features** controls the visibility of manual additions.
 4. Save the `.bark` session to retain both summaries, individual records, geometry and review decisions. A repeat search keeps reviewed objects and replaces pending proposals.
@@ -262,3 +262,10 @@ Runs `node --test tests/*.test.js` covering PCA, line-in-mask validation, BFS ro
 **Original Python application:** László Zoltán  
 Eötvös Loránd University, Department of Plant Systematics, Ecology and Theoretical Biology  
 Contact: laszlo.zoltan@ttk.elte.hu
+
+
+## Citation and illustrated guide
+
+Zoltán L., Szarvas G. (2027): Bark microquadrat analyzer 1.0.
+
+The [user manual](docs/en/manual.md) and [Hungarian manual](docs/hu/manual.md) explain the terminology with figures from [Zoltán & Korda (2025), Forests 16, 1586](https://doi.org/10.3390/f16101586) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and drawings from the author’s Jelkulcs v05. The publication covers field identification. The software measurements and automated thresholds require separate validation.

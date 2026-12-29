@@ -28,12 +28,13 @@ function classify(input) {
   const { width, height, filename } = input.imageInfo;
   const data = Uint8Array.from({ length: width * height }, (_, i) =>
     (filename === 'right.png' ? i % width >= 240 : i % width < 200) ? 255 : 0);
-  return { ...input, analysis: { status: 'ok', ridgeMask: { width, height, data } } };
+  const fissureMask = { width, height, data: data.map(v => 255 - v) };
+  return { ...input, analysis: { status: 'ok', fissureMask, ridgeMask: { width, height, data } } };
 }
 
 // Run the real detector without requiring a browser Worker in Node.
 function search({ imageData, pxPerCm, analysis }, pattern) {
-  const result = detectPatterns(imageData, pxPerCm, pattern.settings, pattern.objects, undefined, analysis.ridgeMask);
+  const result = detectPatterns(imageData, pxPerCm, pattern.settings, pattern.objects, undefined, analysis[pattern.settings.area + 'Mask']);
   return withDetections(pattern, result, imageData.width, imageData.height);
 }
 
@@ -74,7 +75,7 @@ test('4/b needs no fissure tone or classifier and resumes after saving the curre
     [['left', '', 'not_run', 1], ['right', '', 'not_run', 2]]);
 });
 
-for (const area of ['whole', 'ridge']) {
+for (const area of ['whole', 'ridge', 'fissure']) {
   test('combined batch requires tone and uses each new classification for ' + area, async () => {
     const saved = [];
     const job = new Batch(photos, 10, { save: (_, state) => saved.push(state) });
@@ -89,10 +90,11 @@ for (const area of ['whole', 'ridge']) {
     assert.deepEqual(job.failed, []);
     assert.deepEqual(job.progress, { done: 2, total: 2, saved: 2 });
     assert.ok(saved.every(s => s.fissureTone === 'Dark' && s.analysis.status === 'ok'));
-    assert.ok(saved.every(s => s.patternLayers.areaLayer === (area === 'ridge')));
+    assert.ok(saved.every(s => s.patternLayers.areaLayer === (area !== 'whole')));
     const results = saved.map(patternResults);
     assert.deepEqual(results.map(r => [r.summary.count, r.summary.areaCm2]),
-      area === 'ridge' ? [[1, 25], [1, 20]] : [[1, 50], [2, 50]]);
+      area === 'fissure' ? [[0, 25], [1, 30]] : area === 'ridge' ? [[1, 25], [1, 20]] : [[1, 50], [2, 50]]);
+    if (area === 'fissure') return assert.ok(results[1].entries[0].center[0] < 200);
     assert.ok(results[0].entries[0].center[0] < 200);
     assert.ok(results[1].entries.at(-1).center[0] > 240);
   });

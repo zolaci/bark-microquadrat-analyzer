@@ -43,47 +43,44 @@ export const demoFolder = 'demo';
 export const demoPaths = {
   rectification: demoFolder + '/for_rectification.jpg',
   analysis: demoFolder + '/for_analysis.png',
-  pattern: sampleFolder + '/MCS 26 (3).jpg',
+  pattern: demoFolder + '/for_pattern_analysis.jpg',
 };
 
-// These original field photos still include the printed scales. Newly added
-// quadrats are rectified irrespective of the extension or an _overlay suffix.
-const originals = new Set([
-  'test_images/35_1_KTT_D (2).jpg',
-  'test_images/35_1_KTT_É (1).jpg',
-  'test_images/35_2_CS_É (2).jpg',
-  'test_images/35_40_CS_É.jpg',
-  'test_images/IMG_20260922_1_CS_D.jpg',
-]);
+const inSamples = path => path.startsWith(sampleFolder + '/') && !!imageFormat({ name: path });
+export const isPatternSample = path => path === demoPaths.pattern ||
+  (inSamples(path) && /_pattern\.[^.]+$/i.test(path));
+export const isCombinedSample = path => inSamples(path) && /_fissure\+pattern\.[^.]+$/i.test(path);
 
-const patternSamples = new Set([
-  demoPaths.pattern,
-  'test_images/FNY 15 (2).jpg',
-  'test_images/ecetfa 17 (2).jpg',
-  'test_images/EH 15 (3).jpg',
-  'test_images/B 26 (2).jpg',
-]);
-export const isPatternSample = path => patternSamples.has(path);
-
+// The 46 cm oak file still contains the entire measuring frame. Keep the
+// suffix grouping but avoid applying a false calibration to this photograph.
+const framedOak = 'test_images/Quercus_pubescens_DBH_46_fissure.jpg';
 export function repositoryWidth(path) {
-  if (path === demoPaths.analysis) return 10;
-  return path.startsWith(sampleFolder + '/') && !originals.has(path) && imageFormat({ name: path })
-    ? 10
-    : null;
+  if (path === demoPaths.analysis || path === demoPaths.pattern) return 10;
+  if (!inSamples(path) || path === framedOak || /_rectification\.[^.]+$/i.test(path)) return null;
+  return 10;
 }
 
-// Follow the workflow order, keeping the example used in the tour first within 4/b.
-export function sampleGroups(files, folder) {
-  const groups = { originals: [], rectifiedSamples: [], patterns: [], sessions: [] };
-  for (const path of patternSamples) {
-    const name = path.slice(sampleFolder.length + 1);
-    if (folder === sampleFolder && files.includes(name)) groups.patterns.push(name);
+// Suggested starting settings are confined to the repository picker. Neither
+// classification nor local imports infer a species from the filename.
+export function samplePlan(path) {
+  if (!inSamples(path)) return null;
+  const name = path.split('/').pop();
+  if (isCombinedSample(path)) {
+    const grooves = /^Broussonetia_papyrifera_/i.test(name);
+    return { tone: 'Reddish-brown (combined bark)', sides: !grooves,
+      area: grooves ? 'fissure' : 'ridge', target: grooves ? 'warmLenticel' : 'acrossLenticel' };
   }
+  return /^(Gingko|Ginkgo)_biloba_/i.test(name) ? { tone: 'Light', sides: false } : null;
+}
+
+export function sampleGroups(files, folder) {
+  const groups = { originals: [], rectifiedSamples: [], patterns: [], combined: [], sessions: [] };
   for (const name of files) {
     const path = folder + '/' + name;
-    if (isPatternSample(path)) continue;
     if (/\.bark$/i.test(name)) groups.sessions.push(name);
-    else if (repositoryWidth(path)) groups.rectifiedSamples.push(name);
+    else if (isCombinedSample(path)) groups.combined.push(name);
+    else if (isPatternSample(path)) groups.patterns.push(name);
+    else if (repositoryWidth(path) || path === framedOak) groups.rectifiedSamples.push(name);
     else groups.originals.push(name);
   }
   return Object.entries(groups).filter(([, names]) => names.length);

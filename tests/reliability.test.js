@@ -114,3 +114,27 @@ test('a fatal worker error pauses a batch without consuming the current file', a
   assert.equal(job.phase,'finished');
   assert.equal(job.progress.saved,1);
 });
+
+test('current tracer covers narrow final regions and stays inside the classified surface', () => {
+  const width = 300, height = 270, data = new Uint8ClampedArray(width * height * 4);
+  for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
+    const line = Math.abs(x - (60 + 12*Math.sin(y/36))) < 5 || Math.abs(x - (155 + y*.2)) < 6;
+    data.set(line ? [153,63,38,255] : [218,212,208,255], (y*width+x)*4);
+  }
+  const a = runV53(cv, {width, height, data}, {
+    refineLines:true, kernelCm:.05, pxPerCm:30, minAreaCm2:.15, minLineLengthCm:.05,
+    analyzeSides:true, fissureTone:'Reddish-brown (combined bark)', snapshot:{ width,height },
+  });
+  assert.equal(a.status,'ok');
+  assert.equal(a.methodRevision, '1.0-r3');
+  assert.equal(a.fissureMetrics.length,2);
+  assert.equal(Object.keys(a.fissureBottomPts).length,2);
+  for (const lines of Object.values(a.fissureBottomPts)) {
+    assert.ok(lines.length);
+    const ys = lines.flat().map(([,y]) => y);
+    assert.ok(Math.max(...ys)-Math.min(...ys) >= height - 5);
+    for (const [x,y] of lines.flat()) assert.ok(a.fissureMask.data[Math.round(y)*width+Math.round(x)]);
+  }
+  assert.ok(a.ridgeTopPtsList.length > 1);
+  for (const [x,y] of a.ridgeTopPtsList.flat()) assert.ok(a.ridgeMask.data[Math.round(y)*width+Math.round(x)]);
+});

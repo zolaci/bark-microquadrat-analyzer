@@ -5,7 +5,7 @@ import JSZip from 'jszip';
 import { createBarkArchive } from './session.js';
 import { buildCsvString } from './csv.js';
 import { defaultLayers, newPattern, validSettings } from '../pattern/model.js';
-import { ridgeAvailable } from '../pattern/area.js';
+import { areaAvailable, restricted } from '../pattern/area.js';
 import { searchPatterns } from '../pattern/search.js';
 import { t } from '../i18n/index.js';
 
@@ -95,10 +95,10 @@ export async function analyzeBatchPatterns(input, settings, search = searchPatte
   const { width, height } = input.imageInfo;
   checkDimensions(width, height, true);
   if (!validSettings(settings, width, height, input.pxPerCm)) throw Error(t('pattern.invalidSettings'));
-  if (settings.area === 'ridge' && !ridgeAvailable(input, settings)) throw Error(t('pattern.noRidges'));
+  if (restricted(settings.area) && !areaAvailable(input, settings)) throw Error(t('pattern.noRidges'));
   const pattern = await search(input, newPattern({ ...settings, useExamples: false }));
   return { ...input, pattern, analysisView: 'pattern',
-    patternLayers: { ...defaultLayers, areaLayer: settings.area === 'ridge' || settings.marginMm > 0 } };
+    patternLayers: { ...defaultLayers, areaLayer: restricted(settings.area) || settings.marginMm > 0 } };
 }
 
 export class Batch {
@@ -126,7 +126,7 @@ export class Batch {
     const fissures = this.mode !== 'pattern';
     const patterns = this.mode !== 'fissure';
     if ((fissures && !tone) || !['ready','paused'].includes(this.phase)) return;
-    if (patterns && (!patternSettings || (!fissures && patternSettings.area === 'ridge')))
+    if (patterns && (!patternSettings || (!fissures && restricted(patternSettings.area))))
       throw Error(t('pattern.invalidSettings'));
     this.phase = 'running';
     this.stopping = false;

@@ -4,9 +4,9 @@ import { setCanvasStatus, setStatusIndicator } from '../ui/guide.js';
 import { notify } from '../ui/toast.js';
 import { compactLayout } from '../ui/mobile.js';
 import { checkDimensions } from '../algorithms/limits.js';
-import { defaultSettings, defaultLayers, newEdit, newPattern, validSettings, validParameters, MAX_OBJECTS } from './model.js';
+import { lenticelTargets, defaultSettings, defaultLayers, newEdit, newPattern, validSettings, validParameters, MAX_OBJECTS } from './model.js';
 import { searchPatterns } from './search.js';
-import { ridgeAvailable } from './area.js';
+import { areaAvailable, restricted } from './area.js';
 import { editAction, startReview, resetHistory, hasHistory } from './editor.js';
 import { label, reviewHTML, statisticsHTML } from './presentation.js';
 
@@ -45,7 +45,7 @@ export function settingsFromForm(state) {
     notify.warn(label('tooLarge'));
     return null;
   }
-  if (values.area === 'ridge' && !ridgeAvailable(state, values)) {
+  if (restricted(values.area) && !areaAvailable(state, values)) {
     notify.warn(label('noRidges'));
     return null;
   }
@@ -60,13 +60,15 @@ function populateForm(settings) {
   }
 }
 
-function enterReview() {
+export function enterReview() {
   const state = getState();
   const { pattern } = state;
   if (!pattern || !canUse(state) || state.busy) return;
   if (state.mode !== 'PATTERN') {
+    if (control('header').getAttribute('aria-expanded') === 'false') openPatternPanel();
     const selected = pattern.objects.find(o => o.status === 'pending') ?? pattern.objects.find(o => o.status === 'accepted');
-    const kind = pattern.settings.target === 'mixed' ? 'unknown' : pattern.settings.target;
+    const { target } = pattern.settings;
+    const kind = lenticelTargets.includes(target) ? 'lenticel' : target === 'mixed' ? 'unknown' : target;
     startReview(pattern, newEdit('review', selected?.id, kind));
   }
   if (compact()) document.querySelector('#phone-nav [data-page=image]').click();
@@ -98,7 +100,7 @@ async function run() {
   const pattern = changedArea ? newPattern(settings) : { ...(state.pattern || newPattern(settings)), settings };
   const examples = pattern.objects.filter(o => o.status !== 'pending');
   if (examples.length >= MAX_OBJECTS) return notify.warn(label('limit'));
-  if ((examples.length < pattern.objects.length || state.patternEdit?.draft.length) && !confirm(label('confirmRun'))) return;
+  if (state.patternEdit?.draft.length && !confirm(label('discard'))) return;
   const progress = percent => ({ stage: 'pattern', percent, messageKey: 'pattern.working' });
   const current = new AbortController();
   job = { image: state.image, abort: () => current.abort() };
@@ -114,9 +116,10 @@ async function run() {
     job = null;
     setState({ pattern: updated, busy: false, analysisView: 'pattern',
       patternLayers: { ...getState().patternLayers, show: true, added: true,
-        areaLayer: settings.area === 'ridge' || settings.marginMm > 0 } });
+        areaLayer: restricted(settings.area) || settings.marginMm > 0 } });
     setStatusIndicator('ok');
-    setCanvasStatus(() => updated.run.found ? label('found', updated.run) : label('noneFound'));
+    const found = updated.objects.filter(o => o.status !== 'rejected').length;
+    setCanvasStatus(() => found ? label('found', { found }) : label('noneFound'));
   } catch (error) {
     if (current.signal.aborted) return;
     console.error('Pattern detection failed', error);
@@ -136,7 +139,7 @@ export function initPatterns() {
   button('run-pattern').onclick = run;
   button('stop-pattern').onclick = stop;
   button('review-pattern').onclick = enterReview;
-  control('area').onchange = () => sync(getState(), true);
+  control('area').onchange = control('target').onchange = () => sync(getState(), true);
   button('pattern-metadata').onclick = () => button('metadata').click();
   button('clear-pattern').onclick = () => {
     if (!confirm(label('confirmClear'))) return;
@@ -158,7 +161,7 @@ export function initPatterns() {
         target.value = pattern.settings[key];
         return notify.warn(label('invalidSettings'));
       }
-      if (settings.area === 'ridge' && !ridgeAvailable(getState(), settings)) {
+      if (restricted(settings.area) && !areaAvailable(getState(), settings)) {
         target.value = pattern.settings[key];
         return notify.warn(label('noRidges'));
       }
@@ -189,16 +192,33 @@ export function initPatterns() {
     }
     const changed = old.pattern !== pattern;
     if (!force && !changed && old.image === image && old.mode === mode && old.patternEdit === edit &&
-        old.analysis?.ridgeMask === state.analysis.ridgeMask && old.busy === busy && old.patternLayers === patternLayers && old.batch === state.batch &&
+        old.analysis?.ridgeMask === state.analysis.ridgeMask && old.analysis?.fissureMask === state.analysis.fissureMask && old.busy === busy && old.patternLayers === patternLayers && old.batch === state.batch &&
         old.pxPerCm === state.pxPerCm && old.rectification.locked === state.rectification.locked) return;
     const ready = canUse(state);
     for (const key of Object.keys(defaultSettings)) control(key).disabled = busy;
-    const ridges = state.batch ? state.batch.mode === 'both' : ridgeAvailable(state);
+    for (const area of ['ridge', 'fissure']) {
+      const available = state.batch ? state.batch.mode === 'both' : areaAvailable(state, { area });
+      const field = control('area');
+      field.querySelector('[value=' + area + ']').disabled = !available;
+      if (!available && field.value === area) field.value = 'whole';
+    }
+    const plan = state.samplePlan;
+    const combined = !!plan?.area && !state.batch && !!state.analysis.fissureMask;
+    button('continue-pattern').hidden = !combined;
+    button('continue-pattern').disabled = busy;
+    if (combined && !pattern && old.analysis?.fissureMask !== state.analysis.fissureMask) {
+      control('target').value = plan.target;
+      const available = areaAvailable(state, plan);
+      if (available) control('area').value = plan.area;
+    }
+    // A hue-specific search does not have a brightness polarity.
+    if (control('target').value === 'warmLenticel') {
+      control('tone').value = 'both';
+      control('tone').disabled = true;
+    }
     control('area').disabled = busy || !!(state.batch && state.batch.phase !== 'ready');
     control('useExamples').closest('label').hidden = !!state.batch;
     button('pattern-metadata').hidden = !!state.batch;
-    control('area').querySelector('[value=ridge]').disabled = !ridges;
-    if (!ridges) control('area').value = 'whole';
     for (const id of ['run-pattern', 'review-pattern', 'clear-pattern'])
       button(id).disabled = !ready || busy;
     button('pattern-metadata').disabled = !!state.batch || !image;

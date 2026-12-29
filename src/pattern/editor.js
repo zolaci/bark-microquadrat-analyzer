@@ -1,4 +1,4 @@
-import { inRidge } from './area.js';
+import { restricted, samplingMask, inSamplingMask } from './area.js';
 import { measureObject } from './geometry.js';
 import { getState, setState } from '../state/AppState.js';
 import { notify } from '../ui/toast.js';
@@ -26,13 +26,13 @@ export function startReview(pattern, edit) {
 function update(pattern, selected, tool = 'review', kind = getState().patternEdit.kind) {
   const { pattern: old, patternEdit } = getState();
   if (pattern.objects.length > MAX_OBJECTS) return notify.warn(label('limit'));
-  if (pattern.settings.area === 'ridge') {
+  if (restricted(pattern.settings.area)) {
     const unchanged = new Set(old.objects);
     const { analysis, pxPerCm } = getState();
     for (const object of pattern.objects) {
       if (unchanged.has(object)) continue;
       const { center } = measureObject(object.points, pxPerCm);
-      if (!inRidge(analysis.ridgeMask, ...center)) return notify.warn(label('outsideRidge'));
+      if (!inSamplingMask(samplingMask(analysis, pattern.settings.area), ...center)) return notify.warn(label('outsideRidge'));
     }
   }
   history.push({ pattern: old, edit: newEdit('review', patternEdit.selected, patternEdit.kind) });

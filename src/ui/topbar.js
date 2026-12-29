@@ -19,20 +19,35 @@ const icons = {
   cite: '<path d="M3 6h7v7q0 5-6 6l3-6H3ZM14 6h7v7q0 5-6 6l3-6h-4Z"/>',
 };
 
-export function toolState({ image, analysis, mode, patternEdit, patternInspector }) {
+export function toolState({ image, analysis, mode, patternEdit, patternInspector, pattern }) {
   return {
     zoomIn: { enabled: !!image },
     demo: { enabled: true },
     zoomOut: { enabled: !!image },
     inspect: mode === 'PATTERN'
       ? { enabled: patternEdit?.tool === 'review', active: !!patternInspector && patternEdit?.tool === 'review' }
-      : { enabled: !!(image && analysis.fissureMask), active: mode === 'INSPECT' },
+      : { enabled: !!(image && (analysis.fissureMask || pattern)), active: mode === 'INSPECT' },
   };
 }
 
 export function initTopBar(callbacks) {
   const tools = document.getElementById('tools');
   const controls = {};
+  const note = document.createElement('div');
+  note.className = 'toolbar-caption';
+  note.setAttribute('role', 'tooltip');
+  const hide = () => note.remove();
+  function show(button) {
+    note.textContent = button.getAttribute('aria-label');
+    document.body.append(note);
+    const box = button.getBoundingClientRect();
+    const left = Math.min(innerWidth - note.offsetWidth - 6, box.left + (box.width - note.offsetWidth)/2);
+    note.style.left = Math.max(6, left) + 'px';
+    note.style.top = (box.bottom + 7) + 'px';
+  }
+  window.addEventListener('resize', hide);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  document.addEventListener('pointerdown', hide, true);
   for (const [name, svg] of Object.entries(icons)) {
     const wrap = document.createElement('span');
     const el = document.createElement('button');
@@ -47,6 +62,11 @@ export function initTopBar(callbacks) {
       '</svg>';
     if (name === 'bug') el.onclick = bugReport;
     else el.onclick = callbacks[name] ?? (() => showDocument(name));
+    wrap.onpointerenter = e => { if (e.pointerType === 'mouse') show(el); };
+    wrap.onpointerleave = hide;
+    el.onfocus = () => { if (el.matches(':focus-visible')) show(el); };
+    el.onblur = hide;
+    el.addEventListener('click', hide, true);
     wrap.append(el);
     tools.append(wrap);
     controls[name] = el;
@@ -54,6 +74,7 @@ export function initTopBar(callbacks) {
   const languages = document.querySelectorAll('.lang-btn');
   languages.forEach((btn) => (btn.onclick = () => setLanguage(btn.dataset.lang)));
   onLanguageChange((lang) => {
+    hide();
     document.documentElement.lang = lang;
     languages.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lang === lang);

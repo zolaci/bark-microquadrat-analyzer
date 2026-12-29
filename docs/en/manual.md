@@ -2,6 +2,16 @@
 
 A microquadrat is a small, measured area of bark. Use 4/a. Fissure analysis to map cracks (fissures), raised strips (ridges) and sloping surfaces (sides). Use 4/b. Pattern analysis to count and describe individual features such as lenticels or knobs. Both tools use the same picture and scale. You can use either one on its own or save both sets of results in one .bark session.
 
+Which part of the bark are you studying?
+
+![4/a · Deep, dense fissures](../figures/deep.png)
+![4/a · Tessellated bark](../figures/tessellated.png)
+![4/b · Diamond-shaped lenticels](../figures/diamond.png)
+![4/b · Knobby bark](../figures/knobby.png)
+![4/a + 4/b · Combined bark](../figures/combined.png)
+
+The sketches are from the author’s illustrated key (Jelkulcs v05). For continuous grooves start with 4/a. For separate surface features start with 4/b. On combined bark use both, in that order. The three play-button tours each let you practise one task without changing your photograph.
+
 ## 1. Try an example
 
 On opening, read the privacy and citation notice. Agree opens the workspace. Agree and start a guided demo opens the demo chooser. Cancel goes back. Use Cite to copy the software reference when using the data.
@@ -22,13 +32,13 @@ Four supplier labels were removed from the scales in the demo JPEG. All four wer
 
 The Fissure analysis demo shows how to measure cracks. It opens demo/for_analysis.png, a rectified sample 10 cm wide. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders and keep their default values. Leave side analysis off and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics.
 
-Pattern analysis opens MCS 26 (3).jpg, a rectified photo 10 cm wide. Look for long dark marks running across the trunk. Open 4/b. Pattern analysis and choose Run pattern analysis. Compare the yellow outlines with the marks. Do the outlines reach both ends? Does each one enclose a single mark? Choose Review to try correcting a suggestion, then Done. To skip this step, choose See results. Compare the count, density and cover in Statistics.
+Pattern analysis opens demo/for_pattern_analysis.jpg, a rectified photo 10 cm wide. Look for long dark marks running across the trunk. Open 4/b. Pattern analysis and choose Run pattern analysis. Compare the yellow outlines with the marks. Do the outlines reach both ends? Does each one enclose a single mark? Choose Review to try correcting a suggestion, then Done. To skip this step, choose See results. Compare the count, density and cover in Statistics.
 
 Each demo ends with the export tools and a link to free samples in test_images on GitHub.
 
 To explore a saved result at your own pace, use the GitHub examples.
 
-In Image loading, choose Open from GitHub. Start in test_images, go up one folder and open tests / v53 / geometry.bark. This practice session already has a scale, coloured layers and depth readings. Choose the dotted patch icon and move across the coloured strips. Click a strip for its measurements. Press Esc to finish.
+In Image loading, choose Load test images. Start in test_images, go up one folder and open tests / v53 / geometry.bark. This practice session already has a scale, coloured layers and depth readings. Choose the dotted patch icon and move across the coloured strips. Click a strip for its measurements. Press Esc to finish.
 
 For your own measurements, use a photo without added outlines or coloured labels. Save your current work before opening another file.
 
@@ -40,15 +50,15 @@ If the live preview is blocked in Chrome on Android, tap the site controls besid
 
 Use Rectification to calibrate a new photo before analysis. The app opens images up to 25 megapixels and analyzes up to 13 megapixels. If a capture is too large, use the standard camera resolution or crop the photo while keeping both scales in view.
 
-For a field photo with reference scales, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load pre-rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the reference scale step.
+For a field photo with reference scales, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the reference scale step.
 
-Open .bark session restores the saved picture, scale and available results. You can also drop a .bark file on the canvas.
+Load .bark file restores the saved picture, scale and available results. You can also drop a .bark file on the canvas.
 
-Open from GitHub starts in test_images on the main branch. First come the unrectified field photographs with printed scales. Next are 4/a. Fissure analysis and 4/b. Pattern analysis. Both groups of rectified photographs open at 10 cm. Opening a photo only loads it. Choose the settings and press Run when ready.
+Load test images opens test_images on GitHub. The filename endings indicate the starting step. The list shows field photos (_rectification), 4/a (_fissure), 4/b (_pattern) and combined bark (_fissure+pattern). Rectified examples open at 10 cm. A photo still showing the measuring frame must be rectified first, including the 46 cm Quercus pubescens example. Loading leaves the Run button to you.
 
-For long horizontal marks, try MCS 26 (3).jpg. For angular shapes, choose FNY 15 (2).jpg. Try ecetfa 17 (2).jpg for shorter marks or EH 15 (3).jpg and B 26 (2).jpg for many small features. Saved sessions keep their own scale. For a local copy of a rectified photo, use Load pre-rectified and enter its width.
+Try Prunus avium for transverse marks, Populus alba for diamond shapes and Tilia tomentosa or Fagus sylvatica for dense fields of small features. Try Light on the Ginkgo biloba sample. Saved sessions keep their own scale. For a local photo use Load rectified… and supply the actual width.
 
-To practise on your own, go up one level from test_images and open the demo folder. The app sets the width of demo/for_analysis.png to 10 cm automatically. Calibrate demo/for_rectification.jpg using the two reference scales. For other rectified photos of known width, select the pre-rectified option before opening the file.
+The demo folder has two rectified 10 cm examples, for_analysis.png and for_pattern_analysis.jpg. Calibrate for_rectification.jpg with both printed scales.
 
 Local images stay in your browser. The GitHub option requests a file listing and downloads the chosen file. If GitHub cannot list files, the app offers examples included with this release.
 
@@ -94,9 +104,25 @@ In Cropping, draw a rectangle around the bark you want to keep. Alternatively, e
 
 Choose Add metadata to record sample ID, species, circumference, diameter at breast height (DBH), bark thickness, orientation and comments. Follow the units beside the fields. Check orientation when importing older sessions.
 
+Field practice for a repeatable comparison
+
+Choose healthy, undamaged trees and dry, shaded surfaces with little epiphyte cover. Keep the camera square to a snug frame. Photograph a consistent area, for example 10 × 10 cm at breast height on north and south faces. Give the two photos the same tree ID and different orientations. Record diameter, height of the photo and site conditions. A pair of views represents one tree.
+
+For fissured bark rest the gauge across the ridge tops. Record each fissure depth in millimetres from left to right along the upper edge, then repeat along the lower edge. Keep these two sequences separate for each face. Match each value to its location on the blue line in 4/a. Bark thickness is a separate measurement for metadata. If the gauge did not sit level or you cannot locate a reading, repeat or omit it. A photograph alone cannot establish depth.
+
 ## 6. Measure fissures and ridges
 
 In 4/a. Fissure analysis choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Mixed finds dark and reddish-brown fissures together. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or Minimum line length to exclude short lines along fissure bottoms and ridge tops. Lower a threshold if real features disappear.
+
+How to read the bark
+
+Zoltán and Korda (2025) distinguish six main types for Central European woody plants. Scrolled bark peels and curls. Stringy bark hangs in longitudinal strips. Smooth bark can carry small lenticels or growth striations. Knobby bark has woody protrusions. In the diamond-shaped lenticel type, enlarged, often vertically split lenticels reach at least 1 cm in diameter. The cracks group includes scales, flakes or plates and fissured bark. A diamond outline in 4/b alone is insufficient to identify the bark type.
+
+![Bark types with scales and trunk diameters. Zoltán and Korda (2025), Fig. 2, CC BY 4.0.](../figures/bark-types.jpg)
+
+An elongated raised surface is a ridge. Deep transverse cracks can divide it into tiles. The sloping flanks between the raised surfaces and the fissure are sides. A ridge top and a fissure bottom are traced as lines in the photograph. A reticulate network can have crossing oblique fissures without true tiles. In the paper’s field convention, mean spacing above 2 cm indicates sparse fissuring and a ridge height above 2 cm indicates deep fissuring. Check these traits in the field. The automated direction classes describe a single quadrat.
+
+![Tiles and longitudinal ridges with their sides and fissures. Zoltán and Korda (2025), Fig. 6, CC BY 4.0.](../figures/terminology.png)
 
 Enable Side analysis to distinguish sides from ridges and support surface estimates. Click Run analysis. Keep a copy of your results before repeating the analysis because a new run replaces earlier readings. Changes to the sliders take effect on the next run. Statistics and saved results show the values used for the completed run.
 
@@ -116,9 +142,17 @@ The fissure statistics include sample details and settings, fissures, ridges, de
 
 Open a rectified photo with a known width. Open 4/b. Pattern analysis, leave Analysis area at Microquadrat and choose Run pattern analysis. This works independently of 4/a. You can start without adjusting settings or marking examples.
 
-To study only the raised surfaces, first run 4/a and check its ridge classification. Then open 4/b, choose Ridges only under Analysis area and run the search. Turn on Analysed area to check the green region. Density and cover use the ridge area inside the counting margin. For example, 12 features on 40 cm² of ridges give 30 per 100 cm² of ridge surface. The same count over a whole 100 cm² photo would give 12 per 100 cm². Statistics lists the ridge-based 4/b measurements first, followed by the 4/a results.
+Combined bark retains earlier surface features after cracking develops. The paper also includes dual bark, where the base and upper trunk differ. Photograph those zones separately. A younger pattern often survives on a ridge, but inspect the actual surface before choosing the search area.
 
-A feature must have its centre on a ridge to count there. Only the part of its footprint on the ridges contributes to cover. Incomplete outlines at a ridge boundary are left out of size and shape measurements. Save a .bark copy before changing the area and rerunning or replacing the ridge classification, as these changes clear the previous ridge review.
+![Mature bark. Compare combined examples D and E. Zoltán and Korda (2025), Fig. 5, CC BY 4.0.](../figures/mature-bark.jpg)
+
+Load a combined example, run 4/a and compare red fissures, pink sides and green ridges with the photograph. Then choose Continue to 4/b. The sample suggests a starting area and target. Change them if necessary before running 4/b.
+
+For Betula pendula and Ulmus pumila try Reddish-brown (combined bark) with Side analysis. On birch check that the dark grey flanks, including the top edge, are separated from the white surface. Search Ridges only for Transverse lenticels. On elm look for fine vertical cracks that might be mistaken for lenticels.
+
+For Broussonetia papyrifera try the same tone without sides. Choose Fissures only and Reddish-brown lenticels. This tests the hypothesis that these marks lie in the grooved zones of this photograph. The paper also describes smooth, patterned bark in this species. Check the classification on each specimen.
+
+Turn on Analysed area to check the sampling surface. Counts use centres within the chosen class and margin. Only the overlap of outlines with that area contributes to cover. Clipped outlines are excluded from shape averages. Density uses that area, so record the area choice when comparing samples. Save a separate .bark file before changing the search area.
 
 The search looks for repeating colour differences, textured patches, long transverse marks or local differences in brightness. Statistics shows the method used. Compare the yellow outlines with the bark, especially where features touch or meet the edge of the photo. The automatic results are ready to view or export. On a phone, open Results to see Statistics.
 
@@ -132,6 +166,8 @@ The yellow outlines show the features the search found. The results include thes
 
 Choose Review after a search. Patch inspector switches on with it. Hover over a feature or tap it to see its number, shape and measured dimensions. Use the inspector icon to hide or restore the measurement label while continuing to select features. With both analyses available, clicking outside the features can also inspect the underlying fissure, ridge or side.
 
+You can also open Review directly with the Patch inspector icon after a pattern search.
+
 Accept a real feature to turn it turquoise, or Reject a false detection to exclude it. Next moves to another feature. Accept all confirms every pending proposal after a warning. Check the entire image before using it. Choose Done to leave Review.
 
 Check Type and Shape separately. A diamond describes an outline. Identifying a lenticel may require examining the tree. A frontal photo shows the footprint of a knob but cannot tell you its height.
@@ -139,6 +175,8 @@ Check Type and Shape separately. A diamond describes an outline. Identifying a l
 Under Edit outline or delete, use Redraw to replace a poor boundary. If one outline encloses two features, choose Split and mark two points on a line between them. To combine fragments, choose Merge and select the second feature. Check the result because the new outline encloses the gap too.
 
 For a missed feature, choose Add centre inside Review to record one count. To measure size and shape as well, choose Outline, mark at least three points around its boundary in order and choose Finish outline. Use one tool per feature to avoid double counting. These tools are available even if the search found no features.
+
+On a repeat search an added centre keeps its ID and belongs to Added features. If the detector finds a matching outline around the mark, the dot moves to its area centroid. Otherwise the point remains a count without a size. Redraw it to supply your own boundary.
 
 Open Advanced settings only when you need to adjust the search or measurement.
 
@@ -154,7 +192,7 @@ Reject keeps a record as a possible example. Turn on Rejected in View & Overlays
 
 ## 10. Save, export or start again
 
-Save .bark session keeps the image, scale, settings and results from both analyses, including the ridge map, pattern outlines and review decisions. Reopening the file recalculates the pattern measurements from those records. Earlier sessions without a pattern summary still open. Keep the original photograph separately. Save canvas as PNG captures the current view, frame and visible overlays.
+Save .bark session keeps the image, scale, settings and results from both analyses, including the class masks, pattern outlines and review decisions. Reopening the file recalculates the pattern measurements from those records. Earlier sessions without a pattern summary still open. Keep the original photograph separately. Save canvas as PNG captures the current view, frame and visible overlays.
 
 Export CSV saves one row per sample. You get fissure measurements after 4/a, pattern measurements after 4/b, or both sets of columns when both analyses are present. Switching overlays does not change the export. CSV merger combines compatible files and leaves unavailable fields blank.
 
@@ -170,7 +208,7 @@ Use rectified photographs of the same physical width. Give each a distinct name 
 
 4/b. Pattern analysis searches the microquadrat on each image. You can adjust Advanced settings before starting. This mode needs no fissure tone.
 
-With 4/a + 4/b (Both analyses), the app runs fissure analysis first on each image. Under Analysis area, choose Microquadrat to search the entire frame or Ridges only to search the ridges classified in that image. If no ridge area is available inside the counting margin, that image is listed as unsaved. The batch continues with the next picture.
+With 4/a + 4/b the app classifies each photo first. Choose Microquadrat, Ridges only or Fissures only. Results use that photo’s own mask. If no selected area remains inside the margin, that image is listed as unsaved and the batch continues. Group photos needing different tones or targets into separate runs.
 
 Choose Run batch analysis below the settings. Each successfully processed image gets one .bark session and one CSV with a single data row. To inspect or change detections, open that image’s .bark file and choose Review. Decisions on one photo never train the detector for another. Crop individual images before batching and add individual metadata in the saved sessions.
 
@@ -179,5 +217,11 @@ With folder access, the app writes a .bark and CSV beside each image. Review the
 ## 12. Language, help and contact
 
 A Hungarian browser opens the Hungarian interface. Switch languages with EN and HU. Help opens this manual. The book opens Technical details. Both have a section menu. The play icon starts a demo. Info shows the version, author and contact. Cite copies the software reference. Close a reading window with Close, Esc or a click outside.
+
+The study describes twigs, young and mature bark in 115 Central European woody taxa. Its identification keys combine observed characters. This application measures selected traits within a photograph. Check developmental stage, habitat and additional field characters before identifying a species. The published figures are reproduced under https://creativecommons.org/licenses/by/4.0/
+
+Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark Macroscopic Morphology for Central European Woody Species. Forests 16(10), 1586. https://doi.org/10.3390/f16101586
+
+Zoltán L., Szarvas G. (2027): Bark microquadrat analyzer 1.0.
 
 Choose Bug Report in the top bar to open your default email app. Describe what happened and how to reproduce it. If you have an image open, choose Download .bark in the analyzer and attach the downloaded file to the email. It contains the image, measurements, metadata and notes. Check these before sending. You can also send the report without an attachment.

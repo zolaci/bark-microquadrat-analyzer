@@ -57,9 +57,9 @@
               </button>
               <p id="photo-hint" data-i18n="phone.photoHint"></p>
               <button id="btn-load-raw-panel" class="panel-btn primary" data-i18n="btn.loadRaw">Load image…</button>
-              <button id="btn-load-rectified-panel" class="panel-btn" data-i18n="btn.loadRectified">Load pre-rectified…</button>
-              <button id="btn-load-session-panel" class="panel-btn" data-i18n="btn.loadSession">Open .bark session…</button>
-              <button id="btn-open-repo" class="panel-btn" data-i18n="repo.open">Open from GitHub…</button>
+              <button id="btn-load-rectified-panel" class="panel-btn" data-i18n="btn.loadRectified">Load rectified…</button>
+              <button id="btn-load-session-panel" class="panel-btn" data-i18n="btn.loadSession">Load .bark file</button>
+              <button id="btn-open-repo" class="panel-btn" data-i18n="repo.open">Load test images</button>
               <button id="btn-open-batch" class="panel-btn" data-i18n="batch.open">Open folder for batch analysis</button>
             </div>
           </div>
@@ -147,6 +147,7 @@
               <select id="select-fissure-tone" class="panel-select">
                 <option value="" data-i18n="params.tonePlaceholder">-- Select fissure tone --</option>
                 <option value="Dark" data-i18n="params.toneDark">Dark</option>
+                <option value="Reddish-brown (combined bark)" data-i18n="params.toneCombined">Reddish-brown (combined bark)</option>
                 <option value="Reddish-brown" data-i18n="params.toneReddishBrown">Reddish-brown</option>
                 <option value="Mixed (Dark &amp; Reddish-brown)" data-i18n="params.toneMixed">Mixed (Dark &amp; Reddish-brown)</option>
                 <option value="Light" data-i18n="params.toneLight">Light</option>
@@ -188,6 +189,7 @@
 
             <div id="single-actions" class="btn-group vertical">
               <button id="btn-run-analysis" class="panel-btn accent" disabled data-i18n="btn.runAnalysis">Run analysis</button>
+              <button id="btn-continue-pattern" class="panel-btn" hidden data-i18n="pattern.continue">Continue to 4/b</button>
               <button id="btn-add-depth" class="panel-btn" disabled data-i18n="btn.addDepth">Add fissure depth</button>
               <button id="btn-metadata" class="panel-btn" data-i18n="btn.metadata">Add metadata</button>
             </div>
@@ -206,6 +208,7 @@
                 <select id="pattern-area" class="panel-select">
                   <option value="whole" data-i18n="pattern.whole">Microquadrat</option>
                   <option value="ridge" disabled data-i18n="pattern.ridge">Ridges only</option>
+                  <option value="fissure" disabled data-i18n="pattern.fissure">Fissures only</option>
                 </select>
               </label>
               <button id="btn-run-pattern" class="panel-btn accent" disabled data-i18n="pattern.run">Run pattern analysis</button>
@@ -217,6 +220,8 @@
                   <select id="pattern-target" class="panel-select">
                     <option value="mixed" data-i18n="pattern.mixed">All features</option>
                     <option value="lenticel" data-i18n="pattern.lenticel">Lenticel</option>
+                    <option value="acrossLenticel" data-i18n="pattern.acrossLenticel">Transverse lenticels</option>
+                    <option value="warmLenticel" data-i18n="pattern.warmLenticel">Reddish-brown lenticels</option>
                     <option value="knob" data-i18n="pattern.knob">Knob-like</option>
                     <option value="other" data-i18n="pattern.other">Other emergence</option>
                   </select>

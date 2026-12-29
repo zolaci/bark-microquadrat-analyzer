@@ -1,0 +1,80 @@
+"""Inspect the real combined samples and saved measurement domains in Chromium."""
+import json
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+
+
+def exercise(browser, url, species, area, phone):
+    page = browser.new_page(viewport={"width": 390, "height": 844} if phone else {"width": 1440, "height": 944},
+                            locale="hu-HU" if phone else "de-DE", has_touch=phone, is_mobile=phone)
+    page.set_default_timeout(90000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: print(m.text[:300]) if m.type == "error" and "Failed to load" not in m.text else None)
+    page.route("https://api.github.com/**", lambda route: route.abort())
+    page.goto(url)
+    activate = page.tap if phone else page.click
+
+    def tab(name):
+        if phone:
+            activate(f'#phone-nav [data-page="{name}"]')
+
+    def expand(name):
+        button = page.locator(f'[data-section="{name}"] .section-header')
+        if button.get_attribute('aria-expanded') == 'false':
+            button.tap() if phone else button.click()
+
+    expect(page.locator("html")).to_have_attribute("lang", "hu" if phone else "en")
+    expect(page.locator(".welcome blockquote")).to_have_text("Zoltán L., Szarvas G. (2027): Bark microquadrat analyzer 1.0.")
+    activate("#welcome-agree")
+    tab("workflow")
+    expand("image-loading")
+    activate("#btn-open-repo")
+    sample = next((Path(__file__).resolve().parents[1] / "test_images").glob(species + "*.jpg"))
+    item = page.get_by_role("button", name=sample.name, exact=True)
+    expect(item).to_have_attribute("aria-describedby", "repo-combined" if area else "repo-rectifiedSamples")
+    item.tap() if phone else item.click()
+    page.locator("#btn-run-analysis:enabled").wait_for(state="attached")
+    tab("workflow")
+    assert page.is_hidden("#pattern-stats")
+    expect(page.locator("#select-fissure-tone")).to_have_value("Reddish-brown (combined bark)" if area else "Light")
+    activate("#btn-run-analysis")
+    page.locator("#btn-export-csv-panel:enabled").wait_for(state="attached")
+    if area:
+        tab("workflow")
+        activate("#btn-continue-pattern")
+        expect(page.locator("#pattern-area")).to_have_value(area)
+        expect(page.locator("#pattern-target")).to_have_value("warmLenticel" if area == "fissure" else "acrossLenticel")
+        activate("#btn-run-pattern")
+        page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")
+        activate("#tool-inspect")
+        expect(page.locator("#tool-inspect")).to_have_attribute("aria-pressed", "true")
+        activate("#pattern-done")
+    tab("results")
+    expand("export")
+    with page.expect_download() as downloaded:
+        activate("#btn-export-session")
+    with zipfile.ZipFile(downloaded.value.path()) as archive:
+        data = json.loads(archive.read("session.json"))
+        summary = data["summary"]
+        assert summary["Segmentation_Version"] == "1.0-r3", summary["Segmentation_Version"]
+        assert summary["Total_Fissures"] > 0
+        if area:
+            pattern = data["pattern_summary"]
+            assert pattern["Pattern_area"] == area and pattern["Pattern_count"] > 0
+            key = "Ridge_Area_cm2" if area == "ridge" else "Total_Fissure_Area_cm2"
+            assert abs(summary[key] - pattern["Pattern_areaCm2"]) < 1e-6
+        print(species, area, summary["Total_Fissures"], data.get("pattern_summary", {}).get("Pattern_count"), flush=True)
+    assert not errors, errors
+    page.close()
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        with pw.chromium.launch(executable_path=shutil.which("chromium")) as browser:
+            for species, area, phone in [('Betula', 'ridge', False), ('Broussonetia', 'fissure', True),
+                                         ('Ulmus', 'ridge', True), ('Gingko', None, False)]:
+                exercise(browser, sys.argv[1], species, area, phone)

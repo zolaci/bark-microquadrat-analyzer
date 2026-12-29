@@ -1,6 +1,7 @@
-import { inspectingFeatures } from './pattern/view.js';
+import { restricted } from './pattern/area.js';
+import { inspectingFeatures, viewingPatterns } from './pattern/view.js';
 import { downloadBlob } from './io/download.js';
-import { initPatterns, openPatternPanel } from './pattern/controller.js';
+import { initPatterns, openPatternPanel, enterReview } from './pattern/controller.js';
 import { patternClick, editAction } from './pattern/editor.js';
 import { defaultLayers } from './pattern/model.js';
 import { APP_VERSION } from '../js/config/citation.js';
@@ -66,7 +67,8 @@ import { openFilePicker }                              from './utils/index.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const demo = window.frameElement?.id === 'demo-workspace';
-  document.documentElement.lang = demo ? window.frameElement.lang : /^hu(?:-|$)/i.test(navigator.language) ? 'hu' : 'en';
+  const preferred = navigator.languages?.[0] || navigator.language || '';
+  document.documentElement.lang = demo ? window.frameElement.lang : /^hu(?:[-_]|$)/i.test(preferred) ? 'hu' : 'en';
   setLanguage(document.documentElement.lang);
   _initI18n();
   document.title = 'Bark Microquadrat Analyzer ' + APP_VERSION;
@@ -309,12 +311,16 @@ function _initKeyboardShortcuts() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function _initPanelButtons() {
+  document.getElementById('btn-continue-pattern').onclick = openPatternPanel;
   document.getElementById('btn-open-repo').onclick = async () => {
     const selection = await chooseRepositoryFile();
     if (!selection) return;
     if (/\.bark$/i.test(selection.file.name)) return _handleLoadSessionFile(selection.file);
     if (selection.widthCm) {
       const loaded = await _loadImage(selection.file, selection.widthCm);
+      if (loaded && loaded === getState().image && selection.plan) {
+        setState({ fissureTone: selection.plan.tone, params: { analyzeSides: selection.plan.sides }, samplePlan: selection.plan });
+      }
       if (loaded && loaded === getState().image) {
         if (selection.patternSample) openPatternPanel();
         else document.querySelector('[data-section="analysis"] .section-header[aria-expanded=false]')?.click();
@@ -500,6 +506,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
     setState({
       busy:false,
       image:          loaded.element,
+      samplePlan: null,
       imageInfo:      loaded.info,
       imageObjectUrl: loaded.objectUrl,
       imageData:      imageData,
@@ -655,7 +662,7 @@ async function _handleRunAnalysis() {
     return;
   }
 
-  const resetRidge = state.pattern?.settings.area === 'ridge';
+  const resetRidge = restricted(state.pattern?.settings.area);
   const resetDepths = hasDepths(state.analysis) || state.analysis.snapshot;
   if (resetRidge || resetDepths) {
     const warning = resetRidge
@@ -731,7 +738,7 @@ async function _handleRunAnalysis() {
 }
 
 function _handleClearAnalysis() {
-  if (getState().pattern?.settings.area === 'ridge' && !confirm(t('pattern.resetRidge'))) return;
+  if (restricted(getState().pattern?.settings.area) && !confirm(t('pattern.resetRidge'))) return;
   clearOverlayCache();
   resetAnalysisState();
   render();
@@ -764,6 +771,7 @@ function _toggleInspector() {
     setState({ patternInspector: !state.patternInspector, featurePreview: null });
     return;
   }
+  if (viewingPatterns(state)) return enterReview();
   if (!state.analysis.fissureMask) return;
   clearTransientPreviews();
   const active=state.mode!=='INSPECT';

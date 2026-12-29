@@ -41,7 +41,8 @@ import {
 import { FISSURE_TONES, runToneSegmentation } from '../../src/algorithms/segmentation.js';
 import { classifyRidgeAndSide } from '../../src/algorithms/ridgeSideClassify.js';
 
-const VALID_TONES = new Set(Object.values(FISSURE_TONES));
+import { combinedMasks, COMBINED_TONE, closeAxial } from '../v53/combined.js';
+const VALID_TONES = new Set([...Object.values(FISSURE_TONES), COMBINED_TONE]);
 
 /**
  * Python 3 round-half-to-even (`round(x)` and `round(x, digits)`).
@@ -274,8 +275,8 @@ export function makeFissureRecord(
  *   fissureBottomPts: Record<number, Array<Array<[number, number]>>>,
  *   fissureSkeleton: Uint8Array,
  * }} stateObj
- * @param {Uint8Array} maskBefore
- * @param {Int32Array} labels0
+ * @param {Uint8Array|null} maskBefore - null when retracing all final components
+ * @param {Int32Array|null} labels0
  * @param {Record<number, [number, number, number, number, number]>} fissureSrc
  * @param {number} minAreaPx
  * @param {number} minLenPx
@@ -305,7 +306,7 @@ export function refreshFissureBottomsAfterIslands(
   for (let i = 0; i < total; i++) {
     if (stateObj.fissureMask[i] > 0) {
       fmU8[i] = 255;
-      if (maskBefore[i] === 0) hasAdded = true;
+      if (!maskBefore || maskBefore[i] === 0) hasAdded = true;
     }
   }
   if (!hasAdded) return;
@@ -324,7 +325,9 @@ export function refreshFissureBottomsAfterIslands(
     const cents = centMat.data64F.slice();
 
     const affectedSet = new Set();
-    for (let i = 0; i < total; i++) {
+    if (!maskBefore) {
+      for (let k = 1; k < n; k++) affectedSet.add(k);
+    } else for (let i = 0; i < total; i++) {
       if (fmU8[i] > 0 && maskBefore[i] === 0) {
         const lbl = lab[i];
         if (lbl > 0) affectedSet.add(lbl);
@@ -352,6 +355,9 @@ export function refreshFissureBottomsAfterIslands(
       }
     }
 
+    // On a complete retrace, sub-threshold remnants of smoothing must not
+    // survive as red pixels with no measurable bottom.
+    const measured = maskBefore ? null : new Uint8Array(n);
     const distNewCm = _computeDistCmMap(cv, fmU8, imgW, imgH, pxcm);
     for (const k of affected) {
       const lab = labMat.data32S;
@@ -389,10 +395,20 @@ export function refreshFissureBottomsAfterIslands(
         settings,
       );
       if (rec !== null) {
+        if (measured) measured[k] = 1;
         keep.push({ metrics: rec.metrics, segs: rec.bottomSegments });
       }
     }
 
+    if (measured) {
+      const ids = labMat.data32S;
+      for (let i = 0; i < total; i++) {
+        if (ids[i] && !measured[ids[i]]) {
+          stateObj.fissureMask[i] = 0;
+          stateObj.ridgeMask[i] = 255;
+        }
+      }
+    }
     stateObj.fissureMetrics = [];
     stateObj.fissureBottomPts = {};
     const visMat = cv.Mat.zeros(imgH, imgW, cv.CV_8UC1);
@@ -447,13 +463,16 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
   }
 
   const settings = resolveLineSettings(settingsOverride);
+  const refine = !!params.refineLines || fissureTone === COMBINED_TONE;
+  if (refine) settings.refineLines = true;
   const bgrMat = rgbaToBgrMat(cv, data, width, height);
   let labMat = null;
   let fusedMat = null;
 
   try {
     onProgress?.({ stage: 'segmentation', percent: 10, messageKey: 'progress.segmentation' });
-    const segRes = runToneSegmentation(cv, bgrMat, {
+    const combined = fissureTone === COMBINED_TONE;
+    const segRes = combined ? combinedMasks(cv, imageInput, params) : runToneSegmentation(cv, bgrMat, {
       pxPerCm,
       fissureTone,
       kernelCm,
@@ -462,12 +481,14 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
       round: params.v53 ? pyRound : undefined,
     });
     fusedMat = segRes.fusedMat;
-    labMat = segRes.labMat;
+    labMat = segRes.labMat ?? new cv.Mat();
+    if (refine && fissureTone === FISSURE_TONES.LIGHT)
+      closeAxial(cv, fusedMat, fusedMat, pxPerCm / 10, 4);
     const intermediateMasks = segRes.intermediateMasks;
 
     const cleanedMaskData = matToUint8Array(fusedMat);
     if (params.v53 && cleanedMaskData.every(Boolean)) return {bgrMat,labMat,status:"mask_saturated"};
-    const distCmMap = _computeDistCmMap(cv, cleanedMaskData, width, height, pxPerCm);
+    const distCmMap = refine ? null : _computeDistCmMap(cv, cleanedMaskData, width, height, pxPerCm);
 
     const minAreaPx = minAreaCm2 * (pxPerCm * pxPerCm);
     const minLenPx = Math.max(6, pyRound(minLineLengthCm * pxPerCm));
@@ -476,7 +497,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     const labelsMat = new cv.Mat();
     const statsMat = new cv.Mat();
     const centroidsMat = new cv.Mat();
-    const filteredMaskData = new Uint8Array(width * height);
+    const filteredMaskData = refine ? cleanedMaskData : new Uint8Array(width * height);
 
     /** @type {Array<object>} */
     const fissureMetrics = [];
@@ -489,10 +510,13 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
 
     let labels0;
     try {
-      const numLabels = cv.connectedComponentsWithStats(fusedMat, labelsMat, statsMat, centroidsMat, 8, cv.CV_32S);
-      labels0 = new Int32Array(labelsMat.data32S);
-      const statsData = statsMat.data32S.slice();
-      const centData = centroidsMat.data64F.slice();
+      // r3 applies the minimum area during smoothAndDeislandMask and
+      // labels once the partition is final. No provisional paths are needed.
+      const numLabels = refine ? 0 :
+        cv.connectedComponentsWithStats(fusedMat, labelsMat, statsMat, centroidsMat, 8, cv.CV_32S);
+      labels0 = refine ? null : new Int32Array(labelsMat.data32S);
+      const statsData = refine ? null : statsMat.data32S.slice();
+      const centData = refine ? null : centroidsMat.data64F.slice();
 
       let fissureId = 1;
       for (let i = 1; i < numLabels; i++) {
@@ -555,7 +579,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
 
     // Tone auto-detection flag
     let reddishBrownDetected = false;
-    if (fissureTone === FISSURE_TONES.REDDISH_BROWN) {
+    if (combined || fissureTone === FISSURE_TONES.REDDISH_BROWN) {
       reddishBrownDetected = true;
     } else if (fissureTone === FISSURE_TONES.LIGHT || fissureTone === FISSURE_TONES.DARK) {
       reddishBrownDetected = false;
@@ -582,15 +606,15 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     }
 
     const lineThickPx = Math.max(2, pyRound(pxPerCm * 0.07));
-    const visSkelMat = cv.Mat.zeros(height, width, cv.CV_8UC1);
+    const visSkelMat = refine ? null : cv.Mat.zeros(height, width, cv.CV_8UC1);
     let fissureSkeleton;
     try {
       for (const sg of allBottomsGlobal) {
         _drawGlobalPolyline(cv, visSkelMat, sg, 255, lineThickPx);
       }
-      fissureSkeleton = matToUint8Array(visSkelMat);
+      fissureSkeleton = refine ? null : matToUint8Array(visSkelMat);
     } finally {
-      visSkelMat.delete();
+      visSkelMat?.delete();
     }
 
     onProgress?.({ stage: 'smoothing', percent: 55, messageKey: 'progress.smoothing' });
@@ -609,7 +633,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     return {
       bgrMat,
       labMat,
-      v53: params.v53, gain: segRes.gain,
+      v53: params.v53, gain: segRes.gain, refine, combinedSides: segRes.sides,
       width,
       height,
       pxPerCm,
@@ -619,7 +643,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
       lineThickPx,
       settings,
       fissureMask,
-      fissureMaskBeforeIslands: new Uint8Array(fissureMask),
+      fissureMaskBeforeIslands: refine ? null : new Uint8Array(fissureMask),
       fissureSkeleton,
       fissureMetrics,
       fissureBottomPts,
@@ -672,13 +696,15 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
     fissureSkeleton: new Uint8Array(stage1.fissureSkeleton),
   };
 
-  if (analyzeSides) {
+  if (analyzeSides && !stage1.combinedSides) {
     reclassifySideIslands(cv, stateObj.ridgeMask, stateObj.fissureMask, stateObj.sideMask, width, height, 4, stage1.gain);
     if (stage1.v53 && stateObj.fissureMask.every(Boolean)) return {status:"mask_saturated"};
+  }
+  if (stage1.refine || analyzeSides) {
     refreshFissureBottomsAfterIslands(
       cv,
       stateObj,
-      fissureMaskBeforeIslands,
+      stage1.refine ? null : fissureMaskBeforeIslands,
       labels0,
       fissureSrc,
       minAreaPx,
@@ -693,7 +719,10 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
 
   // Ridge midline extraction & V/X
   onProgress?.({ stage: 'ridgeTops', percent: 82, messageKey: 'progress.ridgeTops' });
-  const borderSmoothingCm = settings.BORDER_SMOOTHING_CM;
+  // r3 traces the classified, smoothed masks directly. Changing the
+  // boundaries again after tracing could strand an entire narrow arm.
+  if (stage1.refine && !stateObj.fissureMetrics.length) return { status: 'zero_detected' };
+  const borderSmoothingCm = stage1.refine ? 0 : settings.BORDER_SMOOTHING_CM;
   let ridgeForTops = stateObj.ridgeMask;
   if (borderSmoothingCm > 0) {
     const fisFp = fissureFootprint(
@@ -952,10 +981,17 @@ export function runFissurePipelineV50(cv, imageInput, params, onProgress, option
   try {
     if (params.v53) {
       if (stage1.status) return {status:stage1.status};
-      if (!stage1.fissureMetrics.length) return {status:'zero_detected'};
+      if (stage1.refine ? !stage1.fissureMask.some(Boolean) : !stage1.fissureMetrics.length) return {status:'zero_detected'};
       if (stage1.fissureMask.every(Boolean)) return {status:'mask_saturated'};
     }
-    if (options.injectRidgeSide) {
+    if (stage1.combinedSides) {
+      sideMaskData = stage1.combinedSides;
+      ridgeMaskData = new Uint8Array(sideMaskData.length);
+      for (let i = 0; i < ridgeMaskData.length; i++) {
+        if (stage1.fissureMask[i]) sideMaskData[i] = 0;
+        else if (!sideMaskData[i]) ridgeMaskData[i] = 255;
+      }
+    } else if (options.injectRidgeSide) {
       ridgeMaskData = options.injectRidgeSide.ridgeMask;
       sideMaskData = options.injectRidgeSide.sideMask;
     } else {

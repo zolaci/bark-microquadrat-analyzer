@@ -39,11 +39,11 @@ test('repository navigation shows only relevant directories and escapes filename
   assert.ok(rawUrl(paths[0]).endsWith('/main/test_images/%C3%89%20%231.png'));
 });
 
-test('repository quadrats open at 10 cm while the five field photos and sessions keep their own scale', () => {
+test('repository quadrats open at 10 cm while field photos and sessions keep their own scale', () => {
   assert.equal(demoPaths.rectification, 'demo/for_rectification.jpg');
   assert.equal(demoPaths.analysis, 'demo/for_analysis.png');
   assert.equal(repositoryWidth(demoPaths.analysis), 10);
-  assert.equal(demoPaths.pattern, 'test_images/MCS 26 (3).jpg');
+  assert.equal(demoPaths.pattern, 'demo/for_pattern_analysis.jpg');
   assert.equal(repositoryWidth(demoPaths.pattern), 10);
   assert.equal(repositoryWidth('test_images/example_overlay.JPG'), 10);
   assert.equal(repositoryWidth('test_images/nested/É #1_overlay.heic'), 10);
@@ -54,11 +54,9 @@ test('repository quadrats open at 10 cm while the five field photos and sessions
     'demo/other.png',
     'other/for_analysis.png',
     'for_analysis.png',
-    'test_images/35_1_KTT_D (2).jpg',
-    'test_images/35_1_KTT_É (1).jpg',
-    'test_images/35_2_CS_É (2).jpg',
-    'test_images/35_40_CS_É.jpg',
-    'test_images/IMG_20260922_1_CS_D.jpg',
+    'test_images/Quercus_cerris_DBH_47_rectification.jpg',
+    'test_images/Quercus_pubescens_DBH_46_fissure.jpg',
+    'test_images/new_rectification.png',
     'other/a_overlay.png',
     'test_images/a.bark',
     'test_images/a.txt',
@@ -69,8 +67,8 @@ test('repository quadrats open at 10 cm while the five field photos and sessions
     assert.equal(repositoryWidth(path), null);
 });
 
-test('the pattern group contains the five designated GitHub samples', () => {
-  const examples = ['B 26 (2).jpg', 'EH 15 (3).jpg', 'FNY 15 (2).jpg', 'MCS 26 (3).jpg', 'ecetfa 17 (2).jpg'];
+test('the pattern group contains suffix-tagged GitHub samples', () => {
+  const examples = ['Fagus_sylvatica_DBH_26_pattern.jpg', 'Tilia_tomentosa_DBH_15_pattern.jpg', 'Populus_alba_DBH_15_pattern.jpg', 'Prunus_avium_DBH_26_pattern.jpg'];
   for (const name of examples) {
     assert.equal(isPatternSample('test_images/' + name), true);
     assert.equal(repositoryWidth('test_images/' + name), 10);
@@ -78,13 +76,13 @@ test('the pattern group contains the five designated GitHub samples', () => {
     assert.equal(isPatternSample('other/' + name), false);
     assert.equal(repositoryWidth(name), null);
   }
-  const raw = '35_40_CS_É.jpg';
-  const other = ['35_40_CS_É_overlay.png', 'new.jpeg'];
-  const groups = sampleGroups([raw, 'test.bark', ...other, ...examples], 'test_images');
-  assert.deepEqual(groups.map(([key]) => key), ['originals', 'rectifiedSamples', 'patterns', 'sessions']);
+  const raw = 'new_rectification.jpg';
+  const other = ['new_fissure.png', 'new.jpeg'];
+  const groups = sampleGroups([raw, 'test.bark', ...other, ...examples, 'sample_fissure+pattern.jpg'], 'test_images');
+  assert.deepEqual(groups.map(([key]) => key), ['originals', 'rectifiedSamples', 'patterns', 'combined', 'sessions']);
   assert.deepEqual(groups[0][1], [raw]);
   assert.deepEqual(groups[1][1], other);
-  assert.equal('test_images/' + groups[2][1][0], demoPaths.pattern);
-  assert.deepEqual(groups[2][1].toSorted(), examples);
-  assert.deepEqual(groups[3][1], ['test.bark']);
+  assert.deepEqual(groups[3][1], ['sample_fissure+pattern.jpg']);
+  assert.deepEqual(groups[2][1].toSorted(), examples.toSorted());
+  assert.deepEqual(groups[4][1], ['test.bark']);
 });

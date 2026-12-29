@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inRidge, ridgeAvailable, ridgePixels } from '../src/pattern/area.js';
+import { inSamplingMask, areaAvailable, samplingPixels } from '../src/pattern/area.js';
 import { detectPatterns } from '../src/pattern/detect.js';
 import { appendObjects, defaultSettings, newPattern, restorePatterns } from '../src/pattern/model.js';
 import { patternResults, patternSummaries } from '../src/pattern/results.js';
@@ -42,10 +42,10 @@ test('ridge density and spacing use eligible centres and the inset intersection 
   assert.equal(m.coveragePct, null);
   assert.equal(m.aggregationRatio, null);
   assert.equal(m.bandCount, null);
-  assert.equal(inRidge(ridge, 49.99, 50), true);
-  assert.equal(inRidge(ridge, 50, 50), false);
-  assert.equal(ridgePixels(ridge, .5), 50 * 99);
-  assert.equal(ridgePixels(ridge, .6), 49 * 98);
+  assert.equal(inSamplingMask(ridge, 49.99, 50), true);
+  assert.equal(inSamplingMask(ridge, 50, 50), false);
+  assert.equal(samplingPixels(ridge, .5), 50 * 99);
+  assert.equal(samplingPixels(ridge, .6), 49 * 98);
 });
 
 test('coverage counts the union on ridges, including holes, overlaps and incomplete outlines', () => {
@@ -74,7 +74,7 @@ test('ridge-only contrast never reads pixels outside the classified area', () =>
   assert.equal(detectPatterns(image, 100, {}).objects.length, 2);
   const result = detectPatterns(image, 100, settings, [], undefined, ridge);
   assert.equal(result.objects.length, 1);
-  assert.ok(inRidge(ridge, ...measureObject(result.objects[0].points, 100).center));
+  assert.ok(inSamplingMask(ridge, ...measureObject(result.objects[0].points, 100).center));
   assert.deepEqual(result, detectPatterns(sample(true), 100, settings, [], undefined, ridge));
   assert.deepEqual(image.data, original);
   assert.throws(() => detectPatterns(image, 100, settings), /ridge/);
@@ -122,8 +122,8 @@ test('ridge results retain their reference mask through .bark, and reject stale 
     decodeImage: data => ({ imageData: { width: 40, height: 40, data } }),
     decodeMask: data => ({ width: 40, height: 40, data }),
   };
-  assert.equal(ridgeAvailable(state), true);
-  assert.equal(ridgeAvailable({ ...state, analysis: {} }), false);
+  assert.equal(areaAvailable(state), true);
+  assert.equal(areaAvailable({ ...state, analysis: {} }), false);
   const before = patternSummaries(state);
   assert.equal(before.reviewed.areaCm2, 8);
   assert.equal(before.reviewed.count, 1);
@@ -132,13 +132,13 @@ test('ridge results retain their reference mask through .bark, and reject stale 
   const restored = await decodeBarkArchive(archive, codecs);
   await assert.rejects(loadBarkSession(archive, {
     ...codecs, pipeline: async () => ({ status: 'incomplete', ridgeMask: null }),
-  }), /classified ridges/);
+  }), /selected 4.a mask/);
   assert.equal(restored.pattern.settings.area, 'ridge');
   assert.deepEqual(patternSummaries(restored), before);
   const other = { ...state, analysis: { ridgeMask: mask(40,40, x => x > 24) } };
   assert.equal(patternResults(other).summary.count, 0);
   assert.equal(patternResults(other).summary.areaCm2, 6);
-  assert.equal(ridgeAvailable(other, {marginMm: 16}), false);
+  assert.equal(areaAvailable(other, {marginMm: 16}), false);
   assert.throws(() => restorePatterns(pattern, 40, 40, 10), /Invalid/);
   assert.throws(() => restorePatterns(pattern, 40, 40, 10, mask(40,40, () => false)), /Invalid/);
   assert.throws(() => restorePatterns(pattern, 40, 40, 10, mask(40,39, () => true)), /Invalid/);

@@ -1,3 +1,4 @@
+import { documentBlock } from './reader.js';
 /**
  * ui/modals.js — Modal dialog helpers
  *
@@ -373,8 +374,7 @@ export function showDocument(name) {
       const headings = [];
       for (const paragraph of text.trim().split(/\n\s*\n/)) {
         const heading = paragraph.startsWith('## ');
-        const part = document.createElement(heading ? 'h3' : 'p');
-        part.textContent = paragraph.replace(/^#{1,2} /, '');
+        const part = documentBlock(paragraph);
         if (heading) {
           navigation.add(new Option(part.textContent, String(headings.length)));
           headings.push(part);

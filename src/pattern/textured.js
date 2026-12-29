@@ -148,3 +148,50 @@ export function texturedSearch(image, mean, mask, px, settings) {
   }
   return { method: 'groups', features };
 }
+
+// In combined bark the strongest contrast often belongs to an axial crack.
+// Seek compact warm islands or contrast sustained across the trunk instead.
+// All box means and all centres are restricted to the requested 4/a class.
+export function lenticelSearch(image, mean, mask, px, settings) {
+  const { width: w, height: h, data, included, eligible } = image;
+  const warm = settings.target === 'warmLenticel';
+  const axis = settings.axisDeg * Math.PI / 180;
+  const fine = Math.max(1, Math.round(0.22 * px)), wide = Math.max(2, Math.round(2.4 * px));
+  const table = new Float32Array((w+1)*(h+1));
+  const channel = warm ? fieldMean(table, image, (_, __, i) =>
+    data[i] - data[i+1] + 0.24*(data[i] - data[i+2])) : mean;
+  const threshold = (warm ? 12 : 14) * (1.5 - settings.sensitivity / 100);
+  const response = (x,y) => {
+    const local = channel(x,y,fine);
+    if (warm) return Math.min(local-22, (local-channel(x,y,wide))*1.6);
+    const diff = local - channel(x,y,wide);
+    return settings.tone === 'light' ? diff : -diff;
+  };
+  for (let y = 1; y < h-1; y++) for (let x = 1; x < w-1; x++) {
+    const i = y*w+x;
+    mask[i] = included(i) && response(x,y) >= threshold ? 1 : 0;
+  }
+  const features = [];
+  const left = new Int32Array(h), right = new Int32Array(h);
+  for (let p = w+1; p < mask.length-w; p++) {
+    if (mask[p] !== 1) continue;
+    const { count, y0, y1 } = flood(mask, w, p, 1);
+    if (count < Math.max(6, px*px*(warm ? 0.24 : 0.55)) || count > 110*px*px) continue;
+    const contour = outline(mask, p, w, left, right, y0, y1, mean, -1, -Infinity);
+    if (!contour || contour.solidity < 0.37) continue;
+    const f = boundary(contour, w, h);
+    if (!eligible(f.x,f.y) || f.minor < 0.32*px || f.minor > 5.5*px || f.aspect > 18) continue;
+    const across = Math.abs(Math.sin(f.angle - axis)) <= 0.50;
+    if (warm ? (!across && f.aspect > 1.8) : (!across || f.aspect < 1.5 || f.major < 2.4*px)) continue;
+    let sum = 0;
+    for (let i = p; i > 0; i = -mask[i]) sum += response(i%w, Math.floor(i/w));
+    f.sign = warm ? 2 : settings.tone === 'light' ? 1 : -1;
+    f.contrast = sum / count;
+    f.level = mean(Math.floor(f.x), Math.floor(f.y), 1);
+    f.score = 0.30 + Math.min(0.36, f.contrast / 85) + 0.16*f.solidity + (across ? 0.12 : 0.04);
+    f.kind = 'lenticel';
+    features.push(f);
+    if (features.length >= 4 * MAX_OBJECTS) break;
+  }
+  return warm ? features : joinStrips(features, image);
+}

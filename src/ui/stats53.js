@@ -48,6 +48,7 @@ export function formatStats53(a) {
   if (a.verifyAspect) note('verify', true);
   if (r.Fissure_Tone) {
     const tones = {
+      'Reddish-brown (combined bark)': 'Combined',
       Dark: 'Dark',
       'Reddish-brown': 'ReddishBrown',
       'Mixed (Dark & Reddish-brown)': 'Mixed',

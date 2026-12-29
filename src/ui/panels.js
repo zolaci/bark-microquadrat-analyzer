@@ -1,3 +1,4 @@
+import { restricted } from '../pattern/area.js';
 import { viewingPatterns } from '../pattern/view.js';
 import {formatStats53} from './stats53.js';
 import { updateGuide } from './guide.js';
@@ -361,6 +362,7 @@ function _formatStatsText(state) {
 }
 
 function _translateTone(tone) {
+  if (tone === 'Reddish-brown (combined bark)') return t('params.toneCombined');
   if (tone === 'Dark') return t('params.toneDark');
   if (tone === 'Reddish-brown') return t('params.toneReddishBrown');
   if (tone === 'Mixed (Dark & Reddish-brown)') return t('params.toneMixed');
@@ -498,7 +500,7 @@ function _syncFromState(state) {
   _syncCroppingUI(state);
 
   // Statistics
-  updateStatsPanel(_formatStatsText(state), !!state.analysis?.status, state.pattern?.settings.area === 'ridge');
+  updateStatsPanel(_formatStatsText(state), !!state.analysis?.status, restricted(state.pattern?.settings.area));
 }
 
 function _syncRectificationUI(state) {

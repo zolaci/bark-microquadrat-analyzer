@@ -1,12 +1,12 @@
-import { inRidge } from './area.js';
+import { inSamplingMask } from './area.js';
 
 // All feature channels share one summed mask so local contrast is computed
-// from ridge samples only. Simply blackening the other pixels would create
+// from the selected class only. Simply blackening the other pixels would create
 // artificial edges along each fissure. The normal search needs no extra table.
-export function searchDomain({ data, width, height }, ridgeMask) {
+export function searchDomain({ data, width, height }, areaMask) {
   const size = (width + 1) * (height + 1);
-  const support = ridgeMask ? new Uint32Array(size) : null;
-  const included = i => (!ridgeMask || !!ridgeMask.data[i]) && data[4*i+3] >= 128;
+  const support = areaMask ? new Uint32Array(size) : null;
+  const included = i => (!areaMask || !!areaMask.data[i]) && data[4*i+3] >= 128;
   if (support) {
     for (let y = 0, i = 0, p = width + 2; y < height; y++, p++) {
       let row = 0;
@@ -16,7 +16,7 @@ export function searchDomain({ data, width, height }, ridgeMask) {
       }
     }
   }
-  const eligible = (x, y) => !ridgeMask || inRidge(ridgeMask, x, y);
+  const eligible = (x, y) => !areaMask || inSamplingMask(areaMask, x, y);
   const sizePx = support ? support[size-1] : width*height;
   return { data, width, height, included, eligible, support, sizePx };
 }

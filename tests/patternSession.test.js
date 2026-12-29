@@ -22,13 +22,14 @@ function sample(area) {
   const imageInfo = { ...frame, filename: 'quadrat.png' };
   const pxPerCm = 10;
   const analysis = getInitialAnalysisState();
-  if (area === 'ridge') {
+  if (area !== 'whole') {
     const mask = predicate => ({ ...frame, data: Uint8Array.from({ length: 10000 },
       (_, i) => predicate(i % 100) ? 255 : 0) });
+    const reverse = area === 'fissure';
     Object.assign(analysis, {
       status: 'ok', snapshot: { ...imageInfo, metadata: {} }, paramsUsed: { pxPerCm },
       network: { ridge: 50, fissure: 50 },
-      ridgeMask: mask(x => x < 50), fissureMask: mask(x => x >= 50),
+      ridgeMask: mask(x => (x < 50) !== reverse), fissureMask: mask(x => (x >= 50) !== reverse),
     });
   }
   const edited = appendObjects(newPattern({ ...defaultSettings, area, marginMm: 10 }), [
@@ -42,7 +43,7 @@ function sample(area) {
   return { imageData: { ...frame, data: new Uint8Array(40000) }, imageInfo, pxPerCm, analysis, pattern };
 }
 
-for (const area of ['whole', 'ridge']) {
+for (const area of ['whole', 'ridge', 'fissure']) {
   test('batch .bark records every 4/b result alongside its geometry and CSV — ' + area, async () => {
     const state = sample(area);
     const sink = outputSink(null, codecs);
@@ -51,12 +52,12 @@ for (const area of ['whole', 'ridge']) {
     const decoded = await decodeBarkArchive(file, codecs);
     assert.deepEqual(decoded.pattern, state.pattern);
     const { pattern_summary: report, summary } = decoded.session;
-    if (area === 'ridge') {
+    if (area !== 'whole') {
       assert.deepEqual(decoded.analysis.ridgeMask, state.analysis.ridgeMask);
       assert.equal(summary.Ridge_Area_cm2, 50);
     } else assert.deepEqual(summary, {});
     assert.equal(report.Pattern_area, area);
-    assert.equal(report.Pattern_areaCm2, area === 'ridge' ? 32 : 64);
+    assert.equal(report.Pattern_areaCm2, area !== 'whole' ? 32 : 64);
     assert.equal(report.Pattern_count, 2);
     assert.equal(report.Pattern_reviewed_count, 1);
     assert.equal(report.Pattern_rejected, 1);

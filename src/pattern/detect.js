@@ -1,8 +1,8 @@
+import { restricted, validSamplingMask } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
-import { MAX_OBJECTS, defaultSettings, validSettings } from './model.js';
-import { validRidge } from './area.js';
+import { contains, lenticelTargets, MAX_OBJECTS, defaultSettings, validSettings } from './model.js';
 import { fieldMean, searchDomain } from './summed.js';
-import { texturedSearch } from './textured.js';
+import { lenticelSearch, texturedSearch } from './textured.js';
 import { flood, outline, shape } from './detectorShape.js';
 
 const clamp = x => Math.max(0, Math.min(1, x));
@@ -86,17 +86,34 @@ function similarity(a, b) {
 }
 
 function rank(candidates, examples, config, image, mean, truncated) {
-  const { target, sensitivity, useExamples } = config;
+  const { sensitivity, useExamples } = config;
+  const target = lenticelTargets.includes(config.target) ? 'lenticel' : config.target;
+  const matches = [];
   const templates = [];
-  for (const { points, status, kind, id } of examples) {
+  for (const { points, status, kind, id, source } of examples) {
     if (!points?.length || (status !== 'accepted' && status !== 'rejected')) continue;
     const marker = points.length > 2 ? shape(points) : { x: points[0][0], y: points[0][1] };
     if (!marker || !image.eligible(marker.x, marker.y)) continue;
     let match = null;
     for (const f of candidates) {
+      if (!marker.major && source === 'manual' && status === 'accepted') {
+        // Do not snap a hand mark onto a neighbouring feature or grow
+        // two centres into the same outline. Use the filled-area centroid.
+        if (f.seen || !contains(f.points, points[0])) continue;
+        const distance = Math.hypot(f.x-marker.x, f.y-marker.y) / f.major;
+        if (distance <= 0.40 && (!match || distance < match.distance)) match = { f, distance };
+        continue;
+      }
       if (!samePosition(f, marker) && (!marker.major || !samePosition(marker, f))) continue;
       f.seen = true;
       if (!match || match.score < f.score) match = f;
+    }
+    if (match?.f) {
+      match = match.f;
+      matches.push({ id, points: match.points, kind: match.kind });
+      for (const f of candidates) {
+        if (samePosition(f, match) || samePosition(match, f)) f.seen = true;
+      }
     }
     // A point can teach appearance only if we found its component. For a
     // manually outlined example we can also sample its own centre and rim.
@@ -136,13 +153,14 @@ function rank(candidates, examples, config, image, mean, truncated) {
   const output = { objects: selected.map(result), truncated };
   // Only matched examples can affect the search score. A rejected centre
   // on a blank patch still masks that location, but supplies no template.
+  if (matches.length) output.matches = matches;
   if (examples.length) output.examples = templates.map(t => t.id);
   return output;
 }
 
 const result = ({ points, kind, score }) => ({ points, kind, score });
 
-export function detectPatterns(imageData, pxPerCm, settings, examples = [], progress = () => {}, ridgeMask = null) {
+export function detectPatterns(imageData, pxPerCm, settings, examples = [], progress = () => {}, areaMask = null) {
   const { width: w, height: h, data } = imageData;
   checkDimensions(w, h, true);
   checkScale(w, pxPerCm);
@@ -153,13 +171,21 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
   const axis = axisDeg * Math.PI / 180;
   const minPx = Math.max(2, minMm * pxPerCm / 10), maxPx = Math.min(Math.hypot(w, h), maxMm * pxPerCm / 10);
   progress(0);
-  const ridge = config.area === 'ridge';
-  if (ridge && !validRidge(ridgeMask, w, h, config.marginMm * pxPerCm / 10))
-    throw Error('A ridge mask with a nonempty counting area is required.');
-  const image = searchDomain(imageData, ridge ? ridgeMask : null);
+  const masked = restricted(config.area);
+  if (masked && !validSamplingMask(areaMask, w, h, config.marginMm * pxPerCm / 10))
+    throw Error('A nonempty ' + config.area + ' mask is required.');
+  const image = searchDomain(imageData, masked ? areaMask : null);
   const mean = luminance(image);
   const mask = new Int32Array(w*h);
   const px = pxPerCm / 10;
+  if (lenticelTargets.includes(config.target)) {
+    const features = lenticelSearch(image, mean, mask, px, config);
+    progress(85);
+    const output = rank(features.filter(f => f.major >= minPx && f.major <= maxPx),
+      examples, config, image, mean, features.length >= 4 * MAX_OBJECTS);
+    progress(100);
+    return { ...output, method: config.target };
+  }
   if (tone !== 'light' && config.target !== 'knob' && px >= 3 && minPx <= maxPx) {
     const field = texturedSearch(image, mean, mask, px, config);
     if (field) {

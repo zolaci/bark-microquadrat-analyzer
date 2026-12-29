@@ -155,3 +155,37 @@ test('repeated warm marks can be found with little luminance contrast', () => {
   assert.equal(summarizePatterns(found.objects, 360, 360, 36).axialPct, 100);
   assert.equal(detectPatterns(img, 36, {tone: 'dark'}).objects.length, 0);
 });
+
+test('rerunning matches a hand-added centre once, preserves its layer and uses the filled centroid', async () => {
+  const { appendObjects, defaultSettings, newPattern, withDetections, restorePatterns } =
+    await import('../src/pattern/model.js');
+  const { visibleFeature } = await import('../src/pattern/view.js');
+  const manual = point => ({ points: [point], kind: 'unknown', source: 'manual', status: 'accepted' });
+  for (const useExamples of [true, false]) {
+    const initial = appendObjects(newPattern({ ...defaultSettings, useExamples }),
+      [manual([66, 60]), manual([30, 20])]);
+    const search = pattern => withDetections(pattern, detectPatterns(sample, 100,
+      pattern.settings, pattern.objects.filter(o => o.status !== 'pending')), 320, 220);
+    const first = search(initial);
+    const again = restorePatterns(search(first), 320, 220, 100);
+    const [matched, unmatched] = again.objects;
+    assert.equal(again.objects.length, 4);
+    assert.ok(matched.points.length > 2);
+    assert.equal(matched.id, 1);
+    assert.equal(matched.source, 'manual');
+    assert.ok(visibleFeature(matched, { added: true, show: false }));
+    assert.ok(!visibleFeature(matched, { added: false, show: true }));
+    assert.deepEqual(unmatched, initial.objects[1]);
+    const [x,y] = measureObject(matched.points, 100).center;
+    assert.ok(Math.abs(x - 60.5) < 1 && Math.abs(y - 60.5) < 1);
+  }
+});
+
+test('directed lenticel search ignores axial cracks and never samples outside a fissure', () => {
+  const settings = { area: 'fissure', target: 'acrossLenticel' };
+  const mask = { width: 320, height: 220, data: new Uint8Array(320 * 220).fill(255) };
+  const search = () => detectPatterns(sample, 100, settings, [], undefined, mask).objects;
+  assert.equal(search().length, 1);
+  for (let i=0; i<mask.data.length; i++) if (i%320 < 120) mask.data[i] = 0;
+  assert.equal(search().length, 0);
+});

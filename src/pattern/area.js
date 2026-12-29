@@ -3,13 +3,13 @@
 // when its centre lies inside the frame.
 const limit = edge => Math.ceil(edge - 0.5);
 
-export function inRidge(mask, x, y) {
+export function inSamplingMask(mask, x, y) {
   return !!mask && x >= 0 && y >= 0 && x < mask.width && y < mask.height &&
     !!mask.data[Math.floor(y) * mask.width + Math.floor(x)];
 }
 
 const counts = new WeakMap();
-export function ridgePixels(mask, margin) {
+export function samplingPixels(mask, margin) {
   const { data, width, height } = mask;
   const previous = counts.get(mask);
   if (previous?.margin === margin && previous.data === data) return previous.count;
@@ -24,21 +24,27 @@ export function ridgePixels(mask, margin) {
   return count;
 }
 
-export function validRidge(mask, width, height, margin = 0) {
+export function validSamplingMask(mask, width, height, margin = 0) {
   return !!mask && mask.width === width && mask.height === height &&
     (mask.data instanceof Uint8Array || mask.data instanceof Uint8ClampedArray) &&
-    mask.data.length === width * height && margin >= 0 && ridgePixels(mask, margin) > 0;
+    mask.data.length === width * height && margin >= 0 && samplingPixels(mask, margin) > 0;
 }
 
-export function ridgeAvailable({ analysis, imageInfo, pxPerCm }, settings) {
-  return !!imageInfo && pxPerCm > 0 && validRidge(analysis?.ridgeMask, imageInfo.width, imageInfo.height,
+// The detector, editor and measurements must all use the same classification.
+export const restricted = area => area === 'ridge' || area === 'fissure';
+export function samplingMask(analysis, area) {
+  return restricted(area) ? analysis?.[area + 'Mask'] : null;
+}
+
+export function areaAvailable({ analysis, imageInfo, pxPerCm }, settings) {
+  return !!imageInfo && pxPerCm > 0 && validSamplingMask(samplingMask(analysis, settings?.area ?? 'ridge'), imageInfo.width, imageInfo.height,
     (settings?.marginMm ?? 0) * pxPerCm / 10);
 }
 
-// Rasterise the union in the same sampling grid as the classified ridge.
+// Rasterise the union in the same sampling grid as the selected class.
 // One bit per image pixel avoids counting overlapping footprints twice.
 // Test for a clipped feature before applying the optional counting inset.
-export function ridgeFootprints(mask, margin, outlines) {
+export function maskedFootprints(mask, margin, outlines) {
   const { width, height, data } = mask;
   const lo = limit(margin), right = limit(width - margin), bottom = limit(height - margin);
   const seen = new Uint32Array(Math.ceil(data.length / 32));

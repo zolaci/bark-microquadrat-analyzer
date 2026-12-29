@@ -1,4 +1,4 @@
-import { inRidge, ridgeFootprints, ridgePixels, validRidge } from './area.js';
+import { inSamplingMask, maskedFootprints, samplingPixels, validSamplingMask } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 import { kinds, shapes, MAX_OBJECTS } from './model.js';
 import { boxGeometry, measureObject } from './geometry.js';
@@ -28,14 +28,14 @@ export function touchesEdge(points, width, height) {
   return points.length > 1 && points.some(([u, v]) => u <= 0 || v <= 0 || u >= width || v >= height);
 }
 
-function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly = false, ridgeMask = null) {
+function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly = false, areaMask = null) {
   checkDimensions(width, height, true);
   checkScale(width, pxPerCm);
   const px = pxPerCm / 10;
   const x0 = marginMm * px, x1 = width - x0, y0 = x0, y1 = height - y0;
   if (!Array.isArray(objects) || objects.length > MAX_OBJECTS || !Number.isFinite(axisDeg) ||
       !Number.isFinite(marginMm) || marginMm < 0 || x0 >= x1 || y0 >= y1) throw Error('Invalid sampling window.');
-  if (ridgeMask && !validRidge(ridgeMask, width, height, x0)) throw Error('Invalid ridge sampling area.');
+  if (areaMask && !validSamplingMask(areaMask, width, height, x0)) throw Error('Invalid sampling mask.');
   const members = [], outlines = [];
   for (const o of objects) {
     if (o.status === 'rejected') continue;
@@ -48,7 +48,7 @@ function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly 
       m = measureObject(points, pxPerCm, axisDeg);
     }
     const [x, y] = m.center;
-    if (ridgeMask && !inRidge(ridgeMask, x, y)) continue;
+    if (areaMask && !inSamplingMask(areaMask, x, y)) continue;
     if (!centersOnly && points.length > 1) outlines.push({ points, area: m.areaMm2 * px * px });
     if (x < x0 || y < y0 || x >= x1 || y >= y1) continue;
     // The counting inset is distinct from the physical photograph boundary.
@@ -57,8 +57,8 @@ function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly 
     const shape = edge ? 'unknown' : o.shapeOverride ?? m.shape;
     members.push({ ...m, points, edge, shape, kind: o.kind ?? 'unknown', id: o.id });
   }
-  const area = ridgeMask ? ridgePixels(ridgeMask, x0) : (x1 - x0) * (y1 - y0);
-  const footprints = ridgeMask && outlines.length ? ridgeFootprints(ridgeMask, x0, outlines) : null;
+  const area = areaMask ? samplingPixels(areaMask, x0) : (x1 - x0) * (y1 - y0);
+  const footprints = areaMask && outlines.length ? maskedFootprints(areaMask, x0, outlines) : null;
   if (footprints) {
     for (const m of members) {
       if (!footprints.clipped.has(m.points)) continue;
@@ -272,15 +272,15 @@ export function findBands(objects, width, height, pxPerCm, axisDeg = 0, marginMm
     .map(({ start, end, ids }) => ({ start, end, ids }));
 }
 
-export function analyzePatterns(objects, width, height, pxPerCm, axisDeg = 0, marginMm = 0, ridgeMask = null) {
-  const window = sample(objects, width, height, pxPerCm, axisDeg, marginMm, false, ridgeMask);
+export function analyzePatterns(objects, width, height, pxPerCm, axisDeg = 0, marginMm = 0, areaMask = null) {
+  const window = sample(objects, width, height, pxPerCm, axisDeg, marginMm, false, areaMask);
   const { members, x0, x1, y0, y1, px } = window;
   const count = members.length;
   const areaCm2 = window.area / (pxPerCm * pxPerCm);
   const complete = members.filter(m => !m.edge && m.points.length > 1);
   const values = key => complete.map(m => m[key]);
   // Row support and continuity use the full transverse span of a rectangle.
-  const bands = ridgeMask ? [] : bandsIn(window);
+  const bands = areaMask ? [] : bandsIn(window);
   const known = members.filter(m => m.shape !== 'unknown').length;
   const stats = { areaCm2, count, densityPer100Cm2: 100 * count / areaCm2,
     densityPerM2: 10000 * count / areaCm2 };
@@ -307,8 +307,8 @@ export function analyzePatterns(objects, width, height, pxPerCm, axisDeg = 0, ma
     meanElongation: mean(values('elongation')), meanCircularity: mean(values('circularity')),
     meanSolidity: mean(values('solidity')), meanFill: mean(values('fill')),
     diamondPct: percent(stats.diamondCount, known), shapeDiversity: known ? entropy : null,
-    ...directions(complete), ...spacing(members, x1 - x0, y1 - y0, px, !ridgeMask),
-    bandCount: ridgeMask ? null : bands.length, bandMembershipPct: ridgeMask ? null : percent(bands.reduce((sum, b) => sum + b.ids.length, 0), count),
+    ...directions(complete), ...spacing(members, x1 - x0, y1 - y0, px, !areaMask),
+    bandCount: areaMask ? null : bands.length, bandMembershipPct: areaMask ? null : percent(bands.reduce((sum, b) => sum + b.ids.length, 0), count),
     bandSpacingMm: median(bands.slice(1).map((b, i) => (b.t - bands[i].t) / px)),
     bandContinuityPct: bands.some(b => b.continuity == null) ? null : mean(bands.map(b => b.continuity)),
   };

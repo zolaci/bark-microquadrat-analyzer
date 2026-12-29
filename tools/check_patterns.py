@@ -412,11 +412,10 @@ def exercise(browser, url, mobile, *, device=None):
     # Exercise the GitHub picker without depending on network availability or
     # API quotas. These are regression ranges for suggestions, not true counts.
     photos = [
-        ("MCS 26 (3).jpg", "strips", 6, 9),
-        ("B 26 (2).jpg", "warm", 250, 600),
-        ("EH 15 (3).jpg", "warm", 150, 450),
-        ("FNY 15 (2).jpg", "groups", 25, 70),
-        ("ecetfa 17 (2).jpg", "groups", 25, 70),
+        ("Prunus_avium_DBH_26_pattern.jpg", "strips", 6, 9),
+        ("Fagus_sylvatica_DBH_26_pattern.jpg", "warm", 250, 600),
+        ("Tilia_tomentosa_DBH_15_pattern.jpg", "warm", 150, 450),
+        ("Populus_alba_DBH_15_pattern.jpg", "groups", 25, 70),
     ]
     page.route("https://api.github.com/**", lambda route: route.abort())
     for name, method, lo, hi in photos:

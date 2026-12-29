@@ -41,12 +41,12 @@ def check_batch(browser, url, mobile, *, device=None):
         dialog.accept()
 
     page.on("dialog", accept)
-    for mode, area in [("pattern", "whole"), ("both", "ridge"), ("both", "whole"), ("fissure", None)]:
+    for mode, area in [("pattern", "whole"), ("both", "ridge"), ("both", "fissure"), ("both", "whole"), ("fissure", None)]:
         print("Starting", mode, area, flush=True)
         with page.expect_file_chooser() as picker:
             activate("#btn-open-batch")
         assert picker.value.is_multiple()
-        picker.value.set_files(files)
+        picker.value.set_files([files[1], {**files[1], "name": "features.png"}] if area == "fissure" else files)
         page.wait_for_selector("#modal-width-input")
         assert page.input_value("#modal-width-input") == "10"
         page.fill("#modal-width-input", "3.2")
@@ -101,10 +101,10 @@ def check_batch(browser, url, mobile, *, device=None):
                         assert summary["Pattern_area"] == area == record["Pattern_area"]
                         assert data["pattern_analysis"]["run"]["examples"] == []
                         assert not data["pattern_analysis"]["settings"]["useExamples"]
-                        key = "Ridge_Area_cm2" if area == "ridge" else "Image_Area_cm2"
+                        key = {"ridge": "Ridge_Area_cm2", "fissure": "Total_Fissure_Area_cm2"}.get(area, "Image_Area_cm2")
                         assert abs(float(record[key]) - float(record["Pattern_areaCm2"])) < 1e-7
-                        if area == "ridge":
-                            assert "ridge_mask.png" in saved.namelist() and data["pattern_layers"]["areaLayer"]
+                        if area in ("fissure", "ridge"):
+                            assert area + "_mask.png" in saved.namelist() and data["pattern_layers"]["areaLayer"]
                         if mode == "pattern":
                             assert data["analysis_status"] == "not_run"
                             assert "fissure_mask.png" not in saved.namelist()

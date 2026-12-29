@@ -2,7 +2,7 @@ import { showModal } from './modals.js';
 import { t } from '../i18n/index.js';
 import {
   treeUrl, rawUrl, supportedPaths, listing, sampleFolder, demoFolder, demoPaths,
-  repositoryWidth, isPatternSample, sampleGroups,
+  repositoryWidth, isPatternSample, sampleGroups, samplePlan,
 } from '../io/repository.js';
 
 // GitHub may rate-limit shared networks. Include the repository's examples in
@@ -93,7 +93,8 @@ export function chooseRepositoryFile() {
               heading.textContent = t('repo.' + group);
               list.append(heading);
               for (const name of names) {
-                const button = add(name, () => open(full(name), name));
+                const uncalibrated = group === 'rectifiedSamples' && !repositoryWidth(full(name));
+                const button = add(name + (uncalibrated ? ' · ' + t('repo.needsScale') : ''), () => open(full(name), name));
                 button.setAttribute('aria-describedby', heading.id);
               }
             }
@@ -126,6 +127,7 @@ export function chooseRepositoryFile() {
               file,
               widthCm: repositoryWidth(path),
               patternSample: isPatternSample(path),
+              plan: samplePlan(path),
               rectified: overlay.querySelector('#repo-rectified').checked,
             });
           } catch {

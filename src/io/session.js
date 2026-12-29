@@ -17,7 +17,7 @@ import { APP_VERSION } from '../../js/config/citation.js';
  */
 
 import { snapshotRun } from '../algorithms/analyzePicture.js';
-import { ridgeAvailable } from '../pattern/area.js';
+import { areaAvailable, restricted, samplingMask } from '../pattern/area.js';
 import { PATTERN_HEADERS, patternValues } from '../pattern/csv.js';
 import { restorePatterns, defaultLayers } from '../pattern/model.js';
 import { initAnalysisWorker, runFissureAnalysisInWorker } from '../workers/workerClient.js';
@@ -591,9 +591,9 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
   if (pxPerCm) checkScale(imgW,pxPerCm);
   if (!pxPerCm && (fissureMask || session.analysis_status === 'ok' || session.fissure_depth_records?.length))
     throw Error('Missing image calibration in analyzed session.');
-  if (session.pattern_analysis?.settings?.area === 'ridge' &&
+  if (restricted(session.pattern_analysis?.settings?.area) &&
       (!fissureMask || session.analysis_status === 'not_run')) {
-    throw Error('Ridge pattern analysis requires classified ridges.');
+    throw Error('Pattern analysis requires the selected 4/a mask.');
   }
   const fissureMetrics = Array.isArray(session.fissure_metrics) ? session.fissure_metrics : [];
 
@@ -661,7 +661,8 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
   return {
     session,
     rectification: restoreScales(session.rectification,imgW,imgH),
-    pattern: restorePatterns(session.pattern_analysis, imgW, imgH, pxPerCm, ridgeMask),
+    pattern: restorePatterns(session.pattern_analysis, imgW, imgH, pxPerCm,
+      samplingMask({ ridgeMask, fissureMask }, session.pattern_analysis?.settings?.area)),
     patternLayers: Object.fromEntries(Object.entries(defaultLayers).map(([key, fallback]) =>
       [key, typeof session.pattern_layers?.[key] === 'boolean' ? session.pattern_layers[key] : fallback])),
     image: decodedImg.element || null,
@@ -775,8 +776,8 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
     state.analysis = {...getInitialAnalysisState(),...result,verifyAspect};
     // A corrupt saved partition can be rejected by the measurement worker
     // even when the PNG itself was valid. Never report whole-image totals.
-    if (state.pattern?.settings.area === 'ridge' && !ridgeAvailable(state, state.pattern.settings)) {
-      throw Error('Ridge pattern analysis requires classified ridges.');
+    if (restricted(state.pattern?.settings.area) && !areaAvailable(state, state.pattern.settings)) {
+      throw Error('Pattern analysis requires the selected 4/a mask.');
     }
     return state;
   } catch (error) {

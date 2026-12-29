@@ -21,7 +21,11 @@ def exercise(browser, url, phone):
     activate("#welcome-agree")
     assert page.locator("#tools button").evaluate_all(
         "buttons => buttons.every(button => button.getAttribute('aria-label')?.trim())")
+    if not phone:
+        page.hover("#tool-demo")
+        expect(page.get_by_role("tooltip")).to_have_text("Guided demo")
     activate("#tool-demo")
+    expect(page.get_by_role("tooltip")).to_have_count(0)
     if phone:
         expect(page.locator('[data-demo="analysis"] svg')).to_have_css("width", "42px")
     activate("#demo-exit")
@@ -55,6 +59,16 @@ def exercise(browser, url, phone):
     activate("#tool-help")
     expect(page.locator(".modal.document select")).to_be_visible()
     assert page.locator(".modal.document h3").count() > 5
+    expect(page.locator(".bark-key img")).to_have_count(5)
+    expect(page.locator(".bark-figure img")).to_have_count(3)
+    expect(page.locator('a[href="https://doi.org/10.3390/f16101586"]')).to_be_visible()
+    activate(".modal.document .close")
+    if phone and not page.is_visible("#tool-methods"):
+        activate("#phone-more summary")
+    activate("#tool-methods")
+    expect(page.locator(".equation math")).to_have_count(58, timeout=12000)
+    assert page.locator(".equation + p").count() == 58
+    assert page.locator(".reader .modal-body").evaluate("el => el.scrollWidth <= el.clientWidth + 2")
     activate(".modal.document .close")
     assert not errors, errors
     page.close()

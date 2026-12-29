@@ -159,7 +159,7 @@ def exercise(browser, url, mobile):
         height = int.from_bytes(header[20:24], "big")
         assert abs(width / data["current_pxcm"] - 10) < 0.01
         if patterns:
-            assert data["original_path"] == "MCS 26 (3).jpg"
+            assert data["original_path"] == "for_pattern_analysis.jpg"
             assert (width, height) == (820, 820)
             assert data["pattern_analysis"]["run"]["found"] > 0
             assert frame.locator("#btn-export-csv-panel").is_enabled()
@@ -303,7 +303,7 @@ def exercise(browser, url, mobile):
         exports(frame, False, patterns=True)
         activate("#demo-next")
         restored()
-    for name in ("demo/for_rectification.jpg", "demo/for_analysis.png", "test_images/MCS 26 (3).jpg"):
+    for name in ("demo/for_rectification.jpg", "demo/for_analysis.png", "demo/for_pattern_analysis.jpg"):
         sample = Path(__file__).resolve().parents[1] / name
         urls = {url for url in samples if "/" + sample.stem.split()[0] in url}
         assert len(urls) == 1, samples

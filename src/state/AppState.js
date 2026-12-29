@@ -1,3 +1,4 @@
+import { restricted, samplingMask } from '../pattern/area.js';
 import { inspectingFeatures } from '../pattern/view.js';
 import { defaultLayers } from '../pattern/model.js';
 import { APP_VERSION } from '../../js/config/citation.js';
@@ -15,6 +16,7 @@ import { APP_VERSION } from '../../js/config/citation.js';
 
 const _initialState = {
   batch: null,
+  samplePlan: null,
   pattern: null,
   patternEdit: null,
   patternLayers: defaultLayers,
@@ -80,6 +82,7 @@ const _initialState = {
 
   // ── Analysis parameters (Python v37 defaults) ──────────────
   params: {
+    refineLines: true,
     kernelCm: 0.05,
     minAreaCm2: 0.15,
     minLineLengthCm: 0.05,
@@ -154,7 +157,7 @@ const _initialState = {
   },
 
   // ── UI & Runtime ───────────────────────────────────────────
-  /** Selected fissure tone: '' | 'Dark' | 'Reddish-brown' | 'Mixed (Dark & Reddish-brown)' | 'Light' */
+  /** The selected fissure tone, empty before selection. */
   fissureTone: '',
 
   /** Active UI language */
@@ -196,7 +199,9 @@ export function getState() {
  * @param {Partial<typeof _initialState>} patch
  */
 export function setState(patch) {
-  const oldMask = _state.analysis.ridgeMask;
+  const area = _state.pattern?.settings.area;
+  if ('image' in patch && patch.image !== _state.image && !('samplePlan' in patch)) patch = { ...patch, samplePlan: null };
+  const oldMask = samplingMask(_state.analysis, area);
   const DEEP_MERGE_KEYS = ['view', 'overlays', 'metadata', 'params', 'progress', 'rectification', 'crop'];
 
   for (const [key, value] of Object.entries(patch)) {
@@ -213,10 +218,10 @@ export function setState(patch) {
     }
   }
 
-  // A ridge-only search and its reviewed objects belong to one classification.
+  // A restricted search and its reviewed objects belong to one classification.
   // Restoring a saved session or crop supplies a matching pattern explicitly.
-  if (!('pattern' in patch) && _state.pattern?.settings.area === 'ridge' &&
-      oldMask !== _state.analysis.ridgeMask) {
+  if (!('pattern' in patch) && restricted(_state.pattern?.settings.area) &&
+      oldMask !== samplingMask(_state.analysis, area)) {
     _state.pattern = null;
     if (_state.mode === 'PATTERN') _state.mode = null;
   }

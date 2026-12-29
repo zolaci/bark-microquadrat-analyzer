@@ -167,7 +167,7 @@ if __name__ == "__main__":
         # A single JPEG can serve as a repeating MJPEG camera frame.
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "reference.mjpeg"
-            sample = Path(__file__).resolve().parents[1] / "test_images/35_2_CS_É (2).jpg"
+            sample = Path(__file__).resolve().parents[1] / "test_images/Quercus_cerris_DBH_47_rectification.jpg"
             shutil.copyfile(sample, source)
             flags.append("--use-file-for-fake-video-capture=" + str(source))
             with pw.chromium.launch(executable_path=shutil.which("chromium"), args=flags) as browser:

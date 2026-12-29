@@ -157,7 +157,7 @@ class Checks:
         self.click('#btn-run-analysis')
         self.until("document.querySelector('#tool-inspect:enabled')")
         fresh = self.row()
-        assert fresh['Segmentation_Version'] == '1.0-r2' and fresh['Side_Analysis'] == 'True', fresh
+        assert fresh['Segmentation_Version'] == '1.0-r3' and fresh['Side_Analysis'] == 'True', fresh
         assert fresh['Scale_px_per_cm'] == '100' and int(fresh['Total_Fissures']) > 0, fresh
         print('Calibrated PNG and mixed-tone analysis with sides passed', flush=True)
 

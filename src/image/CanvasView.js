@@ -371,7 +371,8 @@ export function render(png = false) {
     _ctx.rect(inset, inset, iw - 2*inset, ih - 2*inset);
     _ctx.clip();
     _ctx.globalAlpha = 0.23;
-    if (area === 'ridge') drawLayers(maskLayers, [[analysis.ridgeMask, RIDGE_COLOR]]);
+    if (area === 'fissure') drawLayers(maskLayers, [[analysis.fissureMask, FISSURE_COLOR]]);
+    else if (area === 'ridge') drawLayers(maskLayers, [[analysis.ridgeMask, RIDGE_COLOR]]);
     else {
       _ctx.fillStyle = '#50edba';
       _ctx.fillRect(0, 0, iw, ih);

@@ -1,0 +1,13 @@
+# Keep the code, tests and documentation. Skip photos, sessions and reference data.
+/package-lock.json
+/test_images/
+/demo/
+/docs/figures/
+/tests/golden/
+/tests/golden_pipeline/
+/tests/golden_stage2/
+*.bark
+*.csv
+*.pdf
+*.jpg
+*.png

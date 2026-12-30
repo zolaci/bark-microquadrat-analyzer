@@ -108,7 +108,7 @@ Használható formátumok a PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC é
 
 ## 4. Tájékozódás a képernyőn
 
-Telefonon balra lapozva a Lépések → Kép → Eredmények sorrendben haladhat. Jobbra lapozva visszaléphet az előző lapra. A Lépések lapon betöltött fénykép a Kép lapon nyílik meg. Ha a teljes képen jobbra húzza az ujját, visszatér a Lépések lapra a beállításokhoz és az elemzéshez. Balra húzva az Eredmények lapra jut, ahol a rétegeket, a statisztikát és az exportálási lehetőségeket találja. Nagyítás vagy aktív eszköz mellett az alsó gombokkal váltson. A felső sávban a három pont alatt találja a súgót, a műszaki részleteket, a hibabejelentést, az információkat és a hivatkozást.
+Telefonon balra lapozva a Lépések → Kép → Eredmények sorrendben haladhat. Jobbra lapozva visszaléphet az előző lapra. A Lépések lapon betöltött fénykép a Kép lapon nyílik meg. Ha a teljes képen jobbra húzza az ujját, visszatér a Lépések lapra a beállításokhoz és az elemzéshez. Balra húzva az Eredmények lapra jut, ahol a rétegeket, a statisztikát és az exportálási lehetőségeket találja. Nagyítás vagy aktív eszköz mellett az alsó gombokkal váltson. A felső sávban a három pont alatt találja a felhasználói kézikönyvet, a műszaki részleteket, a hibabejelentést, az információkat és a hivatkozást.
 
 A Lépések lapról balra húzva az ujját a Kép lapra jut. A beállított érték akkor is megmarad, ha a mozdulatot egy csúszkán kezdi. A csúszkákon függőlegesen is görgethet.
 

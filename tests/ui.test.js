@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import rawCv from '@techstark/opencv-js';
 import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
+import { documentParagraphs } from '../src/ui/reader.js';
 import { nextStep } from '../src/ui/guide.js';
 import { toolState } from '../src/ui/topbar.js';
 import { cursorCm, scrollAxis, panAt, scrollView } from '../src/ui/viewport.js';
@@ -342,6 +343,9 @@ test('standalone manuals and technical guides are available in both languages', 
     assert.match(markdown, /\*Quercus cerris\*/);
     const manual = markdown.replaceAll('*', '');
     const technical = read('docs/' + lang + '/methodology.md');
+    const paragraphs = documentParagraphs(technical);
+    assert.deepEqual(documentParagraphs(technical.replace(/\r?\n/g, '\r\n')), paragraphs);
+    assert.equal(paragraphs.filter(p => p.startsWith('$$') && p.endsWith('$$')).length, 60);
     assert.equal(manual.match(/^## /gm).length, 13);
     const photos = [...manual.matchAll(/\(\.\.\/figures\/([\w.-]+)\)/g)].map(m => m[1]);
     assert.equal(new Set(photos).size, 24);

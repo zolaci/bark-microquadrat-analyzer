@@ -108,7 +108,7 @@ PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC and HEIF are supported. Use a 
 
 ## 4. Find your way around
 
-On a phone, swipe left to move through Workflow → Image → Results and right to go back. A photo loaded in Workflow opens on Image. From the fitted photo, swipe right to return to Workflow for settings and analysis, or left to see layers, statistics and exports in Results. Use the bottom tabs while zoomed or using a tool. The three dots at the top open Help, Technical details, Bug report, Info and Cite.
+On a phone, swipe left to move through Workflow → Image → Results and right to go back. A photo loaded in Workflow opens on Image. From the fitted photo, swipe right to return to Workflow for settings and analysis, or left to see layers, statistics and exports in Results. Use the bottom tabs while zoomed or using a tool. The three dots at the top open User manual, Technical details, Bug report, Info and Cite.
 
 Swipe left from Workflow to Image, even across a slider. The value stays the same. You can scroll vertically over the sliders too.
 

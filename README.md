@@ -33,7 +33,7 @@ Swipe left to move through **Workflow → Image → Results** and right to go ba
 
 Swipe left across a slider in **Workflow** to open **Image** without changing the setting. To adjust it, tap the desired position or start dragging right and then move either way. Hold the slider knob briefly to drag left from the start.
 
-Tap the **arrow icon** in the header to turn on precision aiming. Touch below the target so the long arrow extends above your thumb. Slide the ring at the tip into place and lift to select. A second finger cancels the pending selection. Tap the icon again to return to direct taps and one-finger panning. The rectification and fissure demos let you practise. Open **… → Help** for the full manual.
+Tap the **arrow icon** in the header to turn on precision aiming. Touch below the target so the long arrow extends above your thumb. Slide the ring at the tip into place and lift to select. Move two fingers together to pan during rectification. A second finger cancels the pending selection. Tap the icon again to return to direct taps and one-finger panning. The rectification and fissure demos let you practise. Open **… → User manual** for the full manual.
 
 ## Language and file handling
 

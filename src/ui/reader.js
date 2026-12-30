@@ -67,13 +67,19 @@ function appendInline(parent, text) {
   }
 }
 
+// Windows checkouts may use CRLF. A stray carriage return after the
+// closing $$ would otherwise turn the display equation into plain text.
+export function documentParagraphs(text) {
+  return text.replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/);
+}
+
 export function renderChapters(body, text, contents) {
   const navigation = document.createElement('select');
   navigation.setAttribute('aria-label', contents);
   navigation.add(new Option(contents, ''));
   const chapters = [];
   let section = body;
-  for (const paragraph of text.trim().split(/\n\s*\n/)) {
+  for (const paragraph of documentParagraphs(text)) {
     const part = documentBlock(paragraph);
     if (/^#{1,2} /.test(paragraph)) {
       section = document.createElement('details');

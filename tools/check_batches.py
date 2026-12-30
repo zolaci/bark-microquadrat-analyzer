@@ -85,6 +85,16 @@ def check_batch(browser, url, mobile, *, device=None):
             ridge = page.locator("#pattern-area option[value=ridge]")
             assert ridge.evaluate("el => el.disabled") == (mode == "pattern"), (errors, ridge.evaluate("el=>el.outerHTML"))
             page.select_option("#pattern-area", area)
+            if mobile and mode == "both" and area == "ridge":
+                # Returning from the preview must also restore controls nested
+                # inside the second section, including the selected area.
+                activate("#phone-nav [data-page=image]")
+                expect(page.locator("#pattern-area")).to_be_hidden()
+                expect(page.locator("#main-canvas")).to_be_visible()
+                activate("#phone-nav [data-page=workflow]")
+                expect(page.locator("#select-fissure-tone")).to_be_visible()
+                expect(page.locator("#pattern-area")).to_be_visible()
+                expect(page.locator("#pattern-area")).to_have_value(area)
             activate("#pattern-options summary")
             assert page.is_hidden("#pattern-useExamples")
             page.fill("#pattern-axisDeg", "8")

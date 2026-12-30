@@ -106,7 +106,13 @@
   min-height: 0;
   border: 0;
 }
-.compact #app-layout > [aria-hidden='true'] {
+/* Only the canvas needs a live layout for fitting and image exports.
+   In WebKit, controls inside a collapsed section can retain inherited
+   visibility:hidden after their phone tab has been brought back. */
+.compact #app-layout > aside[aria-hidden='true'] {
+  display: none;
+}
+.compact #center-panel[aria-hidden='true'] {
   visibility: hidden;
   pointer-events: none;
 }

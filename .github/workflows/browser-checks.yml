@@ -56,8 +56,10 @@ jobs:
       - name: Enable Apple SafariDriver
         if: matrix.browser == 'safari'
         run: sudo safaridriver --enable
-      - name: Verify analysis, exports and all three guided demos
+      - name: Verify analysis, exports and all four guided demos
         id: check
+        env:
+          PYTHONUTF8: "1"
         run: python tools/check_browsers.py ${{ matrix.browser }}
       - name: Record browser version
         run: echo "::notice::Verified ${{ matrix.browser }} ${{ steps.check.outputs.version }}"

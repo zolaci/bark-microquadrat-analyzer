@@ -166,6 +166,14 @@ class Checks:
         self.click('#demo-next')
         self.driver.switch_to.frame('demo-workspace')
 
+    def demo_choice(self, control, value):
+        self.until(f"document.querySelector('#{control}.demo-target, .demo-target #{control}')")
+        self.js("""
+            const select = document.getElementById(arguments[0]);
+            select.value = arguments[1];
+            select.dispatchEvent(new Event('change', {bubbles:true}));
+        """, control, value)
+
     def demo(self, kind):
         self.click('#tool-demo')
         self.click(f'[data-demo="{kind}"]')
@@ -204,22 +212,29 @@ class Checks:
             self.next_step()
             self.until("document.querySelector('#btn-export-csv-panel:enabled:not([hidden])')")
         else:
-            self.until("document.querySelector('#select-fissure-tone.demo-target')")
-            self.js("""
-                const tone = document.querySelector('#select-fissure-tone');
-                tone.value = 'Mixed (Dark & Reddish-brown)';
-                tone.dispatchEvent(new Event('change', {bubbles:true}));
-            """)
+            self.demo_choice('select-fissure-tone',
+                             'Reddish-brown' if kind == 'combined' else 'Mixed (Dark & Reddish-brown)')
             self.next_step()
             self.click('label.demo-target:has(#check-analyze-sides)')
             self.click('#btn-run-analysis.demo-target')
             self.next_step()
-            self.click('label:has(#toggle-vx)')
-            self.click('#tool-inspect.demo-target')
-            self.click('#main-canvas.demo-target')
-            self.next_step()
-            self.until("document.querySelector('#stats-content').textContent.includes('for_analysis.png')")
-            self.next_step()
+            if kind == 'combined':
+                self.click('#pattern-header.demo-target')
+                self.demo_choice('pattern-area', 'ridge')
+                self.demo_choice('pattern-target', 'acrossLenticel')
+                self.click('#btn-run-pattern.demo-target')
+                self.next_step()
+                self.until("document.querySelector('#tool-inspect.demo-target')")
+                self.next_step()
+                self.until("document.querySelector('#pattern-stats.demo-target + #stats-content:not(.hidden)')")
+                self.next_step()
+            else:
+                self.click('label:has(#toggle-vx)')
+                self.click('#tool-inspect.demo-target')
+                self.click('#main-canvas.demo-target')
+                self.next_step()
+                self.until("document.querySelector('#stats-content').textContent.includes('for_analysis.png')")
+                self.next_step()
         self.until("document.querySelector('#export-controls.demo-target')")
         self.driver.switch_to.default_content()
         self.click('#demo-next')
@@ -292,7 +307,7 @@ class Checks:
         self.until("document.querySelector('#opencv-status-dot.dot-ok')")
         self.sessions()
         before = self.js("return document.querySelector('#stats-content').textContent")
-        for kind in ['rectification', 'analysis', 'pattern']:
+        for kind in ['rectification', 'analysis', 'pattern', 'combined']:
             self.demo(kind)
             assert self.js("return document.querySelector('#stats-content').textContent") == before
         self.compact()

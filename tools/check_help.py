@@ -93,6 +93,11 @@ def exercise(browser, url, phone):
     expect(page.locator(".reader h3").nth(1)).to_be_in_viewport()
     assert page.locator(".reader .bark-figure").first.evaluate(
         "el => el.children[0].offsetTop === el.children[1].offsetTop") == (not phone)
+    assert page.locator('.reader details[open]').count() == 1
+    assert page.locator('.reader figcaption em').count() >= 11
+    page.locator('.reader details[open] summary').first.click()
+    expect(page.locator('.reader details[open]')).to_have_count(0)
+    page.locator('.reader select').select_option('12')
     expect(page.locator('a[href="https://doi.org/10.3390/f16101586"]')).to_be_visible()
     activate(".modal.document .close")
     if phone and not page.is_visible("#tool-methods"):
@@ -105,8 +110,21 @@ def exercise(browser, url, phone):
     if phone and not page.is_visible("#tool-about"):
         activate("#phone-more summary")
     activate("#tool-about")
+    expect(page.locator(".modal.document")).not_to_contain_text("PhD")
     for credit in ["GPT 6.3. Astra", "Zoltán L.", "Batári B.", "Szarvas G.", "Korda M."]:
         expect(page.locator(".modal.document")).to_contain_text(credit)
+    activate(".modal.document .close")
+    if phone and not page.is_visible("#tool-cite"):
+        activate("#phone-more summary")
+    activate("#tool-cite")
+    expect(page.locator(".citations section")).to_have_count(4)
+    for name, ext in (("BibTeX", "bib"), ("EndNote", "enw"), ("RIS", "ris")):
+        with page.expect_download() as save:
+            page.get_by_role("button", name=name, exact=True).click()
+        assert save.value.suggested_filename.endswith("." + ext)
+        data = save.value.path().read_text(encoding="utf-8")
+        assert "Batári" in data and "Korda" in data and "2027" in data
+    assert page.locator(".citations").evaluate("el => el.scrollWidth <= el.clientWidth + 2")
     activate(".modal.document .close")
     assert not errors, errors
     page.close()

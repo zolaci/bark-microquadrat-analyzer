@@ -60,7 +60,7 @@
 .pattern-head {border-bottom:1px solid #48636b; padding-bottom:7px}
 .pattern-head button, .pattern-selected button {width:auto; flex:none}
 .pattern-selected div {display:flex; gap:4px}
-#pattern-done {color:#b2f6ec; border-color:#579c96}
+#pattern-done {font-weight:700; padding-inline:16px}
 #pattern-reject, #pattern-delete, #btn-clear-pattern {color:#ffc0bd}
 .status-pending {color:#ffda8b}
 .status-accepted {color:#79e6d3}

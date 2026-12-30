@@ -356,8 +356,7 @@
 .compact .demo-menu :is(p, span) { font-size: var(--text-size); }
 .compact .demo-menu h2,
 .compact .demo-menu button { font-size: var(--label-size); }
-/* Keep all three tour choices visible on phones. A summary can use the
-   full card width on taller screens without shrinking the tap targets. */
+/* Short summaries wrap under the title. The chooser scrolls on short screens. */
 .compact .demo-menu button {
   min-width: 0;
   min-height: 64px;
@@ -368,9 +367,6 @@
 }
 .compact .demo-menu svg { grid-row: auto; width: 42px; }
 .compact .demo-menu span { grid-column: 1 / -1; line-height: 1.3; }
-@media (max-height: 880px), (max-width: 370px) {
-  .compact .demo-menu span { display: none; }
-}
 @media (max-height: 500px) {
   .compact .demo-menu p { display: none; }
   .compact .demo-menu button { margin-top: 8px; }
@@ -379,22 +375,23 @@
   .compact .demo-menu { padding-block: 8px; }
   .compact .demo-menu button { margin-top: 4px; min-height: 50px; padding-block: 5px; }
 }
-.compact .demo-coach strong { font-size: 18px; letter-spacing: .03em; }
-.compact .demo-coach p { font-size: var(--text-size); }
+.compact .demo-coach strong { font-size: var(--label-size); line-height: 1.18; letter-spacing: normal; text-transform: none; }
+.compact .demo-coach p { font-size: clamp(22px, 5.9vw, 25px); line-height: 1.27; }
 .compact #demo-next, .compact .demo-graduations button {
   font-size: 21px;
   min-height: 64px;
   overflow-wrap: anywhere;
 }
 .compact #demo-exit {
-  width: 54px;
-  height: 54px;
-  font-size: 40px;
+  width: 60px;
+  height: 60px;
+  font-size: 46px;
   right: env(safe-area-inset-right);
   top: env(safe-area-inset-top);
 }
 .compact #demo-pin { width: 56px; height: 56px; }
-.compact .demo-coach { padding-right: 58px; }
+.compact .demo-coach { padding-right: 64px; }
+.compact #demo-next { font-size: 25px; min-height: 70px; padding: 8px 14px; }
 .compact .demo-coach div {
   min-width: 0;
   max-height: 32dvh;
@@ -406,7 +403,7 @@
 }
 @media (min-width: 460px) and (orientation: landscape) and (max-height: 580px) {
   .compact .demo-coach { padding-block: 4px 7px; }
-  .compact .demo-coach p { line-height: 1.25; font-size: 20px; }
+  .compact .demo-coach p { line-height: 1.22; }
   .compact .demo-coach:has(#demo-next:not([hidden])) div { max-height: 48dvh; }
 }
 @media (max-width: 440px) {
@@ -415,10 +412,10 @@
   .compact .demo-coach strong {
     display: flex;
     align-items: center;
-    max-width: calc(100% - 44px);
+    max-width: calc(100% - 52px);
     min-height: 40px;
   }
-  .compact .demo-coach p { line-height: 1.25; font-size: 20px; }
+  .compact .demo-coach p { line-height: 1.22; }
 }
 .demo-running #center-panel { position: relative; }
 #demo-aim-hint { display: none; }

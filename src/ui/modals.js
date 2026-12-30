@@ -1,4 +1,5 @@
-import { documentBlock } from './reader.js';
+import { renderChapters } from './reader.js';
+import { renderCitations } from './cite.js';
 /**
  * ui/modals.js — Modal dialog helpers
  *
@@ -22,7 +23,7 @@ import { applyTranslationsToDOM, getLanguage, setLanguage, t } from '../i18n/ind
  * @param {(container: HTMLElement) => Promise<any>} builder
  * @returns {Promise<any>}
  */
-export function showModal(builder) {
+export function showModal(builder, { explicitClose = false } = {}) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   document.body.appendChild(overlay);
@@ -43,13 +44,13 @@ export function showModal(builder) {
   viewport?.addEventListener('scroll', fit);
   const dismiss = () => overlay.querySelector('.cancel, .close')?.click();
   overlay.addEventListener('click', event => {
-    if (event.target === overlay) dismiss();
+    if (!explicitClose && event.target === overlay) dismiss();
   });
   const escape = event => {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
-    dismiss();
+    if (!explicitClose) dismiss();
   };
   document.addEventListener('keydown', escape, true);
   const task = builder(overlay);
@@ -235,10 +236,10 @@ export function openMetadataDialog(currentMetadata) {
             <input type="text" id="meta-species" value="${esc(m.species)}" autocomplete="off" />
           </label>
           <label>${t('modal.metadata.circumference')}
-            <input type="text" id="meta-circ" value="${esc(m.circumference_cm)}" autocomplete="off" />
+            <input type="text" id="meta-circ" inputmode="decimal" value="${esc(m.circumference_cm)}" autocomplete="off" />
           </label>
           <label>${t('modal.metadata.dbh')}
-            <input type="text" id="meta-dbh" value="${esc(m.dbh_cm)}" autocomplete="off" />
+            <input type="text" id="meta-dbh" inputmode="decimal" value="${esc(m.dbh_cm)}" autocomplete="off" />
           </label>
           <label>${t('modal.metadata.barkThickness')}
             <input type="text" id="meta-bark" value="${esc(m.bark_thickness_mm)}" autocomplete="off" />
@@ -275,10 +276,19 @@ export function openMetadataDialog(currentMetadata) {
 
       requestAnimationFrame(() => idEl.focus());
 
-      circEl.addEventListener('input', () => {
-        const c = Number(circEl.value.trim().replace(',', '.'));
-        dbhEl.value = Number.isFinite(c) && c > 0 ? (c / Math.PI).toFixed(2) : '';
-      });
+      // Update only the counterpart so rounding cannot feed back into
+      // the measurement that the user typed. Accept decimal commas too.
+      const calculate = (source, destination, factor) => {
+        const value = Number(source.value.trim().replace(',', '.')) * factor;
+        destination.value = Number.isFinite(value) && value > 0 ? value.toFixed(2) : '';
+        source.style.borderColor = destination.style.borderColor = '';
+      };
+      const fromCircumference = () => calculate(circEl, dbhEl, 1 / Math.PI);
+      const fromDiameter = () => calculate(dbhEl, circEl, Math.PI);
+      circEl.addEventListener('input', fromCircumference);
+      dbhEl.addEventListener('input', fromDiameter);
+      if (!circEl.value && dbhEl.value) fromDiameter();
+      else if (!dbhEl.value && circEl.value) fromCircumference();
 
       const submit = () => {
         for (const field of [circEl,dbhEl,barkEl]) {
@@ -303,15 +313,8 @@ export function openMetadataDialog(currentMetadata) {
 
       saveBtn.addEventListener('click', submit);
       cancelBtn.addEventListener('click', () => reject(new Error('User cancelled')));
-      modal.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') submit();
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          reject(new Error('User cancelled'));
-        }
-      });
     });
-  });
+  }, { explicitClose: true });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -345,52 +348,17 @@ export function showDocument(name) {
         <p>${t('modal.development')}</p>
         <p>${t('modal.concept')}</p>
         <p>${t('modal.review')}</p>
-        <p>${t('modal.author')}<br>${t('modal.affiliation')}</p>
+        <p>${t('modal.affiliation')}</p>
         <a href="mailto:${CONTACT}">${CONTACT}</a>`;
     } else if (name==='cite') {
-      const text = citation[getLanguage()];
-      body.innerHTML = `<p>${t('modal.placeholder')}</p><blockquote></blockquote>`;
-      const quote = body.querySelector('blockquote');
-      quote.textContent=text;
-      const copy=document.createElement('button');
-      copy.className='modal-btn cancel-copy';
-      copy.textContent=t('modal.copy');
-      close.before(copy);
-      copy.onclick=async()=>{
-        try {
-          await navigator.clipboard.writeText(text);
-          copy.textContent=t('modal.copied');
-        } catch {
-          window.getSelection().selectAllChildren(quote);
-          copy.textContent=t('modal.manualCopy');
-        }
-      };
+      renderCitations(body);
     } else {
       const files = import.meta.glob('/docs/{en,hu}/{manual,methodology}.md', {
         query:'?raw', import:'default', eager:true,
       });
       const file = name === 'help' ? 'manual' : 'methodology';
       const text = files['/docs/' + getLanguage() + '/' + file + '.md'];
-      const navigation = document.createElement('select');
-      navigation.setAttribute('aria-label', t('modal.contents'));
-      navigation.add(new Option(t('modal.contents'), ''));
-      const headings = [];
-      for (const paragraph of text.trim().split(/\n\s*\n/)) {
-        const heading = paragraph.startsWith('## ');
-        const part = documentBlock(paragraph);
-        if (heading) {
-          navigation.add(new Option(part.textContent, String(headings.length)));
-          headings.push(part);
-        }
-        body.append(part);
-      }
-      navigation.onchange = () => {
-        if (navigation.value === '') body.scrollTop = 0;
-        else headings[navigation.value].scrollIntoView({block:'start'});
-      };
-      body.tabIndex = 0;
-      body.parentElement.classList.add('reader');
-      body.before(navigation);
+      renderChapters(body, text, t('modal.contents'));
     }
     close.focus();
   }));

@@ -127,6 +127,26 @@ def exercise(browser, url, mobile):
         if cancel:
             assert frame.locator(selector).is_visible()
 
+    def pan_guided(frame, pin):
+        # Translate both contacts equally. The current guide must follow
+        # the image without advancing the step or adding a graduation.
+        bounds = frame.locator("#main-canvas").bounding_box()
+        x = bounds["x"] + bounds["width"] / 2
+        y = bounds["y"] + bounds["height"] / 2
+        for direction in (1, -1):
+            before = frame.locator(pin).bounding_box()
+            for step in (0, 1, 2):
+                client.send("Input.dispatchTouchEvent", {
+                    "type": "touchStart" if step == 0 else "touchMove",
+                    "touchPoints": [{"id": i, "x": x + offset + direction * 18 * step,
+                                     "y": y + direction * 11 * step}
+                                    for i, offset in enumerate((-45, 45))],
+                })
+            client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            after = frame.locator(pin).bounding_box()
+            assert abs(after["x"] - before["x"] - direction * 36) < 2, (before, after)
+            assert abs(after["y"] - before["y"] - direction * 22) < 2, (before, after)
+
     def toggle_arrow(frame, enabled):
         if mobile:
             activate("#tool-pointer", frame)
@@ -199,6 +219,7 @@ def exercise(browser, url, mobile):
                        r.top >= canvas.top && r.bottom <= canvas.bottom;
             }"""), (line, mm)
             if mobile and mm == 0:
+                pan_guided(frame, pin)
                 aim(frame, pin, cancel=True)
             aim(frame, pin)
         activate("#demo-next")  # Finish trace

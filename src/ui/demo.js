@@ -377,12 +377,19 @@ async function trace(index, ui, tools) {
       view: { scale, panX: width / 2 - x * scale, panY: (height - lift) / 2 - y * scale },
     });
     render();
+    positionPin();
+  }
+  function positionPin() {
     if (pin.hidden) return;
+    const lift = compact() ? arrowLift(wrapper.clientHeight) : 0;
     const center = imageToCanvas(...points[Number(pin.value)]);
     pin.style.left = center.x + 'px';
     pin.style.top = center.y + lift + 'px';
     pin.style.setProperty('--lift', lift + 'px');
   }
+  // Guided targets are image points. Follow a two-finger pan or pinch
+  // without resetting the chosen magnification.
+  const unpin = subscribe(positionPin);
   const resize = new ResizeObserver(fit);
   resize.observe(wrapper);
   async function mark(mm, key) {
@@ -431,6 +438,7 @@ async function trace(index, ui, tools) {
     await calibration;
   } while (getState().rectification.lines.length <= index);
   resize.disconnect();
+  unpin();
   pin.remove();
   resetView();
 }

@@ -78,17 +78,29 @@ function _setExpanded(header, body, arrow, expand) {
 // Overlay toggles & mask layer selector
 // ─────────────────────────────────────────────────────────────────────────────
 
-function _initOverlayToggles() {
-  const mapping = {
-    'toggle-fissures':     'fissures',
-    'toggle-ridge':        'ridge',
-    'toggle-side':         'side',
-    'toggle-fissure-bottoms':       'fissureBottoms',
-    'toggle-ridge-tops': 'ridgeTops',
-    'toggle-vx': 'vxSegments',
-  };
+const overlayControls = {
+  'toggle-fissures': 'fissures',
+  'toggle-ridge': 'ridge',
+  'toggle-side': 'side',
+  'toggle-vx': 'vxSegments',
+  'toggle-fissure-bottoms': 'fissureBottoms',
+  'toggle-ridge-tops': 'ridgeTops',
+};
 
-  for (const [id, key] of Object.entries(mapping)) {
+// Availability, label and action must agree even after switching analyses.
+// V / X annotations have their own independent visibility switch.
+function overlayAction(state) {
+  const field = viewingPatterns(state) ? 'patternLayers' : 'overlays';
+  const layers = state[field];
+  const keys = field === 'patternLayers' ? Object.keys(layers)
+    : Object.entries(overlayControls)
+        .filter(([id,key]) => key !== 'vxSegments' && !document.getElementById(id).parentElement.hidden)
+        .map(([,key]) => key);
+  return {field, keys, show: !keys.some(key => layers[key])};
+}
+
+function _initOverlayToggles() {
+  for (const [id, key] of Object.entries(overlayControls)) {
     const el = document.getElementById(id);
     if (!el) continue;
     el.addEventListener('change', () => {
@@ -104,14 +116,8 @@ function _initOverlayToggles() {
   }
   document.getElementById('btn-toggle-all-overlays').onclick = () => {
     const state = getState();
-    if (viewingPatterns(state)) {
-      const visible = !Object.values(state.patternLayers).some(Boolean);
-      setState({ patternLayers: Object.fromEntries(Object.keys(state.patternLayers).map(key => [key, visible])) });
-    } else {
-      const active = Object.entries(mapping).filter(([id]) => !document.getElementById(id).parentElement.hidden);
-      const visible = !active.some(([, key]) => state.overlays[key]);
-      setState({ overlays: Object.fromEntries(active.map(([, key]) => [key, visible])) });
-    }
+    const {field, keys, show} = overlayAction(state);
+    setState({ [field]: Object.fromEntries(keys.map(key => [key, show])) });
   };
 }
 
@@ -404,22 +410,15 @@ function _syncFromState(state) {
   document.getElementById('fissure-layers').hidden = patterns || !fissures;
   const available = { fissures, ridge: a.ridgeMask, side: a.sideMask,
     fissureBottoms: a.fissureSkeleton, ridgeTops: a.ridgeSkeleton, vxSegments: a.vxRecords?.length };
-  // Overlay checkboxes
-  const mapping = {
-    'toggle-fissures':     'fissures',
-    'toggle-ridge':        'ridge',
-    'toggle-side':         'side',
-    'toggle-fissure-bottoms':       'fissureBottoms',
-    'toggle-ridge-tops': 'ridgeTops',
-    'toggle-vx': 'vxSegments',
-  };
-  for (const [id, key] of Object.entries(mapping)) {
+  for (const [id, key] of Object.entries(overlayControls)) {
     const el = document.getElementById(id);
     if (el) {
       el.checked = state.overlays[key];
       el.parentElement.hidden = !available[key];
     }
   }
+
+  if (!empty) _setText('btn-toggle-all-overlays', t(overlayAction(state).show ? 'btn.showAllOverlays' : 'btn.hideAllOverlays'));
 
   // Tone & sliders
   const toneSelect = document.getElementById('select-fissure-tone');

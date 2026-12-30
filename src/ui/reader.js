@@ -26,11 +26,11 @@ export function documentBlock(paragraph) {
       if (!url) continue;
       const figure = document.createElement('figure');
       const img = document.createElement('img');
-      img.alt = caption;
+      img.alt = caption.replaceAll('*', '');
       img.src = url;
       img.loading = 'lazy';
       const text = document.createElement('figcaption');
-      text.textContent = caption;
+      appendInline(text, caption);
       if (group.className === 'bark-figure') {
         const link = document.createElement('a');
         link.href = url;
@@ -44,17 +44,64 @@ export function documentBlock(paragraph) {
     }
     return group;
   }
-  const tag = paragraph.startsWith('### ') ? 'h4' : paragraph.startsWith('## ') ? 'h3' : 'p';
+  const tag = paragraph.startsWith('### ') ? 'h4' : paragraph.startsWith('## ') ? 'h3' : paragraph.startsWith('# ') ? 'span' : 'p';
   const part = document.createElement(tag);
-  for (const token of paragraph.replace(/^#{1,3} /, '').split(/(https:\/\/[^\s]+)/)) {
-    if (!token.startsWith('https://')) part.append(token);
-    else {
-      const a = document.createElement('a');
-      a.href = a.textContent = token;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      part.append(a);
-    }
-  }
+  appendInline(part, paragraph.replace(/^#{1,3} /, ''));
   return part;
+}
+
+// Render the small inline subset used by the bundled guides as DOM nodes.
+function appendInline(parent, text) {
+  for (const token of text.split(/(https:\/\/[^\s]+|\*[^*\n]+\*)/)) {
+    if (token.startsWith('https://')) {
+      const link = document.createElement('a');
+      link.href = link.textContent = token;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      parent.append(link);
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      const emphasis = document.createElement('em');
+      emphasis.textContent = token.slice(1,-1);
+      parent.append(emphasis);
+    } else parent.append(token);
+  }
+}
+
+export function renderChapters(body, text, contents) {
+  const navigation = document.createElement('select');
+  navigation.setAttribute('aria-label', contents);
+  navigation.add(new Option(contents, ''));
+  const chapters = [];
+  let section = body;
+  for (const paragraph of text.trim().split(/\n\s*\n/)) {
+    const part = documentBlock(paragraph);
+    if (/^#{1,2} /.test(paragraph)) {
+      section = document.createElement('details');
+      const heading = document.createElement('summary');
+      heading.append(part);
+      section.append(heading);
+      body.append(section);
+      if (paragraph.startsWith('## ')) {
+        const id = String(chapters.length);
+        const chapter = section;
+        chapters.push(chapter);
+        navigation.add(new Option(part.textContent, id));
+        chapter.ontoggle = () => {
+          if (chapter.open) navigation.value = id;
+          else if (navigation.value === id) navigation.value = '';
+        };
+      }
+    } else section.append(part);
+  }
+  navigation.onchange = () => {
+    if (navigation.value === '') body.scrollTop = 0;
+    else {
+      const chapter = chapters[navigation.value];
+      chapter.open = true;
+      chapter.scrollIntoView({block:'start'});
+    }
+  };
+  body.tabIndex = 0;
+  body.parentElement.classList.add('reader');
+  body.before(navigation);
 }

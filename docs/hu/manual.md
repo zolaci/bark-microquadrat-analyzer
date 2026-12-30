@@ -34,7 +34,7 @@ A Barázdaelemzés bemutató 10 cm széles mintáján sötét és vörösesbarna
 
 A Mintázatelemzés bemutatóban keresse meg a törzsön keresztben futó, hosszú, sötét képleteket. Nyissa meg a 4/b. Mintázatelemzés részt, és válassza a Mintázatelemzés indítása gombot. Nézze meg, hogy a sárga körvonalak a képletek mindkét végéig elérnek-e, és mindegyikük csak egy képletet fog-e közre. A felső sávban a Folt-vizsgáló eszközzel nyissa meg az ellenőrzést. Jelöljön ki egy körvonalat, olvassa le a méreteit, fogadja el vagy vesse el a találatot, majd válassza a Kész gombot. Az Eredmények gombbal kihagyhatja az ellenőrzést. A Statisztika részben hasonlítsa össze a darabszámot, a sűrűséget és a borítást.
 
-A Kombinált elemzés bemutatóban a bibircses nyír (Betula pendula) 10 cm széles képén dolgozhat. A 4/a lépésben válassza a Vörösesbarna tónust és kapcsolja be az oldalelemzést. Hasonlítsa össze a zöld ormókat a világos kéreggel. A 4/b lépésben válassza a Csak az ormók lehetőséget, majd a Speciális beállításoknál a Keresztirányú paraszemölcsöket. A foltvizsgálóval ellenőrizze a körvonalakat. A sűrűség a képen mért 100 cm² ormófelületre vonatkozik. A CSV egy sorában mindkét elemzés szerepel.
+A Kombinált elemzés bemutatóban a bibircses nyír (*Betula pendula*) 10 cm széles képén dolgozhat. A 4/a lépésben válassza a Vörösesbarna tónust és kapcsolja be az oldalelemzést. Hasonlítsa össze a zöld ormókat a világos kéreggel. A 4/b lépésben válassza a Csak az ormók lehetőséget, majd a Speciális beállításoknál a Keresztirányú paraszemölcsöket. A foltvizsgálóval ellenőrizze a körvonalakat. A sűrűség a képen mért 100 cm² ormófelületre vonatkozik. A CSV egy sorában mindkét elemzés szerepel.
 
 Mind a négy bemutató végén megjelennek az exportálási lehetőségek. Ha meg szeretné őrizni a gyakorlás eredményét, mentse .bark fájlba. A bemutató után a Kép betöltése → Tesztképek betöltése gombbal további ingyenes mintákat nyithat meg.
 
@@ -98,9 +98,9 @@ A .bark fájl betöltése... gombbal visszakapja a mentett képet, a léptéket 
 
 A Tesztképek betöltése gomb az alkalmazáshoz mellékelt mintákat mutatja. A rektifikálás gyakorlásához válasszon terepi fényképet. Közvetlenül elemezhető képet a 4/a. Barázdaelemzés, a 4/b. Mintázatelemzés vagy a 4/a + 4/b. Kombinált kéreg csoportban talál. Mindhárom csoport rektifikált képei 10 cm szélesek. Ellenőrizze a beállításokat, majd indítsa el az elemzést.
 
-A Quercus cerris, DBH=47 cm felirat például a fajt és a törzs mellmagassági átmérőjét (DBH) adja meg. Az átmérő a fa azonosítását segíti. A léptéket a kép szélessége határozza meg. Ugyanannak a fának a terepi és a rektifikált képe külön csoportban szerepelhet.
+A *Quercus cerris*, DBH=47 cm felirat például a fajt és a törzs mellmagassági átmérőjét (DBH) adja meg. Az átmérő a fa azonosítását segíti. A léptéket a kép szélessége határozza meg. Ugyanannak a fának a terepi és a rektifikált képe külön csoportban szerepelhet.
 
-A 4/b lépésben a Prunus avium képén próbálja ki a Keresztirányú paraszemölcsök beállítást. A Populus alba rombuszaihoz, valamint a Tilia tomentosa és a Fagus sylvatica apró, sűrű képleteihez válassza a Paraszemölcs lehetőséget. A Ginkgo biloba mintán a 4/a lépésben próbálja ki a Világos tónust.
+A 4/b lépésben a *Prunus avium* képén próbálja ki a Keresztirányú paraszemölcsök beállítást. A *Populus alba* rombuszaihoz, valamint a *Tilia tomentosa* és a *Fagus sylvatica* apró, sűrű képleteihez válassza a Paraszemölcs lehetőséget. A *Ginkgo biloba* mintán a 4/a lépésben próbálja ki a Világos tónust.
 
 A helyi képek a böngészőben maradnak. Saját rektifikált képhez akkor is adja meg a tényleges szélességet, ha a fájlnév megegyezik egy mintaképével.
 
@@ -120,7 +120,7 @@ A célzónyíl kezdetben ki van kapcsolva. A fényképre koppintva közvetlenül
 
 Az alsó szél eléréséhez a képen kezdje a mozdulatot, majd csúsztassa az ujját a kép alá. A narancssárga nyíl érvénytelen pontot jelez. Ilyenkor igazítsa a nyilat, mielőtt felemeli az ujját. A Törlés kiválasztásakor a nyíl pirosra vált.
 
-Két ujját széthúzva nagyíthat, összecsippentve kicsinyíthet. Bekapcsolt nyíllal két ujját együtt csúsztatva mozgathatja a képet. A Teljes kép gombbal visszaállíthatja a nézetet. Kivágás vagy a Terület nagyítása használatakor jelölje ki az első, majd a szemközti sarkot. Bekapcsolt nyíllal mindkét saroknál külön célozzon, majd emelje fel az ujját. Kikapcsolt nyíllal téglalapot is húzhat.
+Két ujját széthúzva nagyíthat, összecsippentve kicsinyíthet. Rektifikálás közben két ujját együtt csúsztatva mozgathatja a képet, akár be van kapcsolva a nyíl, akár nincs. Jelölés előtt mindkét ujját emelje fel. A Teljes kép gombbal visszaállíthatja a nézetet. Kivágás vagy a Terület nagyítása használatakor jelölje ki az első, majd a szemközti sarkot. Bekapcsolt nyíllal mindkét saroknál külön célozzon, majd emelje fel az ujját. Kikapcsolt nyíllal téglalapot is húzhat.
 
 A koordináták, a mélységadat vagy a csomópont leolvasásához célozzon a pontra, majd emelje fel az ujját. Másik pontra koppintva eltüntetheti a kijelzett adatot. A mélységadat eltávolításához válassza a Mérés törlése gombot, majd erősítse meg a törlést. A foltvizsgálóban a nyíl mozgatásával kiemelhet egy foltot, az ujja felemelésével pedig megjelenítheti a méreteit. A Kész gombbal léphet ki.
 
@@ -128,7 +128,7 @@ A referenciaskála rajzolásakor sorban jelölje ki a pontokat. A végén válas
 
 A szakaszok a fejlécükre kattintva nyithatók és csukhatók. A Rendszer és feldolgozás rész mutatja az állapotot, a következő lépést, az utolsó eseményt és a mutató helyét. Kalibrálás után az X jobbra, az Y lefelé nő a bal felső saroktól, centiméterben. Lépték nélkül és a képen kívül kötőjelek látszanak. Sikertelen induláskor próbálja újra.
 
-Ha nincs kiválasztott eszköz, a bal egérgombbal húzhatja a képet. A középső gombbal is mozgathatja. Húzza a görgetősáv csúszkáját, vagy kattintson mellé egy oldalnyi elmozduláshoz. A görgő a mutató körül nagyít és kicsinyít. A két nagyító és a + és − billentyű a képnézet közepén vált egy fokozatot. A Z lenyomása után húzzon téglalapot egy részlet nagyításához. Az R a teljes képet mutatja, az Esc megszakítja az aktuális műveletet. Gépelés után előbb kattintson a vászonra.
+Ha nincs kiválasztott eszköz, a bal egérgombbal húzhatja a képet. A középső gombbal is mozgathatja. Húzza a görgetősáv csúszkáját, vagy kattintson mellé egy oldalnyi elmozduláshoz. A görgővel vagy az érintőpadon két ujjal görgetve mozgathatja a képet. Nagyításhoz vagy kicsinyítéshez használja a csippentő mozdulatot, vagy tartsa lenyomva a Ctrl billentyűt görgetés közben. A két nagyító és a + és − billentyű a képnézet közepén vált egy fokozatot. A Z lenyomása után húzzon téglalapot egy részlet nagyításához. Az R a teljes képet mutatja, az Esc megszakítja az aktuális műveletet. Gépelés után előbb kattintson a vászonra.
 
 ## 5. Terepi kép rektifikálása
 
@@ -154,7 +154,7 @@ Már javított képen a képszélességet külön is megadhatja. A lépték utó
 
 A Vágás részben rajzoljon téglalapot a megtartandó kéreg köré, vagy adja meg a felső és alsó margót milliméterben, majd alkalmazza a vágást. Ha mindkét margó nulla, a kép változatlan marad. A vágás törli a mérési eredményeket és a referenciaskálákat. A legutóbbi vágás visszavonásával a kép, a skálák, az elemzés és a mélységadatok is visszaállnak. Ha később folytatná a skálák szerkesztését, mentsen .bark fájlt. Hagyja ki a referenciaskálákat, feliratokat és a hátteret. A vágást a mérés előtt végezze el, mert a kép módosítása törli az eredményeket.
 
-A Metaadatok hozzáadása gombbal adja meg a minta azonosítóját, a fajt, a törzskerületet, a mellmagassági átmérőt (DBH), a kéregvastagságot, a tájolást és a megjegyzéseket. Kövesse a mezők mértékegységeit. Régebbi munkamenetnél ellenőrizze a tájolást.
+A Metaadatok hozzáadása gombbal adja meg a minta azonosítóját, a fajt, a törzskerületet, a mellmagassági átmérőt (DBH), a kéregvastagságot, a tájolást és a megjegyzéseket. A Metaadatok ablakban adja meg a DBH-t vagy a törzskerületet centiméterben. A másik mezőt a program automatikusan kitölti. A Mentés gombbal rögzítheti, a Mégse gombbal elvetheti a módosításokat. Régebbi munkamenetnél ellenőrizze a tájolást.
 
 ## 7. A barázdák és az ormók mérése
 
@@ -166,23 +166,23 @@ A képekhez ajánlott beállítások kiindulópontok. A tónust a saját felvét
 
 Zoltán és Korda (2025) nyomán különítse el az összefüggő barázdákat az egyedi felszíni képletektől. A sima kérgen paraszemölcsök és növekedési vonalak látszódhatnak. A pöndörödő kéreg széle felhajlik. A dudoros kérgen fás kiemelkedések vannak. A rombuszos paraszemölcsű típusnál a megnagyobbodott, gyakran függőlegesen felhasadt paraszemölcsök átmérője legalább 1 cm. A rombusz alakú körvonal önmagában nem igazolja ezt a típust.
 
-![Közönséges bükk (Fagus sylvatica). 4/b, Paraszemölcs. Az apró pontok közül szűrje ki a finom növekedési vonalakat.](../figures/beech.jpg)
-![Madárcseresznye (Prunus avium). 4/b, Keresztirányú paraszemölcsök. Hagyja ki a felpöndörödő kéregszéleket.](../figures/cherry.jpg)
+![Közönséges bükk (*Fagus sylvatica*). 4/b, Paraszemölcs. Az apró pontok közül szűrje ki a finom növekedési vonalakat.](../figures/beech.jpg)
+![Madárcseresznye (*Prunus avium*). 4/b, Keresztirányú paraszemölcsök. Hagyja ki a felpöndörödő kéregszéleket.](../figures/cherry.jpg)
 
 A hosszan kiemelkedő felület az ormó. Mély keresztbarázdák az ormókat cserepekre tagolhatják. A kiemelkedés és a barázda között lejtős oldal húzódik. Az ormótetőt és a barázdaaljat vonal jelzi a képen. A ferdén kereszteződő barázdák hálózata még nem feltétlenül cserepes kéreg. A cikk terepi szabálya szerint a 2 cm-t meghaladó átlagos távolság ritka, a 2 cm-nél magasabb ormó mély barázdáltságot jelez. Ezeket a terepen ellenőrizze. Az automatikus irányosztály egyetlen mikrokvadrátra vonatkozik.
 
-![Csertölgy (Quercus cerris). 4/a, Vegyes. Kövesse a keskeny vöröses és a sötét barázdákat a szürke ormók között.](../figures/turkey-oak.jpg)
-![Galagonyák (Crataegus spp.). 4/a, Sötét. Ellenőrizze a cserepeket elválasztó keresztirányú barázdákat is.](../figures/hawthorn.jpg)
+![Csertölgy (*Quercus cerris*). 4/a, Vegyes. Kövesse a keskeny vöröses és a sötét barázdákat a szürke ormók között.](../figures/turkey-oak.jpg)
+![Galagonyák (*Crataegus* spp.). 4/a, Sötét. Ellenőrizze a cserepeket elválasztó keresztirányú barázdákat is.](../figures/hawthorn.jpg)
 
 ### A barázdák sűrűsége és mélysége
 
 A képeken a barázdák elrendezését figyelje meg. A mélységet a terepen mérje meg. Az árnyék erősségéből nem olvasható le a mélység.
 
-![Magas kőris (Fraxinus excelsior). 4/a, Sötét. Ellenőrizze, nem maradtak-e ki a sűrűn álló sekély barázdák.](../figures/ash.jpg)
-![Kocsánytalan tölgyek (Quercus petraea agg.). 4/a, Sötét. Ellenőrizze a sűrű barázdákat és adja meg a terepen mért mélységüket.](../figures/sessile-oak.jpg)
+![Magas kőris (*Fraxinus excelsior*). 4/a, Sötét. Ellenőrizze, nem maradtak-e ki a sűrűn álló sekély barázdák.](../figures/ash.jpg)
+![Kocsánytalan tölgyek (*Quercus petraea* agg.). 4/a, Sötét. Ellenőrizze a sűrű barázdákat és adja meg a terepen mért mélységüket.](../figures/sessile-oak.jpg)
 
-![Illatos császárfa (Paulownia tomentosa). 4/a, Vörösesbarna. Kövesse a ritkán álló, sekély, narancsbarna barázdákat.](../figures/paulownia.jpg)
-![Kínai páfrányfenyő (Ginkgo biloba). 4/a, Világos a halvány barázdaaljakhoz. A ritka barázdák mélységét terepen ellenőrizze.](../figures/ginkgo.jpg)
+![Illatos császárfa (*Paulownia tomentosa*). 4/a, Vörösesbarna. Kövesse a ritkán álló, sekély, narancsbarna barázdákat.](../figures/paulownia.jpg)
+![Kínai páfrányfenyő (*Ginkgo biloba*). 4/a, Világos a halvány barázdaaljakhoz. A ritka barázdák mélységét terepen ellenőrizze.](../figures/ginkgo.jpg)
 
 Ha az oldalak alig láthatók, hagyja kikapcsolva az oldalak elemzését. Akkor kapcsolja be, ha a lejtős oldalak jól elkülönülnek az ormótetőktől, és felszínbecslésre van szüksége. Vöröses barázdák esetén ellenőrizze, hogy a világos, fénylő ormótetők zöldek, a sötétebb oldalak bíborszínűek maradnak-e. Egy sötét folt önmagában még nem bizonyítja az oldal jelenlétét. Indítsa el az elemzést. Újabb futtatás előtt mentsen, mert az új eredmények felváltják a korábbi méréseket. A csúszkák módosítása a következő futtatáskor érvényesül. A statisztika és az eredményfájlok a befejezett elemzés beállításait mutatják.
 
@@ -190,7 +190,7 @@ Vesse össze a színeket a kéreggel. Ha nincs találat, ellenőrizze a tónust 
 
 ## 8. Foltok vizsgálata és a terepi mélységadatok felvétele
 
-A Nézet és rétegek részben kapcsolhatók a piros barázdák, zöld ormók, rózsaszín oldalak, kék barázdaaljak és narancssárga ormótetők. A vonalak a foltok becsült közepét követik. A mélységet a fán kell megmérni. Az összes réteget együtt is megjelenítheti vagy elrejtheti. Kapcsolja be a V / X szakaszokat az elágazások és kereszteződések megtekintéséhez. Az azonosításhoz vigye a mutatót egy csomópont közelébe.
+A Nézet és rétegek részben kapcsolhatók a piros barázdák, zöld ormók, rózsaszín oldalak, kék barázdaaljak és narancssárga ormótetők. A vonalak a foltok becsült közepét követik. A mélységet a fán kell megmérni. Az Összes réteg elrejtése és az Összes réteg megjelenítése gomb a V / X szakaszok beállítását változatlanul hagyja. Kapcsolja be a V / X szakaszokat az elágazások és kereszteződések megtekintéséhez. Az azonosításhoz vigye a mutatót egy csomópont közelébe.
 
 A Folt-vizsgálóval a mutató alatti összefüggő folt és a hozzá tartozó barázdaalj vagy ormótető kiemelkedik. Kattintással láthatja a típust, sorszámot, területet, szélességet és hosszt. Az oldalak méretei a foltot legszorosabban befoglaló téglalapra vonatkoznak. A mutató elmozdításakor a kiemelés eltűnik. Kilépéshez kattintson ismét az ikonra vagy nyomja meg az Esc billentyűt.
 
@@ -204,16 +204,16 @@ Töltsön be egy ismert szélességű rektifikált képet. Nyissa meg a 4/b. Min
 
 Kombinált kéregnél a korábbi mintázat a barázdák kialakulása után is látható. A cikk ide sorolja a kettős kérget is, amikor a törzs töve és felsőbb része eltér. A két zónát külön fényképezze. A fiatalabb kéreg mintázata gyakran az ormón marad meg. A keresési területet a tényleges felszín alapján válassza ki.
 
-![Fehér nyár (Populus alba). 4/b, Paraszemölcs. A nagy rombuszokat függőleges hasadás esetén is csak egyszer számolja.](../figures/poplar.jpg)
-![Nyugati ostorfa (Celtis occidentalis). 4/b, Dudor. Ellenőrizze, hogy a körvonal a dudort követi-e az árnyéka helyett.](../figures/hackberry.jpg)
+![Fehér nyár (*Populus alba*). 4/b, Paraszemölcs. A nagy rombuszokat függőleges hasadás esetén is csak egyszer számolja.](../figures/poplar.jpg)
+![Nyugati ostorfa (*Celtis occidentalis*). 4/b, Dudor. Ellenőrizze, hogy a körvonal a dudort követi-e az árnyéka helyett.](../figures/hackberry.jpg)
 
-![Bibircses nyír (Betula pendula). 4/a, Vörösesbarna, oldalelemzéssel. Utána 4/b, Csak az ormók, Keresztirányú paraszemölcsök a világos kérgen.](../figures/birch.jpg)
+![Bibircses nyír (*Betula pendula*). 4/a, Vörösesbarna, oldalelemzéssel. Utána 4/b, Csak az ormók, Keresztirányú paraszemölcsök a világos kérgen.](../figures/birch.jpg)
 
 Töltsön be egy kombinált mintát és futtassa a 4/a elemzést. Hasonlítsa össze a piros barázdákat, a bíborszínű oldalakat és a zöld ormókat a fotóval. Nyissa meg a munkafolyamatban a 4/b. Mintázatelemzés részt. Indítás előtt ellenőrizze a javasolt területet és képlettípust. Ha módosítja a 4/a osztályozást, ismételje meg a keresést az új területen.
 
-A Betula pendula és az Ulmus pumila képén próbálja ki a Vörösesbarna tónust az oldalak elemzésével. A nyíren ellenőrizze, hogy a sötétszürke oldalak a felső szélen is elkülönülnek-e a fehér felülettől. Válassza a Csak az ormók területet, és keressen keresztirányú paraszemölcsöket. A szilen figyeljen a paraszemölcsökre emlékeztető vékony hosszanti hasadásokra.
+A *Betula pendula* és az *Ulmus pumila* képén próbálja ki a Vörösesbarna tónust az oldalak elemzésével. A nyíren ellenőrizze, hogy a sötétszürke oldalak a felső szélen is elkülönülnek-e a fehér felülettől. Válassza a Csak az ormók területet, és keressen keresztirányú paraszemölcsöket. A szilen figyeljen a paraszemölcsökre emlékeztető vékony hosszanti hasadásokra.
 
-A Broussonetia papyrifera képén ugyanezt a tónust próbálja ki az oldalak elemzése nélkül. Válassza a Csak a barázdák és a Vörösesbarna paraszemölcsök beállítást. Így ellenőrizhető az a feltevés, hogy ezen a képen a képletek a barázdált részekre esnek. A tanulmány ennél a fajnál mintázott sima kérget is leír. Minden egyed besorolását külön ellenőrizze.
+A *Broussonetia papyrifera* képén ugyanezt a tónust próbálja ki az oldalak elemzése nélkül. Válassza a Csak a barázdák és a Vörösesbarna paraszemölcsök beállítást. Így ellenőrizhető az a feltevés, hogy ezen a képen a képletek a barázdált részekre esnek. A tanulmány ennél a fajnál mintázott sima kérget is leír. Minden egyed besorolását külön ellenőrizze.
 
 A Vizsgált terület réteggel ellenőrizze a mintaterületet. Csak a kiválasztott osztályba és a margón belülre eső középpontok számítanak. A borításhoz a körvonalak területének ide eső részét vesszük figyelembe. A csonka körvonalak kimaradnak az alakátlagokból. A sűrűség a kiválasztott területre vonatkozik. Összehasonlításhoz jegyezze fel a választást. Területváltás előtt mentsen külön .bark fájlt.
 
@@ -281,12 +281,12 @@ Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark é
 
 ## 13. Nyelv, súgó és kapcsolat
 
-Ha a böngésző a magyart is megadja a nyelvei vagy területi beállításai között, az alkalmazás magyarul indul. Nyelvet a nyitóablakban, majd az EN és HU gombbal válthat. A Súgó ezt a kézikönyvet, a könyv ikon a műszaki leírást nyitja meg. A menüből fejezetet választhat. A lejátszás ikon vezetett bemutatót indít. Az Információ a verziót, a közreműködőket és az elérhetőséget mutatja. A hivatkozás gombbal kimásolhatja a szoftver adatait. Bezáráshoz használja a Bezárás gombot, az Esc billentyűt vagy kattintson az ablakon kívülre.
+Ha a böngésző a magyart is megadja a nyelvei vagy területi beállításai között, az alkalmazás magyarul indul. Nyelvet a nyitóablakban, majd az EN és HU gombbal válthat. A Felhasználói kézikönyv ezt az útmutatót, a könyv ikon a műszaki leírást nyitja meg. A fejezet címére kattintva kinyithatja, majd ismét rákattintva becsukhatja a fejezetet. A menüből közvetlenül egy fejezethez ugorhat. A lejátszás ikon vezetett bemutatót indít. Az Információ a verziót, a közreműködőket és az elérhetőséget mutatja. A Hivatkozás gombbal AMA, Chicago/Turabian, APA vagy MDPI/ACS formátumban másolhatja a hivatkozást, illetve BibTeX, EndNote vagy RIS fájlként mentheti. Bezáráshoz használja a Bezárás gombot, az Esc billentyűt vagy kattintson az ablakon kívülre.
 
 A tanulmány 115 közép-európai fásszárú taxon vesszőjének, fiatal és érett kérgének bélyegeit ismerteti. Határozókulcsai a megfigyelt bélyegeket kombinálják. Az alkalmazás egy fénykép kiválasztott jellegeit méri. Fajhatározás előtt ellenőrizze a fejlődési állapotot, a termőhelyet és a további terepi bélyegeket.
 
 Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark Macroscopic Morphology for Central European Woody Species. Forests 16(10), 1586. https://doi.org/10.3390/f16101586
 
-Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark microquadrat analyzer 1.0.
+Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark Microquadrat Analyzer 1.0.
 
 A felső sáv bogár ikonjával megnyithatja az alapértelmezett levelezőprogramot. Írja le, milyen lépések után mit tapasztalt. Ha van megnyitott kép, az elemzőben válassza a .bark letöltése gombot, majd csatolja a fájlt a levélhez. A fájl tartalmazza a képet, a méréseket, a metaadatokat és a megjegyzéseket. Küldés előtt ellenőrizze őket. Melléklet nélkül is elküldheti a hibajelentést.

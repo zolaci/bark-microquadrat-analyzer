@@ -305,6 +305,20 @@ class Checks:
         """)
         self.click('#welcome-agree')
         self.until("document.querySelector('#opencv-status-dot.dot-ok')")
+        self.click('#tool-cite')
+        self.until("document.querySelectorAll('.citations section').length === 4")
+        assert self.js("return Array.from(document.querySelectorAll('.citation-exports button'), b => b.textContent)") == [
+            'BibTeX', 'EndNote', 'RIS']
+        self.click('.document .close')
+        for tool in ('help', 'methods'):
+            self.click('#tool-' + tool)
+            self.click('.reader details summary')
+            self.until("document.querySelector('.reader details[open]')")
+            if tool == 'help':
+                assert self.js("return document.querySelectorAll('.reader figcaption em').length") >= 11
+            else:
+                self.until("document.querySelectorAll('.reader .equation math').length === 60")
+            self.click('.document .close')
         self.sessions()
         before = self.js("return document.querySelector('#stats-content').textContent")
         for kind in ['rectification', 'analysis', 'pattern', 'combined']:

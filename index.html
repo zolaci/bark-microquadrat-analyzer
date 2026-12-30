@@ -363,7 +363,7 @@
         </button>
         <div class="section-body">
           <div id="overlay-view" class="pattern-pair" hidden>
-            <button type="button" class="panel-btn" id="view-fissure" data-i18n="pattern.viewFissure">4/a. Fissures</button>
+            <button type="button" class="panel-btn" id="view-fissure" data-i18n="pattern.viewFissure">4/a. Fissure</button>
             <button type="button" class="panel-btn" id="view-pattern" data-i18n="pattern.viewPattern">4/b. Patterns</button>
           </div>
           <p id="overlay-empty" class="pattern-help" data-i18n="pattern.noLayers">Run an analysis to see its overlays.</p>
@@ -371,7 +371,7 @@
             <label class="toggle-row">
               <input type="checkbox" id="toggle-fissures" checked>
               <span class="toggle-swatch" style="background:#ff5252"></span>
-              <span data-i18n="overlay.fissures">Fissures</span>
+              <span data-i18n="overlay.fissures">Fissure</span>
             </label>
             <label class="toggle-row">
               <input type="checkbox" id="toggle-ridge" checked>
@@ -384,6 +384,11 @@
               <span data-i18n="overlay.side">Side</span>
             </label>
             <label class="toggle-row">
+              <input type="checkbox" id="toggle-vx">
+              <span class="toggle-swatch" style="background:#ffea00"></span>
+              <span style="color:#ffea00" data-i18n="overlay.vxSegments">V / X segments</span>
+            </label>
+            <label class="toggle-row">
               <input type="checkbox" id="toggle-fissure-bottoms" checked>
               <span class="toggle-swatch" style="background:#40c4ff"></span>
               <span data-i18n="overlay.fissureBottoms">Fissure bottoms</span>
@@ -392,11 +397,6 @@
               <input type="checkbox" id="toggle-ridge-tops" checked>
               <span class="toggle-swatch" style="background:#ff9800"></span>
               <span data-i18n="overlay.ridgeTops">Ridge tops</span>
-            </label>
-            <label class="toggle-row">
-              <input type="checkbox" id="toggle-vx">
-              <span class="toggle-swatch" style="background:#ffea00"></span>
-              <span style="color:#ffea00" data-i18n="overlay.vxSegments">V / X segments</span>
             </label>
           </div>
           <div class="btn-group vertical">
@@ -407,7 +407,7 @@
               <label class="toggle-row"><input type="checkbox" id="pattern-area-layer"><span data-i18n="pattern.areaLayer">Analysed area</span></label>
               <label class="toggle-row"><input type="checkbox" id="pattern-rejected"><span data-i18n="pattern.rejected">Rejected</span></label>
             </div>
-            <button id="btn-toggle-all-overlays" class="panel-btn" data-i18n="btn.toggleAllOverlays">Show / Hide all overlays</button>
+            <button id="btn-toggle-all-overlays" class="panel-btn">Hide all overlays</button>
           </div>
         </div>
       </section>

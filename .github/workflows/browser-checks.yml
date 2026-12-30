@@ -33,7 +33,7 @@ jobs:
           - browser: edge
             os: windows-2025
           - browser: safari
-            os: macos-15-intel
+            os: macos-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:

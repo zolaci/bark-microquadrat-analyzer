@@ -63,7 +63,7 @@ export function reviewHTML(state, canUndo) {
         <div>${button('focus')}${button('next', n < 2)}</div>
       </div>
       <div class="pattern-pair">
-        ${button('accept', o.status === 'accepted', 'success')}${button('reject', o.status === 'rejected')}
+        ${button('accept', o.status === 'accepted')}${button('reject', o.status === 'rejected')}
       </div>
       ${measurements(entry)}
       <details class="pattern-refine">
@@ -80,7 +80,7 @@ export function reviewHTML(state, canUndo) {
     controls += `<div class="pattern-pair">${button('add')}${button('outline')}
       ${button('undo', !canUndo)}${button('all', !results?.pending)}</div>`;
   }
-  return `<div class="pattern-head"><span>${counts}</span>${button('done')}</div>
+  return `<div class="pattern-head"><span>${counts}</span>${button('done', false, 'success')}</div>
     ${results && state.pattern.run?.truncated ? '<p class="pattern-warning">' + label('limit') + '</p>' : ''}
     ${controls}`;
 }

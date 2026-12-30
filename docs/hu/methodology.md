@@ -702,7 +702,7 @@ A megismételhető építéshez Node 24, npm ci és npm run dev szükséges. Fut
 
 A programra az idézés gombbal elérhető formában hivatkozzunk. Közöljük a kódverziót, a felvételi eljárást, a léptéket, a kivágást, a tónust, a küszöböket, az oldalelemzést, a kizárásokat, a független fák számát és a mélységmérések lefedettségét. A mintázatelemzésnél adjuk meg a patternVersion értékét, a keresett típust, a kontrasztot, a hossztartományt, az érzékenységet, a dőlést, a margót, a példák használatát, a darabszámkorlátokat, az ellenőrzés módját, a teljes és a bizonytalan képletek számát és a felhasznált összesítést. Jelezzük az alapértékektől való eltérést. Az alábbi források a módszertani alapokat ismertetik. Az alkalmazás saját küszöbeit és döntési szabályait a szoftver határozza meg.
 
-Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark microquadrat analyzer 1.0.
+Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark Microquadrat Analyzer 1.0.
 
 Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark Macroscopic Morphology for Central European Woody Species. Forests 16(10), 1586. https://doi.org/10.3390/f16101586
 

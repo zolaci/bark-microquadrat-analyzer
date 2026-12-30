@@ -351,6 +351,10 @@
 #last-event:empty { display:none; }
 #cursor-coords { white-space:pre; font:11px var(--font-mono); color:#a0bfcd; }
 .overlay-toggles { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+/* Keep each pair aligned even when a layer is unavailable. On narrow
+   screens the first and last column are the same column. */
+#fissure-layers > :nth-child(odd) { grid-column: 1; }
+#fissure-layers > :nth-child(even) { grid-column: -2; }
 .toggle-row { padding:2px 0; gap:6px; font-size:11px; }
 
 [data-section=export] .btn-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; }

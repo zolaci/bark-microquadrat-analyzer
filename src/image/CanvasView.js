@@ -2,14 +2,14 @@ import { fitWithScale, paintMobileScale } from './mobileScale.js';
 import { inspectingFeatures, viewingPatterns } from '../pattern/view.js';
 import { drawPatterns, pickFeature } from '../pattern/overlay.js';
 import { initPrecisionPointer } from '../ui/precision.js';
-import {cursorCm,scrollAxis,panAt,attachScrollbars,gestureView,touchCentre,graduationStyle} from '../ui/viewport.js';
+import {cursorCm,scrollAxis,panAt,attachScrollbars,scrollView,gestureView,touchCentre,graduationStyle} from '../ui/viewport.js';
 import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotations.js';
 /**
  * image/CanvasView.js — Canvas rendering engine
  *
  * Manages the main image viewing canvas:
  *  - Drawing the image with correct scale and pan offset.
- *  - Zoom (mouse-wheel + buttons) anchored to cursor position.
+ *  - Wheel and trackpad panning, with cursor-anchored pinch zoom.
  *  - Pan (right-drag / middle-drag).
  *  - Coordinate conversion: canvas ↔ image pixel space.
  *  - Overlay rendering (placeholder; hooks for future algorithm results).
@@ -38,7 +38,6 @@ import { computeBoxZoomView } from './cropUtils.js';
 
 const MIN_SCALE = 0.02;
 const MAX_SCALE = 50.0;
-const ZOOM_FACTOR_WHEEL = 1.15;
 const ZOOM_OUT_STEP = 0.85;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -305,7 +304,7 @@ export function zoomIn() {
 }
 
 /**
- * Zoom out by one wheel step, centred on the canvas midpoint.
+ * Zoom out by one step, centred on the canvas midpoint.
  */
 export function zoomOut() {
   if (!_image || !_canvas) return;
@@ -984,7 +983,7 @@ function _drawScaleFrame(iw, ih, scale, panX, panY) {
 function _attachEventListeners() {
   if (!_canvas) return;
 
-  // Zoom on mouse wheel
+  // Pan on ordinary scroll, zoom on trackpad pinch or Ctrl+wheel
   _canvas.addEventListener('wheel', _onWheel, { passive: false });
 
   // Pan on right-drag or middle-drag
@@ -1013,19 +1012,21 @@ function _attachEventListeners() {
   _canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
-// ── Mouse wheel zoom ───────────────────────────────────────
-
+// Trackpads send a stream of small wheel deltas. Only an explicit zoom
+// gesture (including the Ctrl+wheel events used by pinch) changes scale.
 function _onWheel(e) {
   if (!_image) return;
   e.preventDefault();
-  if (aim.guided) return;
-
-  const factor = e.deltaY < 0 ? ZOOM_FACTOR_WHEEL : ZOOM_OUT_STEP;
-  const rect   = _canvas.getBoundingClientRect();
-  const cx     = e.clientX - rect.left;
-  const cy     = e.clientY - rect.top;
-
-  _applyZoom(factor, cx, cy);
+  const rect = _canvas.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) {
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.height : 1);
+    _applyZoom(Math.exp(-Math.max(-100, Math.min(100, dy)) * .002), e.clientX-rect.left, e.clientY-rect.top);
+    return;
+  }
+  dismissPointer();
+  const {view} = getState();
+  setState({view: scrollView(view, e, rect, _image)});
+  render();
 }
 
 // ── Mouse pan (right button or middle button) ──────────────
@@ -1343,9 +1344,9 @@ function _onTouchStart(e) {
   if (e.touches.length > 1) {
     cancelGesture();
     dismissPointer();
-    // Keep the guided finger cue aligned to its printed division. Pinching
-    // is still available during free graduation editing and inspection.
-    if (aim.guided) return;
+    // A second finger always navigates, including on guided targets.
+    // Wait for a fresh single contact before accepting another point.
+    if (e.touches.length !== 2) return;
   }
   const { mode, view } = getState();
   const start = touchCentre(e.touches, _canvas.getBoundingClientRect());
@@ -1376,6 +1377,10 @@ function moveTouch(touches) {
   pointer = null;
   if (getState().hoverVx != null) setState({hoverVx:null});
   if (multi || !box) {
+    // Let both fingers move together without zoom jitter. Once a pinch
+    // begins, follow the full change in separation through the gesture.
+    if (multi && Math.abs(point.distance - start.distance) > 8) gesture.pinch = true;
+    if (multi && !gesture.pinch) point.distance = start.distance;
     setState({view:gestureView(view, start, point, MIN_SCALE, MAX_SCALE)});
   } else if (view.zoomBoxActive) {
     _isDraggingBoxZoom = true;

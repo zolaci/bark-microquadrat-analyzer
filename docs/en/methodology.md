@@ -702,7 +702,7 @@ For a repeatable build use Node 24, npm ci and npm run dev. Run npm test and npm
 
 Cite the software using the citation tool. Include the build revision, acquisition protocol, physical scale, crop, tone, thresholds, side setting, exclusion rules, number of independent trees and depth coverage. For pattern analysis also report patternVersion, target, contrast, length range, sensitivity, tilt, margin, use of examples, record limits, review protocol, numbers of complete and uncertain features, and the exported scope. Report departures from defaults. The following references explain the underlying methods. Application-specific thresholds and decision rules are defined by the software.
 
-Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark microquadrat analyzer 1.0.
+Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark Microquadrat Analyzer 1.0.
 
 Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark Macroscopic Morphology for Central European Woody Species. Forests 16(10), 1586. https://doi.org/10.3390/f16101586
 

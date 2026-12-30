@@ -21,6 +21,20 @@ export function panAt(axis, fraction) {
   return axis.start - axis.span * clamp(fraction, 0, 1);
 }
 
+// Keep the same half-viewport travel as the scrollbars. Preserve the
+// untouched axis, including fractional trackpad movement.
+export function scrollView(view, event, rect, image) {
+  const offset = (delta, pan, extent, pixels) => {
+    if (!delta) return pan;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? extent : 1;
+    return clamp(pan - delta * unit, extent/2 - pixels*view.scale, extent/2);
+  };
+  return {
+    panX: offset(event.deltaX, view.panX, rect.width, image.naturalWidth),
+    panY: offset(event.deltaY, view.panY, rect.height, image.naturalHeight),
+  };
+}
+
 export function attachScrollbars(onPan) {
   const tracks = ['x', 'y'].map((axis, i) => {
     const el = document.getElementById('pan-' + axis);

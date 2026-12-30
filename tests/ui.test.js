@@ -5,14 +5,14 @@ import rawCv from '@techstark/opencv-js';
 import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
 import { nextStep } from '../src/ui/guide.js';
 import { toolState } from '../src/ui/topbar.js';
-import { cursorCm, scrollAxis, panAt } from '../src/ui/viewport.js';
+import { cursorCm, scrollAxis, panAt, scrollView } from '../src/ui/viewport.js';
 import { patchInput, inspectPatch, containsPixel } from '../src/ui/patch.js';
 import { paintLayers, depthNote, patchNote, nearestDepth } from '../src/image/annotations.js';
 import { getState, setState, resetAnalysisState } from '../src/state/AppState.js';
 import { browserLanguage, setLanguage } from '../src/i18n/index.js';
 import en from '../src/i18n/en.js';
 import hu from '../src/i18n/hu.js';
-import { APP_VERSION, citation } from '../js/config/citation.js';
+import { APP_VERSION, citation, citationFiles, citationStyles } from '../js/config/citation.js';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const html = read('index.html');
@@ -44,6 +44,32 @@ test('UI dictionaries and referenced labels, including accessible icon names, ma
   for (const name of ['zoomIn', 'zoomOut', 'inspect', 'demo', 'help', 'methods', 'bug', 'about', 'cite'])
     assert.ok(en['tool.' + name]);
   for (const text of Object.values(citation)) assert.ok(text.includes(APP_VERSION));
+});
+
+test('scrolling pans in pixels, lines or pages while leaving the zoom alone', () => {
+  const view = { scale: 2, panX: -10, panY: 0 };
+  const rect = { width: 400, height: 300 };
+  const image = { naturalWidth: 500, naturalHeight: 400 };
+  const scroll = (deltaX, deltaY, deltaMode) => scrollView(view, {deltaX, deltaY, deltaMode}, rect, image);
+  assert.deepEqual(scroll(0, 0.75, 0), { panX: -10, panY: -0.75 });
+  assert.deepEqual(scroll(-1, 2, 1), { panX: 6, panY: -32 });
+  assert.deepEqual(scroll(1, 1, 2), { panX: -410, panY: -300 });
+  assert.deepEqual(scroll(4, -4, 2), { panX: -800, panY: 150 });
+  assert.equal(view.scale, 2);
+});
+
+test('all software citations and downloads retain author order, accents, version and year', () => {
+  assert.deepEqual(citationFiles.map(([, ext]) => ext), ['bib', 'enw', 'ris']);
+  assert.equal(citationStyles.length, 4);
+  for (const text of [
+    ...citationStyles.map(([, text]) => text),
+    ...citationFiles.map(([, , , lines]) => lines.join(' ')),
+  ]) {
+    assert.match(text, /Zoltán.*Batári.*Szarvas.*Korda/);
+    assert.ok(text.includes('2027') && text.includes(APP_VERSION));
+    assert.ok(text.includes('Bark Microquadrat Analyzer'));
+    assert.doesNotMatch(text, /10[.]3390/);
+  }
 });
 
 test('file action audit and right panel order', () => {
@@ -312,7 +338,9 @@ test('hover identifies the exact component, excluding holes and disjoint patches
 
 test('standalone manuals and technical guides are available in both languages', () => {
   for (const lang of ['en', 'hu']) {
-    const manual = read('docs/' + lang + '/manual.md');
+    const markdown = read('docs/' + lang + '/manual.md');
+    assert.match(markdown, /\*Quercus cerris\*/);
+    const manual = markdown.replaceAll('*', '');
     const technical = read('docs/' + lang + '/methodology.md');
     assert.equal(manual.match(/^## /gm).length, 13);
     const photos = [...manual.matchAll(/\(\.\.\/figures\/([\w.-]+)\)/g)].map(m => m[1]);

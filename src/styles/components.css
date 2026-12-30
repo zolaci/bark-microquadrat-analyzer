@@ -215,9 +215,48 @@
 .modal.reader { max-width:750px; max-height:94vh; }
 .reader select { width:calc(100% - 32px); margin:12px 16px 0; background:var(--color-bg-section); color:var(--color-text-primary); padding:7px; border:1px solid var(--color-border); }
 .reader .modal-body { font-size:15px; display:block; max-height:68vh; white-space:normal; overflow-wrap:anywhere; }
-.reader h3 { margin:20px 0 6px; color:var(--color-accent-cyan); font-size:16px; }
+.reader summary h3 { display:inline; margin:0; color:var(--color-accent-cyan); font-size:16px; }
 .reader p { margin-bottom:10px; }
-.reader p:first-child { font-weight:700; }
+.reader details { border-bottom:1px solid var(--color-border); }
+.reader summary {
+  padding:12px 4px;
+  cursor:pointer;
+  font-weight:700;
+  line-height:1.4;
+  color:var(--color-accent-cyan);
+}
+.reader summary:hover, .reader details[open] > summary { background:var(--color-bg-section); }
+.reader details[open] > summary { margin-bottom:12px; }
+.reader summary:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+.reader em { font-style:italic; }
+
+.document .citations { display:block; white-space:normal; overflow-wrap:anywhere; }
+.citations section {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  align-items:center;
+  gap:6px 12px;
+  padding:14px 0;
+  border-top:1px solid var(--color-border);
+}
+.citations h3 { font-size:1.06em; color:var(--color-accent-cyan); }
+.citations p { grid-column:1 / -1; }
+.citation-exports { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding-bottom:12px; }
+.citation-exports button {
+  background:transparent;
+  border:0;
+  color:var(--color-text-primary);
+  font-size:inherit;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  cursor:pointer;
+  padding:6px 3px;
+  min-height:40px;
+}
+.citation-exports button:hover { color:var(--color-accent-cyan); }
+.compact .citation-exports strong { flex-basis:100%; }
+.compact .citation-exports button { min-height:48px; }
+.compact .citations .cancel-copy { padding-inline:10px; }
 
 .welcome, .report { width:min(92vw,560px); max-width:560px; max-height:94dvh; }
 .welcome .modal-body, .report .modal-body { overflow:auto; line-height:1.55; font-size:15px; overflow-wrap:anywhere; }

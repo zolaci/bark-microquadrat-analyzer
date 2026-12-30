@@ -268,7 +268,7 @@ Contact: laszlo.zoltan@ttk.elte.hu
 
 ## Citation and illustrated guide
 
-Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark microquadrat analyzer 1.0.
+Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark Microquadrat Analyzer 1.0.
 
 The [user manual](docs/en/manual.md) and [Hungarian manual](docs/hu/manual.md) illustrate field measurements and bark types with the author's photographs and sketches. The terminology follows [Zoltán & Korda (2025), Forests 16, 1586](https://doi.org/10.3390/f16101586). The publication covers field identification. The software measurements and automated thresholds require separate validation.
 

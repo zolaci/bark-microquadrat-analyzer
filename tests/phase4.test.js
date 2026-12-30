@@ -13,6 +13,7 @@ import {
   computeCalibratedCmCoords,
   interp1D,
   computeRectificationGeometry,
+  computeSingleScaleGeometry,
   rectifyImage,
 } from '../src/algorithms/rectification.js';
 import {
@@ -154,6 +155,50 @@ describe('Phase 4: Perspective Rectification, Cropping & Box Zoom', () => {
     assert.equal(getNearestPointIndex(pts, [55, 22], 10.0), null); // 5.38 * 10 > 30
     const cmCoords = computeCalibratedCmCoords(4, 1, 3, 2.0); // 2 intervals = 2.0 cm => 1.0 cm/tick
     assert.deepEqual(cmCoords, [0, 1, 2, 3]);
+  });
+
+  it('straightens one edge using measured spacing and samples only the selected side', () => {
+    const points = [[10,20],[40,20],[90,20]];
+    const line = { points, cmCoords:[0,1,2] };
+    const rgba = new Uint8ClampedArray(100*60*4);
+    for (let i=0; i<6000; i++) rgba.set([i%100, Math.floor(i/100), 0, 255],4*i);
+    const out = rectifyImage(cv,rgba,100,60,line,undefined,'below');
+    assert.deepEqual([out.width,out.height,out.pxPerCm], [80,39,40]);
+    assert.ok(Math.abs(out.rgbaData[40*4]-40) <= 1); // centre is the measured 1 cm mark
+    assert.equal(out.rgbaData[1],21);
+    assert.equal(out.rgbaData.at(-3),59);
+    const back = { ...line, points:points.slice().reverse() };
+    assert.deepEqual(rectifyImage(cv,rgba,100,60,back,undefined,'below'),out);
+    const top = rectifyImage(cv,rgba,100,60,back,undefined,'above');
+    assert.deepEqual([top.height,top.rgbaData[1],top.rgbaData.at(-3)], [20,0,19]);
+  });
+
+  it('requires a horizontal scale and keeps tilted and curved paths inside the image', () => {
+    const vertical = {points:[[40,380],[40,20]],cmCoords:[0,9]};
+    assert.throws(() => computeSingleScaleGeometry(vertical,100,400,'below'), /horizontal/);
+    const long = computeSingleScaleGeometry({points:[[20,10],[80,10]],cmCoords:[0,2]},100,400,'below');
+    const stripX = new Float32Array(long.outW), stripY = new Float32Array(long.outW);
+    long.fill(stripX,stripY,256,1);
+    assert.deepEqual([stripX[0],stripX.at(-1),stripY[0]],[20.5,79.5,267]);
+    const tilted = {points:[[30,20],[50,22],[80,40]],cmCoords:[0,1,2]};
+    for (const side of ['above','below']) {
+      const g = computeSingleScaleGeometry(tilted,100,100,side);
+      const x = new Float32Array(g.outW*g.outH), y = new Float32Array(x.length);
+      g.fill(x,y,0,g.outH);
+      for (const map of [x,y]) assert.ok(map.every(v => v>=0 && v<=99));
+    }
+  });
+
+  it('rejects invalid single scale maps before remapping', () => {
+    const run = (points,cmCoords=[0,1,2],side='below') =>
+      computeSingleScaleGeometry({points,cmCoords},100,60,side);
+    const valid = [[0,0],[40,0],[80,0]];
+    assert.throws(() => run(valid, [0,1,1]));
+    assert.throws(() => run(valid, undefined, 'above'));
+    assert.throws(() => run(valid, undefined, 'left'));
+    assert.throws(() => run([[0,2],[60,2],[30,2]]));
+    assert.throws(() => run([[0,2],[0,2],[30,2]]));
+    assert.throws(() => run([[0,2],[40,2],[102,2]]));
   });
 
   it('computeRectificationGeometry and rectifyImage produce expected dimensions, scale, and pixel output', () => {

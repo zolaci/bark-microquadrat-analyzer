@@ -234,6 +234,11 @@ def check(browser, url):
         assert page.input_value("#modal-calib-input") == "1"
         page.fill("#modal-calib-input", "10")
         page.tap("#modal-calib-ok")
+        if level == 25:
+            tab("workflow")
+            page.tap("#btn-rect-execute")
+            page.wait_for_selector("#single-below:enabled")
+            page.tap(".single-scale .cancel")
 
     tab("workflow")
     page.tap("#btn-rect-execute")

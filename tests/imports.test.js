@@ -38,6 +38,8 @@ test('repository quadrats open at 10 cm while field photos and sessions keep the
   assert.equal(repositoryWidth(demoPaths.analysis), 10);
   assert.equal(demoPaths.pattern, 'demo/for_pattern_analysis.jpg');
   assert.equal(repositoryWidth(demoPaths.pattern), 10);
+  assert.equal(demoPaths.combined, 'demo/for_combined_analysis.jpg');
+  assert.equal(repositoryWidth(demoPaths.combined), 10);
   assert.equal(repositoryWidth('test_images/example_overlay.JPG'), 10);
   assert.equal(repositoryWidth('test_images/nested/É #1_overlay.heic'), null);
   assert.equal(repositoryWidth('test_images/future sample.jpeg'), 10);

@@ -19,6 +19,10 @@ const tours = {
     icon: '<ellipse cx="7" cy="6" rx="5" ry="2"/><path d="M17 3l4 6-4 6-4-6z"/><circle cx="7" cy="16" r="3"/><path d="M13 20h8"/>',
     summary: 'demo.patternSummary', steps: 7, exports: 'demo.exportPattern',
   },
+  combined: {
+    icon: '<path d="M12 2l-2 7 4 5-3 8M3 4v16m18-16v16M5 7h3m-3 9h5m5-9h4m-3 9h3"/>',
+    summary: 'demo.combinedSummary', steps: 14, exports: 'demo.exportCombined',
+  },
 };
 
 // The practice workspace gets its own AppState, canvas and worker. Closing it
@@ -220,15 +224,15 @@ function guide(frame) {
     show(step, key, id, vars);
     await clicked(byId(id));
   }
-  async function optionalReview() {
+  async function optionalReview(step) {
     const review = byId('tool-inspect');
-    show(5, 'demo.patternCheck', review.id);
+    show(step, 'demo.patternCheck', review.id);
     next.textContent = t('demo.skipReview');
     next.hidden = false;
     const choice = await Promise.race([clicked(next), clicked(review)]);
     next.hidden = true;
     if (choice.target === next) return;
-    show(5, 'demo.patternEdit', 'pattern-review');
+    show(step, 'demo.patternEdit', 'pattern-review');
     // Review replaces its buttons after each edit. Follow the tool's state
     // instead of waiting for a click on a particular instance of Done.
     await waitFor(s => s.mode !== 'PATTERN');
@@ -458,18 +462,18 @@ async function rectification(ui, tools) {
   await ui.complete();
 }
 
-async function analysis(ui) {
-  await ui.introduction('demo.ready');
-  const mixed = 'Mixed (Dark & Reddish-brown)';
-  for (const option of byId('select-fissure-tone').options) option.disabled = option.value !== mixed;
-  ui.show(2, 'demo.tone', 'select-fissure-tone');
-  await waitFor((s) => s.fissureTone === mixed);
+async function analysis(ui, combined = false) {
+  await ui.introduction(combined ? 'demo.birch' : 'demo.ready');
+  const tone = combined ? 'Reddish-brown' : 'Mixed (Dark & Reddish-brown)';
+  for (const option of byId('select-fissure-tone').options) option.disabled = option.value !== tone;
+  ui.show(2, combined ? 'demo.birchTone' : 'demo.tone', 'select-fissure-tone');
+  await waitFor((s) => s.fissureTone === tone);
   for (const input of byId('default-parameters').querySelectorAll('input')) input.disabled = true;
   ui.show(3, 'demo.parameters', 'default-parameters');
   await ui.advance();
   ui.show(4, 'demo.sides', 'check-analyze-sides');
   await waitFor(s => s.params.analyzeSides);
-  await ui.action(5, 'demo.run', 'btn-run-analysis');
+  await ui.action(5, combined ? 'demo.birchRun' : 'demo.run', 'btn-run-analysis');
   ui.show(5, 'demo.working');
   const stopProgress = subscribe(({ busy, progress }) => {
     if (busy && progress.messageKey) ui.message(t(progress.messageKey) + ' · ' + progress.percent + '%');
@@ -479,6 +483,7 @@ async function analysis(ui) {
   if (!getState().analysis.fissureMask) throw Error('Analysis failed');
   ui.show(6, 'demo.layers');
   await ui.advance();
+  if (combined) return patternAnalysis(ui, true);
   ui.show(7, 'demo.vx', 'toggle-vx');
   await waitFor((s) => s.overlays.vxSegments);
   await ui.action(8, 'demo.inspect', 'tool-inspect');
@@ -505,18 +510,38 @@ async function analysis(ui) {
   await ui.complete();
 }
 
-async function patternAnalysis(ui) {
-  await ui.introduction('demo.patternReady');
-  await ui.action(2, 'demo.patternOpen', 'pattern-header');
-  await ui.action(3, 'demo.patternRun', 'btn-run-pattern');
-  ui.show(3, 'demo.working');
+async function choosePatternOption(ui, step, key, id, value) {
+  const select = byId(id);
+  const choice = select.querySelector('[value="' + value + '"]');
+  if (choice.disabled) throw Error('Unavailable analysis option');
+  for (const option of select.options) option.disabled = option !== choice;
+  ui.show(step, key, id);
+  while (select.value !== value) {
+    await new Promise(resolve => select.addEventListener('change', resolve, { once: true }));
+  }
+}
+
+async function patternAnalysis(ui, combined = false) {
+  if (combined) {
+    await ui.action(7, 'demo.birchOpen', 'pattern-header');
+    await choosePatternOption(ui, 8, 'demo.birchArea', 'pattern-area', 'ridge');
+    byId('pattern-options').open = true;
+    await choosePatternOption(ui, 9, 'demo.birchTarget', 'pattern-target', 'acrossLenticel');
+    byId('pattern-options').open = false;
+  } else {
+    await ui.introduction('demo.patternReady');
+    await ui.action(2, 'demo.patternOpen', 'pattern-header');
+  }
+  const step = combined ? 10 : 3;
+  await ui.action(step, combined ? 'demo.birchSearch' : 'demo.patternRun', 'btn-run-pattern');
+  ui.show(step, 'demo.working');
   await waitFor(s => !s.busy);
   const run = getState().pattern?.run;
   if (!run) throw Error('Pattern search failed');
-  ui.show(4, 'demo.patternPhoto', undefined, { count: run.found });
+  ui.show(step + 1, 'demo.patternPhoto', undefined, { count: run.found });
   await ui.advance();
-  await ui.optionalReview();
-  ui.show(6, 'demo.patternStats', 'pattern-stats');
+  await ui.optionalReview(step + 2);
+  ui.show(step + 3, combined ? 'demo.birchStats' : 'demo.patternStats', 'pattern-stats');
   await ui.advance();
   await ui.complete();
 }
@@ -558,6 +583,7 @@ export async function runDemo(tools) {
       throw Error('Reference photo has changed');
     frame.classList.add('ready');
     if (frame.dataset.kind === 'pattern') await patternAnalysis(ui);
+    else if (frame.dataset.kind === 'combined') await analysis(ui, true);
     else if (frame.dataset.kind === 'analysis') await analysis(ui);
     else await rectification(ui, tools);
   } catch (error) {

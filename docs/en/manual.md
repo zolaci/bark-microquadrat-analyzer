@@ -10,13 +10,13 @@ Which part of the bark are you studying?
 ![4/b · Knobby bark](../figures/knobby.png)
 ![4/a + 4/b · Combined bark](../figures/combined.png)
 
-For continuous grooves start with 4/a. For separate surface features start with 4/b. On combined bark use both, in that order. The three play-button tours each let you practise one task without changing your photograph.
+For continuous grooves start with 4/a. For separate surface features start with 4/b. On combined bark use both, in that order. The four guided demos let you practise without changing your photograph.
 
 ## 1. Try an example
 
 On opening, read the privacy and citation notice. Agree opens the workspace. Agree and start a guided demo opens the demo chooser. Cancel goes back. Use Cite to copy the software reference when using the data.
 
-Choose the play icon in the header to start one of three demos. Each demo uses a different bark photograph and runs in a separate workspace. On a phone, follow the moving circle and swipe right on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
+Choose the play icon in the header to start one of four demos. Each demo uses a sample photograph and runs in a separate workspace. On a phone, follow the moving circle and swipe right on the photo to open Workflow. You can also tap Show Workflow. Follow the highlighted controls and the instructions at the top. Choose × at any time, even while processing, to return to your work.
 
 On a phone, the Rectification and Fissure analysis demos ask you to switch on the precision arrow. Hold your finger below the point you want. Slide until the small ring at the tip reaches the target, then lift. In Rectification the large glowing circle shows where to put your finger. The smaller circle marks the printed division. In Fissure analysis, aim at a coloured patch and lift to measure it. Tap the arrow icon again when prompted to return to direct touch.
 
@@ -33,6 +33,8 @@ Four supplier labels were removed from the scales in the demo JPEG. All four wer
 In the Fissure analysis demo, choose Mixed for the dark and reddish-brown fissures in the 10 cm sample. Keep the three sliders at their defaults. Turn on Side analysis and run the analysis. The sloping sides appear in magenta between the red fissures and green ridges. Follow the blue lines along the fissure bottoms. Turn on the junction labels, then choose Patch inspector and select a coloured patch. Compare its measurements with the totals in Statistics.
 
 In the Pattern analysis demo, look for long dark marks running across the trunk. Open 4/b. Pattern analysis and choose Run pattern analysis. Do the yellow outlines reach both ends of each mark? Does each enclose a single mark? Select Patch inspector in the top bar to open Review. Select an outline to read its measurements, try accepting or rejecting a feature, then choose Done. To skip review, choose See results. Compare the count, density and cover in Statistics.
+
+The Combined analysis demo opens a 10 cm silver birch photo (Betula pendula). Select Reddish-brown and enable Side analysis in 4/a. Compare the green ridges with the pale bark. In 4/b choose Ridges only, then Transverse lenticels under Advanced settings. Review the outlines with Patch inspector. Density refers to 100 cm² of ridge surface in the photo. The CSV row includes both analyses.
 
 Each demo ends with the export tools. Save a .bark file here to keep your practice results. After finishing, choose Image loading → Load test images for more free examples.
 
@@ -64,7 +66,7 @@ Depth can change markedly along a fissure. Face the tree as you will for the pho
 ![Figure 2a. Record positions 1–4 along the top and 5–7 along the bottom as separate rows.](../figures/field-order.png)
 ![Figure 2b. Take each reading where the fissure crosses the edge, with the gauge resting on the adjacent ridges.](../figures/field-reading.jpg)
 
-When the walls are prominent, match each reading to its position on the blue fissure bottom in 4/a with Add fissure depth. Where the walls are indistinct, the increase in surface area is small and the ordered series is of little use for estimating it. On smooth bark a thickness reading alone may suffice. For loose scales or plates, record their dimensions directly if they exceed the frame. Take a calibrated photograph whenever you intend to run 4/b.
+When the walls are prominent, match each reading to its position on the blue fissure bottom in 4/a with Add fissure depth. Where the walls are indistinct, the increase in surface area is small and the ordered series is of little use for estimating it. On smooth bark a thickness reading alone may suffice. Take a calibrated photograph whenever you intend to run 4/b.
 
 ### Check the instruments and the photograph
 
@@ -84,11 +86,11 @@ Use a field sheet or a mobile form. Check the tree ID, species, position, diamet
 
 ## 3. Open a photo or resume work
 
-On a phone, choose Workflow → Image loading → Take photo. Allow access to the camera. The app requests the rear camera and shows a live preview. It uses no microphone. Include the bark and both reference scales. Choose Capture photo, then check that the printed divisions are sharp. Retake lets you try again. Use photo opens the picture locally without a preset width. Close with × to keep your current work.
+On a phone, choose Workflow → Image loading → Take photo. Allow access to the camera. The app requests the rear camera and shows a live preview. It uses no microphone. Include the bark and, if possible, two reference scales. Choose Capture photo, then check that the printed divisions are sharp. Retake lets you try again. Use photo opens the picture locally without a preset width. Close with × to keep your current work.
 
 If the live preview is blocked in Chrome on Android, tap the site controls beside the address and check Permissions → Camera. Also check Android Settings → Apps → Chrome → Permissions → Camera. Allow access and choose Try again. If a browser cannot show a live preview, choose Use phone camera app. Depending on the phone, this can open a camera or a file chooser. You can also take a photo separately and choose Load image to select it from the gallery.
 
-Use Rectification to calibrate a new photo before analysis. The app opens images up to 25 megapixels and analyzes up to 13 megapixels. If a capture is too large, use the standard camera resolution or crop the photo while keeping both scales in view.
+Use Rectification to calibrate a new photo before analysis. The app opens images up to 25 megapixels and analyzes up to 13 megapixels. If a capture is too large, use the standard camera resolution or crop the photo while keeping the reference markings in view.
 
 For a field photo with reference scales, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the reference scale step.
 
@@ -98,7 +100,7 @@ Load test images lists the samples included with the application. Start with a f
 
 A label such as Quercus cerris, DBH=47 cm gives the species and the trunk diameter at breast height (DBH). The diameter identifies the tree. The image width sets the measurement scale. A tree can appear in both the field and the rectified groups.
 
-Try Prunus avium for transverse marks, Populus alba for diamond shapes and Tilia tomentosa or Fagus sylvatica for dense fields of small features. Try Light on the Ginkgo biloba sample.
+In 4/b try Transverse lenticels on Prunus avium. Choose Lenticel on Populus alba for diamond shapes or on Tilia tomentosa and Fagus sylvatica for dense fields of small marks. Try 4/a with Light on the Ginkgo biloba sample.
 
 Local images stay in your browser. For a rectified photo from your device, supply its actual width even if its name matches a sample.
 
@@ -130,11 +132,21 @@ Drag with the left button when no tool is active, or use the middle button. Drag
 
 ## 5. Straighten a field photograph
 
-Open Rectification. Choose Trace upper scale. Click along the upper reference scale in order, following any bend, then right-click to finish. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Clear active scale lets you start that reference scale again.
+Open Rectification and choose Trace first scale. If you have two scales, start with the upper one. Click along the graduations in order, following any bend, then right-click to finish. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Clear active scale lets you start that reference scale again.
 
-On a sharp phone photo the detector may pick up the small millimetre divisions too. The numbers beside the marks show their order. Each gap must represent the same physical distance. For centimetre marks, trace across the long divisions where the shorter lines end. If there are still too many marks, tap a lower sensitivity and trace again. Check both scales for missing or extra marks before calibration.
+On a sharp phone photo the detector may pick up the small millimetre divisions too. The numbers beside the marks show their order. Each gap must represent the same physical distance. For centimetre marks, trace across the long divisions where the shorter lines end. If there are still too many marks, tap a lower sensitivity and trace again. Check each scale for missing or extra marks before calibration.
 
-Choose Edit graduation marks. Left-click to add a missing mark and right-click near a wrong one to remove it. Finish editing. Choose Calibrate scale. A turquoise ring and number identify the mark nearest the cursor or arrow tip. Select two distinct marks with a known separation. Accept the default 1 cm only if the marks are that far apart. Otherwise enter their actual distance in centimetres. Start numbering at 0. For the central 4 and 5 cm marks, enter 1. Repeat for the lower scale using Trace lower scale, following the same direction. Once both are calibrated, choose Rectify image. Check the green frame against the photograph.
+Choose Edit graduation marks. Left-click to add a missing mark and right-click near a wrong one to remove it. Finish editing. Choose Calibrate scale. A turquoise ring and number identify the mark nearest the cursor or arrow tip. Select two distinct marks with a known separation. Accept the default 1 cm only if the marks are that far apart. Otherwise enter their actual distance in centimetres. Start numbering at 0. For the central 4 and 5 cm marks, enter 1.
+
+### Two scales (recommended)
+
+Choose Trace lower scale and repeat the steps in the same direction, starting at the same physical zero. Once both are calibrated, choose Rectify image. Check the green frame against the photograph.
+
+### One scale (less precise)
+
+Use a flexible horizontal scale that follows the curvature of the trunk. Trace and calibrate it as above. Use at least two marks and include the full length bordering the sample. Choose Rectify with one scale… and select the side containing the bark. Choose above or below the scale. Use the directions as you see the photo, even if you traced backwards. Cancel returns to the calibrated scale.
+
+The app straightens the marked edge and keeps the widest strip that fits inside the photo along its full length. Crop out any remaining frame or background. Check the green frame against another known length if possible. The app cannot measure how perspective changes away from this edge. Tilt and trunk curvature can bias lengths, areas and densities. Use two scales for comparisons whenever possible. Statistics and saved .bark sessions retain the warning. The CSV Rectification field records the selected side, for example single_scale_below.
 
 Set image width is also available for an already straight picture. Changing the scale after analysis clears results when confirmed. Save a session first.
 
@@ -150,28 +162,27 @@ Open 4/a. Fissure analysis, which starts collapsed. Choose the tone of the fissu
 
 ### How to read the bark
 
-Zoltán and Korda (2025) distinguish six main types for Central European woody plants. Scrolled bark peels and curls. Stringy bark hangs in longitudinal strips. Smooth bark can carry small lenticels or growth striations. Knobby bark has woody protrusions. In the diamond-shaped lenticel type, enlarged, often vertically split lenticels reach at least 1 cm in diameter. The cracks group includes scales, flakes or plates and fissured bark. A diamond outline in 4/b alone is insufficient to identify the bark type.
+Use the photographs to choose a starting method. Select the fissure tone by inspecting the actual grooves under the lighting of your own photo. For 4/b alone no fissure tone is needed. Compare the outlines with the original before accepting a measurement.
 
-![European beech. The smooth surface is continuous.](../figures/beech.jpg)
-![Wild cherry. The edges of thin horizontal strips curl away from the trunk.](../figures/cherry.jpg)
+Following Zoltán and Korda (2025), distinguish continuous fissures from individual surface features. Smooth bark can carry lenticels and growth lines. Scrolled bark curls at the edges. Knobby bark bears woody protrusions. In the diamond-shaped lenticel type, enlarged, often vertically split lenticels reach at least 1 cm in diameter. A diamond outline alone cannot establish that type.
 
-![Common juniper. Stringy bark separates into long fibres.](../figures/juniper.jpg)
-![European larch. Look for thick scales lifting away at the edges.](../figures/larch.jpg)
+![European beech (Fagus sylvatica). Use 4/b, Lenticel, for small spots. Check that fine growth lines remain separate.](../figures/beech.jpg)
+![Wild cherry (Prunus avium). Use 4/b, Transverse lenticels. Exclude the curled edges of peeling strips.](../figures/cherry.jpg)
 
 An elongated raised surface is a ridge. Deep transverse cracks can divide it into tiles. The sloping flanks between the raised surfaces and the fissure are sides. A ridge top and a fissure bottom are traced as lines in the photograph. A reticulate network can have crossing oblique fissures without true tiles. In the paper’s field convention, mean spacing above 2 cm indicates sparse fissuring and a ridge height above 2 cm indicates deep fissuring. Check these traits in the field. The automated direction classes describe a single quadrat.
 
-![Turkey oak. Trace the narrow reddish fissures between grey ridges.](../figures/turkey-oak.jpg)
-![Hawthorn. Longitudinal and transverse grooves enclose individual tiles.](../figures/hawthorn.jpg)
+![Turkey oak (Quercus cerris). Try 4/a, Mixed. Follow both the narrow red grooves and the darker fissures between grey ridges.](../figures/turkey-oak.jpg)
+![Hawthorns (Crataegus spp.). Try 4/a, Dark. Check that the transverse cracks separating the tiles are included.](../figures/hawthorn.jpg)
 
 ### Compare fissure spacing and depth
 
 Compare the spacing in each pair. The depth classes describe field measurements. A darker shadow alone does not establish a deeper fissure.
 
-![Common ash. Closely spaced, shallow fissures.](../figures/ash.jpg)
-![Sessile oak group. Closely spaced, deep fissures.](../figures/sessile-oak.jpg)
+![Common ash (Fraxinus excelsior). Try 4/a, Dark. Check for missed shallow grooves between closely spaced ridges.](../figures/ash.jpg)
+![Sessile oak group (Quercus petraea agg.). Try 4/a, Dark. Check the deep, closely spaced grooves and add field depths.](../figures/sessile-oak.jpg)
 
-![Princess tree. Widely spaced, shallow fissures.](../figures/paulownia.jpg)
-![Ginkgo. Widely spaced, deep fissures.](../figures/ginkgo.jpg)
+![Princess tree (Paulownia tomentosa). Try 4/a, Reddish-brown, for these widely spaced, shallow orange-brown grooves.](../figures/paulownia.jpg)
+![Ginkgo (Ginkgo biloba). Try 4/a, Light, for pale fissure bottoms. Verify the widely spaced, deep grooves in the field.](../figures/ginkgo.jpg)
 
 Enable Side analysis to distinguish sides from ridges and support surface estimates. Click Run analysis. Keep a copy of your results before repeating the analysis because a new run replaces earlier readings. Changes to the sliders take effect on the next run. Statistics and saved results show the values used for the completed run.
 
@@ -193,11 +204,10 @@ Open a rectified photo with a known width. Open 4/b. Pattern analysis, leave Ana
 
 Combined bark retains earlier surface features after cracking develops. The paper also includes dual bark, where the base and upper trunk differ. Photograph those zones separately. A younger pattern often survives on a ridge, but inspect the actual surface before choosing the search area.
 
-![White poplar. Count the enlarged diamond-shaped lenticels individually.](../figures/poplar.jpg)
-![Common hackberry. Check the outlines of the raised knobs.](../figures/hackberry.jpg)
+![White poplar (Populus alba). Use 4/b, Lenticel. Check that each enlarged diamond counts once, even when split vertically.](../figures/poplar.jpg)
+![Common hackberry (Celtis occidentalis). Use 4/b, Knob-like. Check each knob’s outline against its shadow.](../figures/hackberry.jpg)
 
-![European hornbeam. Patches of colour on smooth bark need not indicate relief.](../figures/hornbeam.jpg)
-![Silver birch. Strips of scrolled bark remain between grooves on this combined bark.](../figures/birch.jpg)
+![Silver birch (Betula pendula). Run 4/a, Reddish-brown with Side analysis. Then use 4/b, Ridges only, for Transverse lenticels on the pale bark.](../figures/birch.jpg)
 
 Load a combined example, run 4/a and compare red fissures, magenta sides and green ridges with the photograph. Open 4/b. Pattern analysis in Workflow. Check the suggested area and target before you run the search. If you change the 4/a classification, repeat the search on the new area.
 

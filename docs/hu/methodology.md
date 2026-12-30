@@ -38,7 +38,7 @@ T a csúcsok küszöbe, s az érzékenység, a két z érték a simított jel mi
 
 ## 3. Kalibrálás, rektifikálás és vágás
 
-A kalibrálás előtt ellenőrizze mindkét skálát. A kezdőpont és az osztásköz legyen azonos. Törölje az ismétlődő jeleket és pótolja a hiányzókat. Egy kimaradt osztás minden további koordinátát eltol.
+A kalibrálás előtt ellenőrizze az osztásjeleket. Két skálánál a kezdőpont és az osztásköz legyen azonos. Törölje az ismétlődő jeleket és pótolja a hiányzókat. Egy kimaradt osztás minden további koordinátát eltol.
 
 $$
 \Delta=\frac{d}{|j-i|},\qquad x_k=k\Delta
@@ -52,6 +52,8 @@ Kalibráláshoz jelölje ki a 40-es (4 cm) és az 50-es (5 cm) jelet. Az 1 cm-es
 
 A középső részen általában kisebb az objektív széltorzítása. Rövid alapszakaszon viszont a kijelölési hiba relatív hatása nagyobb lehet. A kiválasztott pár a fizikai lépésközt adja meg. A térbeli leképezést az összes megtartott jel alakítja, ezért a hibás szélső pontot a középső pár nem javítja ki. A program nem becsül objektívmodellt.
 
+### Két referenciaskála
+
 Mindkét referenciaskálán az egymás utáni jelek képpontban mért távolságainak összegét elosztjuk a centiméterben mért terjedelemmel. A két lépték átlaga p. A közös vízszintes tartomány és p szorzatának kerekített értéke a kimenet szélessége. A magasság a két referenciaskála kezdőpontjai, illetve végpontjai között mért egyenes távolságok átlagának kerekített értéke.
 
 $$
@@ -61,6 +63,18 @@ $$
 L az osztásjelek közötti képponttávolságok összege, B a skálahossz cm-ben. A t a felső, a b az alsó skálát jelöli. Az átlagos p mértékegysége képpont/cm.
 
 Minden közös c helyen a két szomszédos jel között interpoláljuk a felső T(c) és alsó B(c) pont koordinátáit. A 0 és 1 közötti v relatív sormagasságban a forráskép (1 − v)T(c) + vB(c) pontjából köbös interpolációval mintázunk. Ez kiegyenesíti a két mérce közötti sávot. A takart részek és a helyi domborzat nem nyerhetők vissza. Az m mm-es margó kerekítés előtt mp/10 képpont. Vágáskor p megmarad, A változik. Osztályozás előtt távolítsa el a keretet.
+
+### Egy referenciaskála
+
+A törzs görbületét követő, vízszintes, hajlékony skála szükséges. Csak a megjelölt szél helyzete ismert. A program egyenlő fizikai távolságokban lineáris interpolációval kiegyenesíti ezt a szélt, majd a fenti köbös interpolációval párhuzamos sávokat mintáz.
+
+$$
+p=\frac{\mathrm{round}(L)}{B},\qquad S(c,d)=T(c)+d\,\mathbf{n}
+$$
+
+L a kijelölt vonal hossza képpontban, B a kalibrált szakasz hossza cm-ben, p a kimeneti kép centiméterenkénti képpontszáma. T(c) a skála mentén c cm-nél interpolált pont a forrásképen. Az n egységvektor a két végpontot összekötő egyenesre merőleges és a választott oldal felé mutat. S(c,d) a skálától d képpontra lévő forráspont. A mintavétel a jelölt széltől egy képpontra kezdődik, és a képbe mindenütt beleférő legnagyobb közös mélységig tart. Az átfedés elkerülésére a jeleknek a két végpont által meghatározott irányban előre kell haladniuk.
+
+A közelítés mindkét irányban ugyanazt a p értéket használja. A skála mentén javítja az osztások távolságát, de a szemközti szél helyzete, a nagyítás keresztirányú változása és a térbeli görbület nem becsülhető. A lépték szisztematikus hibája a hosszban első, a területben második hatványon jelentkezik. A sűrűség a becsült területtel fordítottan arányos. A minták összevonásánál ezt vegye figyelembe. Egy skálánál a .bark fájl rectification.singleScale mezője tárolja a választott oldalt, a CSV Rectification mezője pedig single_scale_ előtaggal jelzi azt.
 
 ## 4. A barázdák tónus szerinti osztályozása
 

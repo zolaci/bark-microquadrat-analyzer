@@ -316,7 +316,13 @@ test('standalone manuals and technical guides are available in both languages', 
     const technical = read('docs/' + lang + '/methodology.md');
     assert.equal(manual.match(/^## /gm).length, 13);
     const photos = [...manual.matchAll(/\(\.\.\/figures\/([\w.-]+)\)/g)].map(m => m[1]);
-    assert.equal(new Set(photos).size, 27);
+    assert.equal(new Set(photos).size, 24);
+    for (const taxon of ['Fagus sylvatica', 'Prunus avium', 'Quercus cerris', 'Crataegus spp.',
+      'Fraxinus excelsior', 'Quercus petraea', 'Paulownia tomentosa', 'Ginkgo biloba',
+      'Populus alba', 'Celtis occidentalis', 'Betula pendula']) {
+      const caption = manual.split('\n').find(line => line.startsWith('![') && line.includes(taxon));
+      assert.match(caption, /4\/[ab]/);
+    }
     assert.equal(photos.filter(file => file.startsWith('field-')).length, 8);
     assert.deepEqual(photos.sort(), readdirSync(new URL('../docs/figures/', import.meta.url)).sort());
     assert.ok(manual.includes(citation[lang]) && technical.includes(citation[lang]));
@@ -324,7 +330,7 @@ test('standalone manuals and technical guides are available in both languages', 
     const labels = lang === 'en' ? en : hu;
     assert.doesNotMatch(manual, /test_images|geometry\.bark|Jelkulcs v05/);
     for (const word of [labels['repo.open'], labels['btn.loadSession'], labels['tool.inspect'],
-      labels['params.analyzeSides'], 'Quercus cerris, DBH=47 cm', 'HEIC', 'Esc', 'CSV', 'ZIP'])
+      labels['params.analyzeSides'], labels['rect.single'], labels['demo.combined'], 'Quercus cerris, DBH=47 cm', 'HEIC', 'Esc', 'CSV', 'ZIP'])
       assert.ok(manual.includes(word), lang + ' missing ' + word);
     for (const word of ['Kernel_cm', 'Min_Line_Length_cm', 'RI =', 'R₂', 'CLAHE', 'Depth_Width_Ratio', 'Dice', 'npm test'])
       assert.ok(technical.includes(word));
@@ -348,7 +354,7 @@ test('release 1.0 uses the same labels in the workspace, demos and help', () => 
     const docs = ['manual', 'methodology'].map(doc => read('docs/' + lang + '/' + doc + '.md'));
     const copy = [html, ...Object.values(labels), ...docs].join('\n');
     assert.doesNotMatch(copy, /\b(?:spines?|rulers?|ticks?)\b|gerincvonal|vonalzó|\.eml|v53-web|clear overlays|additional metadata|analyze sides/i);
-    for (const key of ['drawTop', 'drawBottom', 'drawDone', 'drawIdle', 'execute', 'editPoints', 'calibrate'])
+    for (const key of ['above', 'below', 'drawTop', 'drawBottom', 'drawDone', 'drawIdle', 'execute', 'editPoints', 'calibrate'])
       assert.doesNotMatch(labels['rect.' + key], /^\d|[()]/);
     assert.doesNotMatch(copy, /github|btn-continue-pattern|toneCombined/i);
     for (const doc of docs) assert.ok(doc.includes('1.0'));

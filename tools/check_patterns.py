@@ -95,7 +95,7 @@ def phone_tour(page):
     page.tap("#tool-demo")
     for width, height in [(320, 568), (568, 320)]:
         rotate_phone(page, width, height)
-        for option in ("rectification", "analysis", "pattern"):
+        for option in ("rectification", "analysis", "pattern", "combined"):
             expect(page.locator(f'[data-demo="{option}"]')).to_be_in_viewport(ratio=0.99)
     rotate_phone(page, 390, 844)
     page.tap("[data-demo=pattern]")

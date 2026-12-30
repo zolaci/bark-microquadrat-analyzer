@@ -72,6 +72,10 @@ function csvRecord(state) {
     values = buildV50Row(state);
   }
   if (patterns) values.push(...patternValues(state));
+  if (state.rectification?.singleScale) {
+    headers = [...headers, 'Rectification'];
+    values.push('single_scale_' + state.rectification.singleScale);
+  }
   return { headers, values };
 }
 
@@ -333,11 +337,12 @@ export function mergeCsvTexts(files) {
     // Only compatible one-row analyzer formats may be combined with missing
     // columns. Unrelated or damaged files still fail the strict schema check.
     const allHeaders = [...v53Headers, ...PATTERN_HEADERS];
-    const schemas = [CSV_HEADERS, v53Headers, patternOnlyHeaders, combinedHeaders, allHeaders];
+    const schemas = [CSV_HEADERS, v53Headers, patternOnlyHeaders, combinedHeaders, allHeaders]
+      .flatMap(schema => [schema,[...schema,'Rectification']]);
     for (const table of tables) {
       if (!schemas.some(schema => matches(table, schema))) throw Error('CSV fields differ in ' + table.file);
     }
-    header = allHeaders.filter(name => tables.some(table => table.keys.has(name)));
+    header = [...allHeaders, 'Rectification'].filter(name => tables.some(table => table.keys.has(name)));
   }
   const rows = [];
   for (const { names, body } of tables) {

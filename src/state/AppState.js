@@ -60,6 +60,7 @@ const _initialState = {
     calibRef1Idx: null,
     calibRef2Idx: null,
     locked: false,
+    singleScale: null,
   },
 
   // ── Cropping & single-level undo ───────────────────────────

@@ -503,3 +503,30 @@ export function welcome() {
     agree.focus();
   }));
 }
+
+/** Side names refer to the displayed photo, regardless of tracing direction. */
+export function askSingleScaleSide(sides) {
+  return showModal(overlay => new Promise(resolve => {
+    overlay.innerHTML = `
+      <div class="modal single-scale">
+        <div class="modal-header">${t('rect.singleTitle')}</div>
+        <div class="modal-body">
+          <strong>${t('rect.singleWarning')}</strong>
+          <p>${t('rect.singleChoose')}</p>
+        </div>
+        <div class="modal-footer"><button class="modal-btn cancel">${t('modal.cancel')}</button></div>
+      </div>`;
+    const body = overlay.querySelector('.modal-body');
+    for (const [side,depth] of Object.entries(sides)) {
+      const button = document.createElement('button');
+      button.className = 'panel-btn';
+      button.id = 'single-' + side;
+      button.textContent = t('rect.'+side);
+      button.disabled = depth < 2;
+      button.onclick = () => resolve(side);
+      body.append(button);
+    }
+    overlay.querySelector('.cancel').onclick = () => resolve(null);
+    body.querySelector('button:enabled').focus();
+  }));
+}

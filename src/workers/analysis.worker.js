@@ -193,9 +193,9 @@ self.addEventListener('message', async (event) => {
     const { id, payload } = msg;
     try {
       await ensureInitialized();
-      const { rgbaBuffer, width, height, lineA, lineB } = payload;
+      const { rgbaBuffer, width, height, lineA, lineB, side } = payload;
       const rgbaData = new Uint8ClampedArray(rgbaBuffer);
-      const result = rectifyImage(cvInstance, rgbaData, width, height, lineA, lineB);
+      const result = rectifyImage(cvInstance, rgbaData, width, height, lineA, lineB, side);
       const transferables = result.rgbaData?.buffer ? [result.rgbaData.buffer] : [];
       self.postMessage(
         {

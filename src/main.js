@@ -46,13 +46,13 @@ import { computeInteractiveCropRect, computeMarginCropRows,
 import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
          runAnalysisPipeline, detectGraduationsInWorker, rectifyImageInWorker,
          projectPointOnPolyline, extractSubsegment,
-         sortPointsAlongPolyline, getNearestPointIndex, computeCalibratedCmCoords,
+         sortPointsAlongPolyline, getNearestPointIndex, computeCalibratedCmCoords, singleScaleOptions,
          recalculate3dSideGeometry, computeEcologicalIndices } from './algorithms/index.js';
 import { initPanels } from './ui/panels.js';
 import { initTopBar } from './ui/topbar.js';
 import { instruction, setCanvasStatus, setStatusIndicator } from './ui/guide.js';
 import { welcome, askImageWidthCm, askFissureDepthMm,
-         askCalibrationDistanceCm,
+         askCalibrationDistanceCm, askSingleScaleSide,
          openMetadataDialog, showHelpModal,
          showAboutModal }                              from './ui/modals.js';
 import { notify }                                      from './ui/toast.js';
@@ -524,6 +524,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
         tempPolyline: [],
         calibRef1Idx: null,
         calibRef2Idx: null,
+        singleScale: null,
         locked: pxPerCm !== null,
       },
       crop: {
@@ -1384,27 +1385,39 @@ async function _handleExecuteRectification() {
   const state = getState();
   if (!state.image || state.busy) return;
   const lines = state.rectification.lines || [];
-  if (lines.length < 2) return;
+  if (!lines.length || state.rectification.currentLine || state.mode === 'DRAW_POLYLINE') return;
 
   if (state.opencvStatus !== 'ready') {
     notify.warn(t('error.opencvNotReady'));
     return;
   }
 
-  const lineA = lines[0];
-  const lineB = lines[1];
-  if ((lineA.points?.length ?? 0) < 2 || (lineB.points?.length ?? 0) < 2) {
-    notify.error(t('error.rectNeedTwoScales'));
-    return;
-  }
-
-  const cmA = lineA.cmCoords || [];
-  const cmB = lineB.cmCoords || [];
-  const maxCm = Math.min(cmA[cmA.length - 1], cmB[cmB.length - 1]);
-  const minCm = Math.max(cmA[0], cmB[0]);
-  if (!(maxCm - minCm > 0)) {
-    notify.error(t('error.rectInvalidRange'));
-    return;
+  const [lineA,lineB] = lines;
+  let side = null;
+  if (lineB) {
+    if (lines.some(line => (line.points?.length ?? 0) < 2)) {
+      notify.error(t('error.rectNeedTwoScales'));
+      return;
+    }
+    const cmA = lineA.cmCoords || [];
+    const cmB = lineB.cmCoords || [];
+    const maxCm = Math.min(cmA[cmA.length - 1], cmB[cmB.length - 1]);
+    const minCm = Math.max(cmA[0], cmB[0]);
+    if (!(maxCm - minCm > 0)) {
+      notify.error(t('error.rectInvalidRange'));
+      return;
+    }
+  } else {
+    try {
+      const {sides} = singleScaleOptions(lineA,state.image.naturalWidth,state.image.naturalHeight);
+      side = await askSingleScaleSide(sides);
+    } catch {
+      notify.error(t('rect.singleError'));
+      return;
+    }
+    const latest = getState();
+    if (!side || latest.image !== state.image || latest.busy ||
+        latest.rectification.lines !== lines || latest.rectification.currentLine) return;
   }
 
   if (!confirmTransform(state)) return;
@@ -1414,7 +1427,7 @@ async function _handleExecuteRectification() {
   setCanvasStatus(() => t('status.rectifying'));
 
   try {
-    const res = await rectifyImageInWorker(srcImageData, lineA, lineB);
+    const res = await rectifyImageInWorker(srcImageData, lineA, lineB, side);
     if (state.image !== getState().image) return;
     const newImageData = new ImageData(new Uint8ClampedArray(res.rgbaBuffer), res.width, res.height);
 
@@ -1427,6 +1440,7 @@ async function _handleExecuteRectification() {
         tempPolyline: [],
         calibRef1Idx: null,
         calibRef2Idx: null,
+        singleScale: side,
         locked: true,
       },
       crop: {
@@ -1447,7 +1461,7 @@ async function _handleExecuteRectification() {
     console.error('[BarkAnalyzer] Rectification error:', err);
     setState({ busy: false });
     setStatusIndicator('error', t('status.error'));
-    notify.error(t('error.rect'));
+    notify.error(t(side ? 'rect.singleError' : 'error.rect'));
   }
 }
 
@@ -1623,7 +1637,7 @@ async function _handleLoadSessionFile(file) {
         tempPolyline: [],
         calibRef1Idx: null,
         calibRef2Idx: null,
-        locked: !!restored.pxPerCm, sensitivity:70,
+        locked: !!restored.pxPerCm, sensitivity:70, singleScale:null,
         ...restored.rectification,
       },
     });

@@ -38,7 +38,7 @@ T is the peak threshold, s is sensitivity and the two z limits are the lowest an
 
 ## 3. Calibration, rectification and cropping
 
-Check both reference scales before calibration. Set the same physical origin and unit spacing. Delete duplicates and add missing marks in order. A skipped division changes all subsequent coordinates.
+Check each reference scale before calibration. When using two scales, set the same physical origin and unit spacing. Delete duplicates and add missing marks in order. A skipped division changes all subsequent coordinates.
 
 $$
 \Delta=\frac{d}{|j-i|},\qquad x_k=k\Delta
@@ -52,6 +52,8 @@ For calibration select mark 40 (4 cm) and mark 50 (5 cm). The 1 cm distance cove
 
 Central marks usually suffer less peripheral lens distortion. Short baselines can also magnify picking error. The two selected marks define the physical increment. All retained marks determine the spatial warp, so this choice cannot correct a misplaced outer mark. The application does not estimate a lens model.
 
+### Two reference scales
+
 For each reference scale divide the sum of consecutive mark distances in pixels by its centimetre span. Average these two scales to obtain p. Use the common horizontal interval of the two scales. Output width is the rounded product of p and this interval. Height is the rounded mean of the straight distances between the corresponding first and last endpoints of the reference scales.
 
 $$
@@ -61,6 +63,18 @@ $$
 L denotes the sum of pixel distances along one traced scale, B its length in cm. Subscripts t and b denote top and bottom. Their mean p is in px/cm.
 
 At each common position c interpolate the two vector coordinates T(c) and B(c) between bracketing graduation marks. For a row fraction v between 0 and 1 sample the source at (1 − v)T(c) + vB(c) with cubic interpolation. This straightens the ruled strip. Hidden surfaces and local relief cannot be recovered. A margin of m mm corresponds to mp/10 pixels before rounding. Cropping keeps p and changes A. Exclude the frame before classification.
+
+### One reference scale
+
+Use a flexible horizontal scale that follows the curvature of the trunk. Only the marked edge is constrained. We straighten it by linear interpolation at equal physical intervals, then sample parallel strips with the same cubic interpolation as above.
+
+$$
+p=\frac{\mathrm{round}(L)}{B},\qquad S(c,d)=T(c)+d\,\mathbf{n}
+$$
+
+L is the length of the marked path in pixels, B its calibrated span in cm and p the output pixels per cm. T(c) is the interpolated source position at distance c in cm along the scale. The unit vector n is perpendicular to the straight line joining the two endpoints and points into the selected side. S(c,d) is the source position d pixels from the scale. Sampling starts one pixel from the marked edge and stops at the greatest common depth inside the photograph. Marks must advance along the endpoint direction to prevent overlapping strips.
+
+This approximation uses p in both directions. It can correct spacing along the reference but cannot estimate a second edge, varying magnification across the image or out-of-plane curvature. A systematic scale error affects lengths directly and areas quadratically. Density varies inversely with the estimated area. Record this limitation when pooling samples. A single-scale .bark file records the chosen side in rectification.singleScale. The CSV Rectification field carries the same side prefixed by single_scale_.
 
 ## 4. Fissure classification by tone
 

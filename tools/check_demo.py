@@ -160,7 +160,16 @@ def exercise(browser, url, mobile):
         width = int.from_bytes(header[16:20], "big")
         height = int.from_bytes(header[20:24], "big")
         assert abs(width / data["current_pxcm"] - 10) < 0.01
-        if patterns:
+        if patterns and analyzed:
+            assert data["original_path"] == "for_combined_analysis.jpg"
+            assert data["analyze_sides"] and data["fissure_tone"] == "Reddish-brown"
+            pattern = data["pattern_analysis"]
+            assert pattern["run"]["found"] > 0
+            assert pattern["settings"]["area"] == "ridge"
+            assert pattern["settings"]["target"] == "acrossLenticel"
+            area = data["pattern_summary"]["Pattern_areaCm2"]
+            assert abs(area - data["summary"]["Ridge_Area_cm2"]) < 1e-6
+        elif patterns:
             assert data["original_path"] == "for_pattern_analysis.jpg"
             assert (width, height) == (820, 820)
             assert data["pattern_analysis"]["run"]["found"] > 0
@@ -308,7 +317,27 @@ def exercise(browser, url, mobile):
         exports(frame, False, patterns=True)
         activate("#demo-next")
         restored()
-    for name in ("demo/for_rectification.jpg", "demo/for_analysis.png", "demo/for_pattern_analysis.jpg"):
+    frame = start("combined")
+    introduction(frame)
+    frame.locator("#select-fissure-tone").select_option("Reddish-brown")
+    activate("#demo-next")
+    activate(".demo-target #check-analyze-sides", frame)
+    activate("#btn-run-analysis", frame)
+    activate("#demo-next")
+    activate("#pattern-header.demo-target", frame)
+    frame.locator(".demo-target #pattern-area").select_option("ridge")
+    frame.locator(".demo-target #pattern-target").select_option("acrossLenticel")
+    activate("#btn-run-pattern.demo-target", frame)
+    activate("#demo-next")
+    frame.locator("#tool-inspect.demo-target").wait_for()
+    activate("#demo-next")
+    assert "100 cm²" in frame.locator("#pattern-stats.demo-target").inner_text()
+    activate("#demo-next")
+    exports(frame, True, patterns=True)
+    activate("#demo-next")
+    restored()
+    for name in ("demo/for_rectification.jpg", "demo/for_analysis.png", "demo/for_pattern_analysis.jpg",
+                 "demo/for_combined_analysis.jpg"):
         sample = Path(__file__).resolve().parents[1] / name
         urls = {url for url in samples if "/" + sample.stem.split()[0] in url}
         assert len(urls) == 1, samples

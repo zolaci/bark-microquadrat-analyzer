@@ -10,13 +10,13 @@ Melyik kéregjelleget vizsgálja?
 ![4/b · Dudoros](../figures/knobby.png)
 ![4/a + 4/b · Kombinált](../figures/combined.png)
 
-Összefüggő barázdáknál kezdje a 4/a, különálló felszíni képleteknél a 4/b lépéssel. Kombinált kérgen először a 4/a, utána a 4/b elemzést végezze el. A három bemutatóban saját képének módosítása nélkül gyakorolhat.
+Összefüggő barázdáknál kezdje a 4/a, különálló felszíni képleteknél a 4/b lépéssel. Kombinált kérgen először a 4/a, utána a 4/b elemzést végezze el. A négy bemutatóban saját képének módosítása nélkül gyakorolhat.
 
 ## 1. Próbálja ki egy példán
 
 Induláskor olvassa el az adatkezelési és hivatkozási tájékoztatót. Az Elfogadom gombbal megnyílik a munkafelület. Az Elfogadom és elindítom a bemutatót gombbal bemutatót választhat. A Mégse gomb visszalép. Az adatok felhasználásakor idézze a szoftvert a hivatkozás gombbal elérhető formában.
 
-A bemutató elindításához válassza a felső sáv lejátszás ikonját. A három bemutató mindegyike saját kéregfotóval, külön munkafelületen fut. Telefonon kövesse a mozgó kört, és húzza jobbra a képet a Lépések lap eléréséhez. A Lépések megnyitása gombra is koppinthat. Kövesse a kiemelt vezérlőket és a felső sáv útmutatását. A × gombbal feldolgozás közben is bármikor visszatérhet a saját munkájához.
+A bemutató elindításához válassza a felső sáv lejátszás ikonját. A négy bemutató mindegyike saját kéregfotóval, külön munkafelületen fut. Telefonon kövesse a mozgó kört, és húzza jobbra a képet a Lépések lap eléréséhez. A Lépések megnyitása gombra is koppinthat. Kövesse a kiemelt vezérlőket és a felső sáv útmutatását. A × gombbal feldolgozás közben is bármikor visszatérhet a saját munkájához.
 
 Telefonon a Rektifikáció és a Barázdaelemzés bemutatóban használja a célzónyilat. Kapcsolja be a nyíl ikonnal. Tartsa az ujját a kívánt pont alatt. Csúsztassa addig, amíg a nyíl hegyénél lévő kis kör a célpontra kerül, majd emelje fel. A rektifikáció során a nagy világító kör mutatja, hová tegye az ujját, a kis kör pedig a nyomtatott osztásjelet jelöli. A barázdaelemzésnél célozzon egy színes foltra, majd a méréshez emelje fel az ujját. Amikor a bemutató kéri, koppintson újra a nyíl ikonra a közvetlen érintéshez.
 
@@ -34,7 +34,9 @@ A Barázdaelemzés bemutató 10 cm széles mintáján sötét és vörösesbarna
 
 A Mintázatelemzés bemutatóban keresse meg a törzsön keresztben futó, hosszú, sötét képleteket. Nyissa meg a 4/b. Mintázatelemzés részt, és válassza a Mintázatelemzés indítása gombot. Nézze meg, hogy a sárga körvonalak a képletek mindkét végéig elérnek-e, és mindegyikük csak egy képletet fog-e közre. A felső sávban a Folt-vizsgáló eszközzel nyissa meg az ellenőrzést. Jelöljön ki egy körvonalat, olvassa le a méreteit, fogadja el vagy vesse el a találatot, majd válassza a Kész gombot. Az Eredmények gombbal kihagyhatja az ellenőrzést. A Statisztika részben hasonlítsa össze a darabszámot, a sűrűséget és a borítást.
 
-Mindhárom bemutató végén megjelennek az exportálási lehetőségek. Ha meg szeretné őrizni a gyakorlás eredményét, mentse .bark fájlba. A bemutató után a Kép betöltése → Tesztképek betöltése gombbal további ingyenes mintákat nyithat meg.
+A Kombinált elemzés bemutatóban a bibircses nyír (Betula pendula) 10 cm széles képén dolgozhat. A 4/a lépésben válassza a Vörösesbarna tónust és kapcsolja be az oldalelemzést. Hasonlítsa össze a zöld ormókat a világos kéreggel. A 4/b lépésben válassza a Csak az ormók lehetőséget, majd a Speciális beállításoknál a Keresztirányú paraszemölcsöket. A foltvizsgálóval ellenőrizze a körvonalakat. A sűrűség a képen mért 100 cm² ormófelületre vonatkozik. A CSV egy sorában mindkét elemzés szerepel.
+
+Mind a négy bemutató végén megjelennek az exportálási lehetőségek. Ha meg szeretné őrizni a gyakorlás eredményét, mentse .bark fájlba. A bemutató után a Kép betöltése → Tesztképek betöltése gombbal további ingyenes mintákat nyithat meg.
 
 Saját méréshez olyan fényképet használjon, amelyen nincsenek hozzáadott körvonalak vagy színes jelölések. Másik fájl megnyitása előtt mentse munkáját.
 
@@ -64,7 +66,7 @@ A mélység egyetlen barázdán belül is erősen változhat. Álljon szembe a t
 ![2/a. ábra. A felső szélen az 1–4., az alsón az 5–7. pont értékeit rögzítse két külön sorban.](../figures/field-order.png)
 ![2/b. ábra. A keret szélénél mérjen, a műszer talpát a szomszédos ormókra fektetve.](../figures/field-reading.jpg)
 
-Határozott barázdaoldalak esetén a 4/a lépésben minden méréshez keresse meg a kék barázdaalj megfelelő pontját, és ott adja meg a mélységet. Ha az oldalak alig különülnek el, a felületnövekedés csekély, becsléséhez nem érdemes rendezett mélységsort felvenni. Sima kéregnél elegendő lehet a kéregvastagság mérése. A keretnél nagyobb, leváló pikkelyek vagy lemezek méreteit közvetlenül mérje meg. Ha 4/b elemzést tervez, mindig készítsen skálát is tartalmazó fényképet.
+Határozott barázdaoldalak esetén a 4/a lépésben minden méréshez keresse meg a kék barázdaalj megfelelő pontját, és ott adja meg a mélységet. Ha az oldalak alig különülnek el, a felületnövekedés csekély, becsléséhez nem érdemes rendezett mélységsort felvenni. Sima kéregnél elegendő lehet a kéregvastagság mérése. Ha 4/b elemzést tervez, mindig készítsen skálát is tartalmazó fényképet.
 
 ### A mérés és a fénykép ellenőrzése
 
@@ -84,11 +86,11 @@ Használjon terepi adatlapot vagy mobilűrlapot. Ellenőrizze a faazonosítót, 
 
 ## 3. Kép vagy munkamenet megnyitása
 
-Telefonon válassza a Lépések → Kép betöltése → Fénykép készítése lehetőséget. Engedélyezze a kamera használatát. Az alkalmazás a hátlapi kamera élőképét kéri, a mikrofont nem használja. A kéreg és mindkét referenciaskála férjen a képbe. Koppintson a Felvétel készítése gombra, majd ellenőrizze az osztásjelek élességét. Az Új felvétel gombbal megismételheti a fényképezést. A Kép használata gomb a készüléken, előre megadott szélesség nélkül nyitja meg a képet. A × gombbal az eddigi munkája megőrzésével léphet ki.
+Telefonon válassza a Lépések → Kép betöltése → Fénykép készítése lehetőséget. Engedélyezze a kamera használatát. Az alkalmazás a hátlapi kamera élőképét kéri, a mikrofont nem használja. A kéreg mellett lehetőleg mindkét referenciaskála férjen a képbe. Koppintson a Felvétel készítése gombra, majd ellenőrizze az osztásjelek élességét. Az Új felvétel gombbal megismételheti a fényképezést. A Kép használata gomb a készüléken, előre megadott szélesség nélkül nyitja meg a képet. A × gombbal az eddigi munkája megőrzésével léphet ki.
 
 Ha androidos telefonon a Chrome letiltotta az élőképet, koppintson a címsorban a webhely beállításaira, és ellenőrizze az Engedélyek → Kamera beállítást. Az Android Beállítások → Alkalmazások → Chrome → Engedélyek → Kamera menüpontját is ellenőrizze. Engedélyezze a hozzáférést, majd koppintson az Újrapróbálás gombra. Ha nincs élőkép, válassza a Telefon kamerája gombot. A készüléktől függően a kamera vagy a fájlválasztó nyílik meg. Külön is készíthet fényképet, majd a Kép betöltése gombbal kiválaszthatja a galériából.
 
-Elemzés előtt kalibrálja az új felvételt a Rektifikáció részben. A program legfeljebb 25 megapixeles képet nyit meg, és legfeljebb 13 megapixeles képet elemez. Túl nagy kép esetén válassza a kamera normál felbontását, vagy vágja körbe a képet úgy, hogy mindkét skála megmaradjon.
+Elemzés előtt kalibrálja az új felvételt a Rektifikáció részben. A program legfeljebb 25 megapixeles képet nyit meg, és legfeljebb 13 megapixeles képet elemez. Túl nagy kép esetén válassza a kamera normál felbontását, vagy vágja körbe a képet úgy, hogy az osztásjelek megmaradjanak.
 
 Két referenciaskálát tartalmazó terepi felvételhez kattintson a Kép betöltése gombra, vagy húzza a fájlt a vászonra. Ha a fénykép már rektifikált, vagyis a perspektivikus torzítást már javították, válassza a Rektifikált kép betöltése lehetőséget. Adja meg a teljes kép valós szélességét centiméterben. Ha a két széle között 10 cm a távolság, írjon be 10-et. A referenciaskálás lépés kimarad.
 
@@ -98,7 +100,7 @@ A Tesztképek betöltése gomb az alkalmazáshoz mellékelt mintákat mutatja. A
 
 A Quercus cerris, DBH=47 cm felirat például a fajt és a törzs mellmagassági átmérőjét (DBH) adja meg. Az átmérő a fa azonosítását segíti. A léptéket a kép szélessége határozza meg. Ugyanannak a fának a terepi és a rektifikált képe külön csoportban szerepelhet.
 
-A Prunus avium képe keresztirányú, a Populus alba képe rombusz alakú képleteket mutat. A Tilia tomentosa és a Fagus sylvatica képén sűrűn álló apró képleteket talál. A Ginkgo biloba mintán próbálja ki a Világos tónust.
+A 4/b lépésben a Prunus avium képén próbálja ki a Keresztirányú paraszemölcsök beállítást. A Populus alba rombuszaihoz, valamint a Tilia tomentosa és a Fagus sylvatica apró, sűrű képleteihez válassza a Paraszemölcs lehetőséget. A Ginkgo biloba mintán a 4/a lépésben próbálja ki a Világos tónust.
 
 A helyi képek a böngészőben maradnak. Saját rektifikált képhez akkor is adja meg a tényleges szélességet, ha a fájlnév megegyezik egy mintaképével.
 
@@ -130,11 +132,21 @@ Ha nincs kiválasztott eszköz, a bal egérgombbal húzhatja a képet. A közép
 
 ## 5. Terepi kép rektifikálása
 
-A Rektifikáció részben válassza a Felső skála kijelölése gombot. A referenciaskála mentén egymás után kattintva kövesse az ívét is. Jobb kattintással fejezze be. Ellenőrizze, hogy a számozott pontok az osztásjeleken vannak-e. Szükség esetén állítsa az érzékenységet, törölje az aktív referenciaskálát és rajzolja újra.
+A Rektifikáció részben válassza az Első skála kijelölése gombot. Két skála esetén kezdje a felsővel. A referenciaskála mentén egymás után kattintva kövesse az ívét is. Jobb kattintással fejezze be. Ellenőrizze, hogy a számozott pontok az osztásjeleken vannak-e. Szükség esetén állítsa az érzékenységet, törölje az aktív referenciaskálát és rajzolja újra.
 
-Éles telefonos felvételen a program a milliméteres beosztást is felismerheti. A jelek melletti számok a sorrendet mutatják. Két szomszédos jel között mindenütt ugyanakkora valós távolság legyen. Ha centiméterenként szeretne jelet, ott húzza a vonalat, ahová már csak a hosszú osztásjelek érnek. Ha még mindig túl sok a jel, koppintással csökkentse az érzékenységet, majd rajzolja újra a vonalat. Kalibrálás előtt mindkét skálán ellenőrizze, hogy nincs-e hiányzó vagy felesleges jel.
+Éles telefonos felvételen a program a milliméteres beosztást is felismerheti. A jelek melletti számok a sorrendet mutatják. Két szomszédos jel között mindenütt ugyanakkora valós távolság legyen. Ha centiméterenként szeretne jelet, ott húzza a vonalat, ahová már csak a hosszú osztásjelek érnek. Ha még mindig túl sok a jel, koppintással csökkentse az érzékenységet, majd rajzolja újra a vonalat. Kalibrálás előtt minden skálán ellenőrizze, hogy nincs-e hiányzó vagy felesleges jel.
 
-Az osztásjelek szerkesztésekor bal kattintással pótolhatja a hiányzó pontot, jobb kattintással törölheti a hibásat. Fejezze be a szerkesztést. Kalibráláskor a kurzorhoz vagy a nyíl hegyéhez legközelebbi osztásjelet türkiz gyűrű és sorszám emeli ki. Jelöljön ki két különböző osztásjelet. A felkínált 1 cm-t csak akkor fogadja el, ha a két jel valóban ilyen távol van egymástól. Egyébként írja be a tényleges távolságot centiméterben. A számozás 0-tól indul. A középső 4 és 5 cm-es jel között 1 cm a távolság. Ugyanabban az irányban haladva ismételje meg a lépéseket az Alsó skála kijelölése gombbal. Mindkét kalibrálás után válassza a Kép rektifikálása gombot. Ellenőrizze a zöld keret beosztását.
+Az osztásjelek szerkesztésekor bal kattintással pótolhatja a hiányzó pontot, jobb kattintással törölheti a hibásat. Fejezze be a szerkesztést. Kalibráláskor a kurzorhoz vagy a nyíl hegyéhez legközelebbi osztásjelet türkiz gyűrű és sorszám emeli ki. Jelöljön ki két különböző osztásjelet. A felkínált 1 cm-t csak akkor fogadja el, ha a két jel valóban ilyen távol van egymástól. Egyébként írja be a tényleges távolságot centiméterben. A számozás 0-tól indul. A középső 4 és 5 cm-es jel között 1 cm a távolság.
+
+### Két skálával (ajánlott)
+
+Azonos nullpontból indulva, azonos irányban haladva ismételje meg a lépéseket az Alsó skála kijelölése gombbal. Mindkét kalibrálás után válassza a Kép rektifikálása gombot. Ellenőrizze a zöld keret beosztását.
+
+### Egy skálával (kevésbé pontos)
+
+A törzs görbületét követő, vízszintes, hajlékony skála szükséges. A fenti módon jelölje ki és kalibrálja. Legalább két osztásjel szükséges. A minta melletti teljes szakaszt jelölje ki. Válassza a Rektifikálás egy skálával… gombot, majd a mintát tartalmazó oldalt. A skála alatti vagy feletti területet tarthatja meg. A fényképen látható helyzet számít, a kijelölés iránya közömbös. A Mégse gombbal visszatérhet a kalibrált skálához.
+
+A program kiegyenesíti a kijelölt szélt, és a legszélesebb olyan sávot tartja meg, amely teljes hosszában elfér a képen. Vágja le a keret és a háttér maradványait. Ha lehet, ellenőrizze a zöld keret beosztását egy másik ismert hosszon. Egyetlen skálából nem mérhető a perspektíva változása a skálától távolodva. A ferde felvétel és a törzs görbülete torzíthatja a hosszt, a területet és a sűrűséget. Összehasonlításhoz lehetőleg használjon két skálát. A figyelmeztetés a statisztikában és a mentett .bark munkamenetben is megmarad. A CSV Rectification mezője a választott oldalt jelzi, például single_scale_below.
 
 Már javított képen a képszélességet külön is megadhatja. A lépték utólagos módosítása jóváhagyás után törli az eredményeket. Előtte mentsen munkamenetet.
 
@@ -150,28 +162,27 @@ Nyissa meg az induláskor összecsukott 4/a. Barázdaelemzés panelt, és válas
 
 ### A kéreg értelmezése
 
-Zoltán és Korda (2025) hat fő kéregtípust különít el a közép-európai fásszárúaknál. A pöndörödő kéreg leváló részei felkunkorodnak. A szalagos kéreg hosszú sávokban függ a törzsön. A sima kéregen apró paraszemölcsök vagy növekedési rajzolatok is lehetnek. A dudoros kéreg kiemelkedései fásak. A ripacsos kéreg rombusz alakú, gyakran függőlegesen felnyíló paraszemölcseinek átmérője eléri az 1 cm-t. A felhasadozó kérgekhez tartoznak a pikkelyes, lemezes és barázdált formák. A 4/b elemzésben kapott rombusz alak önmagában nem igazolja a ripacsos kéregtípust.
+A képekhez ajánlott beállítások kiindulópontok. A tónust a saját felvételén látható barázdák színe alapján válassza ki. Önálló 4/b elemzéshez nem kell barázdatónust választani. Mérés előtt vesse össze a körvonalakat az eredeti képpel.
 
-![Közönséges bükk. A sima kéreg ép, összefüggő felületet alkot.](../figures/beech.jpg)
-![Madárcseresznye. A vékony, vízszintes sávok széle felpöndörödik.](../figures/cherry.jpg)
+Zoltán és Korda (2025) nyomán különítse el az összefüggő barázdákat az egyedi felszíni képletektől. A sima kérgen paraszemölcsök és növekedési vonalak látszódhatnak. A pöndörödő kéreg széle felhajlik. A dudoros kérgen fás kiemelkedések vannak. A rombuszos paraszemölcsű típusnál a megnagyobbodott, gyakran függőlegesen felhasadt paraszemölcsök átmérője legalább 1 cm. A rombusz alakú körvonal önmagában nem igazolja ezt a típust.
 
-![Közönséges boróka. A szalagos kéreg hosszanti rostokra válik szét.](../figures/juniper.jpg)
-![Európai vörösfenyő. Figyelje meg a vastag, leváló pikkelyeket.](../figures/larch.jpg)
+![Közönséges bükk (Fagus sylvatica). 4/b, Paraszemölcs. Az apró pontok közül szűrje ki a finom növekedési vonalakat.](../figures/beech.jpg)
+![Madárcseresznye (Prunus avium). 4/b, Keresztirányú paraszemölcsök. Hagyja ki a felpöndörödő kéregszéleket.](../figures/cherry.jpg)
 
 A hosszan kiemelkedő felület az ormó. Mély keresztbarázdák az ormókat cserepekre tagolhatják. A kiemelkedés és a barázda között lejtős oldal húzódik. Az ormótetőt és a barázdaaljat vonal jelzi a képen. A ferdén kereszteződő barázdák hálózata még nem feltétlenül cserepes kéreg. A cikk terepi szabálya szerint a 2 cm-t meghaladó átlagos távolság ritka, a 2 cm-nél magasabb ormó mély barázdáltságot jelez. Ezeket a terepen ellenőrizze. Az automatikus irányosztály egyetlen mikrokvadrátra vonatkozik.
 
-![Csertölgy. Kövesse a keskeny, vöröses barázdákat a szürke ormók között.](../figures/turkey-oak.jpg)
-![Galagonya. A hosszanti és a keresztirányú barázdák cserepeket határolnak.](../figures/hawthorn.jpg)
+![Csertölgy (Quercus cerris). 4/a, Vegyes. Kövesse a keskeny vöröses és a sötét barázdákat a szürke ormók között.](../figures/turkey-oak.jpg)
+![Galagonyák (Crataegus spp.). 4/a, Sötét. Ellenőrizze a cserepeket elválasztó keresztirányú barázdákat is.](../figures/hawthorn.jpg)
 
 ### A barázdák sűrűsége és mélysége
 
 A képeken a barázdák elrendezését figyelje meg. A mélységet a terepen mérje meg. Az árnyék erősségéből nem olvasható le a mélység.
 
-![Magas kőris. Sűrűn, sekélyen barázdált.](../figures/ash.jpg)
-![Kocsánytalan tölgyek. Sűrűn, mélyen barázdált.](../figures/sessile-oak.jpg)
+![Magas kőris (Fraxinus excelsior). 4/a, Sötét. Ellenőrizze, nem maradtak-e ki a sűrűn álló sekély barázdák.](../figures/ash.jpg)
+![Kocsánytalan tölgyek (Quercus petraea agg.). 4/a, Sötét. Ellenőrizze a sűrű barázdákat és adja meg a terepen mért mélységüket.](../figures/sessile-oak.jpg)
 
-![Illatos császárfa. Ritkán, sekélyen barázdált.](../figures/paulownia.jpg)
-![Kínai páfrányfenyő. Ritkán, mélyen barázdált.](../figures/ginkgo.jpg)
+![Illatos császárfa (Paulownia tomentosa). 4/a, Vörösesbarna. Kövesse a ritkán álló, sekély, narancsbarna barázdákat.](../figures/paulownia.jpg)
+![Kínai páfrányfenyő (Ginkgo biloba). 4/a, Világos a halvány barázdaaljakhoz. A ritka barázdák mélységét terepen ellenőrizze.](../figures/ginkgo.jpg)
 
 Az oldalak elemzésével elkülönítheti az oldalakat az ormóktól és becsülheti a felszínt. Indítsa el az elemzést. Újabb futtatás előtt mentsen, mert az új eredmények felváltják a korábbi méréseket. A csúszkák módosítása a következő futtatáskor érvényesül. A statisztika és az eredményfájlok a befejezett elemzés beállításait mutatják.
 
@@ -193,11 +204,10 @@ Töltsön be egy ismert szélességű rektifikált képet. Nyissa meg a 4/b. Min
 
 Kombinált kéregnél a korábbi mintázat a barázdák kialakulása után is látható. A cikk ide sorolja a kettős kérget is, amikor a törzs töve és felsőbb része eltér. A két zónát külön fényképezze. A fiatalabb kéreg mintázata gyakran az ormón marad meg. A keresési területet a tényleges felszín alapján válassza ki.
 
-![Fehér nyár. A megnagyobbodott, rombusz alakú paraszemölcsök külön számolhatók.](../figures/poplar.jpg)
-![Nyugati ostorfa. A kiemelkedő dudorok körvonalát ellenőrizze.](../figures/hackberry.jpg)
+![Fehér nyár (Populus alba). 4/b, Paraszemölcs. A nagy rombuszokat függőleges hasadás esetén is csak egyszer számolja.](../figures/poplar.jpg)
+![Nyugati ostorfa (Celtis occidentalis). 4/b, Dudor. Ellenőrizze, hogy a körvonal a dudort követi-e az árnyéka helyett.](../figures/hackberry.jpg)
 
-![Közönséges gyertyán. A sima kérgen látható színfoltoknak nincs feltétlenül domborzatuk.](../figures/hornbeam.jpg)
-![Bibircses nyír. A kombinált kérgen a barázdák között megmarad a pöndörödő kéreg.](../figures/birch.jpg)
+![Bibircses nyír (Betula pendula). 4/a, Vörösesbarna, oldalelemzéssel. Utána 4/b, Csak az ormók, Keresztirányú paraszemölcsök a világos kérgen.](../figures/birch.jpg)
 
 Töltsön be egy kombinált mintát és futtassa a 4/a elemzést. Hasonlítsa össze a piros barázdákat, a bíborszínű oldalakat és a zöld ormókat a fotóval. Nyissa meg a munkafolyamatban a 4/b. Mintázatelemzés részt. Indítás előtt ellenőrizze a javasolt területet és képlettípust. Ha módosítja a 4/a osztályozást, ismételje meg a keresést az új területen.
 

@@ -42,7 +42,7 @@ export {
   detectGraduationsAlongPolyline,
   sortPointsAlongPolyline,
   getNearestPointIndex,
-  computeCalibratedCmCoords,
+  computeCalibratedCmCoords, singleScaleOptions,
   interp1D,
   computeRectificationGeometry,
   rectifyImage,

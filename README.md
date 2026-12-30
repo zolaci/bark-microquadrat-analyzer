@@ -13,8 +13,11 @@ Choose **Agree and start a guided demo** on the welcome screen or use the **play
 - **Rectification** opens [for_rectification.jpg](demo/for_rectification.jpg). Trace the highlighted positions on each blue band. Keep one mark per millimetre, including 0 and 100, for 101 marks per scale. **Load mm marks** restores an editable reference set. Calibrate each scale with marks 40 and 50 (4 cm and 5 cm). Confirm 1 cm for the ten intervals between them. Rectify the photo and choose **Crop by margins** to remove the bands.
 - **Fissure analysis** opens [for_analysis.png](demo/for_analysis.png), a rectified sample 10 cm wide. Choose **Mixed** for the dark and reddish-brown fissures, keep the three default slider values, enable **Side analysis** and explore patch measurements and statistics.
 - **Pattern analysis** opens [for_pattern_analysis.jpg](demo/for_pattern_analysis.jpg). Run 4/b, inspect the yellow outlines of the long horizontal marks, open **Patch inspector** to review individual features and compare density with projected cover.
+- **Combined analysis** opens [for_combined_analysis.jpg](demo/for_combined_analysis.jpg), a separate 10 cm copy of the *Betula pendula* example. Use **Reddish-brown** with **Side analysis** in 4/a. In 4/b select **Ridges only** and **Transverse lenticels**. The density denominator is the projected ridge area. Export both results in a single CSV row.
 
-All three tours teach swipe navigation on phones and end with exports and a reminder about free samples under **Load test images**. Close with **×** at any time to return to your original workspace.
+All four tours teach swipe navigation on phones and end with exports and a reminder about free samples under **Load test images**. Close with **×** at any time to return to your original workspace.
+
+For your own field photo, use **Trace first scale**, edit the graduation marks and calibrate a known interval. Prefer two reference scales. If only one is usable, it must be flexible, horizontal and follow the curvature of the trunk. Choose **Rectify with one scale…**, select the side containing bark, then crop. This approximation straightens the marked edge and assumes constant perpendicular scale. It cannot correct perspective away from the reference. Statistics and .bark sessions retain a precision warning. A single-scale CSV adds a **Rectification** column with the selected side.
 
 Four supplier labels were removed from the reference scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
@@ -30,7 +33,7 @@ Swipe left to move through **Workflow → Image → Results** and right to go ba
 
 Swipe left across a slider in **Workflow** to open **Image** without changing the setting. To adjust it, tap the desired position or start dragging right and then move either way. Hold the slider knob briefly to drag left from the start.
 
-Tap the **arrow icon** in the header to turn on precision aiming. Touch below the target so the long arrow extends above your thumb. Slide the ring at the tip into place and lift to select. A second finger cancels the pending selection. Tap the icon again to return to direct taps and one-finger panning. Both phone demos let you practise. Open **… → Help** for the full manual.
+Tap the **arrow icon** in the header to turn on precision aiming. Touch below the target so the long arrow extends above your thumb. Slide the ring at the tip into place and lift to select. A second finger cancels the pending selection. Tap the icon again to return to direct taps and one-finger panning. The rectification and fissure demos let you practise. Open **… → Help** for the full manual.
 
 ## Language and file handling
 

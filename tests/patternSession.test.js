@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
 import { outputSink } from '../src/io/batch.js';
-import { buildCsvString, parseCsv } from '../src/io/csv.js';
+import { buildCsvString, parseCsv, mergeCsvTexts } from '../src/io/csv.js';
 import { createBarkArchive, decodeBarkArchive, loadBarkSession } from '../src/io/session.js';
 import { defaultSettings, newPattern, appendObjects, withDetections } from '../src/pattern/model.js';
 import { getInitialAnalysisState } from '../src/state/AppState.js';
@@ -80,4 +80,18 @@ test('older sessions and stale pattern summaries remeasure from saved decisions 
     const saved = await decodeBarkArchive(await createBarkArchive(restored, codecs), codecs);
     assert.deepEqual(saved.session.pattern_summary, session.pattern_summary);
   }
+});
+
+test('one-scale results keep their provenance in .bark, CSV and mixed exports', async () => {
+  const ordinary = sample('whole');
+  const state = { ...ordinary, rectification:{ lines:[], locked:true, singleScale:'above' } };
+  const saved = await createBarkArchive(state, codecs);
+  const reopened = await loadBarkSession(saved, codecs);
+  assert.equal(reopened.rectification.singleScale,'above');
+  const text = buildCsvString(reopened);
+  const merged = mergeCsvTexts([{name:'single.csv',text},{name:'plain.csv',text:buildCsvString(ordinary)}]);
+  const [headers,one,plain] = parseCsv(merged.csvString);
+  const key = headers.indexOf('Rectification');
+  assert.equal(one[key],'single_scale_above');
+  assert.equal(plain[key],'');
 });

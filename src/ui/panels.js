@@ -530,7 +530,11 @@ function _syncRectificationUI(state) {
   const clearBtn = document.getElementById('btn-rect-clear-scale');
   const rectBtn = document.getElementById('btn-rect-execute');
 
+  const single = lines.length === 1 && !currentLine && state.mode !== 'DRAW_POLYLINE' && !locked;
+  document.getElementById('single-scale-warning').hidden = !hasImage || !rectState.singleScale;
   if (lineBtn && editPtsBtn && calibBtn && clearBtn && rectBtn) {
+    rectBtn.dataset.i18n = single ? 'rect.single' : 'rect.execute';
+    rectBtn.textContent = t(rectBtn.dataset.i18n);
     if (!hasImage) {
       lineBtn.disabled = true;
       lineBtn.textContent = t('rect.drawTop');
@@ -580,7 +584,7 @@ function _syncRectificationUI(state) {
       } else if (lines.length === 1) {
         lineBtn.disabled = busy;
         lineBtn.textContent = t('rect.drawBottom');
-        rectBtn.disabled = true;
+        rectBtn.disabled = !single || busy || state.opencvStatus !== 'ready';
       } else {
         lineBtn.disabled = true;
         lineBtn.textContent = t('rect.drawDone');
@@ -611,7 +615,7 @@ function _syncRectificationUI(state) {
       const suffix = pts.length > 6 ? t('rect.pointsMore', { extra: pts.length - 6 }) : '';
       ptListEl.textContent = t('rect.pointsSummary', { count: pts.length, list: `${preview}${suffix}` });
     } else {
-      ptListEl.textContent = t('rect.pointsNone');
+      ptListEl.textContent = t(single || rectState.singleScale ? 'rect.singleWarning' : 'rect.pointsNone');
     }
   }
 }

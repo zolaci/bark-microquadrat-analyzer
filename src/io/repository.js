@@ -6,6 +6,7 @@ const demoFolder = 'demo';
 export const demoPaths = {
   rectification: demoFolder + '/for_rectification.jpg',
   analysis: demoFolder + '/for_analysis.png',
+  combined: demoFolder + '/for_combined_analysis.jpg',
   pattern: demoFolder + '/for_pattern_analysis.jpg',
 };
 
@@ -17,7 +18,7 @@ export const isPatternSample = path => path === demoPaths.pattern ||
 export const isCombinedSample = path => inSamples(path) && /_fissure\+pattern\.[^.]+$/i.test(path);
 
 export function repositoryWidth(path) {
-  if (path === demoPaths.analysis || path === demoPaths.pattern) return 10;
+  if (path === demoPaths.analysis || path === demoPaths.pattern || path === demoPaths.combined) return 10;
   if (!inSamples(path) || /_rectification\.[^.]+$/i.test(path)) return null;
   return 10;
 }

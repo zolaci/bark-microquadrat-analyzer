@@ -449,6 +449,71 @@ export function computeRectificationGeometry(lineA, lineB, maps = true) {
 }
 
 /**
+ * With one scale only the along-scale deformation is identifiable. Extend
+ * perpendicular to its end-to-end chord at constant mean pixel density.
+ * Use the same normal at every mark so adjacent strips cannot cross.
+ */
+export function singleScaleOptions(line, width, height) {
+  checkDimensions(width, height);
+  const pts = line?.points, cm = line?.cmCoords ?? line?.cm_coords;
+  if (!pts || pts.length < 2 || pts.length !== cm?.length ||
+      !cm.every((c,i) => Number.isFinite(c) && (!i || c > cm[i-1]))) {
+    throw Error('Invalid calibration.');
+  }
+  const last = pts.length - 1;
+  const dx = pts[last][0] - pts[0][0], dy = pts[last][1] - pts[0][1];
+  const chord = Math.hypot(dx,dy);
+  if (Math.abs(dy) >= Math.abs(dx)) throw Error('A horizontal reference scale is required.');
+  const reverse = dx < 0;
+  const sign = reverse ? -1 : 1;
+  // Positive offsets go towards the bottom of the original photo.
+  const nx = -sign * dy / chord;
+  const ny = sign * dx / chord;
+  const reach = (p, n, size) => n > 0 ? (size-1-p)/n : n < 0 ? -p/n : Infinity;
+  let positive = Infinity, negative = Infinity, arc = 0;
+  for (const [i,[x,y]] of pts.entries()) {
+    if (!(x >= 0 && x <= width-1 && y >= 0 && y <= height-1)) throw Error('Invalid mark.');
+    if (i) {
+      const sx = x - pts[i-1][0], sy = y - pts[i-1][1];
+      if (!(sx*dx + sy*dy > 0)) throw Error('Repeated or reversed scale mark.');
+      arc += Math.hypot(sx,sy);
+    }
+    // Linear interpolation stays inside the photo if both endpoints do.
+    positive = Math.min(positive, reach(x,nx,width), reach(y,ny,height));
+    negative = Math.min(negative, reach(x,-nx,width), reach(y,-ny,height));
+  }
+  const sides = {below:Math.floor(positive), above:Math.floor(negative)};
+  const span = Math.round(arc);
+  if (span < 2 || !Object.values(sides).some(v => v >= 2)) throw Error('Insufficient image area.');
+  return {sides, reverse, span, nx, ny, cm, targetPxCm:span/(cm[last]-cm[0])};
+}
+
+export function computeSingleScaleGeometry(line, width, height, side) {
+  const {sides, reverse, span, nx, ny, cm, targetPxCm} = singleScaleOptions(line,width,height);
+  const depth = sides[side];
+  if (!Number.isInteger(depth) || depth < 2) throw Error('Invalid side of reference scale.');
+  const outW = span, outH = depth;
+  checkDimensions(outW,outH,true);
+  checkScale(outW,targetPxCm);
+  const samples = Float64Array.from({length:span}, (_,i) => cm[0] + (i+0.5)/targetPxCm);
+  const xs = interp1D(samples,cm,line.points.map(p => p[0]));
+  const ys = interp1D(samples,cm,line.points.map(p => p[1]));
+  if (reverse) { xs.reverse(); ys.reverse(); }
+  const origin = side === 'above' ? -depth : 1;
+  function fill(mapX,mapY,start,rows) {
+    for (let r=0; r<rows; r++) {
+      const offset = origin + start + r;
+      for (let x=0; x<outW; x++) {
+        const i = r*outW+x;
+        mapX[i] = xs[x]+nx*offset;
+        mapY[i] = ys[x]+ny*offset;
+      }
+    }
+  }
+  return {outW,outH,targetPxCm,fill};
+}
+
+/**
  * Execute perspective rectification using OpenCV.js `cv.remap(..., INTER_CUBIC)`.
  * Converts RGBA -> BGR before remapping and BGR -> RGBA afterwards so
  * out-of-bounds pixels match Python `cv2.remap(BGR)` `(0, 0, 0)` with opaque alpha.
@@ -458,16 +523,20 @@ export function computeRectificationGeometry(lineA, lineB, maps = true) {
  * @param {number} width
  * @param {number} height
  * @param {object} lineA
- * @param {object} lineB
+ * @param {object|undefined} lineB
+ * @param {string|null} side Side to keep when using just lineA.
  * @returns {{ rgbaData: Uint8ClampedArray, width: number, height: number, pxPerCm: number }}
  */
-export function rectifyImage(cv, rgbaData, width, height, lineA, lineB) {
+export function rectifyImage(cv, rgbaData, width, height, lineA, lineB, side = null) {
   checkDimensions(width,height);
-  for (const line of [lineA,lineB]) {
+  if (side && lineB) throw Error('Choose one rectification method.');
+  for (const line of side ? [lineA] : [lineA,lineB]) {
     if (line.points.some(([x,y]) => x<0 || y<0 || x>=width || y>=height))
       throw Error('Reference mark outside the source image.');
   }
-  const {outW,outH,targetPxCm,fill} = computeRectificationGeometry(lineA,lineB,false);
+  const {outW,outH,targetPxCm,fill} = side
+    ? computeSingleScaleGeometry(lineA,width,height,side)
+    : computeRectificationGeometry(lineA,lineB,false);
   const output = new Uint8ClampedArray(outW*outH*4);
   const bgr = rgbaToBgrMat(cv,rgbaData,width,height);
   const x = new cv.Mat(), y = new cv.Mat(), dst = new cv.Mat(), rgba = new cv.Mat();

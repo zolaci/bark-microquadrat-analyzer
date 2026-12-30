@@ -280,3 +280,8 @@
 .reader .bark-key img { max-width: 96px; }
 .reader figcaption { font-size: .9em; line-height: 1.42; }
 .reader .modal-body { overflow-wrap: anywhere; min-width: 0; }
+
+.single-scale .modal-body { overflow:auto; line-height:1.45; }
+.single-scale .panel-btn { flex-shrink:0; min-height:44px; }
+.single-scale strong, #single-scale-warning { color:#ffd18d; }
+#single-scale-warning { line-height:1.4; margin-bottom:8px; }

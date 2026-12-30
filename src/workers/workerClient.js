@@ -330,8 +330,8 @@ export function detectGraduationsInWorker(imageData, polyline, sensitivity) {
  * @param {object} lineB
  * @returns {Promise<{ rgbaBuffer: ArrayBuffer, width: number, height: number, pxPerCm: number }>}
  */
-export function rectifyImageInWorker(imageData, lineA, lineB) {
-  return _postWorkerImageJob('rectify-image', imageData, { lineA, lineB });
+export function rectifyImageInWorker(imageData, lineA, lineB, side = null) {
+  return _postWorkerImageJob('rectify-image', imageData, { lineA, lineB, side });
 }
 
 // Structured clone keeps the original mask available for rendering and saving.

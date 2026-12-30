@@ -126,6 +126,7 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     version: '32.0',
     rectification: state.rectification && {
       lines: state.rectification.lines, currentLine: state.rectification.currentLine,
+      singleScale: state.rectification.singleScale,
       locked: state.rectification.locked, sensitivity: state.rectification.sensitivity,
       tempPolyline: state.rectification.tempPolyline,
     },
@@ -746,7 +747,8 @@ function restoreScales(saved,width,height) {
       l.points.length >= 2 && l.points.length === l.cmCoords.length && l.cmCoords.every(Number.isFinite)) ||
       (currentLine && !line(currentLine)) || !list(tempPolyline) || !(sensitivity>=1 && sensitivity<=100))
     throw Error('Invalid saved calibration.');
-  return {lines,currentLine,tempPolyline,locked:!!locked,sensitivity};
+  const singleScale = ['above','below'].includes(saved.singleScale) ? saved.singleScale : null;
+  return {lines,currentLine,tempPolyline,locked:!!locked,sensitivity,singleScale};
 }
 
 // Migration remeasures stored geometry in the worker. Never classify or smooth it again.

@@ -83,7 +83,7 @@ def exercise(browser, url, phone):
     expect(page.locator(".modal.document select")).to_be_visible()
     assert page.locator(".modal.document h3").count() > 5
     expect(page.locator(".bark-key img")).to_have_count(5)
-    expect(page.locator(".bark-figure a img")).to_have_count(22)
+    expect(page.locator(".bark-figure a img")).to_have_count(19)
     page.locator(".reader img").evaluate_all("""images => Promise.all(images.map(img => {
       img.loading = 'eager';
       return img.decode();
@@ -98,8 +98,8 @@ def exercise(browser, url, phone):
     if phone and not page.is_visible("#tool-methods"):
         activate("#phone-more summary")
     activate("#tool-methods")
-    expect(page.locator(".equation math")).to_have_count(59, timeout=12000)
-    assert page.locator(".equation + p").count() == 59
+    expect(page.locator(".equation math")).to_have_count(60, timeout=12000)
+    assert page.locator(".equation + p").count() == 60
     assert page.locator(".reader .modal-body").evaluate("el => el.scrollWidth <= el.clientWidth + 2")
     activate(".modal.document .close")
     if phone and not page.is_visible("#tool-about"):

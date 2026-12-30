@@ -107,7 +107,7 @@ def phone_tour(page):
     frame.locator("#pattern-header.demo-target").tap()
     frame.locator("#btn-run-pattern.demo-target").tap()
     page.tap("#demo-next")
-    frame.locator("#btn-review-pattern.demo-target").tap()
+    frame.locator("#tool-inspect.demo-target").tap()
     frame.locator("#pattern-review.demo-target #pattern-accept").tap()
     frame.locator("#pattern-done").tap()
     expect(frame.locator("#pattern-stats.demo-target")).to_contain_text("100 cm²")
@@ -417,15 +417,15 @@ def exercise(browser, url, mobile, *, device=None):
         ("Tilia_tomentosa_DBH_15_pattern.jpg", "warm", 150, 450),
         ("Populus_alba_DBH_15_pattern.jpg", "groups", 25, 70),
     ]
-    page.route("https://api.github.com/**", lambda route: route.abort())
     for name, method, lo, hi in photos:
         tab("workflow")
         activate("#btn-clear-image")
         expand("image-loading")
         activate("#btn-open-repo")
         expect(page.locator("#repo-patterns")).to_be_visible()
-        assert page.is_hidden("#repo-rectified")
-        item = page.get_by_role("button", name=name, exact=True)
+        species, dbh = name.split('_DBH_')
+        label = f"{species.replace('_', ' ')}, DBH={dbh.split('_')[0]} cm"
+        item = page.get_by_role("button", name=label, exact=True)
         expect(item).to_have_attribute("aria-describedby", "repo-patterns")
         assert page.locator(".repo-list h3").evaluate_all("hs => hs.map(h => h.id).slice(0,3)") == [
             "repo-originals", "repo-rectifiedSamples", "repo-patterns"]

@@ -3,7 +3,6 @@ import { APP_VERSION } from '../config/citation.js';
 import { runFissurePipelineV50, resolveLineSettings } from '../pipeline/analysis_v50.js';
 import { measureNetwork } from './network.js';
 import { withDepths } from './depth.js';
-import { COMBINED_TONE } from './combined.js';
 import { usable, flagged } from './result.js';
 
 export function lowContrast({ width, height, data }) {
@@ -45,12 +44,12 @@ export function runV53(cv, image, params, progress) {
   checkScale(width,p);
   if (!stored && (!Number.isFinite(settings.kernelCm) || settings.kernelCm <= 0 ||
       settings.kernelCm * p > 511)) throw Error('Check the kernel size and image calibration.');
-  const refine = params.refineLines || params.fissureTone === COMBINED_TONE;
+  const refine = params.refineLines;
   const begin = performance.now();
   const mask = (data) => (data ? { data, width, height } : null);
   const base = {
     snapshot,
-    methodRevision: stored ? stored.methodRevision : refine ? '1.0-r3' : '1.0-r2',
+    methodRevision: stored ? stored.methodRevision : refine ? '1.0-r4' : '1.0-r2',
     randomSeed: stored ? stored.randomSeed : 0,
     paramsUsed: { ...settings, pxPerCm: p },
     sourceVersion: stored?.sourceVersion ?? APP_VERSION,

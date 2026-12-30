@@ -157,7 +157,7 @@ class Checks:
         self.click('#btn-run-analysis')
         self.until("document.querySelector('#tool-inspect:enabled')")
         fresh = self.row()
-        assert fresh['Segmentation_Version'] == '1.0-r3' and fresh['Side_Analysis'] == 'True', fresh
+        assert fresh['Segmentation_Version'] == '1.0-r4' and fresh['Side_Analysis'] == 'True', fresh
         assert fresh['Scale_px_per_cm'] == '100' and int(fresh['Total_Fissures']) > 0, fresh
         print('Calibrated PNG and mixed-tone analysis with sides passed', flush=True)
 
@@ -197,7 +197,7 @@ class Checks:
             self.click('#pattern-header.demo-target')
             self.click('#btn-run-pattern.demo-target')
             self.next_step()
-            self.click('#btn-review-pattern.demo-target')
+            self.click('#tool-inspect.demo-target')
             self.click('#pattern-review.demo-target #pattern-accept')
             self.click('#pattern-done')
             self.until("document.querySelector('#pattern-stats.demo-target')")
@@ -211,6 +211,7 @@ class Checks:
                 tone.dispatchEvent(new Event('change', {bubbles:true}));
             """)
             self.next_step()
+            self.click('label.demo-target:has(#check-analyze-sides)')
             self.click('#btn-run-analysis.demo-target')
             self.next_step()
             self.click('label:has(#toggle-vx)')

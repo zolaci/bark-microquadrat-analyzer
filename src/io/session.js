@@ -655,6 +655,9 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
     xIndexRidge,
   });
 
+  // Read legacy 1.0-r3 sessions without changing their saved masks or revision.
+  const fissureTone = session.fissure_tone === 'Reddish-brown (combined bark)'
+    ? 'Reddish-brown' : session.fissure_tone ?? '';
   const rawPath = session.original_path || (fileOrBuffer?.name || 'session.bark');
   const displayFilename = rawPath.split(/[/\\]/).pop() || 'session.png';
 
@@ -676,7 +679,7 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
       filesize: fileOrBuffer?.size ?? imgBytes.length,
     },
     pxPerCm,
-    fissureTone: session.fissure_tone ?? '',
+    fissureTone,
     params: {
       kernelCm: Number(session.slider_kernel ?? 0.05),
       minAreaCm2: Number(session.slider_area ?? 0.15),
@@ -721,7 +724,7 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
       summary,
       paramsUsed: {
         pxPerCm,
-        fissureTone: session.fissure_tone ?? '',
+        fissureTone,
         kernelCm: Number(session.slider_kernel ?? 0.05),
         minAreaCm2: Number(session.slider_area ?? 0.15),
         minLineLengthCm: Number(session.slider_width ?? 0.05),

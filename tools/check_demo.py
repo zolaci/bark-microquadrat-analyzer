@@ -147,7 +147,9 @@ def exercise(browser, url, mobile):
         assert frame.locator("#btn-export-csv-panel").is_visible() == (analyzed or patterns)
         for button in ("#btn-export-session", "#btn-export-canvas"):
             assert frame.locator(button).is_enabled()
-        assert page.get_attribute(".demo-coach a", "href").endswith("/main/test_images")
+        assert not page.locator(".demo-coach a").count()
+        message = page.locator(".demo-coach p").inner_text()
+        assert ("Tesztképek betöltése" if mobile else "Load test images") in message
         # Check the actual working image and scale saved by each independent tour.
         with page.expect_download() as save:
             activate("#btn-export-session", frame)
@@ -165,6 +167,7 @@ def exercise(browser, url, mobile):
             assert frame.locator("#btn-export-csv-panel").is_enabled()
         elif analyzed:
             assert data["original_path"] == "for_analysis.png"
+            assert data["analyze_sides"]
             assert (width, height) == (1225, 1211)
         else:
             assert data["original_path"] == "for_rectification.jpg"
@@ -264,6 +267,8 @@ def exercise(browser, url, mobile):
             assert label.evaluate("el => el.getBoundingClientRect().top >= 0")
         assert not frame.locator("#check-analyze-sides").is_checked()
         activate("#demo-next")
+        activate(".demo-target #check-analyze-sides", frame)
+        assert frame.locator("#check-analyze-sides").is_checked()
         activate("#btn-run-analysis", frame)
         if interrupt:
             activate("#demo-exit")
@@ -290,9 +295,9 @@ def exercise(browser, url, mobile):
         activate("#pattern-header.demo-target", frame)
         activate("#btn-run-pattern.demo-target", frame)
         activate("#demo-next")
-        frame.locator("#btn-review-pattern.demo-target").wait_for()
+        frame.locator("#tool-inspect.demo-target").wait_for()
         if review:
-            activate("#btn-review-pattern", frame)
+            activate("#tool-inspect", frame)
             frame.locator("#pattern-review.demo-target").wait_for()
             activate("#pattern-accept", frame)
             activate("#pattern-done", frame)

@@ -11,16 +11,16 @@ Use one calibrated photograph for **4/a. Fissure analysis** (fissures, ridges an
 Choose **Agree and start a guided demo** on the welcome screen or use the **play icon** in the header. Each tour uses a different bark photograph.
 
 - **Rectification** opens [for_rectification.jpg](demo/for_rectification.jpg). Trace the highlighted positions on each blue band. Keep one mark per millimetre, including 0 and 100, for 101 marks per scale. **Load mm marks** restores an editable reference set. Calibrate each scale with marks 40 and 50 (4 cm and 5 cm). Confirm 1 cm for the ten intervals between them. Rectify the photo and choose **Crop by margins** to remove the bands.
-- **Fissure analysis** opens [for_analysis.png](demo/for_analysis.png), a rectified sample 10 cm wide. Choose **Mixed** for the dark and reddish-brown fissures, keep the default parameters and explore patch measurements and statistics.
-- **Pattern analysis** opens [for_pattern_analysis.jpg](demo/for_pattern_analysis.jpg). Run 4/b, inspect the yellow outlines of the long horizontal marks, try optional corrections and compare density with projected cover.
+- **Fissure analysis** opens [for_analysis.png](demo/for_analysis.png), a rectified sample 10 cm wide. Choose **Mixed** for the dark and reddish-brown fissures, keep the three default slider values, enable **Side analysis** and explore patch measurements and statistics.
+- **Pattern analysis** opens [for_pattern_analysis.jpg](demo/for_pattern_analysis.jpg). Run 4/b, inspect the yellow outlines of the long horizontal marks, open **Patch inspector** to review individual features and compare density with projected cover.
 
-All three tours teach swipe navigation on phones and end with exports and a link to free sample images. Close with **×** at any time to return to your original workspace.
+All three tours teach swipe navigation on phones and end with exports and a reminder about free samples under **Load test images**. Close with **×** at any time to return to your original workspace.
 
 Four supplier labels were removed from the reference scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
-Choose **Load test images** to start in `test_images` on `main`. Unrectified field photographs appear first, followed by **4/a. Fissure analysis**, **4/b. Pattern analysis** and **4/a + 4/b. Combined bark**. The suffixes are `_rectification`, `_fissure`, `_pattern` and `_fissure+pattern`. Rectified examples use a calibrated width of 10 cm. The framed Quercus pubescens photo requires rectification. Opening a photo lets you check it and choose settings before starting the analysis. To practise independently, go up one level and open the `demo` folder. The app sets the width of `demo/for_analysis.png` to 10 cm. The pattern demo is also 10 cm wide. Calibrate for_rectification.jpg.
+Choose **Load test images** for the bundled examples. The picker groups the photos by workflow and shows species and diameter at breast height (DBH). Only files directly inside `test_images/` are included. Use the filename suffixes `_rectification`, `_fissure`, `_pattern` and `_fissure+pattern` to assign groups at build time. Field photographs require calibration. The other three groups open at 10 cm wide and wait for the user to run the analysis.
 
-Sessions keep their saved calibration. For an analyzed example, open `tests/v53/geometry.bark` from the repository root. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
+Choose **Load .bark file...** for a saved session. Sessions keep their saved calibration. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
 ## Phone controls
 
@@ -48,7 +48,7 @@ Measure fissure and ridge networks locally in a Web Worker. The numerical refere
 - Opening a legacy session recalculates measurements from its stored masks, fissure bottoms and ridge tops. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
 - For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and choose **4/a**, **4/b** or **4/a + 4/b**. Set a fissure tone for modes that use 4/a. For combined batches, choose **Microquadrat**, **Ridges only** or **Fissures only**. Each picture uses its own classification and starts with no reviewed examples. Each successful picture produces a .bark session and one CSV row. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Use unique file names even before the extension. A .bark.pending file flags an interrupted pair. Confirm replacement only after checking earlier results. Without folder access, save each ZIP download and choose Continue when the batch pauses.
 
-New fissure classifications use method revision `1.0-r3`, recorded in `Segmentation_Version` and the session method details. This revision traces the final classified components, improves centring in wide ridges and reconnects short breaks in light grooves. **Reddish-brown (combined bark)** is an exploratory directional colour model for upright images. For combined samples, check 4/a before starting 4/b. Verify the proposed area and lenticel target against the photograph. Rerunning older images can change numerical results. Keep the original .bark files and use a consistent revision across a study.
+New fissure classifications use revision `1.0-r4`, recorded in `Segmentation_Version` and the session method details. **Reddish-brown** and **Mixed** check for persistent warm bands on upright trunks. Mixed can also add separate dark grooves. The check uses pixel colours, direction and physical scale. For combined samples, check the 4/a classification, then open 4/b and verify the proposed area and lenticel target. Earlier sessions retain their measurements when reopened. Reanalysis can change results. Keep the original .bark files and use a consistent revision across a study.
 
 ## 4/b. Pattern analysis
 
@@ -106,9 +106,9 @@ npm run preview
 
 ---
 
-## Deployment to GitHub Pages
+## Static deployment
 
-[The Pages workflow](.github/workflows/deploy.yml) runs on pushes to `main`. It installs locked dependencies with Node 24, runs the test suite, builds with Vite and deploys the resulting `dist/` artifact. Keep generated files out of source control. The default relative asset paths support project pages under a repository subpath.
+Run `npm ci`, `npm test` and `npm run build` with Node 24. Serve the entire contents of `dist/` over HTTPS. The default relative asset paths support hosting under a subpath. Keep the assets alongside the generated index and serve JavaScript with a JavaScript MIME type. The build includes the samples and both guides. Rebuild after adding or replacing photos. The [deployment workflow](.github/workflows/deploy.yml) uses the same production build.
 
 ---
 
@@ -262,7 +262,6 @@ Runs `node --test tests/*.test.js` covering PCA, line-in-mask validation, BFS ro
 **Original Python application:** László Zoltán  
 Eötvös Loránd University, Department of Plant Systematics, Ecology and Theoretical Biology  
 Contact: laszlo.zoltan@ttk.elte.hu
-
 
 ## Citation and illustrated guide
 

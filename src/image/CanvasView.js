@@ -400,9 +400,10 @@ export function render(png = false) {
     blocksHover(mode) ? null : getState().hoverVx, view, png === true, getLanguage()==='hu'
       ? r => t('note.'+r.cls)+' '+r.kind+' #'+r.id : undefined);
   const tip=commands.findIndex(c=>c.type==='box');
+  let featureNote;
   paintLayers({
     frameAndPreviews:()=>{
-      if (patterns) drawPatterns(_ctx, current, png);
+      if (patterns) featureNote = drawPatterns(_ctx, current, png);
       _drawGuides(iw,ih,view,mode,rectification);
     },
     junctions:()=>paintVx(_ctx,tip<0?commands:commands.slice(0,tip),compact() && !png),
@@ -413,7 +414,8 @@ export function render(png = false) {
       if(hovered) note(hovered);
     },
     patch:()=>{
-      if(inspectedPatch && !inspectedPatch.preview) paintNote(_ctx,patchNote(inspectedPatch),inspectedPatch.click,view,true);
+      if (featureNote) paintNote(_ctx, featureNote.lines, featureNote.center, view, true);
+      else if(inspectedPatch && !inspectedPatch.preview) paintNote(_ctx,patchNote(inspectedPatch),inspectedPatch.click,view,true);
     },
     tooltip:()=>{
       if (tip < 0 || aim.active) return;

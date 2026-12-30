@@ -9,6 +9,7 @@ import {Batch,inventory} from '../src/io/batch.js';
 import {linkColour} from '../js/v53/colour.js';
 import {pyRound} from '../js/pipeline/analysis_v50.js';
 import {topAreaMask} from '../js/algorithms/area_rules.js';
+import {combinedMasks} from '../js/v53/combined.js';
 import {runV53} from '../js/v53/analysis.js';
 import {checkDimensions,checkScale} from '../src/algorithms/limits.js';
 
@@ -123,10 +124,10 @@ test('current tracer covers narrow final regions and stays inside the classified
   }
   const a = runV53(cv, {width, height, data}, {
     refineLines:true, kernelCm:.05, pxPerCm:30, minAreaCm2:.15, minLineLengthCm:.05,
-    analyzeSides:true, fissureTone:'Reddish-brown (combined bark)', snapshot:{ width,height },
+    analyzeSides:true, fissureTone:'Reddish-brown', snapshot:{ width,height },
   });
   assert.equal(a.status,'ok');
-  assert.equal(a.methodRevision, '1.0-r3');
+  assert.equal(a.methodRevision, '1.0-r4');
   assert.equal(a.fissureMetrics.length,2);
   assert.equal(Object.keys(a.fissureBottomPts).length,2);
   for (const lines of Object.values(a.fissureBottomPts)) {
@@ -137,4 +138,42 @@ test('current tracer covers narrow final regions and stays inside the classified
   }
   assert.ok(a.ridgeTopPtsList.length > 1);
   for (const [x,y] of a.ridgeTopPtsList.flat()) assert.ok(a.ridgeMask.data[Math.round(y)*width+Math.round(x)]);
+});
+
+test('warm bands separate from dark sides and only Mixed adds a distinct dark groove', () => {
+  const width = 300, height = 270, data = new Uint8ClampedArray(width * height * 4);
+  const at = (x,y) => y*width+x;
+  for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
+    const red = x >= 60 && x < 82;
+    const dark = x >= 82 && x < 100 || x >= 200 && x < 208 || y >= 128 && y < 131 && x > 120 && x < 175;
+    data.set(red ? [144,61,38,255] : dark ? [30,30,30,255] : [220,217,215,255], at(x,y)*4);
+  }
+  for (const [fissureTone, extra] of [['Reddish-brown', false], ['Mixed (Dark & Reddish-brown)', true]]) {
+    const a = runV53(cv, {width, height, data}, {
+      refineLines:true, kernelCm:.05, pxPerCm:30, minAreaCm2:.15, minLineLengthCm:.05,
+      analyzeSides:true, fissureTone, snapshot:{width,height},
+    });
+    assert.equal(a.status,'ok');
+    assert.ok(a.fissureMask.data[at(71,129)]);
+    assert.ok(a.sideMask.data[at(91,129)]);
+    assert.ok(a.ridgeMask.data[at(144,129)]);
+    assert.equal(Boolean(a.fissureMask.data[at(204,129)]),extra);
+    assert.equal(a.fissureMetrics.length, extra ? 2 : 1);
+  }
+});
+
+test('a warm colour cast or horizontal bands keep the standard tone calculation', () => {
+  const width = 300, height = 270, data = new Uint8ClampedArray(width * height * 4);
+  for (const uniform of [true,false]) {
+    for (let y=0; y<height; y++) {
+      const colour = uniform || y % 60 < 22 ? [144,61,38,255] : [220,217,215,255];
+      for (let x=0; x<width; x++) data.set(colour, (y*width+x)*4);
+    }
+    const candidate = combinedMasks(cv, {width, height, data}, {pxPerCm:30}, true);
+    try {
+      assert.equal(candidate, null);
+    } finally {
+      candidate?.fusedMat.delete();
+    }
+  }
 });

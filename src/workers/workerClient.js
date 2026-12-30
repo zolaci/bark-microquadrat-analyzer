@@ -74,7 +74,7 @@ function _buildWorkerErrorMessage(event) {
   }
   return (
     'Failed to load or execute analysis Web Worker. ' +
-    'If running on GitHub Pages, verify the site is built with Vite (dist/) and served with valid JS MIME types.'
+    'Verify the site is built with Vite (dist/) and served with valid JS MIME types.'
   );
 }
 

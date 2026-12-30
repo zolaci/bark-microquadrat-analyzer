@@ -10,7 +10,7 @@ Which part of the bark are you studying?
 ![4/b · Knobby bark](../figures/knobby.png)
 ![4/a + 4/b · Combined bark](../figures/combined.png)
 
-The sketches are from the author’s illustrated key (Jelkulcs v05). For continuous grooves start with 4/a. For separate surface features start with 4/b. On combined bark use both, in that order. The three play-button tours each let you practise one task without changing your photograph.
+For continuous grooves start with 4/a. For separate surface features start with 4/b. On combined bark use both, in that order. The three play-button tours each let you practise one task without changing your photograph.
 
 ## 1. Try an example
 
@@ -20,7 +20,7 @@ Choose the play icon in the header to start one of three demos. Each demo uses a
 
 On a phone, the Rectification and Fissure analysis demos ask you to switch on the precision arrow. Hold your finger below the point you want. Slide until the small ring at the tip reaches the target, then lift. In Rectification the large glowing circle shows where to put your finger. The smaller circle marks the printed division. In Fissure analysis, aim at a coloured patch and lift to measure it. Tap the arrow icon again when prompted to return to direct touch.
 
-Rectification opens demo/for_rectification.jpg. Find the reference scales on the two wide horizontal blue bands. The view leaves room beside the endpoints. Select the highlighted positions at 0, 50 and 100 mm from left to right along the upper scale. Finish the trace and choose Edit graduation marks.
+Rectification opens a field photograph. Find the reference scales on the two wide horizontal blue bands. The view leaves room beside the endpoints. Select the highlighted positions at 0, 50 and 100 mm from left to right along the upper scale. Finish the trace and choose Edit graduation marks.
 
 Zoom in and check that each printed millimetre division has exactly one mark. Each scale needs 101 marks, including both endpoints numbered 0 and 100. Choose Load mm marks to restore a checked set that you can still edit.
 
@@ -30,15 +30,11 @@ Choose Calibrate scale. Select mark 40 at 4 cm and mark 50 at 5 cm. These marks 
 
 Four supplier labels were removed from the scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
-The Fissure analysis demo shows how to measure cracks. It opens demo/for_analysis.png, a rectified sample 10 cm wide. Choose Mixed for its dark and reddish-brown fissures. Review the three sliders and keep their default values. Leave side analysis off and run the analysis. Turn on the junction labels, select a coloured patch with the inspector and compare it with Statistics.
+In the Fissure analysis demo, choose Mixed for the dark and reddish-brown fissures in the 10 cm sample. Keep the three sliders at their defaults. Turn on Side analysis and run the analysis. The sloping sides appear in magenta between the red fissures and green ridges. Follow the blue lines along the fissure bottoms. Turn on the junction labels, then choose Patch inspector and select a coloured patch. Compare its measurements with the totals in Statistics.
 
-Pattern analysis opens demo/for_pattern_analysis.jpg, a rectified photo 10 cm wide. Look for long dark marks running across the trunk. Open 4/b. Pattern analysis and choose Run pattern analysis. Compare the yellow outlines with the marks. Do the outlines reach both ends? Does each one enclose a single mark? Choose Review to try correcting a suggestion, then Done. To skip this step, choose See results. Compare the count, density and cover in Statistics.
+In the Pattern analysis demo, look for long dark marks running across the trunk. Open 4/b. Pattern analysis and choose Run pattern analysis. Do the yellow outlines reach both ends of each mark? Does each enclose a single mark? Select Patch inspector in the top bar to open Review. Select an outline to read its measurements, try accepting or rejecting a feature, then choose Done. To skip review, choose See results. Compare the count, density and cover in Statistics.
 
-Each demo ends with the export tools and a link to free samples in test_images on GitHub.
-
-To explore a saved result at your own pace, use the GitHub examples.
-
-In Image loading, choose Load test images. Start in test_images, go up one folder and open tests / v53 / geometry.bark. This practice session already has a scale, coloured layers and depth readings. Choose the dotted patch icon and move across the coloured strips. Click a strip for its measurements. Press Esc to finish.
+Each demo ends with the export tools. Save a .bark file here to keep your practice results. After finishing, choose Image loading → Load test images for more free examples.
 
 For your own measurements, use a photo without added outlines or coloured labels. Save your current work before opening another file.
 
@@ -52,15 +48,15 @@ Use Rectification to calibrate a new photo before analysis. The app opens images
 
 For a field photo with reference scales, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the reference scale step.
 
-Load .bark file restores the saved picture, scale and available results. You can also drop a .bark file on the canvas.
+Choose Load .bark file... to restore a saved picture, its scale and available results. You can also drop a .bark file on the canvas.
 
-Load test images opens test_images on GitHub. The filename endings indicate the starting step. The list shows field photos (_rectification), 4/a (_fissure), 4/b (_pattern) and combined bark (_fissure+pattern). Rectified examples open at 10 cm. A photo still showing the measuring frame must be rectified first, including the 46 cm Quercus pubescens example. Loading leaves the Run button to you.
+Load test images lists the samples included with the application. Start with a field photograph to practise rectification. For a ready-to-measure example, choose a photo under 4/a. Fissure analysis, 4/b. Pattern analysis or 4/a + 4/b. Combined bark. All three groups open at a calibrated width of 10 cm. Check the settings and start the analysis when ready.
 
-Try Prunus avium for transverse marks, Populus alba for diamond shapes and Tilia tomentosa or Fagus sylvatica for dense fields of small features. Try Light on the Ginkgo biloba sample. Saved sessions keep their own scale. For a local photo use Load rectified… and supply the actual width.
+A label such as Quercus cerris, DBH=47 cm gives the species and the trunk diameter at breast height (DBH). The diameter identifies the tree. The image width sets the measurement scale. A tree can appear in both the field and the rectified groups.
 
-The demo folder has two rectified 10 cm examples, for_analysis.png and for_pattern_analysis.jpg. Calibrate for_rectification.jpg with both printed scales.
+Try Prunus avium for transverse marks, Populus alba for diamond shapes and Tilia tomentosa or Fagus sylvatica for dense fields of small features. Try Light on the Ginkgo biloba sample.
 
-Local images stay in your browser. The GitHub option requests a file listing and downloads the chosen file. If GitHub cannot list files, the app offers examples included with this release.
+Local images stay in your browser. For a rectified photo from your device, supply its actual width even if its name matches a sample.
 
 PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC and HEIF are supported. Use a single still image. For a multi-page TIFF only the first page is used. If a phone file will not open, export the original as a full-size PNG. Confirm its orientation before measuring.
 
@@ -112,7 +108,7 @@ For fissured bark rest the gauge across the ridge tops. Record each fissure dept
 
 ## 6. Measure fissures and ridges
 
-In 4/a. Fissure analysis choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Mixed finds dark and reddish-brown fissures together. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or Minimum line length to exclude short lines along fissure bottoms and ridge tops. Lower a threshold if real features disappear.
+In 4/a. Fissure analysis choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Choose Reddish-brown when the grooves are warm in colour and the dark areas are mainly their sloping sides. Choose Mixed when separate dark grooves are present too. Both settings look for continuous reddish bands along an upright trunk. Compare the coloured areas with the photo before measuring patterns. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or Minimum line length to exclude short lines along fissure bottoms and ridge tops. Lower a threshold if real features disappear.
 
 How to read the bark
 
@@ -146,9 +142,9 @@ Combined bark retains earlier surface features after cracking develops. The pape
 
 ![Mature bark. Compare combined examples D and E. Zoltán and Korda (2025), Fig. 5, CC BY 4.0.](../figures/mature-bark.jpg)
 
-Load a combined example, run 4/a and compare red fissures, pink sides and green ridges with the photograph. Then choose Continue to 4/b. The sample suggests a starting area and target. Change them if necessary before running 4/b.
+Load a combined example, run 4/a and compare red fissures, magenta sides and green ridges with the photograph. Open 4/b. Pattern analysis in Workflow. Check the suggested area and target before you run the search. If you change the 4/a classification, repeat the search on the new area.
 
-For Betula pendula and Ulmus pumila try Reddish-brown (combined bark) with Side analysis. On birch check that the dark grey flanks, including the top edge, are separated from the white surface. Search Ridges only for Transverse lenticels. On elm look for fine vertical cracks that might be mistaken for lenticels.
+For Betula pendula and Ulmus pumila try Reddish-brown with Side analysis. On birch check that the dark grey flanks, including the top edge, are separated from the white surface. Search Ridges only for Transverse lenticels. On elm look for fine vertical cracks that might be mistaken for lenticels.
 
 For Broussonetia papyrifera try the same tone without sides. Choose Fissures only and Reddish-brown lenticels. This tests the hypothesis that these marks lie in the grooved zones of this photograph. The paper also describes smooth, patterned bark in this species. Check the classification on each specimen.
 

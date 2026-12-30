@@ -205,15 +205,12 @@
 .document a, .document strong { color:var(--color-accent-cyan); }
 .document blockquote { background:var(--color-bg-section); padding:14px; border-left:3px solid var(--color-accent-cyan); }
 .modal-btn.cancel-copy { background:var(--color-bg-btn); color:var(--color-text-primary); }
-.repository .repo-path { color:var(--color-accent-cyan); overflow-wrap:anywhere; }
-.repository .repo-list { display:grid; gap:5px; }
-.repository .repo-list h3 { margin:8px 0 2px; color:var(--color-accent-cyan); font-size:1em; line-height:1.35; }
-.repository .repo-list button { text-align:left; overflow-wrap:anywhere; }
-.repository .folder { color:var(--color-accent-cyan); background:transparent; }
+.repository .repo-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.repository .repo-list h3 { grid-column:1 / -1; text-wrap:balance; margin:8px 0 2px; color:var(--color-accent-cyan); font-size:1em; line-height:1.35; }
+.repository .repo-list button { text-align:left; text-wrap:balance; overflow-wrap:anywhere; }
 .repository .modal-footer { align-items:center; justify-content:space-between; }
-.repository #repo-width:empty { display:none; }
+.repository #repo-status:empty { display:none; }
 .repository .modal-footer .cancel { margin-left:auto; }
-.repository .modal-footer label { flex-direction:row; align-items:center; gap:6px; }
 .repository .modal-footer button { width:auto; }
 .modal.reader { max-width:750px; max-height:94vh; }
 .reader select { width:calc(100% - 32px); margin:12px 16px 0; background:var(--color-bg-section); color:var(--color-text-primary); padding:7px; border:1px solid var(--color-border); }

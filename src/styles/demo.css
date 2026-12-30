@@ -266,9 +266,6 @@
 .demo-running #stats-panel {
   user-select: text;
 }
-.demo-coach a {
-  color: #91fff0;
-}
 .demo-running #btn-export-csv-panel:disabled,
 .demo-running #btn-merge-csv[hidden] {
   display: none;

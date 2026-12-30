@@ -74,4 +74,3 @@
 
 ### GitHub Pages Verification Status
 - **Verified on live GitHub Pages before this maintenance push:** Confirmed the prior deployment at `https://zolaci.github.io/bark-microquadrat-analyzer/` was serving the unbuilt repository root (`index.html` referencing `./src/main.js`), explaining both the bare-specifier worker failure and `favicon.svg` 404.
-- **Pending user action:** Push these changes (including `.github/workflows/deploy.yml`) to `main` and set **Settings → Pages → Source: GitHub Actions** in the GitHub repository so GitHub Pages serves the built `dist/` bundle.

@@ -14,7 +14,7 @@ def exercise(browser, url, species, area, phone):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: print(m.text[:300]) if m.type == "error" and "Failed to load" not in m.text else None)
-    page.route("https://api.github.com/**", lambda route: route.abort())
+    page.on("request", lambda request: errors.append(request.url) if "github.com/" in request.url or "githubusercontent.com/" in request.url else None)
     page.goto(url)
     activate = page.tap if phone else page.click
 
@@ -34,18 +34,23 @@ def exercise(browser, url, species, area, phone):
     expand("image-loading")
     activate("#btn-open-repo")
     sample = next((Path(__file__).resolve().parents[1] / "test_images").glob(species + "*.jpg"))
-    item = page.get_by_role("button", name=sample.name, exact=True)
+    label, diameter = sample.stem.split('_DBH_')
+    label = label.replace('_', ' ').replace('Gingko', 'Ginkgo')
+    item = page.get_by_role("button", name=f"{label}, DBH={diameter.split('_')[0]} cm", exact=True)
+    assert not page.locator('.repo-list .folder, .repo-path, #btn-continue-pattern').count()
+    assert not page.locator('#repo-status').inner_text()
+    assert all('_' not in s for s in page.locator('.repo-list button').all_text_contents())
     expect(item).to_have_attribute("aria-describedby", "repo-combined" if area else "repo-rectifiedSamples")
     item.tap() if phone else item.click()
     page.locator("#btn-run-analysis:enabled").wait_for(state="attached")
     tab("workflow")
     assert page.is_hidden("#pattern-stats")
-    expect(page.locator("#select-fissure-tone")).to_have_value("Reddish-brown (combined bark)" if area else "Light")
+    expect(page.locator("#select-fissure-tone")).to_have_value("Reddish-brown" if area else "Light")
     activate("#btn-run-analysis")
     page.locator("#btn-export-csv-panel:enabled").wait_for(state="attached")
     if area:
         tab("workflow")
-        activate("#btn-continue-pattern")
+        activate("#pattern-header")
         expect(page.locator("#pattern-area")).to_have_value(area)
         expect(page.locator("#pattern-target")).to_have_value("warmLenticel" if area == "fissure" else "acrossLenticel")
         activate("#btn-run-pattern")
@@ -60,7 +65,7 @@ def exercise(browser, url, species, area, phone):
     with zipfile.ZipFile(downloaded.value.path()) as archive:
         data = json.loads(archive.read("session.json"))
         summary = data["summary"]
-        assert summary["Segmentation_Version"] == "1.0-r3", summary["Segmentation_Version"]
+        assert summary["Segmentation_Version"] == "1.0-r4", summary["Segmentation_Version"]
         assert summary["Total_Fissures"] > 0
         if area:
             pattern = data["pattern_summary"]

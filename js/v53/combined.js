@@ -2,27 +2,62 @@
 // separate persistent grooves from isolated, often transverse lenticels.
 // Never use sample or species names for classification.
 import { smoothAndDeislandMask } from '../../src/algorithms/cvUtils.js';
-export const COMBINED_TONE = 'Reddish-brown (combined bark)';
 
-export function combinedMasks(cv, { data, width, height }, { pxPerCm, kernelCm = 0.05, analyzeSides }) {
+// Compare transitions at a fixed physical offset, using the same sample
+// size for both axes. Reject uniform casts, spots and transverse strips.
+function longitudinal(mask, width, height, px) {
+  const d = Math.max(1, Math.round(3 * px));
+  if (d >= width || d >= height) return false;
+  let across = 0, along = 0, warm = 0;
+  for (let y = 0; y < height - d; y++) {
+    for (let i = y * width, end = i + width - d; i < end; i++) {
+      if (mask[i]) warm++;
+      if (mask[i] !== mask[i+d]) across++;
+      if (mask[i] !== mask[i+d*width]) along++;
+    }
+  }
+  const n = (height-d) * (width-d);
+  return warm >= .02*n && warm <= .70*n && across > .025*n && across > 1.3*along;
+}
+
+// For Mixed, retain separate dark troughs with sustained contrast on
+// both flanks. A dark wall touching a warm groove stays eligible as a side.
+function addDarkTroughs(mask, green, dark, width, height, px) {
+  dark.fill(0);
+  const d = Math.max(1, Math.round(2 * px));
+  for (let y = 0; y < height; y++) {
+    let warm = 0;
+    const row = y * width;
+    for (let x = 0; x < width; x++) {
+      const i = row + x;
+      if (mask[i]) warm++;
+      if (x > 2*d && mask[i-2*d-1]) warm--;
+      if (x < 2*d || warm) continue;
+      const centre = green[i-d];
+      if (centre < 80 && Math.min(green[i-2*d], green[i]) >= centre+30) dark[i-d] = 255;
+    }
+  }
+}
+
+export function combinedMasks(cv, { data, width, height }, { pxPerCm, kernelCm = 0.05, analyzeSides }, mixed) {
   const size = width * height;
   const px = pxPerCm / 10;
+  let bright = 0, red = 0, yellow = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i+1], b = data[i+2];
+    if (g > 175 && Math.abs(r - b) < 22) bright++;
+    if (r - g > 26) red++;
+    yellow += g - b;
+  }
+  if (red < 0.025 * size) return null;
+  const pale = bright > 0.22 * size;
+  const ochre = !pale && yellow > 18 * size && red > 0.05 * size;
+  const odd = n => Math.max(1, Math.min(511, Math.round(n / 2) * 2 + 1));
   const channel = new cv.Mat(height, width, cv.CV_8UC1);
   const local = new cv.Mat();
   const temp = new cv.Mat();
-  const odd = n => Math.max(1, Math.min(511, Math.round(n / 2) * 2 + 1));
-  const result = new cv.Mat();
+  let result;
   try {
-    let bright = 0, red = 0, yellow = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      const r = data[i], g = data[i+1], b = data[i+2];
-      if (g > 175 && Math.abs(r - b) < 22) bright++;
-      if (r - g > 26) red++;
-      yellow += g - b;
-    }
-    const pale = bright > 0.22 * size;
-    // Yellow-brown longitudinal stripes with many warm, raised marks.
-    const ochre = !pale && yellow > 18 * size && red > 0.07 * size;
     const c = channel.data;
     for (let i = 0; i < size; i++) {
       const r = data[i*4], g = data[i*4+1], b = data[i*4+2];
@@ -32,11 +67,20 @@ export function combinedMasks(cv, { data, width, height }, { pxPerCm, kernelCm =
     const kw = odd(Math.max(px, kernelCm*pxPerCm));
     cv.blur(channel, local, new cv.Size(kw, odd((ochre ? 4.5 : 3.2)*px)));
     cv.threshold(local, temp, 64 + 2 * (ochre ? 43 : pale ? 21 : 18), 255, cv.THRESH_BINARY);
+    if (!longitudinal(temp.data, width, height, px)) return null;
+    result = new cv.Mat();
     closeAxial(cv, temp, result, px, ochre ? 2 : 3.5);
     const sides = new Uint8Array(size);
-    if (analyzeSides) {
+    if (analyzeSides || mixed) {
       const bytes = channel.data;
       for (let i = 0; i < size; i++) bytes[i] = data[4*i+1];
+    }
+    if (mixed) {
+      cv.blur(channel, local, new cv.Size(odd(.6*px), odd(6*px)));
+      addDarkTroughs(result.data, local.data, temp.data, width, height, px);
+      cv.bitwise_or(result, temp, result);
+    }
+    if (analyzeSides) {
       cv.blur(channel, local, new cv.Size(odd(1.3*px), odd(2.4*px)));
       cv.threshold(local, temp, pale ? 151 : 115, 255, cv.THRESH_BINARY_INV);
       // A dark isolated lenticel is not a continuous ridgeside.
@@ -49,7 +93,7 @@ export function combinedMasks(cv, { data, width, height }, { pxPerCm, kernelCm =
     }
     return { fusedMat: result, sides };
   } catch (error) {
-    result.delete();
+    result?.delete();
     throw error;
   } finally {
     channel.delete();

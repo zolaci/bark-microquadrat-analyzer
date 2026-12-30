@@ -41,8 +41,8 @@ import {
 import { FISSURE_TONES, runToneSegmentation } from '../../src/algorithms/segmentation.js';
 import { classifyRidgeAndSide } from '../../src/algorithms/ridgeSideClassify.js';
 
-import { combinedMasks, COMBINED_TONE, closeAxial } from '../v53/combined.js';
-const VALID_TONES = new Set([...Object.values(FISSURE_TONES), COMBINED_TONE]);
+import { combinedMasks, closeAxial } from '../v53/combined.js';
+const VALID_TONES = new Set(Object.values(FISSURE_TONES));
 
 /**
  * Python 3 round-half-to-even (`round(x)` and `round(x, digits)`).
@@ -463,7 +463,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
   }
 
   const settings = resolveLineSettings(settingsOverride);
-  const refine = !!params.refineLines || fissureTone === COMBINED_TONE;
+  const refine = !!params.refineLines;
   if (refine) settings.refineLines = true;
   const bgrMat = rgbaToBgrMat(cv, data, width, height);
   let labMat = null;
@@ -471,8 +471,10 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
 
   try {
     onProgress?.({ stage: 'segmentation', percent: 10, messageKey: 'progress.segmentation' });
-    const combined = fissureTone === COMBINED_TONE;
-    const segRes = combined ? combinedMasks(cv, imageInput, params) : runToneSegmentation(cv, bgrMat, {
+    const mixed = fissureTone === FISSURE_TONES.MIXED;
+    const combined = refine && (mixed || fissureTone === FISSURE_TONES.REDDISH_BROWN)
+      ? combinedMasks(cv, imageInput, params, mixed) : null;
+    const segRes = combined ?? runToneSegmentation(cv, bgrMat, {
       pxPerCm,
       fissureTone,
       kernelCm,
@@ -510,7 +512,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
 
     let labels0;
     try {
-      // r3 applies the minimum area during smoothAndDeislandMask and
+      // The refined pipeline applies the minimum area during smoothAndDeislandMask and
       // labels once the partition is final. No provisional paths are needed.
       const numLabels = refine ? 0 :
         cv.connectedComponentsWithStats(fusedMat, labelsMat, statsMat, centroidsMat, 8, cv.CV_32S);
@@ -719,7 +721,7 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
 
   // Ridge midline extraction & V/X
   onProgress?.({ stage: 'ridgeTops', percent: 82, messageKey: 'progress.ridgeTops' });
-  // r3 traces the classified, smoothed masks directly. Changing the
+  // The refined pipeline traces the classified, smoothed masks directly. Changing the
   // boundaries again after tracing could strand an entire narrow arm.
   if (stage1.refine && !stateObj.fissureMetrics.length) return { status: 'zero_detected' };
   const borderSmoothingCm = stage1.refine ? 0 : settings.BORDER_SMOOTHING_CM;

@@ -371,7 +371,6 @@ function _formatStatsText(state) {
 }
 
 function _translateTone(tone) {
-  if (tone === 'Reddish-brown (combined bark)') return t('params.toneCombined');
   if (tone === 'Dark') return t('params.toneDark');
   if (tone === 'Reddish-brown') return t('params.toneReddishBrown');
   if (tone === 'Mixed (Dark & Reddish-brown)') return t('params.toneMixed');

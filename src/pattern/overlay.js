@@ -1,5 +1,4 @@
 import { visibleFeature } from './view.js';
-import { paintNote } from '../image/annotations.js';
 import { t } from '../i18n/index.js';
 import { contains } from './model.js';
 import { patternResults } from './results.js';
@@ -40,6 +39,7 @@ export function drawPatterns(ctx, state, png) {
   ctx.lineCap = 'round';
   const compact = document.documentElement.classList.contains('compact');
   ctx.font = 'bold ' + (compact ? 16 : 12) + 'px sans-serif';
+  let note;
   if (pattern) {
     const { entries, margin, width, height } = patternResults(state);
     if (patternLayers.areaLayer && margin) {
@@ -112,7 +112,7 @@ export function drawPatterns(ctx, state, png) {
       if (lengthMm != null) {
         lines.push(lengthMm.toFixed(2) + ' × ' + widthMm.toFixed(2) + ' mm', areaMm2.toFixed(2) + ' mm²');
       }
-      paintNote(ctx, lines, center, view, true);
+      note = { lines, center };
     }
   }
   if (edit?.draft.length) {
@@ -126,4 +126,5 @@ export function drawPatterns(ctx, state, png) {
     }
   }
   ctx.restore();
+  return note;
 }

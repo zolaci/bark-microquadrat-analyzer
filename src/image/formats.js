@@ -1,4 +1,4 @@
-// One set of extensions for local files, folder batches and the repository.
+// One set of extensions for local files, folder batches and the bundled samples.
 const formats = {
   png: 'PNG',
   jpg: 'JPEG',

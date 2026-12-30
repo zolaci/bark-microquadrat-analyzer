@@ -12,8 +12,8 @@ const tours = {
     summary: 'demo.rectSummary', steps: 13, exports: 'demo.exportRect',
   },
   analysis: {
-    icon: '<path d="M5 19v-5m7 5V5m7 14V9"/>',
-    summary: 'demo.analysisSummary', steps: 10, exports: 'demo.exportAnalysis',
+    icon: '<path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3m7-18h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5M13 3l-3 6 4 4-3 8m-1-12L6 8m8 5 4-4"/>',
+    summary: 'demo.analysisSummary', steps: 11, exports: 'demo.exportAnalysis',
   },
   pattern: {
     icon: '<ellipse cx="7" cy="6" rx="5" ry="2"/><path d="M17 3l4 6-4 6-4-6z"/><circle cx="7" cy="16" r="3"/><path d="M13 20h8"/>',
@@ -221,7 +221,7 @@ function guide(frame) {
     await clicked(byId(id));
   }
   async function optionalReview() {
-    const review = byId('btn-review-pattern');
+    const review = byId('tool-inspect');
     show(5, 'demo.patternCheck', review.id);
     next.textContent = t('demo.skipReview');
     next.hidden = false;
@@ -237,12 +237,8 @@ function guide(frame) {
   async function complete() {
     byId('btn-merge-csv').hidden = true;
     show(total, tours[kind].exports, 'export-controls');
-    const link = document.createElement('a');
-    link.href = 'https://github.com/zolaci/bark-microquadrat-analyzer/tree/main/test_images';
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = t(document.documentElement.classList.contains('compact') ? 'demo.samplesTouch' : 'demo.samples');
-    coach.querySelector('p').append(' ', link);
+    const compact = document.documentElement.classList.contains('compact');
+    coach.querySelector('p').append(' ', t(compact ? 'demo.samplesTouch' : 'demo.samples'));
     await advance('demo.finish');
     dialog.close();
   }
@@ -472,22 +468,24 @@ async function analysis(ui) {
   for (const input of byId('default-parameters').querySelectorAll('input')) input.disabled = true;
   ui.show(3, 'demo.parameters', 'default-parameters');
   await ui.advance();
-  await ui.action(4, 'demo.run', 'btn-run-analysis');
-  ui.show(4, 'demo.working');
+  ui.show(4, 'demo.sides', 'check-analyze-sides');
+  await waitFor(s => s.params.analyzeSides);
+  await ui.action(5, 'demo.run', 'btn-run-analysis');
+  ui.show(5, 'demo.working');
   const stopProgress = subscribe(({ busy, progress }) => {
     if (busy && progress.messageKey) ui.message(t(progress.messageKey) + ' · ' + progress.percent + '%');
   });
   await waitFor((s) => !s.busy);
   stopProgress();
   if (!getState().analysis.fissureMask) throw Error('Analysis failed');
-  ui.show(5, 'demo.layers');
+  ui.show(6, 'demo.layers');
   await ui.advance();
-  ui.show(6, 'demo.vx', 'toggle-vx');
+  ui.show(7, 'demo.vx', 'toggle-vx');
   await waitFor((s) => s.overlays.vxSegments);
-  await ui.action(7, 'demo.inspect', 'tool-inspect');
+  await ui.action(8, 'demo.inspect', 'tool-inspect');
   if (document.documentElement.classList.contains('compact'))
-    await ui.action(8, 'demo.arrowOn', 'tool-pointer');
-  ui.show(8, 'demo.patch', 'main-canvas');
+    await ui.action(9, 'demo.arrowOn', 'tool-pointer');
+  ui.show(9, 'demo.patch', 'main-canvas');
   await waitFor((s) => s.inspectedPatch && !s.inspectedPatch.preview);
   // Keep the last reading visible even when the pointer leaves the image
   // or a mobile resize clears the transient canvas label.
@@ -502,8 +500,8 @@ async function analysis(ui) {
   await ui.advance();
   stopReport();
   if (document.documentElement.classList.contains('arrow-active'))
-    await ui.action(9, 'demo.arrowOff', 'tool-pointer');
-  ui.show(9, 'demo.stats', 'stats-panel');
+    await ui.action(10, 'demo.arrowOff', 'tool-pointer');
+  ui.show(10, 'demo.stats', 'stats-panel');
   await ui.advance();
   await ui.complete();
 }

@@ -307,8 +307,11 @@ test('standalone manuals and technical guides are available in both languages', 
     const technical = read('docs/' + lang + '/methodology.md');
     assert.equal(manual.match(/^## /gm).length, 12);
     assert.ok(technical.match(/^## /gm).length >= 16);
-    for (const word of ['test_images', 'geometry.bark', 'HEIC', 'Esc', 'CSV', 'ZIP'])
-      assert.ok(manual.includes(word));
+    const labels = lang === 'en' ? en : hu;
+    assert.doesNotMatch(manual, /test_images|geometry\.bark|Jelkulcs v05/);
+    for (const word of [labels['repo.open'], labels['btn.loadSession'], labels['tool.inspect'],
+      labels['params.analyzeSides'], 'Quercus cerris, DBH=47 cm', 'HEIC', 'Esc', 'CSV', 'ZIP'])
+      assert.ok(manual.includes(word), lang + ' missing ' + word);
     for (const word of ['Kernel_cm', 'Min_Line_Length_cm', 'RI =', 'R₂', 'CLAHE', 'Depth_Width_Ratio', 'Dice', 'npm test'])
       assert.ok(technical.includes(word));
   }
@@ -317,6 +320,7 @@ test('standalone manuals and technical guides are available in both languages', 
 test('release 1.0 uses the same labels in the workspace, demos and help', () => {
   assert.equal(APP_VERSION, '1.0');
   for (const [key, label] of Object.entries({
+    'btn.loadSession': 'Load .bark file...',
     'btn.addDepth': 'Add fissure depth',
     'btn.metadata': 'Add metadata',
     'params.analyzeSides': 'Side analysis',
@@ -332,6 +336,7 @@ test('release 1.0 uses the same labels in the workspace, demos and help', () => 
     assert.doesNotMatch(copy, /\b(?:spines?|rulers?|ticks?)\b|gerincvonal|vonalzó|\.eml|v53-web|clear overlays|additional metadata|analyze sides/i);
     for (const key of ['drawTop', 'drawBottom', 'drawDone', 'drawIdle', 'execute', 'editPoints', 'calibrate'])
       assert.doesNotMatch(labels['rect.' + key], /^\d|[()]/);
+    assert.doesNotMatch(copy, /github|btn-continue-pattern|toneCombined/i);
     for (const doc of docs) assert.ok(doc.includes('1.0'));
   }
 });

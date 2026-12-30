@@ -2,14 +2,16 @@
 
 ## Browser edition 1.0
 
-- Open unrectified photos, 4/a fissure samples or 4/b pattern samples from GitHub. Rectified samples load at 10 cm wide. Start the analysis when ready.
-- Run 4/b on the whole microquadrat or restrict it to the ridges classified in 4/a. The analysed area overlay shows the pixels used for density and cover.
+- **Load test images** lists only bundled photographs and sessions. Choose a sample by species and DBH. Rectified samples load at 10 cm wide. Start the analysis when ready.
+- **Reddish-brown** and **Mixed** now check for continuous warm grooves in combined bark. Saved sessions keep their measurements when the retired tone is mapped to Reddish-brown.
+- The 4/a demo guides Side analysis. The 4/b demo highlights Patch inspector, whose notes now appear above the scale frame.
+- Run 4/b on the whole microquadrat or restrict it to the ridges or fissures classified in 4/a. The analysed area overlay shows the pixels used for density and cover.
 - Review detected features with the patch inspector active. Add missing centres or outlines during review and toggle added features separately.
 - Switch between the 4/a and 4/b overlays and compare grouped statistics. Export one CSV row per sample with all available analyses. Save a `.bark` session to retain individual records and review decisions.
 - Batch processing supports 4/a, 4/b and combined runs. A combined run can use the ridges identified separately in each photo.
 - Pattern measurements are included in the .bark file alongside editable records. Previously saved files are remeasured when reopened.
 - Statistics use plain rows, with 4/b first for ridge surveys. Open Help for control descriptions. The pattern demo uses a real photograph.
-- Try the guided Pattern analysis demo on MCS 26 (3).jpg. The rectification demo leaves space beside the 0 and 100 mm marks.
+- Try the guided Pattern analysis demo on the bundled Prunus avium photo. The rectification demo leaves space beside the 0 and 100 mm marks.
 - Take a photo in a live camera preview, review it and retake it if needed. The phone’s camera app is also available as a fallback.
 - The longer precision arrow keeps the tip visible above your thumb. The rectification and fissure demos let you practise aiming and lifting to select.
 - Phone tabs now follow the order Workflow → Image → Results. Swipe left across a slider to open Image without changing its value.
@@ -17,7 +19,6 @@
 - Start any of the three guided demos from the welcome screen. Rectification uses the reference scales on the blue bands in `demo/for_rectification.jpg`. Fissure analysis uses a different sample, `demo/for_analysis.png`, already rectified to a width of 10 cm. All three include swipe practice on phones.
 - The rectification demo now uses 101 marks per scale, one per millimetre from 0 through 100. Load mm marks restores the checked positions. Select marks 40 and 50 (4 cm and 5 cm) to calibrate ten intervals over 1 cm.
 - Four supplier labels were removed from the scales in the demo JPEG, outside the measured markings and bark sample.
-- Open from GitHub still starts in `test_images`. Go up one level to browse `demo` and open either practice photo. The analysis PNG opens with its 10 cm scale.
 - Use larger controls and text in the mobile layout. Bug Report opens an email draft and offers a separate session download for manual attachment.
 - The English and Hungarian interfaces, demos and guides now use consistent terms for reference scales, graduation marks, fissure bottoms and ridge tops.
 - The CSV heading for the shared length threshold is now `Min_Line_Length_cm`. CSV merge accepts the previous heading. Existing .bark sessions retain their original segmentation provenance.

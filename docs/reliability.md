@@ -27,7 +27,7 @@ python tools/check_batches.py http://localhost:4173/ --phone chromium
 python tools/check_batches.py http://localhost:4173/ --phone webkit
 ```
 
-These checks cover the bundled GitHub fallback, opening samples without starting a search, review and manual corrections, ridge sampling, adaptive CSV export, session restoration and the guided pattern demo. They also check for clipped controls after viewport rotation.
+These checks cover the bundled sample list, opening samples without starting a search, review and manual corrections, ridge sampling, adaptive CSV export, session restoration and the guided pattern demo. They also check for clipped controls after viewport rotation.
 
 The [batch checks](../tools/check_batches.py) use the multiple-file picker and inspect the resulting ZIPs for 4/a, 4/b, combined microquadrat and combined ridge runs. They also pause and resume a batch, reopen a saved session, and compare the exported CSV with the original batch row.
 

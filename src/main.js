@@ -311,7 +311,6 @@ function _initKeyboardShortcuts() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function _initPanelButtons() {
-  document.getElementById('btn-continue-pattern').onclick = openPatternPanel;
   document.getElementById('btn-open-repo').onclick = async () => {
     const selection = await chooseRepositoryFile();
     if (!selection) return;
@@ -327,7 +326,6 @@ function _initPanelButtons() {
       }
       return;
     }
-    if (selection.rectified) return _loadWithWidth(selection.file);
     return _loadImage(selection.file);
   };
   document.getElementById('btn-load-raw-panel')?.addEventListener('click',       _handleLoadRaw);

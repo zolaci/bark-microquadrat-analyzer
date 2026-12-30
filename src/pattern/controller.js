@@ -204,8 +204,6 @@ export function initPatterns() {
     }
     const plan = state.samplePlan;
     const combined = !!plan?.area && !state.batch && !!state.analysis.fissureMask;
-    button('continue-pattern').hidden = !combined;
-    button('continue-pattern').disabled = busy;
     if (combined && !pattern && old.analysis?.fissureMask !== state.analysis.fissureMask) {
       control('target').value = plan.target;
       const available = areaAvailable(state, plan);

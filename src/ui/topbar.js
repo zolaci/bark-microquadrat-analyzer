@@ -75,7 +75,6 @@ export function initTopBar(callbacks) {
   languages.forEach((btn) => (btn.onclick = () => setLanguage(btn.dataset.lang)));
   onLanguageChange((lang) => {
     hide();
-    document.documentElement.lang = lang;
     languages.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lang === lang);
       btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));

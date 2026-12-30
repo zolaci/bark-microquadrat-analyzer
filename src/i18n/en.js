@@ -183,6 +183,9 @@ const en = {
   'intro.cite': "If you use data analyzed here, you must cite the application in your scientific work.",
   'intro.demo': "Agree and start a guided demo",
   'intro.agree': "Agree",
+  'modal.development': "Developed by GPT 6.3. Astra and previous models.",
+  'modal.concept': "Conceptualized by Zoltán L.",
+  'modal.review': "Revised, improved and validated by Zoltán L., Batári B. and Korda M. (ecologists) and Szarvas G. (software engineer).",
   'modal.author': "László Zoltán, PhD",
   'report.attach': "Please download the .bark file and attach it to your email so we can reproduce the issue.",
   'report.warning': "The file includes the image, measurements, metadata and notes. Review them before sending.",
@@ -713,7 +716,6 @@ const en = {
   'modal.cancel':                'Cancel',
   'modal.help.title':            'User manual',
   'modal.about.title':           'About',
-  'modal.about.author':          'Author: László Zoltán\nEötvös Loránd University\nDepartment of Plant Systematics, Ecology and Theoretical Biology.',
   'context.cancelDepth':         'Cancel depth measurement #{id} ({depthMm} mm)',
 
   // ── Toast messages ────────────────────────────────────────

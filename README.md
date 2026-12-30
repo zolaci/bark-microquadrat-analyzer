@@ -34,7 +34,7 @@ Tap the **arrow icon** in the header to turn on precision aiming. Touch below th
 
 ## Language and file handling
 
-The app opens in Hungarian for Hungarian browser locales. Review the privacy and citation notice on startup. The **bug icon** opens the default email client. On phones it is in the **…** menu. With an image open, the analyzer also offers a .bark download. Check the image, notes and measurements before attaching the file yourself.
+The app opens in Hungarian when the browser reports Hungarian as a preferred language or regional locale. The welcome dialog offers a language switch. Review the privacy and citation notice on startup. The **bug icon** opens the default email client. On phones it is in the **…** menu. With an image open, the analyzer also offers a .bark download. Check the image, notes and measurements before attaching the file yourself.
 
 Local inputs include HEIC/HEIF, AVIF, WebP, GIF and JFIF alongside PNG, JPEG, BMP and TIFF. The optional [heic-to decoder](https://github.com/hoppergee/heic-to) loads on demand. See the [decoder license](public/licenses/heic-to.txt).
 
@@ -48,7 +48,7 @@ Measure fissure and ridge networks locally in a Web Worker. The numerical refere
 - Opening a legacy session recalculates measurements from its stored masks, fissure bottoms and ridge tops. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
 - For pre-rectified images with the same physical width, choose **Open folder for batch analysis**, enter the width in cm and choose **4/a**, **4/b** or **4/a + 4/b**. Set a fissure tone for modes that use 4/a. For combined batches, choose **Microquadrat**, **Ridges only** or **Fissures only**. Each picture uses its own classification and starts with no reviewed examples. Each successful picture produces a .bark session and one CSV row. Stop finishes the current picture. Continue uses the current settings for the remaining pictures. With write access, outputs go beside the originals. Use unique file names even before the extension. A .bark.pending file flags an interrupted pair. Confirm replacement only after checking earlier results. Without folder access, save each ZIP download and choose Continue when the batch pauses.
 
-New fissure classifications use revision `1.0-r4`, recorded in `Segmentation_Version` and the session method details. **Reddish-brown** and **Mixed** check for persistent warm bands on upright trunks. Mixed can also add separate dark grooves. The check uses pixel colours, direction and physical scale. For combined samples, check the 4/a classification, then open 4/b and verify the proposed area and lenticel target. Earlier sessions retain their measurements when reopened. Reanalysis can change results. Keep the original .bark files and use a consistent revision across a study.
+New fissure classifications use revision `1.0-r5`, recorded in `Segmentation_Version` and the session method details. **Reddish-brown** and **Mixed** check for persistent warm bands on upright trunks. Mixed can also add separate dark grooves. Where these bands are absent, Mixed compares local brightness at two scales and retains strongly red candidates. This limits false fissures on shaded or warm ridges. The check uses pixel colours, direction and physical scale. For combined samples, check the 4/a classification, then open 4/b and verify the proposed area and lenticel target. Earlier sessions retain their measurements when reopened. Reanalysis can change results. Keep the original .bark files and use a consistent revision across a study.
 
 ## 4/b. Pattern analysis
 
@@ -265,6 +265,6 @@ Contact: laszlo.zoltan@ttk.elte.hu
 
 ## Citation and illustrated guide
 
-Zoltán L., Szarvas G. (2027): Bark microquadrat analyzer 1.0.
+Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark microquadrat analyzer 1.0.
 
-The [user manual](docs/en/manual.md) and [Hungarian manual](docs/hu/manual.md) explain the terminology with figures from [Zoltán & Korda (2025), Forests 16, 1586](https://doi.org/10.3390/f16101586) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and drawings from the author’s Jelkulcs v05. The publication covers field identification. The software measurements and automated thresholds require separate validation.
+The [user manual](docs/en/manual.md) and [Hungarian manual](docs/hu/manual.md) illustrate field measurements and bark types with the author's photographs and sketches. The terminology follows [Zoltán & Korda (2025), Forests 16, 1586](https://doi.org/10.3390/f16101586). The publication covers field identification. The software measurements and automated thresholds require separate validation.

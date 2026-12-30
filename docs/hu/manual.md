@@ -38,7 +38,51 @@ Mindhárom bemutató végén megjelennek az exportálási lehetőségek. Ha meg 
 
 Saját méréshez olyan fényképet használjon, amelyen nincsenek hozzáadott körvonalak vagy színes jelölések. Másik fájl megnyitása előtt mentse munkáját.
 
-## 2. Kép vagy munkamenet megnyitása
+## 2. A mintafa felmérése
+
+### A mintafa és a két felvétel helye
+
+Egészséges, sérülésmentes, nem alászorult fát válasszon. A törzs lehetőleg mentes legyen az epifitonoktól. Adjon a fának egyedi azonosítót. Jegyezze fel a fajt, a hozzávetőleges koordinátákat és a mellmagasságban (1,3 m-en) mért törzsátmérőt vagy törzskerületet centiméterben. Az északi és a déli képhez ugyanazt a faazonosítót használja. A két felvétel egyetlen fát jellemez.
+
+A mikrokvadrát ismert nagyságú területet határol le, így a mért jellegek egységnyi felületre vonatkoztathatók. Egy vizsgálaton belül azonos méretet használjon. A 10 × 10 cm-es keret 100 cm²-t fog közre. A két merev, függőleges faléc állandó magasságot biztosít. A vízszintes, műanyag irattartóból kivágott hajlékony csíkok követik a törzs görbületét. Mindkét skála simuljon a kéreghez. Ha szögekkel rögzíti a keretet, csak annyira üsse be azokat, hogy megtartsák. Őrizze meg a leválóban lévő külső kéregrétegeket.
+
+A keretet mellmagasságban először a törzs északi, majd a déli oldalára helyezze. Mindkét oldalon jegyezze fel a tényleges magasságot, az égtájat és a képfájl nevét. Száraz kérgen, egyenletes megvilágításban dolgozzon. A vetett árnyék könnyen összetéveszthető a barázdával.
+
+### Kéregvastagság és barázdamélység
+
+Mindkét műszer talpa a szomszédos ormótetőkön feküdjön fel, billegés nélkül. A teljes kéregvastagság méréséhez a kéregvastagságmérőt a barázdában nyomja át a kérgen, amíg a farésznél megakad. Az értéket milliméterben jegyezze fel. A kéregvastagság általában kevésbé változékony, mint a barázdamélység, ezért a protokoll szerint égtájanként egy mérés elegendő. Az értéket a Metaadatok hozzáadása ablakban adja meg.
+
+A barázdamélységet gumiabroncs-profilmélységmérővel mérje. A mérőtüskét a barázdaaljig engedje le, a kéreg felszínén álljon meg. A két mérés kiindulási szintje azonos, a végpontjuk eltér. Szemből készült fényképről egyik távolság sem állapítható meg.
+
+![1/a. ábra. Barázdamélység. A talp az ormótetőkön nyugszik, a tüske a barázdaaljat érinti.](../figures/field-depth.jpg)
+![1/b. ábra. Kéregvastagság. A műszer talpa az ormótetők szintjén marad, a szonda a farészig ér.](../figures/field-thickness.jpg)
+
+### Égtájanként két mélységsor
+
+A mélység egyetlen barázdán belül is erősen változhat. Álljon szembe a törzzsel úgy, ahogyan fényképezni fog. Balról jobbra haladva mérje meg a keret felső szélét keresztező hosszanti barázdák mélységét. Az alsó szélen kezdje újra balról. Tartsa meg a sorrendet akkor is, ha a két sor hossza eltér. A barázdák elágazhatnak vagy összefuthatnak.
+
+![2/a. ábra. A felső szélen az 1–4., az alsón az 5–7. pont értékeit rögzítse két külön sorban.](../figures/field-order.png)
+![2/b. ábra. A keret szélénél mérjen, a műszer talpát a szomszédos ormókra fektetve.](../figures/field-reading.jpg)
+
+Határozott barázdaoldalak esetén a 4/a lépésben minden méréshez keresse meg a kék barázdaalj megfelelő pontját, és ott adja meg a mélységet. Ha az oldalak alig különülnek el, a felületnövekedés csekély, becsléséhez nem érdemes rendezett mélységsort felvenni. Sima kéregnél elegendő lehet a kéregvastagság mérése. A keretnél nagyobb, leváló pikkelyek vagy lemezek méreteit közvetlenül mérje meg. Ha 4/b elemzést tervez, mindig készítsen skálát is tartalmazó fényképet.
+
+### A mérés és a fénykép ellenőrzése
+
+Ha a műszer talpa besüllyed a barázdába, hidalja át az ormókat kemény, sík alátéttel, például merev írótáblával. Hagyjon helyet a mérőszondának. Az alátét vastagságát vonja le a leolvasott értékből. Például 24 mm-es leolvasás és 3 mm-es alátét esetén a helyes adat 21 mm. A hajlékony lap behajlik a barázdába, így a hiba mértéke ismeretlen.
+
+![3/a. ábra. A talp az ormótetők alá süllyed, így a leolvasott vastagság túl kicsi.](../figures/field-base.jpg)
+![3/b. ábra. A hajlékony alátét a műszer alatt meghajlik, ezért nem ad biztos viszonyítási szintet.](../figures/field-flex.jpg)
+
+Mindkét mikrokvadrátról készítsen éles fényképet szemből, középre igazítva. Az objektív tengelye legyen merőleges a keret síkjára. Mindkét skála teljes egészében látszódjon. Hasonlítsa össze a képen látszó hosszukat, és nézze meg, maradt-e rés a keret alatt. Ha a két hossz eltér, ellenőrizze a fényképezés szögét és az objektív torzítását. Lépjen hátrébb, kerülje az erős nagylátószöget, majd ismételje meg a felvételt. Az elálló keretet igazítsa meg. A rektifikálás nem tudja helyreállítani a rés alatt húzódó kéreg valódi felszíni távolságait.
+
+![4/a. ábra. A két egyforma hosszú skála eltérőnek látszik. Ellenőrizze az objektívet és a felvétel szögét.](../figures/field-lens.jpg)
+![4/b. ábra. A keret eláll a törzstől, ezért a vízszintes lépték megbízhatatlan.](../figures/field-gap.jpg)
+
+### Mielőtt továbbindul
+
+Használjon terepi adatlapot vagy mobilűrlapot. Ellenőrizze a faazonosítót, a fajt, a helyet, az átmérőt vagy a kerületet, a keret méretét és a mérési magasságot. Égtájanként rögzítse a képfájl nevét, egy kéregvastagságot és két barázdamélységsort milliméterben. A négy sort különítse el északi felső, északi alsó, déli felső és déli alsó sorként. A hiányzó mérés helyét hagyja üresen, és jegyezze fel az okát. Nullát csak akkor írjon be, ha valóban nullát mért. A keret levétele előtt ellenőrizze, hogy az osztásjelek olvashatók-e a képen.
+
+## 3. Kép vagy munkamenet megnyitása
 
 Telefonon válassza a Lépések → Kép betöltése → Fénykép készítése lehetőséget. Engedélyezze a kamera használatát. Az alkalmazás a hátlapi kamera élőképét kéri, a mikrofont nem használja. A kéreg és mindkét referenciaskála férjen a képbe. Koppintson a Felvétel készítése gombra, majd ellenőrizze az osztásjelek élességét. Az Új felvétel gombbal megismételheti a fényképezést. A Kép használata gomb a készüléken, előre megadott szélesség nélkül nyitja meg a képet. A × gombbal az eddigi munkája megőrzésével léphet ki.
 
@@ -60,7 +104,7 @@ A helyi képek a böngészőben maradnak. Saját rektifikált képhez akkor is a
 
 Használható formátumok a PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC és HEIF. Állóképpel dolgozzon. Többoldalas TIFF esetén az első oldal nyílik meg. Ha egy telefonos kép nem nyílik meg, mentse az eredetit teljes méretű PNG-ként. Ellenőrizze a kép tájolását.
 
-## 3. Tájékozódás a képernyőn
+## 4. Tájékozódás a képernyőn
 
 Telefonon balra lapozva a Lépések → Kép → Eredmények sorrendben haladhat. Jobbra lapozva visszaléphet az előző lapra. A Lépések lapon betöltött fénykép a Kép lapon nyílik meg. Ha a teljes képen jobbra húzza az ujját, visszatér a Lépések lapra a beállításokhoz és az elemzéshez. Balra húzva az Eredmények lapra jut, ahol a rétegeket, a statisztikát és az exportálási lehetőségeket találja. Nagyítás vagy aktív eszköz mellett az alsó gombokkal váltson. A felső sávban a három pont alatt találja a súgót, a műszaki részleteket, a hibabejelentést, az információkat és a hivatkozást.
 
@@ -84,47 +128,56 @@ A szakaszok a fejlécükre kattintva nyithatók és csukhatók. A Rendszer és f
 
 Ha nincs kiválasztott eszköz, a bal egérgombbal húzhatja a képet. A középső gombbal is mozgathatja. Húzza a görgetősáv csúszkáját, vagy kattintson mellé egy oldalnyi elmozduláshoz. A görgő a mutató körül nagyít és kicsinyít. A két nagyító és a + és − billentyű a képnézet közepén vált egy fokozatot. A Z lenyomása után húzzon téglalapot egy részlet nagyításához. Az R a teljes képet mutatja, az Esc megszakítja az aktuális műveletet. Gépelés után előbb kattintson a vászonra.
 
-## 4. Terepi kép rektifikálása
+## 5. Terepi kép rektifikálása
 
 A Rektifikáció részben válassza a Felső skála kijelölése gombot. A referenciaskála mentén egymás után kattintva kövesse az ívét is. Jobb kattintással fejezze be. Ellenőrizze, hogy a számozott pontok az osztásjeleken vannak-e. Szükség esetén állítsa az érzékenységet, törölje az aktív referenciaskálát és rajzolja újra.
 
 Éles telefonos felvételen a program a milliméteres beosztást is felismerheti. A jelek melletti számok a sorrendet mutatják. Két szomszédos jel között mindenütt ugyanakkora valós távolság legyen. Ha centiméterenként szeretne jelet, ott húzza a vonalat, ahová már csak a hosszú osztásjelek érnek. Ha még mindig túl sok a jel, koppintással csökkentse az érzékenységet, majd rajzolja újra a vonalat. Kalibrálás előtt mindkét skálán ellenőrizze, hogy nincs-e hiányzó vagy felesleges jel.
 
-Az osztásjelek szerkesztésekor bal kattintással pótolhatja a hiányzó pontot, jobb kattintással törölheti a hibásat. Fejezze be a szerkesztést. A kalibráláshoz kattintson két különböző osztásjelre, majd adja meg távolságukat centiméterben. A számozás 0-tól indul. A középső 4 és 5 cm-es jel között 1 cm a távolság. Ugyanabban az irányban haladva ismételje meg a lépéseket az Alsó skála kijelölése gombbal. Mindkét kalibrálás után válassza a Kép rektifikálása gombot. Ellenőrizze a zöld keret beosztását.
+Az osztásjelek szerkesztésekor bal kattintással pótolhatja a hiányzó pontot, jobb kattintással törölheti a hibásat. Fejezze be a szerkesztést. Kalibráláskor a kurzorhoz vagy a nyíl hegyéhez legközelebbi osztásjelet türkiz gyűrű és sorszám emeli ki. Jelöljön ki két különböző osztásjelet. A felkínált 1 cm-t csak akkor fogadja el, ha a két jel valóban ilyen távol van egymástól. Egyébként írja be a tényleges távolságot centiméterben. A számozás 0-tól indul. A középső 4 és 5 cm-es jel között 1 cm a távolság. Ugyanabban az irányban haladva ismételje meg a lépéseket az Alsó skála kijelölése gombbal. Mindkét kalibrálás után válassza a Kép rektifikálása gombot. Ellenőrizze a zöld keret beosztását.
 
 Már javított képen a képszélességet külön is megadhatja. A lépték utólagos módosítása jóváhagyás után törli az eredményeket. Előtte mentsen munkamenetet.
 
-## 5. Kivágás és mintaadatok
+## 6. Kivágás és mintaadatok
 
 A Vágás részben rajzoljon téglalapot a megtartandó kéreg köré, vagy adja meg a felső és alsó margót milliméterben, majd alkalmazza a vágást. Ha mindkét margó nulla, a kép változatlan marad. A vágás törli a mérési eredményeket és a referenciaskálákat. A legutóbbi vágás visszavonásával a kép, a skálák, az elemzés és a mélységadatok is visszaállnak. Ha később folytatná a skálák szerkesztését, mentsen .bark fájlt. Hagyja ki a referenciaskálákat, feliratokat és a hátteret. A vágást a mérés előtt végezze el, mert a kép módosítása törli az eredményeket.
 
 A Metaadatok hozzáadása gombbal adja meg a minta azonosítóját, a fajt, a törzskerületet, a mellmagassági átmérőt (DBH), a kéregvastagságot, a tájolást és a megjegyzéseket. Kövesse a mezők mértékegységeit. Régebbi munkamenetnél ellenőrizze a tájolást.
 
-Összehasonlítható terepi minták
+## 7. A barázdák és az ormók mérése
 
-Válasszon egészséges, sérülésmentes fákat és száraz, árnyékos, epifitonoktól lehetőleg mentes kéregfelületet. A keret simuljon a törzsre, a fényképezőgépet tartsa a felülettel szemben. Mindig azonos területet fényképezzen, például mellmagasságban 10 × 10 cm-t az északi és a déli oldalon. A két képhez azonos faazonosítót és eltérő égtájat adjon meg. Jegyezze fel az átmérőt, a fényképezés magasságát és a termőhelyi viszonyokat. A két felvétel egyetlen fát képvisel.
+Nyissa meg az induláskor összecsukott 4/a. Barázdaelemzés panelt, és válassza ki a barázdák tónusát. A lehetőségek a Sötét, Vörösesbarna, Vegyes és Világos. Ha a barázdák vörösesbarnák és főleg a lejtős oldalak sötétek, válassza a Vörösesbarna tónust. Ha különálló sötét barázdák is láthatók, próbálja ki a Vegyes tónust. Mindkét beállítás hosszanti vöröses sávokat keres a függőlegesen álló törzsön. Ha ilyen sávok nem különülnek el, a Vegyes beállítás a környező kéreg világosságát is figyelembe veszi. Csertölgyön ellenőrizze, hogy a kép szélén az árnyékos ormók és középen a barnás foltok elkülönülnek-e a barázdáktól. A mintázatelemzés előtt hasonlítsa össze a színes területeket a fényképpel. Induljon az alapértékekkel. A nagyobb szerkezeti kernel elsimítja a kis sötét részleteket. A minimális barázdaterület növelésével az apró foltokat, a minimális vonalhossz növelésével a barázdaaljak és ormótetők rövid vonalait szűrheti ki. Ha valódi részletek vesznek el, csökkentse a küszöböt.
 
-Barázdált kéregnél a mérőeszköz talpa az ormótetőkön feküdjön. Mérje meg a barázdák mélységét milliméterben, balról jobbra, először a felső, majd az alsó szélen. A két számsort égtájanként külön jegyezze fel. A 4/a lépésben minden adatot a kék vonal megfelelő pontjához rendeljen. A kéregvastagság külön mérés, a metaadatok közé kerül. Bizonytalan mérésnél ismételje meg a mérést vagy hagyja ki az adatot. Fényképről a mélység önmagában nem állapítható meg.
-
-## 6. A barázdák és az ormók mérése
-
-A 4/a. Barázdaelemzés részben válassza ki a barázdák tónusát. A lehetőségek a Sötét, Vörösesbarna, Vegyes és Világos. Ha a barázdák vörösesbarnák és főleg a lejtős oldalak sötétek, válassza a Vörösesbarna tónust. Ha különálló sötét barázdák is láthatók, próbálja ki a Vegyes tónust. Mindkét beállítás felismeri a függőlegesen álló törzsön végigfutó vöröses sávokat. A mintázatelemzés előtt hasonlítsa össze a színes területeket a fényképpel. Induljon az alapértékekkel. A nagyobb szerkezeti kernel elsimítja a kis sötét részleteket. A minimális barázdaterület növelésével az apró foltokat, a minimális vonalhossz növelésével a barázdaaljak és ormótetők rövid vonalait szűrheti ki. Ha valódi részletek vesznek el, csökkentse a küszöböt.
-
-A kéreg értelmezése
+### A kéreg értelmezése
 
 Zoltán és Korda (2025) hat fő kéregtípust különít el a közép-európai fásszárúaknál. A pöndörödő kéreg leváló részei felkunkorodnak. A szalagos kéreg hosszú sávokban függ a törzsön. A sima kéregen apró paraszemölcsök vagy növekedési rajzolatok is lehetnek. A dudoros kéreg kiemelkedései fásak. A ripacsos kéreg rombusz alakú, gyakran függőlegesen felnyíló paraszemölcseinek átmérője eléri az 1 cm-t. A felhasadozó kérgekhez tartoznak a pikkelyes, lemezes és barázdált formák. A 4/b elemzésben kapott rombusz alak önmagában nem igazolja a ripacsos kéregtípust.
 
-![Kéregtípusok léptékkel és törzsátmérővel. Zoltán és Korda (2025), 2. ábra, CC BY 4.0.](../figures/bark-types.jpg)
+![Közönséges bükk. A sima kéreg ép, összefüggő felületet alkot.](../figures/beech.jpg)
+![Madárcseresznye. A vékony, vízszintes sávok széle felpöndörödik.](../figures/cherry.jpg)
+
+![Közönséges boróka. A szalagos kéreg hosszanti rostokra válik szét.](../figures/juniper.jpg)
+![Európai vörösfenyő. Figyelje meg a vastag, leváló pikkelyeket.](../figures/larch.jpg)
 
 A hosszan kiemelkedő felület az ormó. Mély keresztbarázdák az ormókat cserepekre tagolhatják. A kiemelkedés és a barázda között lejtős oldal húzódik. Az ormótetőt és a barázdaaljat vonal jelzi a képen. A ferdén kereszteződő barázdák hálózata még nem feltétlenül cserepes kéreg. A cikk terepi szabálya szerint a 2 cm-t meghaladó átlagos távolság ritka, a 2 cm-nél magasabb ormó mély barázdáltságot jelez. Ezeket a terepen ellenőrizze. Az automatikus irányosztály egyetlen mikrokvadrátra vonatkozik.
 
-![Cserepek, hosszanti ormók, oldalak és barázdák. Zoltán és Korda (2025), 6. ábra, CC BY 4.0.](../figures/terminology.png)
+![Csertölgy. Kövesse a keskeny, vöröses barázdákat a szürke ormók között.](../figures/turkey-oak.jpg)
+![Galagonya. A hosszanti és a keresztirányú barázdák cserepeket határolnak.](../figures/hawthorn.jpg)
+
+### A barázdák sűrűsége és mélysége
+
+A képeken a barázdák elrendezését figyelje meg. A mélységet a terepen mérje meg. Az árnyék erősségéből nem olvasható le a mélység.
+
+![Magas kőris. Sűrűn, sekélyen barázdált.](../figures/ash.jpg)
+![Kocsánytalan tölgyek. Sűrűn, mélyen barázdált.](../figures/sessile-oak.jpg)
+
+![Illatos császárfa. Ritkán, sekélyen barázdált.](../figures/paulownia.jpg)
+![Kínai páfrányfenyő. Ritkán, mélyen barázdált.](../figures/ginkgo.jpg)
 
 Az oldalak elemzésével elkülönítheti az oldalakat az ormóktól és becsülheti a felszínt. Indítsa el az elemzést. Újabb futtatás előtt mentsen, mert az új eredmények felváltják a korábbi méréseket. A csúszkák módosítása a következő futtatáskor érvényesül. A statisztika és az eredményfájlok a befejezett elemzés beállításait mutatják.
 
 Vesse össze a színeket a kéreggel. Ha nincs találat, ellenőrizze a tónust és a kivágást. Gyenge kontraszt, az egész képet kitöltő barázdamaszk vagy hiányos eredmény esetén ellenőrizze a felvételt, a megvilágítást és a léptéket. Az N/A és az üres cella hiányzó értéket jelöl. Ezt különítse el a nullától.
 
-## 7. Foltok vizsgálata és a terepi mélységadatok felvétele
+## 8. Foltok vizsgálata és a terepi mélységadatok felvétele
 
 A Nézet és rétegek részben kapcsolhatók a piros barázdák, zöld ormók, rózsaszín oldalak, kék barázdaaljak és narancssárga ormótetők. A vonalak a foltok becsült közepét követik. A mélységet a fán kell megmérni. Az összes réteget együtt is megjelenítheti vagy elrejtheti. Kapcsolja be a V / X szakaszokat az elágazások és kereszteződések megtekintéséhez. Az azonosításhoz vigye a mutatót egy csomópont közelébe.
 
@@ -134,13 +187,17 @@ Először a fán mérje meg a barázda mélységét. Jelenítse meg a kék bará
 
 A barázdaelemzés statisztikájában a mintaadatok és a beállítások után a barázdák, ormók, mélységadatok, oldalfelületek és ökológiai mutatók következnek. Összehasonlítás előtt ellenőrizze a megmért hosszt és a kizárt adatok számát. A többletfelület becsléséhez oldalakra és mélységadatokra is szükség van.
 
-## 8. A kéreg felszínén látható képletek számlálása és mérése
+## 9. A kéreg felszínén látható képletek számlálása és mérése
 
 Töltsön be egy ismert szélességű rektifikált képet. Nyissa meg a 4/b. Mintázatelemzés részt, hagyja a Vizsgálati terület mezőt a Mikrokvadrát értéken, és indítsa el a mintázatelemzést. Ehhez nem kell elvégeznie a 4/a lépést, és nem szükséges előre példákat jelölnie.
 
 Kombinált kéregnél a korábbi mintázat a barázdák kialakulása után is látható. A cikk ide sorolja a kettős kérget is, amikor a törzs töve és felsőbb része eltér. A két zónát külön fényképezze. A fiatalabb kéreg mintázata gyakran az ormón marad meg. A keresési területet a tényleges felszín alapján válassza ki.
 
-![Időskori kérgek. A D és E példa kombinált kérget mutat. Zoltán és Korda (2025), 5. ábra, CC BY 4.0.](../figures/mature-bark.jpg)
+![Fehér nyár. A megnagyobbodott, rombusz alakú paraszemölcsök külön számolhatók.](../figures/poplar.jpg)
+![Nyugati ostorfa. A kiemelkedő dudorok körvonalát ellenőrizze.](../figures/hackberry.jpg)
+
+![Közönséges gyertyán. A sima kérgen látható színfoltoknak nincs feltétlenül domborzatuk.](../figures/hornbeam.jpg)
+![Bibircses nyír. A kombinált kérgen a barázdák között megmarad a pöndörödő kéreg.](../figures/birch.jpg)
 
 Töltsön be egy kombinált mintát és futtassa a 4/a elemzést. Hasonlítsa össze a piros barázdákat, a bíborszínű oldalakat és a zöld ormókat a fotóval. Nyissa meg a munkafolyamatban a 4/b. Mintázatelemzés részt. Indítás előtt ellenőrizze a javasolt területet és képlettípust. Ha módosítja a 4/a osztályozást, ismételje meg a keresést az új területen.
 
@@ -156,7 +213,7 @@ A darabszámba azok a képletek kerülnek be, amelyek középpontja a számlál�
 
 A Nézet és rétegek az aktuális elemzés rétegeit mutatja. Ha mindkét elemzés elkészült, itt válthat a 4/a és a 4/b nézet között. Az észlelt és a hozzáadott képletek, a sorszámok és az elvetett képletek külön kapcsolhatók. A Vizsgált terület megmutatja a mintavétel határait. A láthatóság nem befolyásolja a mérést. Egyetlen fényképből nem állapítható meg, hogy egy sor körbeéri-e a törzset.
 
-## 9. A mintázatok ellenőrzése és javítása
+## 10. A mintázatok ellenőrzése és javítása
 
 A sárga körvonalak az észlelt képleteket jelölik. Ezeket a program automatikusan beszámítja, de az Ellenőrzés során módosíthatja őket. Minták összehasonlítása előtt keressen kimaradt képleteket és tévesen megjelölt árnyékokat. Döntse el, hogyan számolja az összeérő párokat, és minden mintán ugyanazt a szabályt kövesse. Ha a program eléri az 1000 képletes korlátot, a sűrűség értékelése előtt szűkítse a keresést, vagy vágja körbe a mintát.
 
@@ -186,7 +243,7 @@ Az Ellenőrzött példák használata lehetőség bekapcsolásával a program ug
 
 Az elvetett találat ellenpéldaként megmarad. A Nézet és rétegek részben az Elvetve bekapcsolásával ismét megtekintheti. A Törlés eltávolítja a bejegyzést, a Visszavonás az előző módosítást vonja vissza. A Mintázatok törlése eltávolítja a mintázatelemzés adatait, a barázdaelemzés eredményei megmaradnak. Törlés vagy új módszer kipróbálása előtt mentse el a munkamenetet.
 
-## 10. Mentés és újrakezdés
+## 11. Mentés és újrakezdés
 
 A .bark munkamenet megőrzi a képet, a léptéket, a beállításokat és mindkét elemzés eredményeit, így az osztályok térképét, a képletek körvonalait és az ellenőrzés során hozott döntéseket is. Megnyitáskor a program ezekből újraszámítja a mintázat mutatóit. A korábbi, mintázati összesítést még nem tartalmazó munkamenetek is megnyithatók. Az eredeti fényképet külön őrizze meg. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti.
 
@@ -196,7 +253,7 @@ A mintázat oszlopai közé tartozik a vizsgált terület, a keresés beállít�
 
 A kép törlése kiüríti a munkaterületet. Törlés, képcsere vagy a lap bezárása előtt mentsen.
 
-## 11. Több kép tömbösített elemzése
+## 12. Több kép tömbösített elemzése
 
 Azonos valós szélességű, már rektifikált képeket használjon. A fájlnevek kiterjesztés nélkül is legyenek egyediek. Nyissa meg a mappát tömbösített elemzéshez, vagy jelöljön ki több képet. Írja be a közös szélességet, ellenőrizze az előnézetet, majd válasszon a Tömbösített elemzés lehetőségei közül.
 
@@ -210,14 +267,14 @@ A beállítások alatt válassza a Tömbösített elemzés indítása gombot. Mi
 
 Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark és a CSV fájl. Meglévő fájlpároknál dönthet a kihagyásról vagy az újrafeldolgozásról. A .bark.pending fájl megszakadt mentést jelez. A hiányos fájlpár felülírása előtt ellenőrizze a meglévő eredményeket. Fájlkijelölés esetén mentsen el minden letöltött ZIP-fájlt. Nagy kötegnél a program a letöltések között szünetet tart. A szünetben az elkészült eredményeket is letöltheti. Leállításkor az aktuális kép még elkészül. Folytatáskor az aktuális beállítások vonatkoznak a hátralévő képekre. Mentésig ne zárja be a lapot. Nézze át az összesítés figyelmeztetéseit és a sikertelen fájlokat.
 
-## 12. Nyelv, súgó és kapcsolat
+## 13. Nyelv, súgó és kapcsolat
 
-Magyar nyelvű böngészőben az alkalmazás magyarul indul. Az EN és HU gombbal válthat nyelvet. A Súgó ezt a kézikönyvet, a könyv ikon a műszaki leírást nyitja meg. A menüből fejezetet választhat. A lejátszás ikon vezetett bemutatót indít. Az Információ a verziót, a szerzőt és az elérhetőséget mutatja. A hivatkozás gombbal kimásolhatja a szoftver adatait. Bezáráshoz használja a Bezárás gombot, az Esc billentyűt vagy kattintson az ablakon kívülre.
+Ha a böngésző a magyart is megadja a nyelvei vagy területi beállításai között, az alkalmazás magyarul indul. Nyelvet a nyitóablakban, majd az EN és HU gombbal válthat. A Súgó ezt a kézikönyvet, a könyv ikon a műszaki leírást nyitja meg. A menüből fejezetet választhat. A lejátszás ikon vezetett bemutatót indít. Az Információ a verziót, a közreműködőket és az elérhetőséget mutatja. A hivatkozás gombbal kimásolhatja a szoftver adatait. Bezáráshoz használja a Bezárás gombot, az Esc billentyűt vagy kattintson az ablakon kívülre.
 
-A tanulmány 115 közép-európai fásszárú taxon vesszőjének, fiatal és érett kérgének bélyegeit ismerteti. Határozókulcsai a megfigyelt bélyegeket kombinálják. Az alkalmazás egy fénykép kiválasztott jellegeit méri. Fajhatározás előtt ellenőrizze a fejlődési állapotot, a termőhelyet és a további terepi bélyegeket. A cikk ábráinak licence https://creativecommons.org/licenses/by/4.0/
+A tanulmány 115 közép-európai fásszárú taxon vesszőjének, fiatal és érett kérgének bélyegeit ismerteti. Határozókulcsai a megfigyelt bélyegeket kombinálják. Az alkalmazás egy fénykép kiválasztott jellegeit méri. Fajhatározás előtt ellenőrizze a fejlődési állapotot, a termőhelyet és a további terepi bélyegeket.
 
 Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark Macroscopic Morphology for Central European Woody Species. Forests 16(10), 1586. https://doi.org/10.3390/f16101586
 
-Zoltán L., Szarvas G. (2027): Bark microquadrat analyzer 1.0.
+Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark microquadrat analyzer 1.0.
 
 A felső sáv bogár ikonjával megnyithatja az alapértelmezett levelezőprogramot. Írja le, milyen lépések után mit tapasztalt. Ha van megnyitott kép, az elemzőben válassza a .bark letöltése gombot, majd csatolja a fájlt a levélhez. A fájl tartalmazza a képet, a méréseket, a metaadatokat és a megjegyzéseket. Küldés előtt ellenőrizze őket. Melléklet nélkül is elküldheti a hibajelentést.

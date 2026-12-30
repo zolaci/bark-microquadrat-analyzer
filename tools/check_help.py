@@ -9,6 +9,19 @@ import sys
 from playwright.sync_api import expect, sync_playwright
 
 
+def language_preferences(browser, url):
+    page = browser.new_page(locale="en-US")
+    page.add_init_script("""Object.defineProperty(navigator, 'languages',
+        {get: () => ['en-US', 'hu-HU']})""")
+    page.goto(url)
+    expect(page.locator("#welcome-agree")).to_have_text("Elfogadom")
+    page.click("#welcome-language")
+    page.click("#welcome-agree")
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    expect(page.locator("[data-section=analysis] .section-header")).to_contain_text("Fissure analysis")
+    page.close()
+
+
 def exercise(browser, url, phone):
     page = browser.new_page(
         viewport={"width": 390, "height": 844} if phone else {"width": 1370, "height": 880},
@@ -18,7 +31,17 @@ def exercise(browser, url, phone):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(url)
     activate = page.tap if phone else page.click
+    lang = "hu" if phone else "en"
+    expect(page.locator("html")).to_have_attribute("lang", lang)
+    initial = page.locator("#welcome-agree").inner_text()
+    activate("#welcome-language")
+    expect(page.locator("#welcome-agree")).not_to_have_text(initial)
+    expect(page.locator("html")).to_have_attribute("lang", "en" if phone else "hu")
+    activate("#welcome-language")
+    expect(page.locator("#welcome-agree")).to_have_text(initial)
     activate("#welcome-agree")
+    expect(page.locator('[data-section="analysis"] .section-header')).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#select-fissure-tone")).to_be_hidden()
     assert page.locator("#tools button").evaluate_all(
         "buttons => buttons.every(button => button.getAttribute('aria-label')?.trim())")
     if not phone:
@@ -60,15 +83,30 @@ def exercise(browser, url, phone):
     expect(page.locator(".modal.document select")).to_be_visible()
     assert page.locator(".modal.document h3").count() > 5
     expect(page.locator(".bark-key img")).to_have_count(5)
-    expect(page.locator(".bark-figure img")).to_have_count(3)
+    expect(page.locator(".bark-figure a img")).to_have_count(22)
+    page.locator(".reader img").evaluate_all("""images => Promise.all(images.map(img => {
+      img.loading = 'eager';
+      return img.decode();
+    }))""")
+    assert page.locator(".reader .modal-body").evaluate("el => el.scrollWidth <= el.clientWidth + 2")
+    page.locator(".reader select").select_option("1")
+    expect(page.locator(".reader h3").nth(1)).to_be_in_viewport()
+    assert page.locator(".reader .bark-figure").first.evaluate(
+        "el => el.children[0].offsetTop === el.children[1].offsetTop") == (not phone)
     expect(page.locator('a[href="https://doi.org/10.3390/f16101586"]')).to_be_visible()
     activate(".modal.document .close")
     if phone and not page.is_visible("#tool-methods"):
         activate("#phone-more summary")
     activate("#tool-methods")
-    expect(page.locator(".equation math")).to_have_count(58, timeout=12000)
-    assert page.locator(".equation + p").count() == 58
+    expect(page.locator(".equation math")).to_have_count(59, timeout=12000)
+    assert page.locator(".equation + p").count() == 59
     assert page.locator(".reader .modal-body").evaluate("el => el.scrollWidth <= el.clientWidth + 2")
+    activate(".modal.document .close")
+    if phone and not page.is_visible("#tool-about"):
+        activate("#phone-more summary")
+    activate("#tool-about")
+    for credit in ["GPT 6.3. Astra", "Zoltán L.", "Batári B.", "Szarvas G.", "Korda M."]:
+        expect(page.locator(".modal.document")).to_contain_text(credit)
     activate(".modal.document .close")
     assert not errors, errors
     page.close()
@@ -77,6 +115,7 @@ def exercise(browser, url, phone):
 if __name__ == "__main__":
     with sync_playwright() as pw:
         with pw.chromium.launch(executable_path=shutil.which("chromium")) as browser:
+            language_preferences(browser, sys.argv[1])
             for phone in (False, True):
                 exercise(browser, sys.argv[1], phone)
                 print("Touch" if phone else "Mouse and keyboard", "help checks passed", flush=True)

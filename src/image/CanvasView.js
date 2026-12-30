@@ -28,6 +28,7 @@ import {nearestDepth,depthNote,patchNote,paintNote,paintLayers} from './annotati
 import { getLanguage, t } from '../i18n/index.js';
 import { blocksHover, findHoveredVx, buildVxDrawCommands, paintVx, longLabel } from '../../js/overlay/vx_overlay.js';
 import { getState, setState } from '../state/AppState.js';
+import { getNearestPointIndex } from '../algorithms/rectification.js';
 import { projectPointOnPolyline } from '../algorithms/geometry.js';
 import { computeBoxZoomView } from './cropUtils.js';
 
@@ -66,6 +67,7 @@ let _rightDownY = 0;
 /** Callback fired when cursor position changes (for status bar). */
 let syncScrollbars;
 let pointer = null, cursorFrame = null;
+let calibrationHover = null;
 let touchPointer = false;
 let aim;
 const compact = () => document.documentElement.classList.contains('compact');
@@ -92,6 +94,15 @@ function updateCursor() {
     const cm = _image && pointer && cursorCm(...pointer,state);
     const img = _image && pointer && canvasToImage(...pointer);
     const point = img && [img.x,img.y];
+    const { mode, rectification, view } = state;
+    const calibrating = mode === 'CALIB_P1' || mode === 'CALIB_P2';
+    const mark = calibrating && point && !_isPanning && !view.zoomBoxActive && rectification.calibRef2Idx == null
+      ? getNearestPointIndex(rectification.currentLine?.points, point, view.scale) : null;
+    const nearby = mark === rectification.calibRef1Idx ? null : mark;
+    if (nearby !== calibrationHover) {
+      calibrationHover = nearby;
+      render();
+    }
     const aiming = touchPointer && compact();
     const patterns = viewingPatterns(state);
     if (inspectingFeatures(state) && !touchPointer) {
@@ -224,6 +235,7 @@ export function clearImage() {
 }
 
 export function clearTransientPreviews() {
+  calibrationHover = null;
   dismissPointer();
   gesture = null;
   _isDraggingBoxZoom = false;
@@ -405,6 +417,10 @@ export function render(png = false) {
     frameAndPreviews:()=>{
       if (patterns) featureNote = drawPatterns(_ctx, current, png);
       _drawGuides(iw,ih,view,mode,rectification);
+      if (!png && calibrationHover != null && (mode === 'CALIB_P1' || mode === 'CALIB_P2')) {
+        const point = rectification.currentLine?.points?.[calibrationHover];
+        if (point) drawCalibrationTarget(point, calibrationHover, view);
+      }
     },
     junctions:()=>paintVx(_ctx,tip<0?commands:commands.slice(0,tip),compact() && !png),
     depths:()=>{
@@ -687,6 +703,33 @@ function _drawLineData(line, color, isActive, ref1Idx, ref2Idx, scale, panX, pan
     ctx.fillText(String(j), qx + 9, qy - 9);
   }
 
+  ctx.restore();
+}
+
+// Paint last so adjacent labels on a dense millimetre scale cannot cover the target.
+function drawCalibrationTarget([x, y], index, { scale, panX, panY }) {
+  const cx = panX + x * scale, cy = panY + y * scale;
+  const ctx = _ctx;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 10, 0, 2 * Math.PI);
+  ctx.strokeStyle = '#082630';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.strokeStyle = '#46fffa';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.font = 'bold 18px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const label = String(index);
+  const half = Math.ceil(ctx.measureText(label).width / 2) + 7;
+  const tx = Math.max(half, Math.min(_canvas.clientWidth - half, cx));
+  const ty = cy < 56 ? cy + 40 : cy - 40;
+  ctx.fillStyle = '#46fffa';
+  ctx.fillRect(tx - half, ty - 13, 2 * half, 26);
+  ctx.fillStyle = '#082630';
+  ctx.fillText(label, tx, ty);
   ctx.restore();
 }
 

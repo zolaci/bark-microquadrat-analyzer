@@ -479,6 +479,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
       fissureTone,
       kernelCm,
       includeIntermediateMasks: false,
+      refineMixed: refine,
       retainToneMasks: !params.v53,
       round: params.v53 ? pyRound : undefined,
     });

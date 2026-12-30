@@ -70,11 +70,23 @@ Dark. A bilateral filter of diameter 9 and colour and spatial sigmas of 75 smoot
 
 Reddish-brown. In the standard calculation, a pixel seeds a fissure if all four inequalities hold simultaneously. R > 1.10G, G > B, R > 50 and a > 132. This tests relative redness, warm colour order and minimum brightness. Red lichens, staining and colour casts can pass the same test.
 
-Mixed. The standard calculation takes the pixelwise union of the processed dark and reddish-brown masks. An overlapping pixel counts once. A colour bridge can join two dark regions, so adding a detection channel can increase coverage while reducing the number of separate fissures. The demonstration uses this choice for bark with both types of groove.
+Mixed. When the longitudinal test below fails, start with the pixelwise union of the dark and reddish-brown candidates from the standard procedure. A warm, raised surface can also pass the colour test, particularly in shade near a frame edge. Revision 1.0-r5 checks for a local trough or a strong red signal at each candidate before measuring connected areas.
+
+$$
+C\leq \max(0.45\bar{G},\,0.77B_G)
+\quad\lor\quad
+\bigl(W=1\ \land\ R-G\geq\max(18,\,0.30G)\bigr)
+$$
+
+C is mean green intensity in a 0.6 × 0.6 mm window. Ḡ is the image-wide mean green intensity. B_G is the mean green intensity in a wider 12 × 4 mm window centred on the same pixel. Width runs across the trunk. R and G are the pixel’s red and green levels on a 0–255 scale. W equals 1 for a linked reddish-brown candidate and 0 otherwise. The left condition accepts local depressions in brightness and very dark cores. The right condition retains strongly red candidates even when they are relatively bright. Either condition is sufficient.
+
+Convert each window dimension to pixels, round to the nearest integer and increase even sizes by one. Limit the result to 1–511 pixels. Average with reflected borders and 8-bit rounding. Use a vertical closing of 1.5 mm on the accepted candidates to bridge short interruptions. Keep a restored pixel only within the original union and only where C is at most 82% of B_G. A pixel present in both channels counts once. Apply the usual area filtering and smoothing afterwards.
+
+The two physical scales help distinguish the warm upper and central ridges in the Turkey oak example from the darker grooves between them. The filter uses the upright orientation of the photograph. Very faint grooves may be interrupted, and dark stains may survive. The Turkey oak images informed the thresholds. Independent reference outlines are needed to estimate classification accuracy.
 
 Light. The simultaneous conditions are L > 110, b > 130, 128 ≤ a ≤ 148 and R ≥ G > B. This is a warm light-colour criterion. Pale glare or warm exposed wood can be misclassified. Select a tone by examining known grooves on representative trees before comparing groups.
 
-Longitudinal bands in Reddish-brown and Mixed. Before applying the standard calculation, revision 1.0-r4 checks for persistent warm grooves on an upright trunk. A short, horizontal lenticel can have the same colour as a fissure, while a shaded side can be darker than its floor. The check therefore considers both colour and continuity along the trunk. A minimum of 2.5% of the pixels must have red exceeding green by more than 26 levels. Otherwise use the standard calculation.
+Longitudinal bands in Reddish-brown and Mixed. Before applying the standard calculation, revision 1.0-r5 checks for persistent warm grooves on an upright trunk. A short, horizontal lenticel can have the same colour as a fissure, while a shaded side can be darker than its floor. The check therefore considers both colour and continuity along the trunk. A minimum of 2.5% of the pixels must have red exceeding green by more than 26 levels. Otherwise use the standard calculation.
 
 Treat the bark as pale if more than 22% of its pixels have green above 175 and an absolute red–blue difference below 22. For other backgrounds, a mean green–blue excess above 18 and more than 5% of pixels with red–green excess above 26 indicate ochre bands.
 
@@ -158,7 +170,7 @@ Clean the ridge mask at twice a₀, close and open with an odd elliptical elemen
 
 Small isolated side regions are checked for contacts. If at least four boundary contacts support one neighbouring class and fewer than four support the other, the region can be absorbed into the first. A shading guard limits absorption into fissures near shaded edges. Changed fissures can require recalculated fissure bottoms.
 
-Revision 1.0-r4 completes area cleaning and side allocation before measuring the lines. It labels the final mask again, including split components and long narrow arms. A region failing the area or length requirement is returned to the ridge class. A final tally, depth location, overlay and CSV therefore refer to the same retraced network.
+Revision 1.0-r5 completes area cleaning and side allocation before measuring the lines. It labels the final mask again, including split components and long narrow arms. A region failing the area or length requirement is returned to the ridge class. A final tally, depth location, overlay and CSV therefore refer to the same retraced network.
 
 Earlier sessions may have undergone a second boundary smoothing after line extraction. Restoring a session keeps its measured lines and depth associations. Reanalyse a copy to compare revisions.
 
@@ -638,7 +650,7 @@ Validate band membership against independently drawn rows. Compare the same sear
 
 ## 23. Software architecture and reproducibility
 
-Fresh fissure classifications record 1.0-r4 in Segmentation_Version. The application version remains 1.0. OpenCV starts each image with random seed 0. Both k-means calls use the iteration limit and centre displacement tolerance. Each directional closing starts from the original colour mask. The union therefore cannot propagate a bridge from one direction into another. Measurements use stable copies of component statistics when WebAssembly memory grows. Older masks retain their recorded source when reopened. Reclassification can change measurements, so keep the original sessions and apply the same revision to a comparison series.
+Fresh fissure classifications record 1.0-r5 in Segmentation_Version. The application version remains 1.0. OpenCV starts each image with random seed 0. Both k-means calls use the iteration limit and centre displacement tolerance. Each directional closing starts from the original colour mask. The union therefore cannot propagate a bridge from one direction into another. Measurements use stable copies of component statistics when WebAssembly memory grows. Older masks retain their recorded source when reopened. Reclassification can change measurements, so keep the original sessions and apply the same revision to a comparison series.
 
 The importer checks calibration, mask dimensions and class membership, distinct fissure identifiers and junction totals. A missing ridge mask can be reconstructed as the complement of the fissure and side masks. A missing side mask is ambiguous when side analysis was enabled. Inconsistent coverage or geometry can produce an incomplete result. A depth with conflicting units is excluded. Derived display lines in older archives need not match the original raster pixel for pixel.
 
@@ -662,7 +674,7 @@ For a repeatable build use Node 24, npm ci and npm run dev. Run npm test and npm
 
 Cite the software using the citation tool. Include the build revision, acquisition protocol, physical scale, crop, tone, thresholds, side setting, exclusion rules, number of independent trees and depth coverage. For pattern analysis also report patternVersion, target, contrast, length range, sensitivity, tilt, margin, use of examples, record limits, review protocol, numbers of complete and uncertain features, and the exported scope. Report departures from defaults. The following references explain the underlying methods. Application-specific thresholds and decision rules are defined by the software.
 
-Zoltán L., Szarvas G. (2027): Bark microquadrat analyzer 1.0.
+Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark microquadrat analyzer 1.0.
 
 Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark Macroscopic Morphology for Central European Woody Species. Forests 16(10), 1586. https://doi.org/10.3390/f16101586
 

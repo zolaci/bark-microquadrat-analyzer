@@ -225,6 +225,17 @@
   background:#17252e; padding:12px; border-left:3px solid #6be4d0; user-select:text;
 }
 .welcome blockquote { font-size:14px; }
+.welcome .modal-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#welcome-language {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 9px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent-cyan);
+  font-size: 16px;
+  cursor: pointer;
+}
 .welcome .modal-header, .report .modal-header { font-size:18px; }
 .report-warning { border-color:#ffd180; }
 .report .modal-body strong { color:#89f4dd; user-select:text; }
@@ -257,6 +268,15 @@
 }
 .reader figure { margin: 0; text-align: center; }
 .reader figure img { width: 100%; max-height: 65vh; object-fit: contain; border-radius: 6px; }
+.reader h4 { margin: 1.2em 0 .45em; font-size: 1em; }
+.reader .bark-figure {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+  margin: 1em 0 1.4em;
+}
+.reader .bark-figure img { height: min(330px, 60vh); }
+.reader .bark-figure a { display: block; margin-bottom: .45em; }
 .reader .bark-key img { max-width: 96px; }
 .reader figcaption { font-size: .9em; line-height: 1.42; }
 .reader .modal-body { overflow-wrap: anywhere; min-width: 0; }

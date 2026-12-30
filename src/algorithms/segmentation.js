@@ -1,3 +1,4 @@
+import {refineMixed} from '../../js/v53/combined.js';
 import {linkColour,lateralGain} from '../../js/v53/colour.js';
 /**
  * algorithms/segmentation.js — Tone-specific fissure segmentation & mask fusion
@@ -306,7 +307,7 @@ export function fuseToneMasks(cv, { darkMat, rbMat, lightMat }, tone, rows, cols
  *
  * @param {any} cv
  * @param {any} bgrMat - CV_8UC3 BGR image
- * @param {{ pxPerCm: number, fissureTone: string, kernelCm?: number, includeIntermediateMasks?: boolean }} params
+ * @param {{ pxPerCm: number, fissureTone: string, kernelCm?: number, includeIntermediateMasks?: boolean, refineMixed?: boolean }} params
  * @returns {{
  *   fusedMat: any,
  *   labMat: any,
@@ -334,6 +335,7 @@ export function runToneSegmentation(cv, bgrMat, params) {
   let rbMat = null;
   let darkMat = null;
   let lightMat = null;
+  let fusedMat = null;
 
   try {
     // Compute all three tone-specific masks when inspectable intermediate masks
@@ -354,13 +356,16 @@ export function runToneSegmentation(cv, bgrMat, params) {
     if (needDark) darkMat = segmentDarkKMeans(cv, labMat, pxPerCm, kernelCm, gain, params.round);
     if (needLight) lightMat = segmentLight(cv, bgrMat, labMat, pxPerCm, params.round);
 
-    const fusedMat = fuseToneMasks(
+    fusedMat = fuseToneMasks(
       cv,
       { darkMat, rbMat, lightMat },
       fissureTone,
       rows,
       cols,
     );
+
+    if (params.refineMixed && fissureTone === FISSURE_TONES.MIXED)
+      refineMixed(cv, bgrMat, fusedMat, rbMat, pxPerCm);
 
     const intermediateMasks = !includeIntermediateMasks && params.retainToneMasks === false ? null : {
       dark: darkMat ? matToUint8Array(darkMat) : null,
@@ -371,6 +376,7 @@ export function runToneSegmentation(cv, bgrMat, params) {
 
     return { fusedMat, labMat, intermediateMasks, gain: gain?.map };
   } catch (err) {
+    fusedMat?.delete();
     labMat.delete();
     throw err;
   } finally {

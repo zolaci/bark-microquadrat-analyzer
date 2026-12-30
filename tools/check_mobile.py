@@ -219,8 +219,19 @@ def check(browser, url):
         assert page.inner_text("#mark-count") == "2"
         page.tap("#touch-done")
         page.tap("#touch-calibrate")
+        # Confirm that the real canvas highlights each selection, including index zero.
         for x in (35, 265):
-            place(*on_photo(x, level), exact=False)
+            hold(*on_photo(x, level), exact=False)
+            page.wait_for_function("""() => {
+                const c = document.querySelector('#main-canvas');
+                const pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+                for (let i=0; i<pixels.length; i+=4) {
+                    if (pixels[i]===70 && pixels[i+1]===255 && pixels[i+2]===250) return true;
+                }
+                return false;
+            }""")
+            contact("touchEnd")
+        assert page.input_value("#modal-calib-input") == "1"
         page.fill("#modal-calib-input", "10")
         page.tap("#modal-calib-ok")
 

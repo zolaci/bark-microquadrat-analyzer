@@ -9,7 +9,7 @@ import { documentBlock } from './reader.js';
  */
 
 import { APP_VERSION, CONTACT, citation } from '../../js/config/citation.js';
-import { getLanguage, t } from '../i18n/index.js';
+import { applyTranslationsToDOM, getLanguage, setLanguage, t } from '../i18n/index.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Generic helpers
@@ -342,6 +342,9 @@ export function showDocument(name) {
     close.onclick = () => resolve();
     if (name==='about') {
       body.innerHTML = `<strong>Bark Microquadrat Analyzer · ${APP_VERSION}</strong>
+        <p>${t('modal.development')}</p>
+        <p>${t('modal.concept')}</p>
+        <p>${t('modal.review')}</p>
         <p>${t('modal.author')}<br>${t('modal.affiliation')}</p>
         <a href="mailto:${CONTACT}">${CONTACT}</a>`;
     } else if (name==='cite') {
@@ -416,7 +419,7 @@ export function askCalibrationDistanceCm(numIntervals) {
           <label>
             ${t('modal.calib.label')}
             <input type="number" id="modal-calib-input"
-                   min="0.1" max="10000" step="0.1" value="${numIntervals}"
+                   min="0.1" max="10000" step="0.1" value="1"
                    autocomplete="off" />
           </label>
         </div>
@@ -464,18 +467,32 @@ export function askCalibrationDistanceCm(numIntervals) {
 // Agreement is per visit. There are no consent cookies or persistent identifiers.
 export function welcome() {
   return showModal(overlay => new Promise(resolve => {
-    overlay.innerHTML = `<div class="modal welcome">
-      <div class="modal-header">Bark Microquadrat Analyzer · ${APP_VERSION}</div>
+    overlay.innerHTML = `<div class="modal welcome" aria-labelledby="welcome-title">
+      <div class="modal-header"><span id="welcome-title">Bark Microquadrat Analyzer · ${APP_VERSION}</span>
+        <button id="welcome-language" class="lang-btn" type="button"></button>
+      </div>
       <div class="modal-body">
-        <p>${t('intro.privacy')}</p><p>${t('intro.cite')}</p>
+        <p data-i18n="intro.privacy"></p><p data-i18n="intro.cite"></p>
         <blockquote></blockquote>
       </div>
-      <button id="welcome-demo" class="intro-demo"><span aria-hidden="true">▶</span> ${t('intro.demo')}</button>
+      <button id="welcome-demo" class="intro-demo"><span aria-hidden="true">▶</span> <span data-i18n="intro.demo"></span></button>
       <div class="modal-footer">
-        <button id="welcome-cancel" class="modal-btn">${t('modal.cancel')}</button>
-        <button id="welcome-agree" class="modal-btn primary">${t('intro.agree')}</button>
+        <button id="welcome-cancel" class="modal-btn" data-i18n="modal.cancel"></button>
+        <button id="welcome-agree" class="modal-btn primary" data-i18n="intro.agree"></button>
       </div></div>`;
-    overlay.querySelector('blockquote').textContent=citation[getLanguage()];
+    const language = overlay.querySelector('#welcome-language');
+    function localize() {
+      const lang = getLanguage();
+      language.lang = lang === 'hu' ? 'en' : 'hu';
+      language.textContent = lang === 'hu' ? 'English' : 'Magyar';
+      overlay.querySelector('blockquote').textContent = citation[lang];
+    }
+    language.onclick = () => {
+      setLanguage(language.lang);
+      localize();
+    };
+    applyTranslationsToDOM(overlay);
+    localize();
     overlay.querySelector('#welcome-cancel').onclick=()=>{
       if (history.length > 1) history.back();
       else location.replace('about:blank');

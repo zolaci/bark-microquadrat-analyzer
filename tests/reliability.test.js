@@ -127,7 +127,7 @@ test('current tracer covers narrow final regions and stays inside the classified
     analyzeSides:true, fissureTone:'Reddish-brown', snapshot:{ width,height },
   });
   assert.equal(a.status,'ok');
-  assert.equal(a.methodRevision, '1.0-r4');
+  assert.equal(a.methodRevision, '1.0-r5');
   assert.equal(a.fissureMetrics.length,2);
   assert.equal(Object.keys(a.fissureBottomPts).length,2);
   for (const lines of Object.values(a.fissureBottomPts)) {
@@ -174,6 +174,31 @@ test('a warm colour cast or horizontal bands keep the standard tone calculation'
       assert.equal(candidate, null);
     } finally {
       candidate?.fusedMat.delete();
+    }
+  }
+});
+
+test('Mixed keeps dark and red grooves off the warm crown of a shaded ridge at both scales', () => {
+  for (const pxPerCm of [30, 60]) {
+    const width = 10 * pxPerCm, height = 6 * pxPerCm;
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const u = x / pxPerCm, v = y / pxPerCm;
+      const rgb = Math.abs(u - 2) < .15 ? [30, 28, 27] :
+        Math.abs(u - 7) < .09 ? [163, 106, 79] :
+        v < 1 ? [103, 82, 71] :
+        u > 3 && u < 5 && v > 2 && v < 4 ? [147, 122, 102] : [132, 130, 126];
+      data.set([...rgb, 255], 4 * (y * width + x));
+    }
+    const a = runV53(cv, {width, height, data}, {
+      refineLines: true, kernelCm: .05, pxPerCm, minAreaCm2: .15, minLineLengthCm: .05,
+      analyzeSides: false, fissureTone: 'Mixed (Dark & Reddish-brown)', snapshot: {width, height},
+    });
+    assert.equal(a.status, 'ok');
+    const fissure = (x, y) => Boolean(a.fissureMask.data[(y * width + x) * pxPerCm]);
+    for (const y of [.5, 3, 5]) {
+      assert.ok(fissure(2, y) && fissure(7, y), 'retain both grooves');
+      assert.ok(!fissure(4, y), 'exclude broad warm patches');
     }
   }
 });

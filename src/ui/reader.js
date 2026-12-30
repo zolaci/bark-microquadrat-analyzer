@@ -17,8 +17,11 @@ export function documentBlock(paragraph) {
   }
   if (paragraph.startsWith('![')) {
     const group = document.createElement('div');
-    group.className = paragraph.includes('\n') ? 'bark-key' : 'bark-figure';
-    for (const [, caption, file] of paragraph.matchAll(/!\[([^\]]+)\]\(\.\.\/figures\/([\w.-]+)\)/g)) {
+    // Keep the five workflow sketches compact and open each photograph
+    // at its native resolution, independent of caption numbering or language.
+    const entries = [...paragraph.matchAll(/!\[([^\]]+)\]\(\.\.\/figures\/([\w.-]+)\)/g)];
+    group.className = entries.every(([, caption]) => /^4[/][ab] /.test(caption)) ? 'bark-key' : 'bark-figure';
+    for (const [, caption, file] of entries) {
       const url = figures['/docs/figures/' + file];
       if (!url) continue;
       const figure = document.createElement('figure');
@@ -41,9 +44,9 @@ export function documentBlock(paragraph) {
     }
     return group;
   }
-  const heading = paragraph.startsWith('## ');
-  const part = document.createElement(heading ? 'h3' : 'p');
-  for (const token of paragraph.replace(/^#{1,2} /, '').split(/(https:\/\/[^\s]+)/)) {
+  const tag = paragraph.startsWith('### ') ? 'h4' : paragraph.startsWith('## ') ? 'h3' : 'p';
+  const part = document.createElement(tag);
+  for (const token of paragraph.replace(/^#{1,3} /, '').split(/(https:\/\/[^\s]+)/)) {
     if (!token.startsWith('https://')) part.append(token);
     else {
       const a = document.createElement('a');

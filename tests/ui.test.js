@@ -9,13 +9,22 @@ import { cursorCm, scrollAxis, panAt } from '../src/ui/viewport.js';
 import { patchInput, inspectPatch, containsPixel } from '../src/ui/patch.js';
 import { paintLayers, depthNote, patchNote, nearestDepth } from '../src/image/annotations.js';
 import { getState, setState, resetAnalysisState } from '../src/state/AppState.js';
-import { setLanguage } from '../src/i18n/index.js';
+import { browserLanguage, setLanguage } from '../src/i18n/index.js';
 import en from '../src/i18n/en.js';
 import hu from '../src/i18n/hu.js';
 import { APP_VERSION, citation } from '../js/config/citation.js';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const html = read('index.html');
+
+test('Hungarian is recognized across Chrome UI, regional and website preferences', () => {
+  assert.equal(browserLanguage({ language: 'hu-HU', languages: ['en-US'] }, 'en'), 'hu');
+  assert.equal(browserLanguage({ languages: ['en-GB', 'HU_hu'] }, 'de'), 'hu');
+  assert.equal(browserLanguage({ language: 'en' }, 'hu-HU'), 'hu');
+  assert.equal(browserLanguage({ languages: ['de', 'hur', 'fr'] }, 'en-US'), 'en');
+  assert.equal(browserLanguage({}, 'fr'), 'en');
+});
+
 test('UI dictionaries and referenced labels, including accessible icon names, match in both languages', () => {
   assert.deepEqual(Object.keys(en).sort(), Object.keys(hu).sort());
   for (const key of Object.keys(en)) {
@@ -305,7 +314,12 @@ test('standalone manuals and technical guides are available in both languages', 
   for (const lang of ['en', 'hu']) {
     const manual = read('docs/' + lang + '/manual.md');
     const technical = read('docs/' + lang + '/methodology.md');
-    assert.equal(manual.match(/^## /gm).length, 12);
+    assert.equal(manual.match(/^## /gm).length, 13);
+    const photos = [...manual.matchAll(/\(\.\.\/figures\/([\w.-]+)\)/g)].map(m => m[1]);
+    assert.equal(new Set(photos).size, 27);
+    assert.equal(photos.filter(file => file.startsWith('field-')).length, 8);
+    assert.deepEqual(photos.sort(), readdirSync(new URL('../docs/figures/', import.meta.url)).sort());
+    assert.ok(manual.includes(citation[lang]) && technical.includes(citation[lang]));
     assert.ok(technical.match(/^## /gm).length >= 16);
     const labels = lang === 'en' ? en : hu;
     assert.doesNotMatch(manual, /test_images|geometry\.bark|Jelkulcs v05/);

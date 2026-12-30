@@ -70,11 +70,23 @@ Sötét. Kilenc képpont átmérőjű bilaterális szűrő simítja a Lab képet
 
 Vörösesbarna. Az általános eljárásban a kezdőpont kijelöléséhez négy feltételnek egyszerre kell teljesülnie. R > 1,10G, G > B, R > 50 és a > 132. Ezek a relatív vörösséget, a meleg színeket és a minimális világosságot vizsgálják. Vörös zuzmó, elszíneződés és színhiba is megfelelhet.
 
-Vegyes. Az általános eljárásban a feldolgozott sötét és vörösesbarna maszk képpontonkénti unióját képezzük. Az átfedő képpont egyszer számít. Egy színes összeköttetés két sötét foltot egyesíthet, ezért a borítás növekedése mellett az önálló barázdák száma csökkenhet. A bemutató mindkét árnyalatot tartalmazó kérgén ezt a beállítást használjuk.
+Vegyes. Ha az alább ismertetett hosszanti vizsgálat feltételei nem teljesülnek, az általános eljárással kapott sötét és vörösesbarna jelöltek képpontonkénti uniójából indulunk ki. A meleg színű ormótető is teljesítheti a színfeltételeket, különösen a keret szélén, árnyékban. Az 1.0-r5 változat az összefüggő területek mérése előtt minden jelöltnél ellenőrzi a környezetéhez képest kisebb világosságot vagy az erős vörös színt.
+
+$$
+C\leq \max(0.45\bar{G},\,0.77B_G)
+\quad\lor\quad
+\bigl(W=1\ \land\ R-G\geq\max(18,\,0.30G)\bigr)
+$$
+
+C a zöld csatorna átlaga egy 0,6 × 0,6 mm-es ablakban. Ḡ a teljes kép zöld csatornájának átlaga. B_G a zöld csatorna átlaga az ugyanide központosított, szélesebb, 12 × 4 mm-es ablakban. A szélességet a törzsre keresztben mérjük. R és G a képpont vörös és zöld értéke a 0–255 skálán. W a már összekötött vörösesbarna maszkban 1, azon kívül 0. A bal oldali feltétel a környezetüknél sötétebb részeket és a nagyon sötét barázdaközepeket fogadja el. A jobb oldali feltétel az erősen vörös jelölteket világosabb felszínen is megtartja. A két feltétel közül elég egynek teljesülnie.
+
+Az ablakok méretét képpontra váltjuk, a legközelebbi egészre kerekítjük, a páros értéket eggyel növeljük. A méret 1 és 511 képpont közé esik. Az átlagolás tükrözött képszélekkel és 8 bites kerekítéssel történik. Az elfogadott jelölteken 1,5 mm-es függőleges morfológiai zárással hidaljuk át a rövid megszakításokat. A visszakapott pontokat csak az eredeti unión belül tartjuk meg, ha C legfeljebb B_G 82%-a. Az átfedő képpont egyszer számít. Ezt követi a szokásos területi szűrés és simítás.
+
+A kétféle ablakméret segít elkülöníteni a csertölgy mintaképének felső és középső, barnás ormóit a köztük húzódó sötétebb barázdáktól. A szűrés függőlegesen álló törzset feltételez. A halvány barázdák megszakadhatnak, és sötét elszíneződések is megmaradhatnak. A küszöböket a csertölgy képeinek figyelembevételével alakítottuk ki. A besorolás pontosságának becslése függetlenül körülhatárolt mintákat igényel.
 
 Világos. Az egyidejű feltételek L > 110, b > 130, 128 ≤ a ≤ 148 és R ≥ G > B. Ez meleg, világos színeket keres. Fényfolt vagy világos, szabaddá vált faanyag is téves találat lehet. A csoportok összehasonlítása előtt jellemző fák ismert árkain válasszon tónust.
 
-Hosszanti sávok a Vörösesbarna és a Vegyes tónusnál. Az 1.0-r4 változat az általános eljárás előtt ellenőrzi, hogy a függőlegesen álló törzsön vannak-e összefüggő, meleg árnyalatú barázdák. A rövid keresztirányú paraszemölcs színe hasonlíthat a barázda színére, az árnyékos oldal pedig sötétebb lehet a barázdaaljnál. Ezért a szín mellett a hosszirányú folytonosságot is vizsgáljuk. A képpontok legalább 2,5%-án a vörös értéknek több mint 26 egységgel kell meghaladnia a zöldet. Ellenkező esetben az általános eljárás következik.
+Hosszanti sávok a Vörösesbarna és a Vegyes tónusnál. Az 1.0-r5 változat az általános eljárás előtt ellenőrzi, hogy a függőlegesen álló törzsön vannak-e összefüggő, meleg árnyalatú barázdák. A rövid keresztirányú paraszemölcs színe hasonlíthat a barázda színére, az árnyékos oldal pedig sötétebb lehet a barázdaaljnál. Ezért a szín mellett a hosszirányú folytonosságot is vizsgáljuk. A képpontok legalább 2,5%-án a vörös értéknek több mint 26 egységgel kell meghaladnia a zöldet. Ellenkező esetben az általános eljárás következik.
 
 Világos a háttér, ha a képpontok több mint 22%-án a zöld érték 175 felett van és a vörös és kék érték abszolút eltérése kisebb 22-nél. Egyébként okkerszínű sávokat feltételezünk, ha a zöld és a kék átlagos különbsége 18 felett van, és a vörös a képpontok több mint 5%-án 26-nál nagyobb értékkel haladja meg a zöldet.
 
@@ -158,7 +170,7 @@ Az ormómaszk tisztítási küszöbe 2a₀. A zárás és nyitás 0,30p alapján
 
 Az elszigetelt oldalfoltok határérintkezéseit megvizsgáljuk. Ha az egyik szomszédos osztály legalább négy, a másik négynél kevesebb érintkezési pixellel van jelen, a folt beolvadhat az elsőbe. Az árnyékos széleken külön feltétel korlátozza a barázdához sorolást. A megváltozott barázdák fenékvonalát újra kellhet számítani.
 
-Az 1.0-r4 módszer a vonalak mérése előtt befejezi a területi tisztítást és az oldalak kijelölését. A végleges maszk összefüggő részeit újra azonosítja, a szétvált foltokat és a keskeny ágakat is vizsgálja. A területi vagy hosszúsági feltételt nem teljesítő foltot visszasorolja az ormókhoz. A darabszám, a mélység helye, a réteg és a CSV ugyanarra az újramért hálózatra vonatkozik.
+Az 1.0-r5 módszer a vonalak mérése előtt befejezi a területi tisztítást és az oldalak kijelölését. A végleges maszk összefüggő részeit újra azonosítja, a szétvált foltokat és a keskeny ágakat is vizsgálja. A területi vagy hosszúsági feltételt nem teljesítő foltot visszasorolja az ormókhoz. A darabszám, a mélység helye, a réteg és a CSV ugyanarra az újramért hálózatra vonatkozik.
 
 Korábbi munkamenetekben a vonalvezetést újabb határsimítás követhette. Betöltéskor a mért vonalak és mélységkapcsolatok megmaradnak. A változatokat egy másolaton végzett új elemzéssel hasonlítsa össze.
 
@@ -638,7 +650,7 @@ A sávokhoz tartozást függetlenül berajzolt sorokkal ellenőrizzük. Futtassu
 
 ## 23. Szoftverfelépítés és reprodukálhatóság
 
-Az új barázdaelemzéseknél a Segmentation_Version értéke 1.0-r4. Az alkalmazás verziója továbbra is 1.0. Az OpenCV véletlenszám-generátorának kezdőértéke minden képnél 0. Mindkét k-közép eljárás figyeli az ismétlésszámot és a középpontok elmozdulását. Az irányonkénti morfológiai zárások az eredeti színmaszkból indulnak ki. Így az egyik irányban kialakult kapcsolat nem terjed tovább másik irányban. A komponensek statisztikáit a WebAssembly memóriájának növekedésekor is megőrzi a program. A korábbi maszkok betöltéskor megtartják a forrásuk verziójelét. Az újraosztályozás módosíthatja az eredményt, ezért őrizzük meg az eredeti munkameneteket, és az összehasonlított mintákat egységes módszerváltozattal dolgozzuk fel.
+Az új barázdaelemzéseknél a Segmentation_Version értéke 1.0-r5. Az alkalmazás verziója továbbra is 1.0. Az OpenCV véletlenszám-generátorának kezdőértéke minden képnél 0. Mindkét k-közép eljárás figyeli az ismétlésszámot és a középpontok elmozdulását. Az irányonkénti morfológiai zárások az eredeti színmaszkból indulnak ki. Így az egyik irányban kialakult kapcsolat nem terjed tovább másik irányban. A komponensek statisztikáit a WebAssembly memóriájának növekedésekor is megőrzi a program. A korábbi maszkok betöltéskor megtartják a forrásuk verziójelét. Az újraosztályozás módosíthatja az eredményt, ezért őrizzük meg az eredeti munkameneteket, és az összehasonlított mintákat egységes módszerváltozattal dolgozzuk fel.
 
 Betöltéskor a program ellenőrzi a kalibrálást, a maszkok méretét és az osztályok lefedettségét, a barázdaazonosítók egyediségét és a csomópontok összesítését. A hiányzó ormómaszk a barázda- és oldalmaszk egyesítésének komplementereként visszaállítható. Bekapcsolt oldalelemzésnél az oldalmaszk hiánya nem oldható fel egyértelműen. Az ellentmondásos geometria hiányos eredményhez vezethet. A program kizárja az eltérő mértékegységekben egymásnak ellentmondó mélységadatokat. A régebbi munkamenetekből újrarajzolt vonalak képpontonként eltérhetnek az eredetitől.
 
@@ -662,7 +674,7 @@ A megismételhető építéshez Node 24, npm ci és npm run dev szükséges. Fut
 
 A programra az idézés gombbal elérhető formában hivatkozzunk. Közöljük a kódverziót, a felvételi eljárást, a léptéket, a kivágást, a tónust, a küszöböket, az oldalelemzést, a kizárásokat, a független fák számát és a mélységmérések lefedettségét. A mintázatelemzésnél adjuk meg a patternVersion értékét, a keresett típust, a kontrasztot, a hossztartományt, az érzékenységet, a dőlést, a margót, a példák használatát, a darabszámkorlátokat, az ellenőrzés módját, a teljes és a bizonytalan képletek számát és a felhasznált összesítést. Jelezzük az alapértékektől való eltérést. Az alábbi források a módszertani alapokat ismertetik. Az alkalmazás saját küszöbeit és döntési szabályait a szoftver határozza meg.
 
-Zoltán L., Szarvas G. (2027): Bark microquadrat analyzer 1.0.
+Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark microquadrat analyzer 1.0.
 
 Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark Macroscopic Morphology for Central European Woody Species. Forests 16(10), 1586. https://doi.org/10.3390/f16101586
 

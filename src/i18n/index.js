@@ -24,6 +24,13 @@ const LOCALES = { en, hu };
 /** Currently active locale code. */
 let _currentLang = 'en';
 
+// Chrome can report a different UI locale and website preference list.
+// Some privacy settings also shorten the list to a single language.
+export function browserLanguage(browser, locale = Intl.DateTimeFormat().resolvedOptions().locale) {
+  const hints = [browser.language, ...(browser.languages ?? []), locale];
+  return hints.some(tag => /^hu(?:[-_]|$)/i.test(tag?.trim())) ? 'hu' : 'en';
+}
+
 /** Change listeners. */
 const _listeners = new Set();
 
@@ -107,20 +114,20 @@ export function onLanguageChange(callback) {
  * Update all DOM elements that carry a `data-i18n` attribute.
  * Called automatically on language change and once on initial load.
  */
-export function applyTranslationsToDOM() {
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
+export function applyTranslationsToDOM(root = document) {
+  root.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (key) el.textContent = t(key);
   });
 
   // Also update `title` attributes
-  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+  root.querySelectorAll('[data-i18n-title]').forEach((el) => {
     const key = el.getAttribute('data-i18n-title');
     if (key) el.setAttribute('title', t(key));
   });
 
   // Update `placeholder` attributes
-  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+  root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     const key = el.getAttribute('data-i18n-placeholder');
     if (key) el.setAttribute('placeholder', t(key));
   });

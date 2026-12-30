@@ -111,3 +111,43 @@ export function closeAxial(cv, input, output, px, lengthMm) {
     kernel.delete();
   }
 }
+
+// Standard Mixed path for bark without consistent longitudinal colour bands.
+// Restrict the original union to locally dark troughs or strong red evidence.
+// Use a wider neighbourhood across the trunk than along it so a change in
+// lighting from the top to the bottom does not look like a vertical groove.
+export function refineMixed(cv, bgr, fused, warm, pxPerCm) {
+  const size = cm => Math.min(511, Math.max(1, Math.round(pxPerCm * cm) | 1));
+  const green = new cv.Mat(bgr.rows, bgr.cols, cv.CV_8UC1);
+  const local = new cv.Mat(), background = new cv.Mat();
+  try {
+    const pixels = bgr.data, channel = green.data;
+    let sum = 0;
+    for (let i = 0; i < channel.length; i++) {
+      channel[i] = pixels[3*i+1];
+      sum += channel[i];
+    }
+    cv.blur(green, local, new cv.Size(size(.06), size(.06)));
+    cv.blur(green, background, new cv.Size(size(1.2), size(.4)));
+    // Reacquire the WASM views after the blurs. Reuse the channel for support.
+    const centre = local.data, surround = background.data, support = green.data;
+    const floor = .45 * sum / centre.length;
+    const candidates = fused.data, reddish = warm.data, source = bgr.data;
+    for (let i = 0; i < centre.length; i++) {
+      const trough = centre[i] <= Math.max(floor, .77 * surround[i]);
+      const r = source[3*i+2], g = source[3*i+1];
+      const strongRed = reddish[i] && r - g >= Math.max(18, .30 * g);
+      support[i] = trough || strongRed ? candidates[i] : 0;
+      // Preserve the bright ridge boundary even across a short gap.
+      if (!support[i] && centre[i] > .82 * surround[i]) candidates[i] = 0;
+    }
+    // A short interruption along a groove may be a reflection. Only
+    // reconnect pixels that also passed the original colour tests.
+    closeAxial(cv, green, local, pxPerCm / 10, 1.5);
+    cv.bitwise_and(fused, local, fused);
+  } finally {
+    green.delete();
+    local.delete();
+    background.delete();
+  }
+}

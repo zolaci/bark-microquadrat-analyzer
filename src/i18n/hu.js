@@ -171,6 +171,9 @@ const hu = {
   'intro.cite': "Az itt elemzett adatok felhasználásakor kötelező tudományos hivatkozással megjelölni az alkalmazást.",
   'intro.demo': "Elfogadom és elindítom a bemutatót",
   'intro.agree': "Elfogadom",
+  'modal.development': "Az alkalmazást a GPT 6.3. Astra és a korábbi modellek fejlesztették.",
+  'modal.concept': "Az alkalmazás ötletgazdája Zoltán L.",
+  'modal.review': "Az alkalmazást Zoltán L., Batári B. és Korda M. (ökológusok), valamint Szarvas G. (szoftvermérnök) vizsgálták felül, fejlesztették tovább és validálták.",
   'modal.author': "Zoltán László, PhD",
   'report.attach': "Kérjük, töltse le a .bark fájlt, és csatolja a levélhez, hogy meg tudjuk ismételni a hibát.",
   'report.warning': "A fájl tartalmazza a képet, a méréseket, a metaadatokat és a megjegyzéseket. Küldés előtt ellenőrizze őket.",
@@ -701,7 +704,6 @@ const hu = {
   'modal.cancel':                'Mégse',
   'modal.help.title':            'Felhasználói kézikönyv',
   'modal.about.title':           'Névjegy',
-  'modal.about.author':          'Készítő: Zoltán László, PhD\nEötvös Loránd Tudományegyetem\nNövényrendszertani, Ökológiai és Elméleti Biológiai Tanszék.',
   'context.cancelDepth':         'Mélységmérés törlése #{id} ({depthMm} mm)',
 
   // ── Toast messages ────────────────────────────────────────

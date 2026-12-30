@@ -422,7 +422,6 @@ async function trace(index, ui, tools) {
     await waitFor((s) => s.rectification.calibRef2Idx != null);
     const input = byId('modal-calib-input');
     // Ten 1 mm intervals span exactly 1 cm on this sample.
-    input.value = '1';
     input.readOnly = true;
     ui.show(start + 3, 'demo.distance', 'modal-calib-ok');
     await calibration;

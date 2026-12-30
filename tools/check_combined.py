@@ -28,7 +28,7 @@ def exercise(browser, url, species, area, phone):
             button.tap() if phone else button.click()
 
     expect(page.locator("html")).to_have_attribute("lang", "hu" if phone else "en")
-    expect(page.locator(".welcome blockquote")).to_have_text("Zoltán L., Szarvas G. (2027): Bark microquadrat analyzer 1.0.")
+    expect(page.locator(".welcome blockquote")).to_have_text("Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark microquadrat analyzer 1.0.")
     activate("#welcome-agree")
     tab("workflow")
     expand("image-loading")
@@ -65,7 +65,7 @@ def exercise(browser, url, species, area, phone):
     with zipfile.ZipFile(downloaded.value.path()) as archive:
         data = json.loads(archive.read("session.json"))
         summary = data["summary"]
-        assert summary["Segmentation_Version"] == "1.0-r4", summary["Segmentation_Version"]
+        assert summary["Segmentation_Version"] == "1.0-r5", summary["Segmentation_Version"]
         assert summary["Total_Fissures"] > 0
         if area:
             pattern = data["pattern_summary"]

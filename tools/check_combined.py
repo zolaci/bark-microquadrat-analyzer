@@ -65,7 +65,7 @@ def exercise(browser, url, species, area, phone):
     with zipfile.ZipFile(downloaded.value.path()) as archive:
         data = json.loads(archive.read("session.json"))
         summary = data["summary"]
-        assert summary["Segmentation_Version"] == "1.0-r5", summary["Segmentation_Version"]
+        assert summary["Segmentation_Version"] == "1.0-r6", summary["Segmentation_Version"]
         assert summary["Total_Fissures"] > 0
         if area:
             pattern = data["pattern_summary"]

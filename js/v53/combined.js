@@ -3,6 +3,11 @@
 // Never use sample or species names for classification.
 import { smoothAndDeislandMask } from '../../src/algorithms/cvUtils.js';
 
+// Local green intensity relative to the 16 × 6 mm neighbourhood.
+// See tools/evaluate_fissures.mjs for calibration points and threshold fitting.
+const DARK_RATIO = 0.50;
+const SIDE_RATIO = 0.80;
+
 // Compare transitions at a fixed physical offset, using the same sample
 // size for both axes. Reject uniform casts, spots and transverse strips.
 function longitudinal(mask, width, height, px) {
@@ -56,7 +61,7 @@ export function combinedMasks(cv, { data, width, height }, { pxPerCm, kernelCm =
   const channel = new cv.Mat(height, width, cv.CV_8UC1);
   const local = new cv.Mat();
   const temp = new cv.Mat();
-  let result;
+  let context, result;
   try {
     const c = channel.data;
     for (let i = 0; i < size; i++) {
@@ -75,14 +80,36 @@ export function combinedMasks(cv, { data, width, height }, { pxPerCm, kernelCm =
       const bytes = channel.data;
       for (let i = 0; i < size; i++) bytes[i] = data[4*i+1];
     }
+    // A fixed darkness threshold alone can turn an underexposed ridge
+    // almost entirely into a side. Estimate the local illumination in mm.
+    // Pale and ochre bark have their own colour and side rules.
+    if (!pale && !ochre && (mixed || analyzeSides)) {
+      context = new cv.Mat();
+      cv.blur(channel, context, new cv.Size(odd(16*px), odd(6*px)));
+    }
     if (mixed) {
       cv.blur(channel, local, new cv.Size(odd(.6*px), odd(6*px)));
       addDarkTroughs(result.data, local.data, temp.data, width, height, px);
+      if (context) {
+        // Short, oblique or transverse dark cracks can vanish in the 6 mm
+        // longitudinal mean. Recover only strong local depressions.
+        cv.blur(channel, local, new cv.Size(odd(.6*px), odd(.6*px)));
+        const centre = local.data, surround = context.data, dark = temp.data;
+        for (let i=0; i<size; i++) {
+          if (centre[i] < 80 && centre[i] < DARK_RATIO * surround[i]) dark[i] = 255;
+        }
+      }
       cv.bitwise_or(result, temp, result);
     }
     if (analyzeSides) {
       cv.blur(channel, local, new cv.Size(odd(1.3*px), odd(2.4*px)));
       cv.threshold(local, temp, pale ? 151 : 115, 255, cv.THRESH_BINARY_INV);
+      if (context) {
+        const centre = local.data, surround = context.data, candidate = temp.data;
+        for (let i=0; i<size; i++) {
+          if (centre[i] >= SIDE_RATIO * surround[i]) candidate[i] = 0;
+        }
+      }
       // A dark isolated lenticel is not a continuous ridgeside.
       const surface = smoothAndDeislandMask(cv, temp, 21*px*px, odd(2*px));
       try {
@@ -96,6 +123,7 @@ export function combinedMasks(cv, { data, width, height }, { pxPerCm, kernelCm =
     result?.delete();
     throw error;
   } finally {
+    context?.delete();
     channel.delete();
     local.delete();
     temp.delete();

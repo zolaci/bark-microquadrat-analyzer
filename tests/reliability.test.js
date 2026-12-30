@@ -127,7 +127,7 @@ test('current tracer covers narrow final regions and stays inside the classified
     analyzeSides:true, fissureTone:'Reddish-brown', snapshot:{ width,height },
   });
   assert.equal(a.status,'ok');
-  assert.equal(a.methodRevision, '1.0-r5');
+  assert.equal(a.methodRevision, '1.0-r6');
   assert.equal(a.fissureMetrics.length,2);
   assert.equal(Object.keys(a.fissureBottomPts).length,2);
   for (const lines of Object.values(a.fissureBottomPts)) {
@@ -199,6 +199,35 @@ test('Mixed keeps dark and red grooves off the warm crown of a shaded ridge at b
     for (const y of [.5, 3, 5]) {
       assert.ok(fissure(2, y) && fissure(7, y), 'retain both grooves');
       assert.ok(!fissure(4, y), 'exclude broad warm patches');
+    }
+  }
+});
+
+test('warm bands on dim bark retain ridge surfaces and Mixed recovers a transverse crack', () => {
+  for (const pxPerCm of [40,80]) {
+    const width = 10*pxPerCm, height = 6*pxPerCm;
+    const data = new Uint8ClampedArray(width*height*4);
+    const at = (x,y) => y*pxPerCm*width+x*pxPerCm;
+    for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
+      const u=x/pxPerCm, v=y/pxPerCm;
+      const warm = Math.abs(u-2)<.18 || Math.abs(u-8)<.18;
+      const crack = Math.abs(v-3)<.07 && u>4 && u<6;
+      const shadow = u>2.2 && u<2.6;
+      const level = crack ? 14 : shadow ? 44 : 85;
+      data.set(warm ? [112,62,47,255] : [level+4,level,level-4,255], (y*width+x)*4);
+    }
+    for (const mixed of [true,false]) {
+      const masks = combinedMasks(cv, {width,height,data}, {pxPerCm,analyzeSides:true}, mixed);
+      assert.ok(masks);
+      try {
+        assert.equal(masks.sides[at(5,1)],0);
+        assert.equal(masks.sides[at(2.4,1)],255);
+        assert.equal(masks.fusedMat.data[at(2,1)],255);
+        assert.equal(Boolean(masks.fusedMat.data[at(5,3)]),mixed);
+        assert.equal(masks.fusedMat.data[at(5,1)],0);
+      } finally {
+        masks.fusedMat.delete();
+      }
     }
   }
 });

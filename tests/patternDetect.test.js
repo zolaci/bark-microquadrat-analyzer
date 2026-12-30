@@ -189,3 +189,21 @@ test('directed lenticel search ignores axial cracks and never samples outside a 
   for (let i=0; i<mask.data.length; i++) if (i%320 < 120) mask.data[i] = 0;
   assert.equal(search().length, 0);
 });
+
+test('dark transverse search on even bark keeps broad neighbours separate', () => {
+  for (const px of [4,8]) {
+    const img = image(100*px,60*px,(x,y) => {
+      const u = (x/px)%25 - 12.5, v = (y/px)%20 - 10;
+      return (u/11)**2 + (v/3.5)**2 < 1 ? -90 : 30;
+    });
+    const options = {target:'acrossLenticel',tone:'dark',minMm:3,maxMm:30,sensitivity:30};
+    const {objects} = detectPatterns(img,10*px,options);
+    assert.equal(objects.length,12);
+    for (const {points,kind} of objects) {
+      assert.equal(kind,'lenticel');
+      const xs = points.map(([x]) => x);
+      const length = (Math.max(...xs) - Math.min(...xs))/px;
+      assert.ok(length>19 && length<23);
+    }
+  }
+});

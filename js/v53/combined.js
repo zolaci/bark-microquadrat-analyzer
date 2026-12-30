@@ -3,10 +3,23 @@
 // Never use sample or species names for classification.
 import { smoothAndDeislandMask } from '../../src/algorithms/cvUtils.js';
 
-// Local green intensity relative to the 16 × 6 mm neighbourhood.
-// See tools/evaluate_fissures.mjs for calibration points and threshold fitting.
+// Relative to the 16 × 6 mm neighbourhood for cracks. Side analysis
+// also needs a reference that extends beyond a broad shaded flank.
 const DARK_RATIO = 0.50;
 const SIDE_RATIO = 0.80;
+
+// Use the nearest-rank 90th percentile of smoothed green. A few
+// specular highlights cannot set the reference, unlike a maximum.
+function brightReference(levels) {
+  const histogram = new Uint32Array(256);
+  for (let i = 0; i < levels.length; i++) histogram[levels[i]]++;
+  let rank = Math.ceil(0.9 * levels.length);
+  for (let i = 0; i < histogram.length; i++) {
+    rank -= histogram[i];
+    if (rank <= 0) return i;
+  }
+  return 0;
+}
 
 // Compare transitions at a fixed physical offset, using the same sample
 // size for both axes. Reject uniform casts, spots and transverse strips.
@@ -106,8 +119,11 @@ export function combinedMasks(cv, { data, width, height }, { pxPerCm, kernelCm =
       cv.threshold(local, temp, pale ? 151 : 115, 255, cv.THRESH_BINARY_INV);
       if (context) {
         const centre = local.data, surround = context.data, candidate = temp.data;
+        // A broad side can fill the entire local window. Compare it
+        // with sustained bright surfaces too, retaining the absolute cap.
+        const bright = brightReference(centre);
         for (let i=0; i<size; i++) {
-          if (centre[i] >= SIDE_RATIO * surround[i]) candidate[i] = 0;
+          if (centre[i] >= SIDE_RATIO * Math.max(surround[i], bright)) candidate[i] = 0;
         }
       }
       // A dark isolated lenticel is not a continuous ridgeside.
@@ -127,6 +143,35 @@ export function combinedMasks(cv, { data, width, height }, { pxPerCm, kernelCm =
     channel.delete();
     local.delete();
     temp.delete();
+  }
+}
+
+// On a warm background the absolute Light thresholds can select almost
+// everything, while dim, fine pale streaks can fail them entirely. Only
+// replace these degenerate masks if the contrast is clearly longitudinal.
+export function recoverLightBands(cv, bgr, mask, pxPerCm) {
+  const { rows, cols } = bgr;
+  const coverage = cv.countNonZero(mask) / (rows * cols);
+  if (coverage >= .01 && coverage <= .80) return;
+  const px = pxPerCm / 10;
+  const odd = mm => Math.max(1, Math.min(511, Math.round(mm * px) | 1));
+  const green = new cv.Mat(rows, cols, cv.CV_8UC1);
+  const local = new cv.Mat(), background = new cv.Mat();
+  try {
+    const source = bgr.data, channel = green.data;
+    for (let i = 0; i < channel.length; i++) channel[i] = source[3*i+1];
+    cv.blur(green, local, new cv.Size(odd(.45), odd(1.8)));
+    cv.blur(green, background, new cv.Size(odd(6), odd(1.8)));
+    const centre = local.data, surround = background.data, band = green.data;
+    const contrast = coverage < .01 ? 10 : 20;
+    for (let i = 0; i < band.length; i++) {
+      band[i] = centre[i] > surround[i] + contrast ? 255 : 0;
+    }
+    if (longitudinal(band, cols, rows, px)) mask.data.set(band);
+  } finally {
+    green.delete();
+    local.delete();
+    background.delete();
   }
 }
 

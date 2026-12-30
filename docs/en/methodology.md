@@ -84,7 +84,7 @@ Dark. A bilateral filter of diameter 9 and colour and spatial sigmas of 75 smoot
 
 Reddish-brown. In the standard calculation, a pixel seeds a fissure if all four inequalities hold simultaneously. R > 1.10G, G > B, R > 50 and a > 132. This tests relative redness, warm colour order and minimum brightness. Red lichens, staining and colour casts can pass the same test.
 
-Mixed. When the longitudinal test below fails, start with the pixelwise union of the dark and reddish-brown candidates from the standard procedure. A warm, raised surface can also pass the colour test, particularly in shade near a frame edge. Revision 1.0-r6 checks for a local trough or a strong red signal at each candidate before measuring connected areas.
+Mixed. When the longitudinal test below fails, start with the pixelwise union of the dark and reddish-brown candidates from the standard procedure. A warm, raised surface can also pass the colour test, particularly in shade near a frame edge. Revision 1.0-r7 checks for a local trough or a strong red signal at each candidate before measuring connected areas.
 
 $$
 C\leq \max(0.45\bar{G},\,0.77B_G)
@@ -100,7 +100,7 @@ The two physical scales help distinguish the warm upper and central ridges in th
 
 Light. The simultaneous conditions are L > 110, b > 130, 128 ≤ a ≤ 148 and R ≥ G > B. This is a warm light-colour criterion. Pale glare or warm exposed wood can be misclassified. Select a tone by examining known grooves on representative trees before comparing groups.
 
-Longitudinal bands in Reddish-brown and Mixed. Before applying the standard calculation, revision 1.0-r6 checks for persistent warm grooves on an upright trunk. A short, horizontal lenticel can have the same colour as a fissure, while a shaded side can be darker than its floor. The check therefore considers both colour and continuity along the trunk. A minimum of 2.5% of the pixels must have red exceeding green by more than 26 levels. Otherwise use the standard calculation.
+Longitudinal bands in Reddish-brown and Mixed. Before applying the standard calculation, revision 1.0-r7 checks for persistent warm grooves on an upright trunk. A short, horizontal lenticel can have the same colour as a fissure, while a shaded side can be darker than its floor. The check therefore considers both colour and continuity along the trunk. A minimum of 2.5% of the pixels must have red exceeding green by more than 26 levels. Otherwise use the standard calculation.
 
 Treat the bark as pale if more than 22% of its pixels have green above 175 and an absolute red–blue difference below 22. For other backgrounds, a mean green–blue excess above 18 and more than 5% of pixels with red–green excess above 26 indicate ochre bands.
 
@@ -114,9 +114,15 @@ For the longitudinal calculation with Side analysis enabled, average green over 
 
 ### Local illumination on bark with warm longitudinal bands
 
-On surfaces outside the pale and ochre groups, revision 1.0-r6 estimates background illumination from the mean green intensity in a 16 × 6 mm window. The longer dimension runs across the trunk. With Side analysis enabled, the 1.3 × 2.4 mm average must also be below 80% of that background to qualify as a side. This avoids assigning a whole dimly lit ridge to a side simply because it lies below the absolute cutoff. For Mixed, a second test recovers short or oblique cracks when the 0.6 × 0.6 mm mean is below both 80 intensity units and 50% of the background. The same area and smoothing rules apply. Reddish-brown omits this dark-crack test.
+On surfaces outside the pale and ochre groups, revision 1.0-r7 uses the mean green intensity in a 16 × 6 mm window to estimate local illumination. The longer dimension runs across the trunk. With Side analysis enabled, compare this local mean with the 90th percentile of the 1.3 × 2.4 mm means across the photo. The smaller window must average below 80% of the brighter reference and at most 115 to qualify as a side. A broad flank can fill the local window. The percentile lets brighter ridge tops elsewhere provide a reference without letting a few reflections determine the result. A strong illumination gradient can still produce false sides. Disable this option if the walls are barely visible.
 
-We fitted these ratios on six rectified 10 cm images, with 12 visually identified ridge points and 12 fissure points per image. The side cutoff separates relatively dark surfaces from ridge interiors. For dark cracks, the calibration excludes strongly red neighbourhoods and uses the lower tenth percentile of local contrast within about 1 mm in each direction to allow for placement uncertainty. We compared thresholds in steps of five percentage points, maximizing the mean of sensitivity and specificity. Four more photos were reserved for checking the final masks at the marked coordinates. These approximate visual labels provide a diagnostic check. There are no independent side boundaries or depth measurements. Deep shadows can still resemble fissures, and faint cracks can be missed.
+Mixed also recovers short or oblique cracks when the 0.6 × 0.6 mm mean is below both 80 intensity units and 50% of the local background. Reddish-brown omits this dark-crack test. Side detection leaves the longitudinal groove candidates intact.
+
+### Faint or extensive light bands
+
+If the Light colour mask after axial closing covers less than 1% or more than 80% of the frame, compare the green mean in a 0.45 × 1.8 mm window with that in a 6 × 1.8 mm window. The smaller mean must exceed the larger by more than 10 levels for a nearly empty mask or 20 for an extensive one. Replace the original candidates only if the resulting bands pass the same 3 mm longitudinal test described above. Apply the usual area and line filters. Pale scales and reflective ridges may also form bands. Verify the anatomy before interpreting the result.
+
+The earlier six-photo calibration used some ridge points that included dark flanks. Its two-class scores do not establish the accuracy of side detection. The updated visual checks distinguish sides on one example and use a combined non-fissure class elsewhere. The checks informed development and are unsuitable for estimating population accuracy.
 
 The original colour thresholds were developed with the Betula pendula, Ulmus pumila and Broussonetia papyrifera samples. The same image tests apply to uploaded and batch photos. File names do not enter the classifier. Assess accuracy on independent, manually annotated trees before comparing species. Check orientation, white balance and shadows. Reopened sessions retain their measured masks and method revision. A former combined-bark tone is displayed as Reddish-brown. A fresh run uses the current rules.
 
@@ -190,7 +196,7 @@ Clean the ridge mask at twice a₀, close and open with an odd elliptical elemen
 
 Small isolated side regions are checked for contacts. If at least four boundary contacts support one neighbouring class and fewer than four support the other, the region can be absorbed into the first. A shading guard limits absorption into fissures near shaded edges. Changed fissures can require recalculated fissure bottoms.
 
-Revision 1.0-r6 completes area cleaning and side allocation before measuring the lines. It labels the final mask again, including split components and long narrow arms. A region failing the area or length requirement is returned to the ridge class. A final tally, depth location, overlay and CSV therefore refer to the same retraced network.
+Revision 1.0-r7 completes area cleaning and side allocation before measuring the lines. It labels the final mask again, including split components and long narrow arms. A region failing the area or length requirement is returned to the ridge class. A final tally, depth location, overlay and CSV therefore refer to the same retraced network.
 
 Earlier sessions may have undergone a second boundary smoothing after line extraction. Restoring a session keeps its measured lines and depth associations. Reanalyse a copy to compare revisions.
 
@@ -438,9 +444,11 @@ Interpret ridge results as conditional on the 4/a classification. With side anal
 
 The detector searches the photograph at its working resolution. Default settings use All features, either contrast polarity, lengths 0.8–80 mm and sensitivity s = 50 on a 1–100 scale. Trunk tilt and margin start at zero. Length means the longer span of an outline along its principal axes. Convert the search bounds to pixels with q, enforce a minimum of two pixels and cap the maximum at the image diagonal.
 
-Combined surveys offer two additional targets. Test only pixels in the selected class. Transverse lenticels use dark local contrast by default, or its reverse with Light features. Compare radius 0.22 mm with 2.4 mm. Require at least 2.4 mm length, aspect ratio at least 1.5 and angle within 30° of the transverse axis. This suppresses thin axial cracks. Short gaps may merge along the same axis only if the connecting path stays in the sampled surface.
+Two targets are also available for combined surveys. Test only pixels in the selected class. Transverse lenticels use dark local contrast by default, or its reverse with Light features. Compare radius 0.22 mm with 2.4 mm. Require at least 2.4 mm length, aspect ratio at least 1.5 and angle within 30° of the transverse axis. This suppresses thin axial cracks. Short gaps may merge along the same axis only if the connecting path stays in the sampled surface.
 
 Reddish-brown lenticels use red minus green plus 0.24 times the red–blue difference. Take the smaller of the fine mean minus 22 and 1.6 times the fine minus broad mean. This target uses chromatic contrast independently of the light/dark setting. For both targets the response threshold falls linearly with sensitivity. At 50 the threshold is 14 for transverse and 12 for warm marks. Keep thicknesses of 0.32–5.5 mm, aspect ratios up to 18 and convex occupancy of at least 0.37. Warm marks with elongation above 1.8 must also be transverse. Colour and shape are evidence for review. These thresholds have no independent species-level validation.
+
+For Transverse lenticels with Dark features selected on the entire microquadrat, check for broad dark marks on an even background. Sample 0.22 mm radius means on a regular grid. With at least 100 samples, take the median minus the 10th percentile. If this gap is at least 60 levels and at least three times the distance from the median to the 90th percentile, compare each 0.4 mm radius mean with the median. At sensitivity 50 the required drop is two thirds of the gap. Multiply this requirement by 1.5 minus sensitivity divided by 100. In this case allow widths up to 9 mm and connected areas up to 250 mm². Keep separate components apart. Touching marks may still merge. Searches restricted to ridges or fissures retain the local rule.
 
 Compute local means from a summed-area table of integer brightness values.
 
@@ -670,7 +678,7 @@ Validate band membership against independently drawn rows. Compare the same sear
 
 ## 23. Software architecture and reproducibility
 
-Fresh fissure classifications record 1.0-r6 in Segmentation_Version. The application version remains 1.0. OpenCV starts each image with random seed 0. Both k-means calls use the iteration limit and centre displacement tolerance. Each directional closing starts from the original colour mask. The union therefore cannot propagate a bridge from one direction into another. Measurements use stable copies of component statistics when WebAssembly memory grows. Older masks retain their recorded source when reopened. Reclassification can change measurements, so keep the original sessions and apply the same revision to a comparison series.
+Fresh fissure classifications record 1.0-r7 in Segmentation_Version. The application version remains 1.0. OpenCV starts each image with random seed 0. Both k-means calls use the iteration limit and centre displacement tolerance. Each directional closing starts from the original colour mask. The union therefore cannot propagate a bridge from one direction into another. Measurements use stable copies of component statistics when WebAssembly memory grows. Older masks retain their recorded source when reopened. Reclassification can change measurements, so keep the original sessions and apply the same revision to a comparison series.
 
 The importer checks calibration, mask dimensions and class membership, distinct fissure identifiers and junction totals. A missing ridge mask can be reconstructed as the complement of the fissure and side masks. A missing side mask is ambiguous when side analysis was enabled. Inconsistent coverage or geometry can produce an incomplete result. A depth with conflicting units is excluded. Derived display lines in older archives need not match the original raster pixel for pixel.
 

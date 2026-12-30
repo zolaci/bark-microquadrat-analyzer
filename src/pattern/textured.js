@@ -149,6 +149,24 @@ export function texturedSearch(image, mean, mask, px, settings) {
   return { method: 'groups', features };
 }
 
+// A large dark lenticel can fill its local window. On a fairly even
+// pale background estimate contrast from the two populations instead.
+// Limit this to explicit dark searches on the whole microquadrat.
+function darkStripReference(image, mean, fine) {
+  const { width, height, included } = image;
+  const step = Math.max(1, Math.floor(Math.sqrt(width * height / 18000)));
+  const levels = [];
+  for (let y = 0; y < height; y += step) for (let x = 0; x < width; x += step) {
+    if (included(y*width+x)) levels.push(mean(x,y,fine));
+  }
+  if (levels.length < 100) return null;
+  levels.sort((a,b) => a-b);
+  const decile = n => levels[Math.floor(n * levels.length / 10)];
+  const background = decile(5), gap = background - decile(1);
+  if (gap < 60 || gap < 3 * (decile(9) - background)) return null;
+  return { background, gap };
+}
+
 // In combined bark the strongest contrast often belongs to an axial crack.
 // Seek compact warm islands or contrast sustained across the trunk instead.
 // All box means and all centres are restricted to the requested 4/a class.
@@ -157,13 +175,17 @@ export function lenticelSearch(image, mean, mask, px, settings) {
   const warm = settings.target === 'warmLenticel';
   const axis = settings.axisDeg * Math.PI / 180;
   const fine = Math.max(1, Math.round(0.22 * px)), wide = Math.max(2, Math.round(2.4 * px));
-  const table = new Float32Array((w+1)*(h+1));
-  const channel = warm ? fieldMean(table, image, (_, __, i) =>
+  const dark = !warm && settings.tone === 'dark' && !image.support
+    ? darkStripReference(image, mean, fine) : null;
+  const channel = warm ? fieldMean(new Float32Array((w+1)*(h+1)), image, (_, __, i) =>
     data[i] - data[i+1] + 0.24*(data[i] - data[i+2])) : mean;
   const threshold = (warm ? 12 : 14) * (1.5 - settings.sensitivity / 100);
+  const radius = dark ? Math.max(1, Math.round(0.4 * px)) : fine;
   const response = (x,y) => {
-    const local = channel(x,y,fine);
+    const local = channel(x,y,radius);
     if (warm) return Math.min(local-22, (local-channel(x,y,wide))*1.6);
+    // At sensitivity 50 require two thirds of the dark-to-background gap.
+    if (dark) return (dark.background - local) * 21 / dark.gap;
     const diff = local - channel(x,y,wide);
     return settings.tone === 'light' ? diff : -diff;
   };
@@ -176,11 +198,11 @@ export function lenticelSearch(image, mean, mask, px, settings) {
   for (let p = w+1; p < mask.length-w; p++) {
     if (mask[p] !== 1) continue;
     const { count, y0, y1 } = flood(mask, w, p, 1);
-    if (count < Math.max(6, px*px*(warm ? 0.24 : 0.55)) || count > 110*px*px) continue;
+    if (count < Math.max(6, px*px*(warm ? 0.24 : 0.55)) || count > (dark ? 250 : 110)*px*px) continue;
     const contour = outline(mask, p, w, left, right, y0, y1, mean, -1, -Infinity);
     if (!contour || contour.solidity < 0.37) continue;
     const f = boundary(contour, w, h);
-    if (!eligible(f.x,f.y) || f.minor < 0.32*px || f.minor > 5.5*px || f.aspect > 18) continue;
+    if (!eligible(f.x,f.y) || f.minor < 0.32*px || f.minor > (dark ? 9 : 5.5)*px || f.aspect > 18) continue;
     const across = Math.abs(Math.sin(f.angle - axis)) <= 0.50;
     if (warm ? (!across && f.aspect > 1.8) : (!across || f.aspect < 1.5 || f.major < 2.4*px)) continue;
     let sum = 0;
@@ -193,5 +215,7 @@ export function lenticelSearch(image, mean, mask, px, settings) {
     features.push(f);
     if (features.length >= 4 * MAX_OBJECTS) break;
   }
-  return warm ? features : joinStrips(features, image);
+  // The global threshold already includes the dark interior. Preserve
+  // separate neighbours when their tips nearly touch.
+  return warm || dark ? features : joinStrips(features, image);
 }

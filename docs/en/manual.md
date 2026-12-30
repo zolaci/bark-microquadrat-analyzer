@@ -184,7 +184,7 @@ Compare the spacing in each pair. The depth classes describe field measurements.
 ![Princess tree (Paulownia tomentosa). Try 4/a, Reddish-brown, for these widely spaced, shallow orange-brown grooves.](../figures/paulownia.jpg)
 ![Ginkgo (Ginkgo biloba). Try 4/a, Light, for pale fissure bottoms. Verify the widely spaced, deep grooves in the field.](../figures/ginkgo.jpg)
 
-Enable Side analysis to distinguish sides from ridges and support surface estimates. Click Run analysis. Keep a copy of your results before repeating the analysis because a new run replaces earlier readings. Changes to the sliders take effect on the next run. Statistics and saved results show the values used for the completed run.
+Leave Side analysis off when the walls are barely visible. Enable it when you can distinguish the sloping walls from the ridge tops and need a surface estimate. On bark with reddish grooves, check that bright, shiny tops remain green and the darker flanks appear magenta. A dark patch alone is insufficient evidence of a wall. Click Run analysis. Keep a copy of your results before repeating the analysis because a new run replaces earlier readings. Changes to the sliders take effect on the next run. Statistics and saved results show the values used for the completed run.
 
 Compare the colours with the bark. If no fissures were found, check the tone and crop. For low contrast, a completely filled mask or incomplete results, check the source, lighting and scale and rerun. Missing values appear as N/A or empty cells. A missing measurement is different from zero.
 
@@ -242,6 +242,8 @@ For a missed feature, choose Add centre inside Review to record one count. To me
 On a repeat search an added centre keeps its ID and belongs to Added features. If the detector finds a matching outline around the mark, the dot moves to its area centroid. Otherwise the point remains a count without a size. Redraw it to supply your own boundary.
 
 Open Advanced settings only when you need to adjust the search or measurement.
+
+For broad, dark horizontal lenticels on even pale bark, try Transverse lenticels and Dark features on the microquadrat. Start with a length range of 2–30 mm and sensitivity 30. Check for merged neighbours and missing faint marks. Exclude scars and flake edges before reporting density.
 
 Sensitivity starts at 50. Raise it to find fainter marks, or lower it if the search picks up shadows. Target and Contrast let you narrow the search by type and by how light or dark the marks are. The default length range is 0.8–80 mm. Check these limits if small or long features are missing.
 

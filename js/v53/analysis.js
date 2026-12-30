@@ -49,7 +49,7 @@ export function runV53(cv, image, params, progress) {
   const mask = (data) => (data ? { data, width, height } : null);
   const base = {
     snapshot,
-    methodRevision: stored ? stored.methodRevision : refine ? '1.0-r6' : '1.0-r2',
+    methodRevision: stored ? stored.methodRevision : refine ? '1.0-r7' : '1.0-r2',
     randomSeed: stored ? stored.randomSeed : 0,
     paramsUsed: { ...settings, pxPerCm: p },
     sourceVersion: stored?.sourceVersion ?? APP_VERSION,

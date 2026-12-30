@@ -184,7 +184,7 @@ A képeken a barázdák elrendezését figyelje meg. A mélységet a terepen mé
 ![Illatos császárfa (Paulownia tomentosa). 4/a, Vörösesbarna. Kövesse a ritkán álló, sekély, narancsbarna barázdákat.](../figures/paulownia.jpg)
 ![Kínai páfrányfenyő (Ginkgo biloba). 4/a, Világos a halvány barázdaaljakhoz. A ritka barázdák mélységét terepen ellenőrizze.](../figures/ginkgo.jpg)
 
-Az oldalak elemzésével elkülönítheti az oldalakat az ormóktól és becsülheti a felszínt. Indítsa el az elemzést. Újabb futtatás előtt mentsen, mert az új eredmények felváltják a korábbi méréseket. A csúszkák módosítása a következő futtatáskor érvényesül. A statisztika és az eredményfájlok a befejezett elemzés beállításait mutatják.
+Ha az oldalak alig láthatók, hagyja kikapcsolva az oldalak elemzését. Akkor kapcsolja be, ha a lejtős oldalak jól elkülönülnek az ormótetőktől, és felszínbecslésre van szüksége. Vöröses barázdák esetén ellenőrizze, hogy a világos, fénylő ormótetők zöldek, a sötétebb oldalak bíborszínűek maradnak-e. Egy sötét folt önmagában még nem bizonyítja az oldal jelenlétét. Indítsa el az elemzést. Újabb futtatás előtt mentsen, mert az új eredmények felváltják a korábbi méréseket. A csúszkák módosítása a következő futtatáskor érvényesül. A statisztika és az eredményfájlok a befejezett elemzés beállításait mutatják.
 
 Vesse össze a színeket a kéreggel. Ha nincs találat, ellenőrizze a tónust és a kivágást. Gyenge kontraszt, az egész képet kitöltő barázdamaszk vagy hiányos eredmény esetén ellenőrizze a felvételt, a megvilágítást és a léptéket. Az N/A és az üres cella hiányzó értéket jelöl. Ezt különítse el a nullától.
 
@@ -242,6 +242,8 @@ Az Ellenőrzés során a Középpont eszközzel egy érintéssel rögzítheti a 
 Új kereséskor a felvett középpont megtartja azonosítóját és a Hozzáadott képletek között marad. Ha a kereső megfelelő körvonalat talál körülötte, a pont annak területi súlypontjába kerül. Egyébként méret nélküli megfigyelés marad. Saját körvonalat az újrarajzolással adhat meg.
 
 A Speciális beállítások részt csak akkor nyissa meg, ha változtatni szeretne a keresésen vagy a mérésen.
+
+Egyenletes, világos kérgen látható széles, sötét, vízszintes paraszemölcsöknél válassza a teljes mikrokvadrátot, a Keresztirányú paraszemölcsök és a Sötét képletek beállítást. Kezdjen 2–30 mm-es hossztartománnyal és 30-as érzékenységgel. Ellenőrizze az összeolvadt és a kimaradt képleteket. A sűrűség meghatározása előtt zárja ki a hegeket és a leváló kéreg széleit.
 
 Az Érzékenység alapértéke 50. Halvány képleteknél próbálja növelni, ha pedig a keresés árnyékokat is megjelöl, csökkentse. A Vizsgált képlet és a Kontraszt mezővel a képletek típusa és világossága szerint szűkítheti a keresést. Az alapértelmezett hossztartomány 0,8–80 mm. Ha apró vagy hosszú képletek maradnak ki, ellenőrizze ezeket a határokat.
 

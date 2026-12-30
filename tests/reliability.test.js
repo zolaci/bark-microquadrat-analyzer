@@ -9,7 +9,7 @@ import {Batch,inventory} from '../src/io/batch.js';
 import {linkColour} from '../js/v53/colour.js';
 import {pyRound} from '../js/pipeline/analysis_v50.js';
 import {topAreaMask} from '../js/algorithms/area_rules.js';
-import {combinedMasks} from '../js/v53/combined.js';
+import {combinedMasks, recoverLightBands} from '../js/v53/combined.js';
 import {runV53} from '../js/v53/analysis.js';
 import {checkDimensions,checkScale} from '../src/algorithms/limits.js';
 
@@ -127,7 +127,7 @@ test('current tracer covers narrow final regions and stays inside the classified
     analyzeSides:true, fissureTone:'Reddish-brown', snapshot:{ width,height },
   });
   assert.equal(a.status,'ok');
-  assert.equal(a.methodRevision, '1.0-r6');
+  assert.equal(a.methodRevision, '1.0-r7');
   assert.equal(a.fissureMetrics.length,2);
   assert.equal(Object.keys(a.fissureBottomPts).length,2);
   for (const lines of Object.values(a.fissureBottomPts)) {
@@ -229,5 +229,63 @@ test('warm bands on dim bark retain ridge surfaces and Mixed recovers a transver
         masks.fusedMat.delete();
       }
     }
+  }
+});
+
+test('a dark flank wider than the local window stays separate from a shiny ridge', () => {
+  for (const pxPerCm of [40,80]) {
+    const width = 10*pxPerCm, height = 4*pxPerCm;
+    const data = new Uint8ClampedArray(width*height*4);
+    for (let i=0; i<width*height; i++) {
+      const u = (i%width)/pxPerCm;
+      const groove = Math.abs(u-2)<.18 || Math.abs(u-8)<.18;
+      const g = u>4 && u<6 ? 150 : 75;
+      data.set(groove ? [116,61,45,255] : [g+4,g,g-4,255], 4*i);
+    }
+    const at = x => width*(height/2) + x*pxPerCm;
+    for (const mixed of [true,false]) {
+      const on = combinedMasks(cv, {width,height,data}, {pxPerCm,analyzeSides:true}, mixed);
+      const off = combinedMasks(cv, {width,height,data}, {pxPerCm,analyzeSides:false}, mixed);
+      try {
+        assert.equal(on.sides[at(3)],255);
+        assert.equal(on.sides[at(5)],0);
+        assert.equal(on.fusedMat.data[at(2)],255);
+        assert.equal(on.fusedMat.data[at(3)],0);
+        assert.deepEqual(on.fusedMat.data,off.fusedMat.data);
+        assert.ok(!off.sides.some(Boolean));
+      } finally {
+        on.fusedMat.delete();
+        off.fusedMat.delete();
+      }
+    }
+  }
+});
+
+test('Light recovers axial bands only after an empty or saturated colour result', () => {
+  const size = 400;
+  const bgr = new cv.Mat(size,size,cv.CV_8UC3);
+  const mask = new cv.Mat(size,size,cv.CV_8UC1);
+  try {
+    for (const vertical of [true,false]) {
+      const source = bgr.data;
+      for (let i=0; i<size*size; i++) {
+        const axis = vertical ? i%size : Math.floor(i/size);
+        source.fill(axis%80<10 ? 160 : 90,3*i,3*i+3);
+      }
+      for (const initial of [0,255]) {
+        mask.data.fill(initial);
+        recoverLightBands(cv,bgr,mask,40);
+        assert.equal(mask.data[100*size+83],vertical ? 255 : initial);
+        assert.equal(mask.data[100*size+120],vertical ? 0 : initial);
+      }
+      mask.data.fill(0);
+      mask.data.fill(255,0,40*size);
+      const before = mask.data.slice();
+      recoverLightBands(cv,bgr,mask,40);
+      assert.deepEqual(mask.data,before);
+    }
+  } finally {
+    mask.delete();
+    bgr.delete();
   }
 });

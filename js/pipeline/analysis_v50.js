@@ -41,7 +41,7 @@ import {
 import { FISSURE_TONES, runToneSegmentation } from '../../src/algorithms/segmentation.js';
 import { classifyRidgeAndSide } from '../../src/algorithms/ridgeSideClassify.js';
 
-import { combinedMasks, closeAxial } from '../v53/combined.js';
+import { combinedMasks, closeAxial, recoverLightBands } from '../v53/combined.js';
 const VALID_TONES = new Set(Object.values(FISSURE_TONES));
 
 /**
@@ -485,8 +485,10 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     });
     fusedMat = segRes.fusedMat;
     labMat = segRes.labMat ?? new cv.Mat();
-    if (refine && fissureTone === FISSURE_TONES.LIGHT)
+    if (refine && fissureTone === FISSURE_TONES.LIGHT) {
       closeAxial(cv, fusedMat, fusedMat, pxPerCm / 10, 4);
+      recoverLightBands(cv, bgrMat, fusedMat, pxPerCm);
+    }
     const intermediateMasks = segRes.intermediateMasks;
 
     const cleanedMaskData = matToUint8Array(fusedMat);

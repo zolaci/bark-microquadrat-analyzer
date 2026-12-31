@@ -303,3 +303,15 @@ test('long transverse strips keep bright bars but exclude isolated bright specks
   assert.equal(result.objects.length,5);
   assert.ok(result.objects.some(o=>Math.abs(measureObject(o.points,60).center[1]-115)<1));
 });
+
+test('low-contrast bars on smooth bark retain the centre between their two tips', () => {
+  for (const sign of [-1, 1]) {
+    const img = image(400, 400, (x, y) => ((x-200)/50)**2 + ((y-200)/8)**2 <= 1 ? sign*30 : 0);
+    for (const tone of ['both', sign < 0 ? 'dark' : 'light']) {
+      const { objects } = detectPatterns(img, 40, { target: 'acrossLenticel', tone });
+      assert.equal(objects.length, 1);
+      const { center } = measureObject(objects[0].points, 40);
+      assert.ok(Math.hypot(center[0]-200, center[1]-200) < 2);
+    }
+  }
+});

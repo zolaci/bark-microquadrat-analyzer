@@ -124,8 +124,7 @@ function joinStrips(strips, image) {
   return result;
 }
 
-export function texturedSearch(image, mean, mask, px, settings) {
-  const { width: w, height: h, data, included, sizePx: n } = image;
+function hasGrain({ width: w, height: h, included }, mean) {
   // Clean backgrounds with isolated high-contrast shapes benefit from
   // looking for both polarities independently. Probe grain before grouping.
   let grain = 0, samples = 0;
@@ -135,7 +134,12 @@ export function texturedSearch(image, mean, mask, px, settings) {
     if (Math.abs(mean(x,y,0) - mean(x,y,1)) >= 8) grain++;
     samples++;
   }
-  if (!samples || grain < 0.035 * samples) return null;
+  return samples > 0 && grain >= 0.035 * samples;
+}
+
+export function texturedSearch(image, mean, mask, px, settings) {
+  const { width: w, height: h, data, included, sizePx: n } = image;
+  if (!hasGrain(image, mean)) return null;
   // Use fixed thresholds to sample the background. Relax the
   // component thresholds when looking for weaker colour or shadow.
   const relaxation = Math.max(0, settings.sensitivity - 50) / 50;
@@ -256,13 +260,24 @@ export function lenticelSearch(image, mean, mask, px, settings) {
     data[i] - data[i+1] + 0.24*(data[i] - data[i+2])) : mean;
   const threshold = (warm ? 12 : 14) * (1.5 - settings.sensitivity / 100);
   const radius = dark ? Math.max(1, Math.round(0.4 * px)) : fine;
+  // A wide, low-contrast bar can fill most of the background window.
+  // Its tips then pass the threshold while its interior disappears.
+  // On smooth cores, compare against both sides across the short axis.
+  // A real break in the bar has no such support.
+  const smooth = !warm && !dark && !hasGrain(image, mean);
+  const dx = Math.round(wide*Math.sin(axis)), dy = Math.round(wide*Math.cos(axis));
   const response = (x,y) => {
     const local = channel(x,y,radius);
     if (warm) return Math.min(local-22, (local-channel(x,y,wide))*1.6);
     // At sensitivity 50 require two thirds of the dark-to-background gap.
     if (dark) return (dark.background - local) * 21 / dark.gap;
     const diff = local - channel(x,y,wide);
-    return settings.tone === 'light' ? diff : -diff;
+    const sign = settings.tone === 'light' ? 1 : -1;
+    const strength = sign*diff;
+    if (!smooth || strength >= threshold || strength < threshold/4 ||
+        Math.abs(mean(x,y,0)-local) > 2 || !eligible(x-dx,y+dy) || !eligible(x+dx,y-dy)) return strength;
+    const support = Math.min(sign*(local-mean(x-dx,y+dy,fine)), sign*(local-mean(x+dx,y-dy,fine)));
+    return support >= threshold && support <= 2.5*threshold ? support : strength;
   };
   for (let y = 1; y < h-1; y++) for (let x = 1; x < w-1; x++) {
     const i = y*w+x;

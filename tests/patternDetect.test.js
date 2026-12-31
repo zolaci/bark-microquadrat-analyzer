@@ -289,3 +289,17 @@ test('refitting does not drop a dark transverse mark at the aspect threshold', (
     assert.ok(Math.abs(measureObject(objects[0].points,40).center[0]-200.5)<1);
   }
 });
+
+test('long transverse strips keep bright bars but exclude isolated bright specks', () => {
+  const img = image(600,600,(x,y) => {
+    const grain=(x+y)%2 ? 10 : -10;
+    if (x>150 && x<385 && Math.abs(y%150-55)<11 && x%9<6) return grain-86;
+    if (x>170 && x<280 && Math.abs(y-115)<9) return grain+75;
+    if ((x-480)**2+(y-115)**2<45) return grain+80;
+    return grain;
+  });
+  const result=detectPatterns(img,60);
+  assert.equal(result.method,'strips');
+  assert.equal(result.objects.length,5);
+  assert.ok(result.objects.some(o=>Math.abs(measureObject(o.points,60).center[1]-115)<1));
+});

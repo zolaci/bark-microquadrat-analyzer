@@ -255,6 +255,10 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
       const cutoff = r ? sign * (0.6 * local + 0.4 * center) : -Infinity;
       const f = outline(mask, p, w, left, right, y0, y1, mean, sign, cutoff);
       if (!f || f.major < lo || (band && f.major === lo) || f.major > hi) continue;
+      // If the field selected long transverse strips, bright proposals
+      // must satisfy the same geometry as the grouped dark strips.
+      if (field?.method === 'strips' &&
+          (f.major < 10*px || f.aspect < 1.6 || Math.abs(Math.sin(f.angle-axis)) >= 0.5)) continue;
       if (!evaluate(f, image, mean, sign, axis)) continue;
       candidates.push(f);
       // Limit temporary outlines on dense textures while still examining

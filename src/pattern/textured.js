@@ -280,7 +280,10 @@ export function lenticelSearch(image, mean, mask, px, settings) {
     const f = boundary(warm ? contour : recoverCore(contour, w, left, right, y0, y1, mean, sign, image), w, h);
     if (!eligible(f.x,f.y) || f.minor < 0.32*px || f.minor > (dark ? 9 : 5.5)*px || f.aspect > 18) continue;
     const across = Math.abs(Math.sin(f.angle - axis)) <= 0.50;
-    if (warm ? (!across && f.aspect > 1.8) : (!across || f.aspect < 1.5 || f.major < 2.4*px)) continue;
+    // Keep an eligible transverse component when refitting its pixel
+    // corners moves the measured aspect just under the search threshold.
+    const elongated = f.aspect >= 1.5 || (contour.aspect >= 1.5 && f.major+1 >= 1.5*f.minor);
+    if (warm ? (!across && f.aspect > 1.8) : (!across || !elongated || f.major < 2.4*px)) continue;
     let sum = 0;
     for (let i = p; i > 0; i = -mask[i]) sum += response(i%w, Math.floor(i/w));
     f.sign = warm ? 2 : settings.tone === 'light' ? 1 : -1;

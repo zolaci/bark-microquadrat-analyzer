@@ -98,8 +98,13 @@ async function run() {
   const settings = settingsFromForm(state);
   if (!settings) return;
   const changedArea = state.pattern && state.pattern.settings.area !== settings.area;
+  const previous = state.pattern?.settings.target;
+  const changedStructure = previous !== settings.target &&
+    (structures.includes(previous) || structures.includes(settings.target));
   if (changedArea && state.pattern.objects.length && !confirm(label('switchArea'))) return;
-  const pattern = changedArea ? newPattern(settings) : { ...(state.pattern || newPattern(settings)), settings };
+  if (!changedArea && changedStructure && state.pattern?.objects.some(o => o.status !== 'pending') &&
+      !confirm(label('switchStructure'))) return;
+  const pattern = changedArea || changedStructure ? newPattern(settings) : { ...(state.pattern || newPattern(settings)), settings };
   const examples = pattern.objects.filter(o => o.status !== 'pending');
   if (examples.length >= MAX_OBJECTS) return notify.warn(label('limit'));
   if (state.patternEdit?.draft.length && !confirm(label('discard'))) return;

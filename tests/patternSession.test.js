@@ -128,3 +128,28 @@ test('one-scale results keep their provenance in .bark, CSV and mixed exports', 
   assert.equal(one[key],'single_scale_above');
   assert.equal(plain[key],'');
 });
+
+for (const target of ['stripe','scale','plate']) {
+  test(target+' survives combined archive and CSV without changing fissures', async () => {
+    const state=sample('ridge');
+    state.analysis.paramsUsed.refineChannels=true;
+    state.analysis.methodRevision='1.0-r8-channels';
+    state.pattern=withDetections(newPattern({...defaultSettings, target}),{
+      method:target, truncated:false, objects:[{kind:target, score:0.9, points:[[15,0],[24,0],[24,100],[15,100]]}],
+    },100,100);
+    const bytes=await createBarkArchive(state,codecs);
+    const decoded=await decodeBarkArchive(bytes,codecs);
+    assert.deepEqual(decoded.pattern,state.pattern);
+    assert.deepEqual(decoded.analysis.fissureMask,state.analysis.fissureMask);
+    assert.equal(decoded.analysis.paramsUsed.refineChannels,true);
+    const [names,row]=parseCsv(buildCsvString(state));
+    assert.equal(row[names.indexOf('Pattern_'+target+'Count')],'1');
+    assert.equal(row[names.indexOf('Pattern_edgeCount')],'1');
+    assert.equal(row[names.indexOf('Pattern_reviewed_count')],'0');
+    // Simulate the previous schema without the new surface columns.
+    const keep=names.map(n=>!/^Pattern_(reviewed_)?(stripe|plate|scale)/.test(n));
+    const legacy=[names,row].map(r=>r.filter((_,i)=>keep[i]).join(',')).join('\n');
+    const merged=mergeCsvTexts([{name:'old.csv',text:legacy},{name:'new.csv',text:buildCsvString(state)}]);
+    assert.equal(merged.rowCount,2);
+  });
+}

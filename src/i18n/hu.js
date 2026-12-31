@@ -23,6 +23,7 @@ const hu = {
   'pattern.needRidges': "Előbb azonosítsa az ormókat a 4/a lépésben.",
   'pattern.noRidges': "A kiválasztott terület üres. Ellenőrizze a 4/a eredményét vagy csökkentse a margót.",
   'pattern.outsideRidge': "A képlet középpontját a kiválasztott területre helyezze.",
+  'pattern.switchStructure': 'A felszíni képlet típusának váltása törli az ellenőrzött képleteket. Ha mindkét eredményt meg szeretné tartani, előbb mentse a munkamenetet. Folytatja?',
   'pattern.switchArea': "Másik terület elemzése lecseréli az összes 4/b képletet és az ellenőrzés eredményét. Folytatja?",
   'pattern.resetRidgeDepths': "A 4/a térkép cseréje törli a kapcsolódó mintázatelemzést és a mélységadatokat. Folytatja?",
   'pattern.resetRidge': "A 4/a térkép cseréje törli a kapcsolódó mintázatelemzést. Folytatja?",

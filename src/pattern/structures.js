@@ -60,9 +60,9 @@ export function structureSearch(image, mean, mask, config) {
   const {target,tone,sensitivity,axisDeg}=config;
   const stripe=target==='stripe', plate=target==='plate';
   const unit=Math.min(w,h)/500;
-  const fine=Math.max(1,Math.round((stripe ? 4 : plate ? 3 : 1.4)*unit));
+  const fine=Math.max(1,Math.round((stripe ? 4 : plate ? 3 : 2.5)*unit));
   const outer=Math.max(fine+2,Math.round((stripe ? 36 : 17)*unit));
-  const threshold=(stripe ? 9 : plate ? 22 : 12)*(1.5-sensitivity/100);
+  const threshold=(stripe ? 9 : plate ? 22 : 15)*(1.5-sensitivity/100);
   let median=0;
   if (plate) {
     const hist=new Uint32Array(256);
@@ -81,7 +81,7 @@ export function structureSearch(image, mean, mask, config) {
     mask[p]=delta>0 ? 1 : 2;
   }
   const queue=new Int32Array(w*h), features=[];
-  const minArea=Math.max(12,unit*unit*(plate ? 550 : stripe ? 140 : 32));
+  const minArea=Math.max(12,unit*unit*(plate ? 550 : stripe ? 140 : 80));
   for (let p=0;p<mask.length;p++) {
     if (mask[p]<=0) continue;
     const sign=mask[p]===1 ? 1 : -1;
@@ -112,13 +112,18 @@ export function structureSearch(image, mean, mask, config) {
       }
       if (support.some((v,j) => samples[j] && v < threshold*samples[j]*0.55)) continue;
     } else if (f.aspect>5 || f.fill<0.24) continue;
-    let level=0,contrast=0;
+    let level=0,contrast=0,peak=0;
     for (let j=0;j<count;j++) {
       const q=queue[j], x=q%w, y=Math.floor(q/w);
       const v=mean(x,y,fine);
       level+=v;
-      contrast+=Math.abs(v-(plate ? median : mean(x,y,outer)));
+      const difference = Math.abs(v-(plate ? median : mean(x,y,outer)));
+      contrast+=difference;
+      peak=Math.max(peak,difference);
     }
+    // A broad scale needs at least one well-supported core. Reject
+    // residual flecks of fine grain on otherwise even surfaces.
+    if (!stripe && !plate && peak < 2.25*threshold) continue;
     f.level=level/count;
     f.contrast=contrast/count;
     f.score=Math.min(1,0.44+0.12*f.fill+0.15*f.contrast/threshold);

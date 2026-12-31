@@ -35,6 +35,7 @@ const en = {
   'pattern.needRidges': "Run 4/a first to identify ridges.",
   'pattern.noRidges': "The selected area is empty. Check 4/a or reduce the margin.",
   'pattern.outsideRidge': "Place the feature centre inside the selected area.",
+  'pattern.switchStructure': 'Changing surface type replaces the reviewed patterns. Save the current session first if you need both. Continue?',
   'pattern.switchArea': "Running on a different area replaces all 4/b features and review decisions. Continue?",
   'pattern.resetRidgeDepths': "Replacing the 4/a map clears this pattern analysis and all depth readings. Continue?",
   'pattern.resetRidge': "Replacing the 4/a map clears this pattern analysis. Continue?",

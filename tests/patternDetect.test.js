@@ -280,3 +280,12 @@ test('a compact raised feature with light and shaded faces produces one proposal
   assert.ok(Math.hypot(m.center[0]-90,m.center[1]-70)<2);
   assert.ok(m.widthMm > 6 && m.widthMm < 9);
 });
+
+test('refitting does not drop a dark transverse mark at the aspect threshold', () => {
+  for (const sign of [-1,1]) {
+    const field = image(400,400,(x,y) => ((x-200)/12)**2+((y-200)/8)**2<=1 ? sign*60 : 0);
+    const {objects}=detectPatterns(field,40,{target:'acrossLenticel'});
+    assert.equal(objects.length,1);
+    assert.ok(Math.abs(measureObject(objects[0].points,40).center[0]-200.5)<1);
+  }
+});

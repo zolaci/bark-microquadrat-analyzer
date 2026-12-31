@@ -10,13 +10,14 @@ Use Node 24, run `npm ci`, `npm test` and `npm run build`, then serve the produc
 - [Measurements and sessions](../tests/v53.test.js) covers historical inputs, depth integration, invalid archives, OpenCV clustering and export consistency.
 - [Batch output](../tests/v50_batch.test.js), [image formats](../tests/io_and_formats.test.js) and [worker recovery](../tests/workerClient.test.js) cover simulated write failures, image orientation and worker timeouts.
 
-## Phone checks
+## Desktop and phone checks
 
 With Python Playwright installed and Chromium on the system path, run these checks against the production preview on localhost.
 
+- [Calibration and saved sessions](../tools/check_calibration.py) with `python tools/check_calibration.py http://localhost:4173/` checks mark placement after scrolling, duplicate clicks, interrupted traces, clearing the lower scale and setting the width before 4/b.
 - [Live camera](../tools/check_camera.py) with `python tools/check_camera.py http://localhost:4173/` uses Chromium’s simulated camera. It checks video-only access, permission denial and retry, cleanup after cancellation or a late response, capture, review, retake, video-frame fallback and preservation of the session until acceptance. It then uses the 3060 × 4080 reference photo as a camera frame in an emulated Pixel 7 viewport to check portrait framing.
 - [Phone controls](../tools/check_mobile.py) with `python tools/check_mobile.py http://localhost:4173/` exercises taps and swipes across all four settings, the native camera picker, cancellation, one-finger aiming, direct touch, pinching, calibration, rectification, patch and depth tools, crop, box zoom and rotation. It supplies a fixture to the file chooser and checks the exported session after edits.
-- [Guided demos](../tools/check_demo.py) with `python tools/check_demo.py http://localhost:4173/` exercises all three tours on desktop and a touch viewport. It checks the bundled files against the originals in `demo` and `test_images`, swipe navigation, canceling and retrying an arrow selection, editing graduation marks, calibration, cropping and analysis. It opens the exported .bark archives to verify the source name, image dimensions and 10 cm width, then checks that the original session survives each tour.
+- [Guided demos](../tools/check_demo.py) with `python tools/check_demo.py http://localhost:4173/` exercises all four tours on desktop and a touch viewport. It checks the bundled files against the originals in `demo` and `test_images`, swipe navigation, canceling and retrying an arrow selection, editing graduation marks, calibration, cropping and analysis. It opens the exported .bark archives to verify the source name, image dimensions and 10 cm width, then checks that the original session survives each tour.
 
 The [pattern checks](../tools/check_patterns.py) use Playwright’s Pixel 5 and iPhone 13 profiles. Install the matching engines with `python -m pip install playwright==1.62.0` and `python -m playwright install --with-deps chromium webkit`. Run both cases against the preview.
 

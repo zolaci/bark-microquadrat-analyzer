@@ -1,4 +1,5 @@
 import { restricted } from './pattern/area.js';
+import { graduationProjection } from './algorithms/geometry.js';
 import { inspectingFeatures, viewingPatterns } from './pattern/view.js';
 import { downloadBlob } from './io/download.js';
 import { initPatterns, openPatternPanel, enterReview } from './pattern/controller.js';
@@ -38,7 +39,7 @@ import { t, browserLanguage, setLanguage, applyTranslationsToDOM, onLanguageChan
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
 import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
 import { initCanvasView, setImage, clearImage, clearOverlayCache,
-         clearTransientPreviews, getPreviewGraduationPoint, dismissPointer, togglePrecision,
+         clearTransientPreviews, dismissPointer, togglePrecision,
          resetView, zoomIn, zoomOut, render } from './image/CanvasView.js';
 import { extractImageData, imageDataToHtmlImage, encodeCanvasPng }      from './image/imageUtils.js';
 import { computeInteractiveCropRect, computeMarginCropRows,
@@ -48,7 +49,7 @@ import { initAnalysisWorker, retryAnalysisWorker, onOpenCVStatusChange,
          projectPointOnPolyline, extractSubsegment,
          sortPointsAlongPolyline, getNearestPointIndex, computeCalibratedCmCoords, singleScaleOptions,
          recalculate3dSideGeometry, computeEcologicalIndices } from './algorithms/index.js';
-import { initPanels } from './ui/panels.js';
+import { initPanels, setPanelExpanded } from './ui/panels.js';
 import { initTopBar } from './ui/topbar.js';
 import { instruction, setCanvasStatus, setStatusIndicator } from './ui/guide.js';
 import { welcome, askImageWidthCm, askFissureDepthMm,
@@ -135,8 +136,10 @@ function _initUI() {
           setState({image:null, imageData:null, mode:null, pattern:null, analysis:getInitialAnalysisState()});
         }
         const input = file.getFile ? await file.getFile() : file;
-        await _loadImage(input, width, tone);
-        return getState();
+        const loaded = await _loadImage(input, width, tone);
+        const state = getState();
+        if (!loaded || loaded !== state.image) throw Error(t('batch.read'));
+        return state;
       },
       async analyze(input) {
         const analysis = await analyzePicture(input, runAnalysisPipeline);
@@ -279,7 +282,7 @@ function cancelTool() {
 
 function _initKeyboardShortcuts() {
   document.addEventListener('keydown', (e) => {
-    if (document.querySelector('#demo-dialog') || ['running','stopping'].includes(getState().batch?.phase)) return;
+    if (document.querySelector('#demo-dialog') || ['running','stopping','saving'].includes(getState().batch?.phase)) return;
     if (document.querySelector('.modal-overlay')) return;
     // Skip if focus is in an input/textarea
     if (e.key!=='Escape' && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
@@ -556,7 +559,7 @@ async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
     if (batchTone !== null) {
       setStatusIndicator('ok', t('status.loaded'));
       setCanvasStatus(file.name);
-      return;
+      return loaded.element;
     }
     // Status feedback
     const statusMsg = () => t('toast.imageLoaded',{filename:loaded.info.filename})+
@@ -832,7 +835,7 @@ async function _inspect(state,point) {
   }
 }
 
-async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
+async function _handleCanvasLeftClick(imgX, imgY) {
   const state = getState();
   if (!state.image || state.busy || !state.mode) return;
 
@@ -841,26 +844,25 @@ async function _handleCanvasLeftClick(imgX, imgY, extra = {}) {
   if (state.mode === 'INSPECT') return _inspect(state,p);
 
   if (state.mode === 'DRAW_POLYLINE') {
-    const nextPoly = [...(state.rectification.tempPolyline || []), p];
+    const points = state.rectification.tempPolyline;
+    const last = points.at(-1);
+    if (last && last[0] === imgX && last[1] === imgY) return;
+    const nextPoly = [...points, p];
     setState({ rectification: { tempPolyline: nextPoly } });
     return;
   }
 
   if (state.mode === 'EDIT_POINTS' && state.rectification.currentLine) {
     if (removeGraduationActive()) return _handleCanvasRightClick(imgX, imgY);
-    const previewPt = extra.previewGraduationPt ?? getPreviewGraduationPoint();
-    if (previewPt) {
-      const curLine = state.rectification.currentLine;
-      const updatedPts = sortPointsAlongPolyline(
-        [...(curLine.points || []), [previewPt[0], previewPt[1]]],
-        curLine.polyline,
-      );
-      setState({
-        rectification: {
-          currentLine: { ...curLine, points: updatedPts },
-        },
-      });
-    }
+    const line = state.rectification.currentLine;
+    const hit = graduationProjection(line, p, state.view.scale);
+    if (!hit) return;
+    const [x,y] = hit.projPt;
+    // Double taps and repeated clicks past an endpoint project to the same
+    // division. Counting it twice would distort all subsequent intervals.
+    if (line.points.some(([u,v]) => Math.hypot(u-x, v-y) < 1e-6)) return;
+    const points = sortPointsAlongPolyline([...line.points, hit.projPt], line.polyline);
+    setState({ rectification: { currentLine: { ...line, points } } });
     return;
   }
 
@@ -1264,6 +1266,7 @@ async function _applyTransformedWorkingImage(newImageData, extraState = {}) {
 function _handleStartPolyline() {
   const state = getState();
   if (!state.image || state.busy || state.rectification.locked) return;
+  if (state.mode === 'DRAW_POLYLINE') return _handleCanvasRightClick();
 
   clearTransientPreviews();
   const scaleTarget = state.rectification.lines.length === 0 ? 'rect.top' : 'rect.bottom';
@@ -1271,7 +1274,6 @@ function _handleStartPolyline() {
   setState({
     mode: 'DRAW_POLYLINE',
     rectification: {
-      tempPolyline: [],
       currentLine: null,
       calibRef1Idx: null,
       calibRef2Idx: null,
@@ -1371,7 +1373,7 @@ function _handleClearActiveScale() {
   setState({
     mode: null,
     rectification: {
-      lines: currentLine || tempPolyline.length ? lines : lines.slice(0,-1),
+      lines: state.mode === 'DRAW_POLYLINE' || currentLine || tempPolyline.length ? lines : lines.slice(0,-1),
       currentLine: null,
       tempPolyline: [],
       calibRef1Idx: null,
@@ -1481,7 +1483,8 @@ async function applyCrop(state, src, cropped) {
   }
   return _applyTransformedWorkingImage(new ImageData(cropped.data, cropped.width, cropped.height), {
     crop: {undoImageData:src, undo:{analysis, rectification, pxPerCm, params, fissureTone,
-      pattern:state.pattern, patternLayers:state.patternLayers}},
+      pattern:state.pattern, patternLayers:state.patternLayers, analysisView:state.analysisView,
+      overlays:state.overlays, samplePlan:state.samplePlan}},
     rectification: {lines:[], currentLine:null, tempPolyline:[], calibRef1Idx:null, calibRef2Idx:null},
   });
 }
@@ -1624,7 +1627,7 @@ async function _handleLoadSessionFile(file) {
       analysis: restored.analysis,
       pattern: restored.pattern,
       patternLayers: restored.patternLayers,
-      analysisView: restored.pattern ? 'pattern' : 'fissure',
+      analysisView: restored.analysisView,
       inspectedPatch: null,
       hoverDepthId: null,
       hoverVx: null,
@@ -1643,8 +1646,13 @@ async function _handleLoadSessionFile(file) {
     });
 
     for (const id of ['input-crop-top','input-crop-bottom']) document.getElementById(id).value = '0.0';
-    if (!restored.pattern && restored.analysis?.fissureMask) {
-      document.querySelector('[data-section="analysis"] .section-header[aria-expanded=false]')?.click();
+    if (restored.pattern || restored.analysis.fissureMask) {
+      setPanelExpanded('analysis', restored.analysisView === 'fissure');
+      setPanelExpanded('pattern', restored.analysisView === 'pattern');
+    }
+    const scale = restored.rectification;
+    if (scale?.tempPolyline.length || scale?.currentLine || scale?.lines.length) {
+      setPanelExpanded('rectification', true);
     }
     setImage(restored.image);
     _showCanvas();

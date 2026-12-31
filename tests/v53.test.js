@@ -309,6 +309,24 @@ test('original Python v50 sample retains source tag and stored lines', async () 
   assert.deepEqual(a.ridgeTopPtsList, saved.ridge_spine_pts);
 });
 
+test('damaged V/X drawing data fails before a session can replace the active picture', async () => {
+  const zip = await JSZip.loadAsync(fixture('grid.bark'));
+  const session = JSON.parse(await zip.file('session.json').async('string'));
+  const junction = session.vx_records[0];
+  for (const patch of [{ points: [] }, { arms: null }, { arms: [[[10, null]]] }, { cls: null }]) {
+    const records = [{ ...junction, ...patch }, ...session.vx_records.slice(1)];
+    zip.file('session.json', JSON.stringify({ ...session, vx_records: records, show_vx: true }));
+    const archive = await zip.generateAsync({ type: 'uint8array' });
+    await assert.rejects(loadBarkSession(archive, codecs), /V\/X/);
+  }
+  // Old archives may have totals but no geometry for displaying the junctions.
+  delete session.vx_records;
+  zip.file('session.json', JSON.stringify(session));
+  const restored = await loadBarkSession(await zip.generateAsync({ type: 'uint8array' }), codecs);
+  assert.deepEqual(restored.analysis.vxRecords, []);
+  assert.equal(restored.analysis.xIndex, session.x_index);
+});
+
 test('batch and single use the same CSV and distinguish QC from failed saves', async () => {
   const { Batch } = await import('../src/io/batch.js');
   const input = await load('crosswise');

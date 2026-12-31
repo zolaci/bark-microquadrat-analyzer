@@ -132,7 +132,7 @@ Ha nincs kiválasztott eszköz, a bal egérgombbal húzhatja a képet. A közép
 
 ## 5. Terepi kép rektifikálása
 
-A Rektifikáció részben válassza az Első skála kijelölése gombot. Két skála esetén kezdje a felsővel. A referenciaskála mentén egymás után kattintva kövesse az ívét is. Jobb kattintással fejezze be. Ellenőrizze, hogy a számozott pontok az osztásjeleken vannak-e. Szükség esetén állítsa az érzékenységet, törölje az aktív referenciaskálát és rajzolja újra.
+A Rektifikáció részben válassza az Első skála kijelölése gombot. Két skála esetén kezdje a felsővel. A referenciaskála mentén egymás után kattintva kövesse az ívét is. Jobb kattintással vagy a Kijelölés kész gombbal fejezze be. Ha közben .bark fájlba menti a munkát, megnyitás után az utolsó ponttól folytathatja a kijelölést. Ellenőrizze, hogy a számozott pontok az osztásjeleken vannak-e. Szükség esetén állítsa az érzékenységet, törölje az aktív referenciaskálát és rajzolja újra.
 
 Éles telefonos felvételen a program a milliméteres beosztást is felismerheti. A jelek melletti számok a sorrendet mutatják. Két szomszédos jel között mindenütt ugyanakkora valós távolság legyen. Ha centiméterenként szeretne jelet, ott húzza a vonalat, ahová már csak a hosszú osztásjelek érnek. Ha még mindig túl sok a jel, koppintással csökkentse az érzékenységet, majd rajzolja újra a vonalat. Kalibrálás előtt minden skálán ellenőrizze, hogy nincs-e hiányzó vagy felesleges jel.
 

@@ -69,6 +69,25 @@ for (const area of ['whole', 'ridge', 'fissure']) {
   });
 }
 
+test('combined sessions reopen on the selected analysis without losing the other masks', async () => {
+  for (const analysisView of ['pattern', 'fissure']) {
+    const state = { ...sample('ridge'), analysisView };
+    const archive = await createBarkArchive(state, codecs);
+    const restored = await decodeBarkArchive(archive, codecs);
+    assert.equal(restored.analysisView, analysisView);
+    assert.deepEqual(restored.pattern, state.pattern);
+    assert.deepEqual(restored.analysis.fissureMask, state.analysis.fissureMask);
+    const zip = await JSZip.loadAsync(archive);
+    delete restored.session.analysis_view;
+    zip.file('session.json', JSON.stringify(restored.session));
+    const legacy = await decodeBarkArchive(await zip.generateAsync({type:'uint8array'}), codecs);
+    assert.equal(legacy.analysisView, 'pattern');
+  }
+  const onlyPattern = { ...sample('whole'), analysisView:'fissure' };
+  const restored = await loadBarkSession(await createBarkArchive(onlyPattern, codecs), codecs);
+  assert.equal(restored.analysisView, 'pattern');
+});
+
 test('older sessions and stale pattern summaries remeasure from saved decisions and geometry', async () => {
   const state = sample('whole');
   const zip = await JSZip.loadAsync(await createBarkArchive(state, codecs));

@@ -29,7 +29,7 @@ import { getLanguage, t } from '../i18n/index.js';
 import { blocksHover, findHoveredVx, buildVxDrawCommands, paintVx, longLabel } from '../../js/overlay/vx_overlay.js';
 import { getState, setState } from '../state/AppState.js';
 import { getNearestPointIndex } from '../algorithms/rectification.js';
-import { projectPointOnPolyline } from '../algorithms/geometry.js';
+import { graduationProjection } from '../algorithms/geometry.js';
 import { computeBoxZoomView } from './cropUtils.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -67,6 +67,7 @@ let _rightDownY = 0;
 let syncScrollbars;
 let pointer = null, cursorFrame = null;
 let calibrationHover = null;
+let guideDirty = false;
 let touchPointer = false;
 let aim;
 const compact = () => document.documentElement.classList.contains('compact');
@@ -98,7 +99,8 @@ function updateCursor() {
     const mark = calibrating && point && !_isPanning && !view.zoomBoxActive && rectification.calibRef2Idx == null
       ? getNearestPointIndex(rectification.currentLine?.points, point, view.scale) : null;
     const nearby = mark === rectification.calibRef1Idx ? null : mark;
-    if (nearby !== calibrationHover) {
+    if (nearby !== calibrationHover || guideDirty) {
+      guideDirty = false;
       calibrationHover = nearby;
       render();
     }
@@ -112,18 +114,19 @@ function updateCursor() {
     const hoverDepthId = !patterns && state.overlays.fissureBottoms && !_isPanning && !(touchPointer && state.mode) &&
       !(aiming && state.view.zoomBoxActive)
       ? nearestDepth(state.analysis.fissureDepthRecords ?? [], point, state.view.scale) : null;
+    const { vxRecords, fissureDepthRecords } = state.analysis;
+    const hoverVx = !patterns && point && !_isPanning && !view.zoomBoxActive &&
+      !(touchPointer ? mode : blocksHover(mode))
+      ? findHoveredVx(vxRecords, point[0], point[1], view.scale) : null;
     if (aiming) {
-      const { vxRecords, fissureDepthRecords } = state.analysis;
-      const hoverVx = !patterns && point && !state.mode && !state.view.zoomBoxActive
-        ? findHoveredVx(vxRecords, point[0], point[1], state.view.scale) : null;
       // Keep values visible below the finger and
       // update both highlights once per frame even on fast touch displays.
       const depth = hoverDepthId != null && fissureDepthRecords.find(r => r.id === hoverDepthId);
       const vx = vxRecords[hoverVx];
       aim.setReading([depth && depthNote(depth), vx && (getLanguage() === 'hu'
         ? t('note.' + vx.cls) + ' ' + vx.kind + ' #' + vx.id : longLabel(vx))].filter(Boolean).join(' · '));
-      if (hoverDepthId !== state.hoverDepthId || hoverVx !== state.hoverVx) setState({hoverDepthId, hoverVx});
-    } else if (hoverDepthId !== state.hoverDepthId) setState({hoverDepthId});
+    }
+    if (hoverDepthId !== state.hoverDepthId || hoverVx !== state.hoverVx) setState({hoverDepthId, hoverVx});
     // Preview the patch under the moving tip. Once confirmed, keep its
     // measurements visible until the next selection.
     const hover = !touchPointer || (compact() ? point && aim.active : !point);
@@ -152,9 +155,6 @@ let _isDraggingCrop = false;
 let _cropStartPt    = null;
 let _cropEndPt      = null;
 
-let _previewPolylinePt = null;
-let _previewGraduationPt     = null;
-let _previewGraduationNormal = null;
 let _windowMouseUpAttached = false;
 
 // The three class masks are mutually exclusive. Cache them together and
@@ -243,13 +243,6 @@ export function clearTransientPreviews() {
   _isDraggingCrop = false;
   _cropStartPt = null;
   _cropEndPt = null;
-  _previewPolylinePt = null;
-  _previewGraduationPt = null;
-  _previewGraduationNormal = null;
-}
-
-export function getPreviewGraduationPoint() {
-  return _previewGraduationPt;
 }
 
 export function clearOverlayCache() {
@@ -337,12 +330,6 @@ export function render(png = false) {
   const { scale, panX, panY, zoomBoxActive } = view;
   const dpr = window.devicePixelRatio || 1;
 
-  if (mode !== 'DRAW_POLYLINE') _previewPolylinePt = null;
-  if (mode !== 'EDIT_POINTS') {
-    _previewGraduationPt = null;
-    _previewGraduationNormal = null;
-  }
-
   if (zoomBoxActive) {
     _canvas.style.cursor = 'zoom-in';
   } else if (mode) {
@@ -415,7 +402,7 @@ export function render(png = false) {
   paintLayers({
     frameAndPreviews:()=>{
       if (patterns) featureNote = drawPatterns(_ctx, current, png);
-      _drawGuides(iw,ih,view,mode,rectification);
+      _drawGuides(iw,ih,view,mode,rectification,png);
       if (!png && calibrationHover != null && (mode === 'CALIB_P1' || mode === 'CALIB_P2')) {
         const point = rectification.currentLine?.points?.[calibrationHover];
         if (point) drawCalibrationTarget(point, calibrationHover, view);
@@ -442,7 +429,7 @@ export function render(png = false) {
   });
 }
 
-function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification) {
+function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification,png) {
   // 5. Calibration scale frame if calibrated (Python: draw_scale_frame)
   _drawScaleFrame(iw, ih, scale, panX, panY);
 
@@ -465,9 +452,12 @@ function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification) {
     );
   }
 
+  // Reproject on every redraw, including wheel/pinch changes without a mouse move.
+  const preview = !png && !zoomBoxActive && !touchPointer && !_isPanning && pointer;
   // 7. Temporary polyline & rubber-band preview during DRAW_POLYLINE
   if (mode === 'DRAW_POLYLINE' && rectification?.tempPolyline?.length > 0) {
-    _drawTempPolyline(rectification.tempPolyline, _previewPolylinePt, scale, panX, panY);
+    const pt = preview && canvasToImageClamped(...pointer);
+    _drawTempPolyline(rectification.tempPolyline, pt && [pt.x, pt.y], scale, panX, panY);
   }
 
   // 8. Interactive crop rectangle preview during CROP_DRAG
@@ -476,8 +466,10 @@ function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification) {
   }
 
   // 9. Graduation mark normal preview during EDIT_POINTS
-  if (mode === 'EDIT_POINTS' && _previewGraduationPt && _previewGraduationNormal) {
-    _drawGraduationPreview(_previewGraduationPt, _previewGraduationNormal, scale, panX, panY);
+  if (mode === 'EDIT_POINTS' && preview) {
+    const {x,y} = canvasToImage(...pointer);
+    const hit = graduationProjection(rectification.currentLine, [x,y], scale);
+    if (hit) _drawGraduationPreview(hit.projPt, hit.normal, scale, panX, panY);
   }
 
   // 10. Box Zoom selection rectangle (canvas coordinates)
@@ -1173,8 +1165,8 @@ function _onMouseDown(e) {
     }
 
     if (_onLeftClick) {
-      const p = mode==='INSPECT' || mode==='PATTERN' ? canvasToImage(cx,cy) : canvasToImageClamped(cx, cy);
-      _onLeftClick(p.x, p.y, { previewGraduationPt: _previewGraduationPt });
+      const p = mode === 'DRAW_POLYLINE' ? canvasToImageClamped(cx,cy) : canvasToImage(cx,cy);
+      _onLeftClick(p.x, p.y);
     }
     return;
   }
@@ -1198,7 +1190,6 @@ function _onMouseMove(e) {
   const rect = _canvas.getBoundingClientRect();
   const cx = e.clientX - rect.left;
   const cy = e.clientY - rect.top;
-  const img = canvasToImage(cx, cy);
 
   touchPointer = false;
   pointer=[cx,cy];
@@ -1225,45 +1216,10 @@ function _onMouseMove(e) {
     return;
   }
 
-  const { mode, rectification, analysis, view } = getState();
-
-  const hoverVx = viewingPatterns(getState()) || blocksHover(mode) ? null : findHoveredVx(analysis.vxRecords, img.x, img.y, view.scale);
-  if (hoverVx !== getState().hoverVx) setState({ hoverVx });
-
-  // Rubber-band polyline preview during DRAW_POLYLINE
-  if (mode === 'DRAW_POLYLINE' && rectification?.tempPolyline?.length > 0) {
-    const clamped = canvasToImageClamped(cx, cy);
-    _previewPolylinePt = [clamped.x, clamped.y];
-    render();
-  } else {
-    _previewPolylinePt = null;
+  const { mode, rectification } = getState();
+  if (mode === 'EDIT_POINTS' || (mode === 'DRAW_POLYLINE' && rectification.tempPolyline.length)) {
+    guideDirty = true;
   }
-
-  // Orthogonal projection preview onto reference scale polyline during EDIT_POINTS (Python lines 1613–1625)
-  if (mode === 'EDIT_POINTS' && rectification?.currentLine?.polyline?.length >= 2) {
-    const clamped = canvasToImageClamped(cx, cy);
-    const { projPt, dist, normal } = projectPointOnPolyline(
-      rectification.currentLine.polyline,
-      [clamped.x, clamped.y],
-    );
-    const oldPt = _previewGraduationPt;
-    if (projPt && (dist * view.scale) < 35) {
-      _previewGraduationPt = projPt;
-      _previewGraduationNormal = normal;
-    } else {
-      _previewGraduationPt = null;
-      _previewGraduationNormal = null;
-    }
-    if (oldPt?.[0] !== _previewGraduationPt?.[0] || oldPt?.[1] !== _previewGraduationPt?.[1]) {
-      render();
-    }
-  } else if (_previewGraduationPt !== null) {
-    _previewGraduationPt = null;
-    _previewGraduationNormal = null;
-    render();
-  }
-
-
 }
 
 function _onMouseUp(e) {
@@ -1279,7 +1235,7 @@ function _onMouseUp(e) {
     _canvas.classList.remove('panning');
     if (wasRightClickNoDrag && _onRightClick && _image) {
       const rect = _canvas.getBoundingClientRect();
-      const img = canvasToImageClamped(e.clientX - rect.left, e.clientY - rect.top);
+      const img = canvasToImage(e.clientX - rect.left, e.clientY - rect.top);
       _onRightClick(img.x, img.y, e.clientX, e.clientY);
     }
   }
@@ -1287,12 +1243,12 @@ function _onMouseUp(e) {
 
 function _onMouseLeave() {
   if (aim?.active) return;
-  if (getState().hoverVx !== null) setState({ hoverVx: null });
+  const { mode } = getState();
+  guideDirty = mode === 'EDIT_POINTS' || mode === 'DRAW_POLYLINE';
   _isPanning = false;
   _canvas.classList.remove('panning');
   pointer=null;
   updateCursor();
-  if(getState().hoverDepthId!=null) setState({hoverDepthId:null});
 }
 
 // ── Touch support ──────────────────────────────────────────
@@ -1322,7 +1278,7 @@ function commitTouch(point, corner) {
   } else if (mode === 'CROP_START' && corner) {
     _onCropComplete?.(corner, point);
   } else {
-    _onLeftClick?.(...point, {previewGraduationPt: mode === 'EDIT_POINTS' ? point : undefined});
+    _onLeftClick?.(...point);
   }
 }
 
@@ -1433,24 +1389,9 @@ function _onTouchEnd(e) {
   pointer = [x,y];
   updateCursor();
   const point = canvasToImage(x,y);
-  const state = getState();
-  if (!mode) {
-    const hoverVx = viewingPatterns(state) ? null : findHoveredVx(state.analysis.vxRecords, point.x, point.y, state.view.scale);
-    if (hoverVx !== state.hoverVx) setState({hoverVx});
-    return;
-  }
+  if (!mode) return;
   if (mode !== 'INSPECT' && (point.x<0 || point.y<0 || point.x>=_image.naturalWidth || point.y>=_image.naturalHeight)) return;
-  // A touch has no prior mousemove to compute the projection onto the reference scale.
-  let previewGraduationPt;
-  if (mode === 'EDIT_POINTS') {
-    _previewGraduationPt = null;
-    const line = state.rectification.currentLine?.polyline;
-    if (line?.length >= 2) {
-      const {projPt,dist} = projectPointOnPolyline(line, [point.x, point.y]);
-      if (dist * state.view.scale < 35) previewGraduationPt = projPt;
-    }
-  }
-  _onLeftClick?.(point.x, point.y, {previewGraduationPt});
+  _onLeftClick?.(point.x, point.y);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

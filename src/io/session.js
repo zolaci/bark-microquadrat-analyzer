@@ -16,6 +16,7 @@ import { APP_VERSION } from '../../js/config/citation.js';
  * @module io/session
  */
 
+import { t } from '../i18n/index.js';
 import { snapshotRun } from '../algorithms/analyzePicture.js';
 import { areaAvailable, restricted, samplingMask } from '../pattern/area.js';
 import { PATTERN_HEADERS, patternValues } from '../pattern/csv.js';
@@ -168,6 +169,7 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
   };
   if (state.pattern) {
     saved.pattern_analysis = state.pattern;
+    saved.analysis_view = analysis.fissureMask && state.analysisView === 'fissure' ? 'fissure' : 'pattern';
     saved.pattern_layers = state.patternLayers ?? defaultLayers;
     // Keep the 4/a summary compatible with existing readers. The optional
     // 4/b snapshot uses the CSV field names at full measurement precision.
@@ -639,7 +641,17 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
   const xIndexFissure = Number(session.x_index_fissure ?? 0);
   const vIndexRidge = Number(session.v_index_ridge ?? 0);
   const xIndexRidge = Number(session.x_index_ridge ?? 0);
-  const vxRecords = Array.isArray(session.vx_records) ? session.vx_records : [];
+  const vxRecords = session.vx_records ?? [];
+  // Junctions are optional in older files. If present, both the hover and
+  // drawing paths need usable positions before replacing the current photo.
+  const position = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+  const arm = points => Array.isArray(points) && points.every(position);
+  if (!Array.isArray(vxRecords) || !vxRecords.every(r =>
+    ['fissure', 'ridge'].includes(r?.cls) && ['V', 'X'].includes(r.kind) &&
+    Number.isSafeInteger(r.id) && r.id > 0 && (r.label == null || typeof r.label === 'string') &&
+    arm(r.points) && r.points.length && Array.isArray(r.arms) && r.arms.every(arm))) {
+    throw Error(t('error.sessionJunctions'));
+  }
 
   const summary = buildSummaryFromRestored({
     imgWidth: imgW,
@@ -662,11 +674,16 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
   const rawPath = session.original_path || (fileOrBuffer?.name || 'session.bark');
   const displayFilename = rawPath.split(/[/\\]/).pop() || 'session.png';
 
+  const pattern = restorePatterns(session.pattern_analysis, imgW, imgH, pxPerCm,
+    samplingMask({ ridgeMask, fissureMask }, session.pattern_analysis?.settings?.area));
+  // Older combined sessions opened in the pattern view. Honor a saved 4/a
+  // selection only when that classification is actually available.
+  const showFissures = fissureMask && session.analysis_status !== 'not_run' && session.analysis_view === 'fissure';
   return {
     session,
     rectification: restoreScales(session.rectification,imgW,imgH),
-    pattern: restorePatterns(session.pattern_analysis, imgW, imgH, pxPerCm,
-      samplingMask({ ridgeMask, fissureMask }, session.pattern_analysis?.settings?.area)),
+    pattern,
+    analysisView: pattern && !showFissures ? 'pattern' : 'fissure',
     patternLayers: Object.fromEntries(Object.entries(defaultLayers).map(([key, fallback]) =>
       [key, typeof session.pattern_layers?.[key] === 'boolean' ? session.pattern_layers[key] : fallback])),
     image: decodedImg.element || null,
@@ -741,10 +758,11 @@ function restoreScales(saved,width,height) {
   const point = q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite) &&
     q[0] >= 0 && q[0] < width && q[1] >= 0 && q[1] < height;
   const list = a => Array.isArray(a) && a.every(point);
-  const line = l => list(l?.points) && list(l.polyline) && Array.isArray(l.cmCoords);
+  const line = l => list(l?.points) && list(l.polyline) && l.polyline.length >= 2 && Array.isArray(l.cmCoords);
   const {lines=[],currentLine=null,tempPolyline=[],locked=false,sensitivity=70} = saved;
   if (!Array.isArray(lines) || lines.length > 2 || !lines.every(l => line(l) &&
-      l.points.length >= 2 && l.points.length === l.cmCoords.length && l.cmCoords.every(Number.isFinite)) ||
+      l.points.length >= 2 && l.points.length === l.cmCoords.length &&
+      l.cmCoords.every((cm, i) => Number.isFinite(cm) && (!i || cm > l.cmCoords[i-1]))) ||
       (currentLine && !line(currentLine)) || !list(tempPolyline) || !(sensitivity>=1 && sensitivity<=100))
     throw Error('Invalid saved calibration.');
   const singleScale = ['above','below'].includes(saved.singleScale) ? saved.singleScale : null;

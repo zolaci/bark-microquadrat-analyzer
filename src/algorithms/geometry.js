@@ -57,6 +57,13 @@ export function projectPointOnPolyline(polyPts, mousePt) {
   return { projPt: bestProj, dist: bestDist, normal: bestNormal };
 }
 
+// Project from the current pointer and transform, even if the image moved
+// under a stationary cursor. A display preview is never a measurement.
+export function graduationProjection(line, point, scale) {
+  const projection = projectPointOnPolyline(line?.polyline, point);
+  return projection.projPt && projection.dist * scale < 35 ? projection : null;
+}
+
 /**
  * Extract a subsegment of `segPts` centered at the projection of `clickPt`,
  * extending at most `halfLenPx` along the polyline in both directions (max `2 * halfLenPx`).

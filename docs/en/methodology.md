@@ -54,7 +54,7 @@ Central marks usually suffer less peripheral lens distortion. Short baselines ca
 
 ### Two reference scales
 
-For each reference scale divide the sum of consecutive mark distances in pixels by its centimetre span. Average these two scales to obtain p. Use the common horizontal interval of the two scales. Output width is the rounded product of p and this interval. Height is the rounded mean of the straight distances between the corresponding first and last endpoints of the reference scales.
+For each reference scale divide the sum of consecutive mark distances in pixels by its centimetre span. Average these two scales to obtain p. Use the common horizontal interval of the two scales. Output width is the rounded product of p and this interval. At each end of the common interval, measure the straight distance between the scales at the same centimetre reading. Round the mean of these two distances to obtain the height in pixels. An extension beyond the shared interval adds no height.
 
 $$
 p=\frac{1}{2}\left(\frac{L_t}{B_t}+\frac{L_b}{B_b}\right)

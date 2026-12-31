@@ -15,7 +15,9 @@ const control = key => byId('pattern-' + key);
 const layerControl = key => control(key === 'areaLayer' ? 'area-layer' : key);
 const button = key => byId('btn-' + key);
 const compact = () => document.documentElement.classList.contains('compact');
-const canUse = state => !!(state.image && state.pxPerCm && state.rectification.locked && !state.batch);
+// Set image width also calibrates a previously rectified photo opened through
+// the regular file picker. The lock only governs tracing new reference scales.
+const canUse = state => !!(state.image && state.pxPerCm > 0 && !state.batch);
 
 export function settingsFromForm(state) {
   const values = {};
@@ -124,8 +126,9 @@ async function run() {
     if (current.signal.aborted) return;
     console.error('Pattern detection failed', error);
     stop();
-    setStatusIndicator('error', label('failed'));
-    notify.error(label('failed'));
+    const message = error.name === 'TimeoutError' ? label('timeout') : label('failed');
+    setStatusIndicator('error', message);
+    notify.error(message);
   }
 }
 
@@ -193,7 +196,7 @@ export function initPatterns() {
     const changed = old.pattern !== pattern;
     if (!force && !changed && old.image === image && old.mode === mode && old.patternEdit === edit &&
         old.analysis?.ridgeMask === state.analysis.ridgeMask && old.analysis?.fissureMask === state.analysis.fissureMask && old.busy === busy && old.patternLayers === patternLayers && old.batch === state.batch &&
-        old.pxPerCm === state.pxPerCm && old.rectification.locked === state.rectification.locked) return;
+        old.pxPerCm === state.pxPerCm) return;
     const ready = canUse(state);
     for (const key of Object.keys(defaultSettings)) control(key).disabled = busy;
     for (const area of ['ridge', 'fissure']) {

@@ -109,6 +109,7 @@ export class Batch {
     this.mode = 'fissure';
     this.phase = 'ready';
     this.done = 0;
+    this.parts = 0;
     this.failed = [];
     this.flagged = [];
     this.stopping = false;
@@ -120,6 +121,22 @@ export class Batch {
 
   stop() {
     if (this.phase === 'running') this.stopping = true;
+  }
+
+  // Keep the current ZIP until generation succeeds. A click on Continue
+  // during compression must never add a file to a ZIP about to be retired.
+  async savePart(download, update) {
+    if (this.phase !== 'paused' || !this.sink.hasOutput) return;
+    this.phase = 'saving';
+    try {
+      update(this);
+      await download(this);
+      this.parts++;
+      this.sink = outputSink(null);
+    } finally {
+      this.phase = 'paused';
+      update(this);
+    }
   }
 
   async run(tone, {load, analyze, release, update, interrupted, patternSettings, search}) {

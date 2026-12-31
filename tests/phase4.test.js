@@ -2,6 +2,7 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
+import { graduationProjection } from '../src/algorithms/geometry.js';
 import { waitForOpenCV } from '../src/algorithms/opencvLoader.js';
 import {
   samplePolylinePoints,
@@ -199,6 +200,25 @@ describe('Phase 4: Perspective Rectification, Cropping & Box Zoom', () => {
     assert.throws(() => run([[0,2],[60,2],[30,2]]));
     assert.throws(() => run([[0,2],[0,2],[30,2]]));
     assert.throws(() => run([[0,2],[40,2],[102,2]]));
+  });
+
+  it('snaps a graduation only within 35 screen pixels of the current trace', () => {
+    const line = { polyline: [[0, 5], [500, 5]] };
+    assert.deepEqual(graduationProjection(line, [110, 22], 2).projPt, [110, 5]);
+    assert.equal(graduationProjection(line, [110, 22.5], 2), null);
+    assert.equal(graduationProjection(line, [110, 22], 3), null);
+    assert.equal(graduationProjection(null, [10, 5], 1), null);
+  });
+
+  it('uses the shared centimetre range at both ends when scales have different spans', () => {
+    const top = { points: [[0,0],[1000,0]], cmCoords: [0,10] };
+    const bottom = { points: [[0,300],[600,300]], cmCoords: [0,6] };
+    const strip = computeRectificationGeometry(top, bottom, false);
+    assert.deepEqual([strip.outW,strip.outH,strip.targetPxCm], [600,300,100]);
+    const shifted = { points: [[200,300],[1200,300]], cmCoords: [2,12] };
+    const {mapX, mapY, outW, outH} = computeRectificationGeometry(top, shifted);
+    assert.deepEqual([outW,outH], [800,300]);
+    assert.deepEqual([mapX[0],mapY[0],mapX.at(-1),mapY.at(-1)], [200,0,1000,300]);
   });
 
   it('computeRectificationGeometry and rectifyImage produce expected dimensions, scale, and pixel output', () => {

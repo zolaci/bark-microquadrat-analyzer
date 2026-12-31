@@ -77,7 +77,7 @@ onLanguageChange(() => {
 
 export function updateGuide(state) {
   const failure = state.opencvStatus === 'error';
-  const busy = state.busy || ['running', 'stopping'].includes(state.batch?.phase);
+  const busy = state.busy || ['running', 'stopping', 'saving'].includes(state.batch?.phase);
   const status = failure
     ? 'error'
     : state.opencvStatus !== 'ready'

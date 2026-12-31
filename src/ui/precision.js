@@ -1,5 +1,5 @@
 import { t, onLanguageChange } from '../i18n/index.js';
-import { projectPointOnPolyline } from '../algorithms/geometry.js';
+import { graduationProjection } from '../algorithms/geometry.js';
 import { getNearestPointIndex } from '../algorithms/rectification.js';
 import { computeInteractiveCropRect } from '../image/cropUtils.js';
 import { getState } from '../state/AppState.js';
@@ -43,10 +43,9 @@ export function resolveTip([x, y], state, removing, corner, guided) {
   }
   const line = rectification.currentLine;
   if (mode === 'EDIT_POINTS' && !removing) {
-    if (!line?.polyline?.length) return invalid('phone.aimScale');
-    const { projPt, dist } = projectPointOnPolyline(line.polyline, point);
-    if (!projPt || dist * scale >= 35) return invalid('phone.aimScale');
-    return { point: projPt, label: 'phone.addMark' };
+    const hit = graduationProjection(line, point, scale);
+    if (!hit) return invalid('phone.aimScale');
+    return { point: hit.projPt, label: 'phone.addMark' };
   }
   if (mode === 'EDIT_POINTS' || mode === 'CALIB_P1' || mode === 'CALIB_P2') {
     const mark = getNearestPointIndex(line?.points, point, scale);

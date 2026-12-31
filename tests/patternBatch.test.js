@@ -129,3 +129,35 @@ test('combined batch skips a missing ridge mask and a margin too wide for a phot
   assert.deepEqual(saved.map(([name]) => name), ['right']);
   assert.equal(patternResults(saved[0][1]).summary.areaCm2, 14);
 });
+
+test('a ZIP part cannot be downloaded twice or resumed mid-save, and a failed save can be retried', async () => {
+  const sink = {hasOutput:true, full:true};
+  const job = new Batch(photos, 10, sink);
+  job.mode = 'pattern';
+  job.phase = 'paused';
+  job.done = 1;
+  const phases = [];
+  const update = state => phases.push(state.phase);
+  const wait = Promise.withResolvers();
+  let downloads = 0;
+  const download = () => { downloads++; return wait.promise; };
+  const write = job.savePart(download, update);
+  assert.equal(job.phase, 'saving');
+  await job.savePart(download, update);
+  await job.run('', {patternSettings:defaultSettings});
+  assert.equal(job.done, 1);
+  assert.equal(downloads, 1);
+  wait.reject(new Error('Cannot create ZIP'));
+  await assert.rejects(write, /Cannot create ZIP/);
+  assert.equal(job.phase, 'paused');
+  assert.equal(job.sink, sink);
+  assert.equal(job.parts, 0);
+  await job.savePart(async state => {
+    assert.equal(state.sink, sink);
+    downloads++;
+  }, update);
+  assert.deepEqual(phases, ['saving','paused','saving','paused']);
+  assert.equal(job.parts, 1);
+  assert.equal(downloads, 2);
+  assert.equal(job.sink.hasOutput, false);
+});

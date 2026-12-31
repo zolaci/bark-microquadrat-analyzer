@@ -54,7 +54,7 @@ A középső részen általában kisebb az objektív széltorzítása. Rövid al
 
 ### Két referenciaskála
 
-Mindkét referenciaskálán az egymás utáni jelek képpontban mért távolságainak összegét elosztjuk a centiméterben mért terjedelemmel. A két lépték átlaga p. A közös vízszintes tartomány és p szorzatának kerekített értéke a kimenet szélessége. A magasság a két referenciaskála kezdőpontjai, illetve végpontjai között mért egyenes távolságok átlagának kerekített értéke.
+Mindkét referenciaskálán az egymás utáni jelek képpontban mért távolságainak összegét elosztjuk a centiméterben mért terjedelemmel. A két lépték átlaga p. A közös vízszintes tartomány és p szorzatának kerekített értéke a kimenet szélessége. A közös tartomány két végén az azonos centiméterértékekhez tartozó pontok között mérjük meg a két skála egyenes vonalú távolságát. A két távolság kerekített átlaga adja a magasságot képpontban. A hosszabb skála túlnyúló szakasza nem növeli a magasságot.
 
 $$
 p=\frac{1}{2}\left(\frac{L_t}{B_t}+\frac{L_b}{B_b}\right)

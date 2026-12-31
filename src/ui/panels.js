@@ -488,7 +488,7 @@ function _syncFromState(state) {
       (!['ready','paused'].includes(job.phase) || (job.mode !== 'pattern' && (!hasTone || !cvReady)));
   }
   const openBatch = document.getElementById('btn-open-batch');
-  if (openBatch) openBatch.disabled = state.busy || ['running','stopping','finished'].includes(job?.phase);
+  if (openBatch) openBatch.disabled = state.busy || ['running','stopping','saving','finished'].includes(job?.phase);
 
   const hasFissureMetrics = Boolean(state.analysis?.fissureMetrics?.length);
   const addDepthBtn = document.getElementById('btn-add-depth');
@@ -529,7 +529,8 @@ function _syncRectificationUI(state) {
   const clearBtn = document.getElementById('btn-rect-clear-scale');
   const rectBtn = document.getElementById('btn-rect-execute');
 
-  const single = lines.length === 1 && !currentLine && state.mode !== 'DRAW_POLYLINE' && !locked;
+  const tracing = state.mode === 'DRAW_POLYLINE';
+  const single = lines.length === 1 && !currentLine && !tracing && !locked;
   document.getElementById('single-scale-warning').hidden = !hasImage || !rectState.singleScale;
   if (lineBtn && editPtsBtn && calibBtn && clearBtn && rectBtn) {
     rectBtn.dataset.i18n = single ? 'rect.single' : 'rect.execute';
@@ -554,6 +555,7 @@ function _syncRectificationUI(state) {
       rectBtn.disabled = true;
     } else if (currentLine !== null) {
       lineBtn.disabled = true;
+      lineBtn.textContent = t(lines.length ? 'rect.drawBottom' : 'rect.drawTop');
       clearBtn.disabled = busy;
       const ptsCount = (currentLine.points || []).length;
       if (state.mode === 'EDIT_POINTS') {
@@ -574,9 +576,13 @@ function _syncRectificationUI(state) {
       editPtsBtn.classList.remove('active');
       calibBtn.disabled = true;
       calibBtn.classList.remove('active');
-      clearBtn.disabled = busy || !lines.length;
+      clearBtn.disabled = busy || !(lines.length || tracing || rectState.tempPolyline?.length);
 
-      if (lines.length === 0) {
+      if (tracing) {
+        lineBtn.disabled = busy || rectState.tempPolyline.length < 2;
+        lineBtn.textContent = t('phone.finish');
+        rectBtn.disabled = true;
+      } else if (lines.length === 0) {
         lineBtn.disabled = busy;
         lineBtn.textContent = t('rect.drawTop');
         rectBtn.disabled = true;

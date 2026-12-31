@@ -331,7 +331,7 @@ export function interp1D(xVals, xp, fp) {
 /**
  * Compute output dimensions, target pixel density (`pxPerCm`), and bilinear
  * `cv.remap` coordinate maps from two calibrated reference scales.
- * Exact port of Python `rectify()` (lines 1787–1828).
+ * Based on Python `rectify()`, using matched endpoints even on unequal spans.
  *
  * @param {{ points: Array<[number, number]>, cmCoords?: number[], cm_coords?: number[] }} lineA
  * @param {{ points: Array<[number, number]>, cmCoords?: number[], cm_coords?: number[] }} lineB
@@ -393,31 +393,27 @@ export function computeRectificationGeometry(lineA, lineB, maps = true) {
   const targetPxCm = (pxPerCmA + pxPerCmB) / 2.0;
 
   const outW = Math.round(totalCmW * targetPxCm);
-  const h0 = Math.hypot(ptsBx[0] - ptsAx[0], ptsBy[0] - ptsAy[0]);
-  const h1 = Math.hypot(ptsBx[ptsB.length - 1] - ptsAx[ptsA.length - 1], ptsBy[ptsB.length - 1] - ptsAy[ptsA.length - 1]);
-  const outH = Math.round((h0 + h1) / 2.0);
-
-  if (outW <= 0 || outH <= 0) {
-    throw new Error('Computed rectified output dimensions must be positive.');
-  }
-
-  checkDimensions(outW,outH,true);
+  // The interpolation arrays only need one row. Validate the width first,
+  // then measure height from corresponding positions on the shared interval.
+  if (outW < 2) throw Error('Insufficient overlapping scale range.');
+  checkDimensions(outW,1,true);
   checkScale(outW,targetPxCm);
   // target_cm_x = np.linspace(min_cm, max_cm, out_w)
   const targetCmX = new Float64Array(outW);
-  if (outW === 1) {
-    targetCmX[0] = minCm;
-  } else {
-    const stepX = (maxCm - minCm) / (outW - 1);
-    for (let j = 0; j < outW; j++) {
-      targetCmX[j] = minCm + j * stepX;
-    }
-  }
+  const stepX = totalCmW / (outW - 1);
+  for (let j = 0; j < outW; j++) targetCmX[j] = minCm + j * stepX;
 
   const mapXA = interp1D(targetCmX, cmA, ptsAx);
   const mapYA = interp1D(targetCmX, cmA, ptsAy);
   const mapXB = interp1D(targetCmX, cmB, ptsBx);
   const mapYB = interp1D(targetCmX, cmB, ptsBy);
+
+  // Using the tips of unequal scales would include a diagonal outside
+  // the rectified strip and stretch every measured length in the y direction.
+  const separation = j => Math.hypot(mapXB[j]-mapXA[j], mapYB[j]-mapYA[j]);
+  const outH = Math.round((separation(0) + separation(outW-1)) / 2);
+  if (outH < 2) throw Error('Insufficient separation between scales.');
+  checkDimensions(outW,outH,true);
 
   // Check both ends of each strip before allocating the dense maps.
   // A sign change in the Jacobian means that the grid folds over itself.

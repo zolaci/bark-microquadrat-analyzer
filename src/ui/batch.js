@@ -12,7 +12,7 @@ const button = () => document.getElementById('btn-run-analysis');
 
 export function leaveBatch() {
   if (!batch) return true;
-  if (batch.phase === 'running') return false;
+  if (batch.phase === 'running' || batch.phase === 'saving') return false;
   const message = batch.sink.hasOutput ? 'batch.leaveZip' : 'batch.leave';
   if (batch.phase === 'paused' && !confirm(t(message, batch.progress))) return false;
   batch = null;
@@ -45,7 +45,7 @@ function lock() {
 
 async function download(batch) {
   const blob = await batch.sink.zip.generateAsync({type:'blob'});
-  const filename = batch.phase === 'finished' && !batch.parts ? 'bark-results.zip' : 'bark-results-'+((batch.parts || 0)+1)+'.zip';
+  const filename = batch.phase === 'finished' && !batch.parts ? 'bark-results.zip' : 'bark-results-'+(batch.parts+1)+'.zip';
   downloadBlob(blob, filename);
 }
 
@@ -142,20 +142,12 @@ export function initBatch({load, analyze, release, single}) {
     }
   };
 
-  async function savePart(job) {
-    await download(job);
-    job.parts = (job.parts || 0) + 1;
-    job.sink = outputSink(null);
-    if (batch === job) update();
-  }
-
   document.getElementById('btn-batch-download').onclick = async () => {
     if (!batch?.sink.hasOutput || batch.phase !== 'paused') return;
     const unlock = lock();
-    button().disabled = true;
-    try { await savePart(batch); }
+    try { await batch.savePart(download, update); }
     catch (error) { alert(t('batch.error',{reason:error.message})); }
-    finally { unlock(); update(); }
+    finally { unlock(); }
   };
 
   return async () => {
@@ -167,14 +159,14 @@ export function initBatch({load, analyze, release, single}) {
     }
     const state = getState();
     const tone = state.fissureTone;
-    if (batch.phase === 'finished' || (batch.mode !== 'pattern' && (!tone || state.opencvStatus !== 'ready'))) return;
+    if (!['ready','paused'].includes(batch.phase) || (batch.mode !== 'pattern' && (!tone || state.opencvStatus !== 'ready'))) return;
     const patternSettings = batch.mode !== 'fissure' ? settingsFromForm(state) : null;
     if (batch.mode !== 'fissure' && !patternSettings) return;
     const unlock = lock();
     try {
-      if (batch.sink.full) await savePart(batch);
+      if (batch.sink.full) await batch.savePart(download, update);
       await batch.run(tone,{load,analyze,release,update,patternSettings,interrupted:()=>getState().opencvStatus==='error'});
-      if (batch.phase === 'paused' && batch.sink.full) await savePart(batch);
+      if (batch.phase === 'paused' && batch.sink.full) await batch.savePart(download, update);
       if (batch.phase === 'finished') {
         if (batch.sink.hasOutput) {
           try {

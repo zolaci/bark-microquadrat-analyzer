@@ -88,6 +88,20 @@ test('combined sessions reopen on the selected analysis without losing the other
   assert.equal(restored.analysisView, 'pattern');
 });
 
+test('only independent patterns can reopen when the 4/a partition cannot be restored', async () => {
+  const damaged = { ...codecs, pipeline: async () => ({ status: 'incomplete' }) };
+  const state = { ...sample('ridge'), analysisView: 'fissure' };
+  const restricted = await createBarkArchive(state, codecs);
+  await assert.rejects(loadBarkSession(restricted, damaged), /requires the selected 4\/a mask/);
+
+  state.pattern = sample('whole').pattern;
+  const independent = await createBarkArchive(state, codecs);
+  const reopened = await loadBarkSession(independent, damaged);
+  assert.equal(reopened.analysis.status, 'incomplete');
+  assert.equal(reopened.analysisView, 'pattern');
+  assert.deepEqual(reopened.pattern, state.pattern);
+});
+
 test('older sessions and stale pattern summaries remeasure from saved decisions and geometry', async () => {
   const state = sample('whole');
   const zip = await JSZip.loadAsync(await createBarkArchive(state, codecs));

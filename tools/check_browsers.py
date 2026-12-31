@@ -144,9 +144,11 @@ class Checks:
         header = '[data-section="rectification"] .section-header'
         if self.driver.find_element(By.CSS_SELECTOR, header).get_attribute('aria-expanded') == 'false':
             self.click(header)
+        self.until("document.querySelector('#btn-run-pattern:disabled')")
         self.click('#btn-set-scale')
         self.js("document.querySelector('#modal-width-input').value='3'")
         self.click('#modal-ok')
+        self.until("document.querySelector('#btn-run-pattern:enabled')")
         self.js("""
             const tone = document.querySelector('#select-fissure-tone');
             tone.value='Mixed (Dark & Reddish-brown)';

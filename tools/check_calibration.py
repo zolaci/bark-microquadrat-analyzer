@@ -86,6 +86,14 @@ def exercise(browser, url):
     canvas.click(position={"x": 180, "y": 420})
     expect(trace).to_be_disabled()
     canvas.click(position={"x": 450, "y": 430})
+    # Box zoom pauses the second trace. It must not turn it into a one-scale run.
+    page.keyboard.press("z")
+    expect(page.locator("#btn-rect-execute")).to_be_disabled()
+    page.keyboard.press("Escape")
+    expect(trace).to_have_text("Resume trace")
+    expect(page.locator("#btn-rect-execute")).to_be_disabled()
+    trace.click()
+    expect(trace).to_have_text("Finish trace")
     draft, rect = save()
     assert len(rect["tempPolyline"]) == 2
     load(draft)
@@ -96,6 +104,23 @@ def exercise(browser, url):
     finished = save()[1]
     assert finished["currentLine"]["polyline"] == rect["tempPolyline"]
     assert finished["lines"] == rect["lines"]
+
+    # Check the less precise one-scale option on either side of the same line.
+    warning = page.locator("#single-scale-warning")
+    for side in ("above", "below"):
+        load(scale_session(True))
+        page.click("#btn-rect-execute")
+        page.click("#single-" + side)
+        expect(warning).to_be_visible(timeout=30000)
+        file, rect = save()
+        assert rect["locked"] and rect["singleScale"] == side
+        with zipfile.ZipFile(io.BytesIO(file)) as archive:
+            assert json.loads(archive.read("session.json"))["current_pxcm"] == 82.5
+            size = archive.read("image.png")[16:24]
+            assert (int.from_bytes(size[:4], "big"), int.from_bytes(size[4:], "big")) == (825, 605)
+        load(file)
+        expect(warning).to_be_visible()
+        expect(trace).to_be_disabled()
 
     page.click("#btn-clear-image")
     page.set_input_files("#file-input", DEMO / "for_pattern_analysis.jpg")

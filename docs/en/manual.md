@@ -132,7 +132,7 @@ Drag with the left button when no tool is active, or use the middle button. Drag
 
 ## 5. Straighten a field photograph
 
-Open Rectification and choose Trace first scale. If you have two scales, start with the upper one. Click along the graduations in order, following any bend, then right-click or choose Finish trace. If you save a .bark file partway through tracing, reopen it to continue from the last point. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Clear active scale lets you start that reference scale again.
+Open Rectification and choose Trace first scale. If you have two scales, start with the upper one. Click along the graduations in order, following any bend, then right-click or choose Finish trace. Box zoom pauses the trace. Choose Resume trace to continue from the last point. If you save a .bark file partway through tracing, reopen it to continue from the last point. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Choose Clear current or last scale to start that scale again.
 
 On a sharp phone photo the detector may pick up the small millimetre divisions too. The numbers beside the marks show their order. Each gap must represent the same physical distance. For centimetre marks, trace across the long divisions where the shorter lines end. If there are still too many marks, tap a lower sensitivity and trace again. Check each scale for missing or extra marks before calibration.
 

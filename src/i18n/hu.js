@@ -370,6 +370,7 @@ const hu = {
   'guide.top': "Jelöljön ki egy skálát. Ha kettő van, kezdje a felsővel. Jobb kattintással fejezze be.",
   'guide.draw': "Kattintson a referenciaskála mentén, majd jobb kattintással fejezze be.",
   'guide.check': "Ellenőrizze és szükség esetén javítsa az osztásjeleket, majd kalibrálja a skálát.",
+  'guide.resume': "A rektifikálás előtt folytassa vagy törölje a félbehagyott skálakijelölést.",
   'guide.bottom': "A pontosabb eredményért jelölje ki az alsó skálát is, vagy rektifikáljon egy skálával.",
   'guide.calibrate': "A kalibráláshoz kattintson két osztásjelre, majd adja meg a távolságukat.",
   'guide.second': "Kattintson a második osztásjelre, majd adja meg a távolságot cm-ben.",
@@ -660,6 +661,7 @@ const hu = {
   'stats.runtimeLabel':      'Futási idő',
 
   // ── Rectification & Cropping ──────────────────────────────
+  'rect.resume': "Kijelölés folytatása",
   'rect.drawTop': "Első skála kijelölése",
   'rect.drawBottom':       "Alsó skála kijelölése",
   'rect.drawDone':         "Mindkét skála kijelölve",

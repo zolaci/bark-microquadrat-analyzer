@@ -455,9 +455,9 @@ function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification,pn
 
   // Reproject on every redraw, including wheel/pinch changes without a mouse move.
   const preview = !png && !zoomBoxActive && !touchPointer && !_isPanning && pointer;
-  // 7. Temporary polyline & rubber-band preview during DRAW_POLYLINE
-  if (mode === 'DRAW_POLYLINE' && rectification?.tempPolyline?.length > 0) {
-    const pt = preview && canvasToImageClamped(...pointer);
+  // Keep the trace visible while using another tool, without a live segment.
+  if (rectification?.tempPolyline?.length > 0) {
+    const pt = mode === 'DRAW_POLYLINE' && preview && canvasToImageClamped(...pointer);
     _drawTempPolyline(rectification.tempPolyline, pt && [pt.x, pt.y], scale, panX, panY);
   }
 

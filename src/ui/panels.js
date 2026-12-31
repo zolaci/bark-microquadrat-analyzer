@@ -530,7 +530,8 @@ function _syncRectificationUI(state) {
   const rectBtn = document.getElementById('btn-rect-execute');
 
   const tracing = state.mode === 'DRAW_POLYLINE';
-  const single = lines.length === 1 && !currentLine && !tracing && !locked;
+  const paused = !tracing && rectState.tempPolyline?.length > 0;
+  const single = lines.length === 1 && !currentLine && !tracing && !paused && !locked;
   document.getElementById('single-scale-warning').hidden = !hasImage || !rectState.singleScale;
   if (lineBtn && editPtsBtn && calibBtn && clearBtn && rectBtn) {
     rectBtn.dataset.i18n = single ? 'rect.single' : 'rect.execute';
@@ -581,6 +582,10 @@ function _syncRectificationUI(state) {
       if (tracing) {
         lineBtn.disabled = busy || rectState.tempPolyline.length < 2;
         lineBtn.textContent = t('phone.finish');
+        rectBtn.disabled = true;
+      } else if (paused) {
+        lineBtn.disabled = busy;
+        lineBtn.textContent = t('rect.resume');
         rectBtn.disabled = true;
       } else if (lines.length === 0) {
         lineBtn.disabled = busy;

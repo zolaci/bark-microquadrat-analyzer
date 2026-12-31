@@ -382,6 +382,7 @@ const en = {
   'guide.top': "Trace a scale, starting with the upper one if you have two. Right-click to finish.",
   'guide.draw': "Click along the reference scale and right-click to finish.",
   'guide.check': "Check the graduation marks, adjust them if needed and calibrate the scale.",
+  'guide.resume': "Resume the unfinished scale trace or clear it before rectifying.",
   'guide.bottom': "Trace the lower scale for better precision or rectify with one scale.",
   'guide.calibrate': "Select two graduation marks and enter their distance to calibrate the scale.",
   'guide.second': "Click the second graduation mark and enter the distance in cm.",
@@ -672,6 +673,7 @@ const en = {
   'stats.runtimeLabel':      'Runtime',
 
   // ── Rectification & Cropping ──────────────────────────────
+  'rect.resume': "Resume trace",
   'rect.drawTop': "Trace first scale",
   'rect.drawBottom':       "Trace lower scale",
   'rect.drawDone':         "Both scales traced",

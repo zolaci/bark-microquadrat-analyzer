@@ -126,6 +126,7 @@ for (const [key, state] of [
   ['load', { ...ready, image: null }],
   ['top', ready],
   ['draw', { ...ready, mode: 'DRAW_POLYLINE' }],
+  ['resume', { ...ready, rectification: { lines: [{}], tempPolyline: [[50, 20]] } }],
   ['check', { ...ready, rectification: { currentLine: {} } }],
   ['bottom', { ...ready, rectification: { lines: [{}] } }],
   ['calibrate', { ...ready, rectification: { lines: [{}], currentLine: {} } }],

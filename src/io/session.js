@@ -802,6 +802,7 @@ export async function loadBarkSession(fileOrBuffer, codecs = {}) {
     if (restricted(state.pattern?.settings.area) && !areaAvailable(state, state.pattern.settings)) {
       throw Error('Pattern analysis requires the selected 4/a mask.');
     }
+    if (state.pattern && !state.analysis.fissureMask) state.analysisView = 'pattern';
     return state;
   } catch (error) {
     if (state.imageObjectUrl) URL.revokeObjectURL(state.imageObjectUrl);

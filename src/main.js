@@ -275,7 +275,11 @@ function cancelTool() {
   clearTransientPreviews();
   setState({
     mode: null, view: { zoomBoxActive: false },
-    rectification: { tempPolyline: [], calibRef1Idx: null, calibRef2Idx: null },
+    rectification: {
+      // Cancelling a different tool (such as box zoom) must keep a paused trace.
+      ...(st.mode === 'DRAW_POLYLINE' ? { tempPolyline: [] } : {}),
+      calibRef1Idx: null, calibRef2Idx: null,
+    },
   });
   setCanvasStatus(() => t('canvas.modeCanceled'));
 }
@@ -1047,8 +1051,9 @@ async function _handleCanvasRightClick(imgX, imgY, clientX, clientY) {
     return;
   }
 
-  if (state.mode === 'EDIT_POINTS' && state.rectification.currentLine?.points?.length) {
+  if (state.mode === 'EDIT_POINTS') {
     const curLine = state.rectification.currentLine;
+    if (!curLine?.points?.length) return;
     const pts = curLine.points;
     let minIdx = 0;
     let minDist = Infinity;
@@ -1387,8 +1392,8 @@ function _handleClearActiveScale() {
 async function _handleExecuteRectification() {
   const state = getState();
   if (!state.image || state.busy) return;
-  const lines = state.rectification.lines || [];
-  if (!lines.length || state.rectification.currentLine || state.mode === 'DRAW_POLYLINE') return;
+  const { lines, currentLine, tempPolyline, locked } = state.rectification;
+  if (locked || !lines.length || currentLine || tempPolyline.length || state.mode === 'DRAW_POLYLINE') return;
 
   if (state.opencvStatus !== 'ready') {
     notify.warn(t('error.opencvNotReady'));

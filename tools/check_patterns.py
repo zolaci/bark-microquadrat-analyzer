@@ -405,6 +405,8 @@ def exercise(browser, url, mobile, *, device=None):
     activate("#btn-clear-image")
     page.set_input_files("#file-input-session", {"name":"both.bark", "mimeType":"application/zip", "buffer":joint})
     page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")
+    expect(page.locator("#pattern-header")).to_have_attribute("aria-expanded", "true")
+    expect(page.locator("#view-pattern")).to_have_attribute("aria-pressed", "true")
     tab("results")
     expect(page.locator("#pattern-stats + #stats-content")).to_be_visible()
     assert csv_row() == combined

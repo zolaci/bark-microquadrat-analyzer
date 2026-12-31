@@ -24,7 +24,8 @@ export function nextStep(state) {
   if (state.view?.zoomBoxActive) return 'guide.zoom';
   if (state.mode === 'PATTERN') return 'pattern.hint.' + state.patternEdit.tool;
   if (modeGuide[state.mode]) return 'guide.' + modeGuide[state.mode];
-  const { lines = [], currentLine } = state.rectification ?? {};
+  const { lines = [], currentLine, tempPolyline } = state.rectification ?? {};
+  if (tempPolyline?.length) return 'guide.resume';
   if (!state.pxPerCm) {
     if (lines.length >= 2) return 'guide.rectify';
     if (currentLine) return lines.length ? 'guide.calibrate' : 'guide.check';

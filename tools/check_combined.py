@@ -91,6 +91,9 @@ def exercise(browser, url, species, area, phone):
         activate("#tool-inspect")
         expect(page.locator("#tool-inspect")).to_have_attribute("aria-pressed", "true")
         activate("#pattern-done")
+        if species == "Betula":
+            # A combined session must remember the visible layers on reopening.
+            activate("#view-fissure")
     tab("results")
     expand("export")
     with page.expect_download() as downloaded:
@@ -106,6 +109,16 @@ def exercise(browser, url, species, area, phone):
             key = "Ridge_Area_cm2" if area == "ridge" else "Total_Fissure_Area_cm2"
             assert abs(summary[key] - pattern["Pattern_areaCm2"]) < 1e-6
         print(species, area, summary["Total_Fissures"], data.get("pattern_summary", {}).get("Pattern_count"), flush=True)
+    if species == "Betula":
+        assert data["analysis_view"] == "fissure"
+        activate("#btn-clear-image")
+        page.set_input_files("#file-input-session", {
+            "name": "birch.bark", "mimeType": "application/zip", "buffer": downloaded.value.path().read_bytes(),
+        })
+        page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")
+        expect(page.locator("#view-fissure")).to_have_attribute("aria-pressed", "true")
+        expect(page.locator('[data-section="analysis"] .section-header')).to_have_attribute("aria-expanded", "true")
+        expect(page.locator("#btn-review-pattern")).to_be_enabled()
     assert not errors, errors
     page.close()
 

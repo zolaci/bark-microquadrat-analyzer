@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bark Microquadrat Analyzer · Classification review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:18px 3vw;background:#f6f5ee;color:#192f2d;font:16px/1.45 system-ui;max-width:1800px}
+header,nav,footer,.flex{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+header{justify-content:space-between}h1{font:600 clamp(23px,3vw,34px)/1.2 Georgia;margin:0}
+small,footer{font-size:14px;color:#405954}nav{padding:15px 0}
+button,select,.button{font:inherit;background:white;border:1px solid #97a8a2;color:#103d39;min-height:44px;padding:8px 12px;border-radius:6px;max-width:100%;cursor:pointer}
+button:hover,.button:hover{background:#e2eee5}select#key{color:white;background:#16564b}
+#note{margin:0 0 16px;max-width:94ch}main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+figure{margin:0;min-width:0}figcaption{font-weight:bold;font-size:17px}
+figcaption small{font-weight:400;display:block;margin-bottom:8px}
+canvas{width:100%;display:block;background:#d3d9d2;cursor:zoom-in;aspect-ratio:1}
+figure select{margin-top:7px;width:100%}footer{margin-top:16px;padding:12px 0;border-top:1px solid #acbfb3}
+#status{overflow-wrap:anywhere;font-size:14px}#tools{margin:12px 0}#tools label{display:block}
+dialog{max-width:96vw;padding:9px;border:none}dialog::backdrop{background:#0b211fca}dialog canvas{width:min(88vw,80vh);cursor:zoom-out}
+input{max-width:100%}strong{font-weight:650}summary{cursor:pointer}#source{overflow-wrap:anywhere}
+@media(max-width:1100px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){main{grid-template-columns:auto}body{padding:15px}nav{gap:7px}}
+</style>
+<header><h1>Classification review</h1><small>Bark Microquadrat Analyzer &nbsp; / &nbsp; 1.0</small></header>
+<nav aria-label="Case selection"><button id="prev" aria-label="Previous case">←</button><select id="key" aria-label="Case"></select><button id="next" aria-label="Next case">→</button><span id="counter"></span>
+<label><input id="refs" type="checkbox"> Repeat references on overlays</label>
+<label>Opacity <input id="opacity" type="range" min="0" max="100" value="65"></label></nav>
+<p id="note"></p>
+<main></main>
+<footer><span><strong>F</strong> fissure</span><span><strong>R</strong> non-fissure or checked ridge</span><span><strong>S</strong> side</span><span><strong>H</strong> horizontal</span><span><strong>D</strong> diamond</span><span><strong>N</strong> negative</span><span><strong>?</strong> uncertain</span></footer>
+<small>White contours are independent visual estimates. Red marks fissures and blue marks sides. Yellow contours are pending proposals. Dashed orange contours touch the frame. Click an image to enlarge it. Changing the mode changes the comparison.</small>
+<div id="status" role="status"></div>
+<details id="tools"><summary>Photo source and local files</summary>
+<p id="source"></p>
+<p>The viewer contains measurements only. Select the local <strong>learn_images</strong> folder to use a separate checkout. Files stay on this device. The remote option requests the selected crops from the project's original upload.</p>
+<div class="flex"><input type="file" id="files" webkitdirectory multiple aria-label="Choose local learn_images directory"><button id="remote">Use repository copies</button></div>
+</details>
+<dialog><div class="flex"><button id="close">Close</button><strong id="zoomlabel"></strong></div><canvas></canvas></dialog>
+<script src="cases.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), menu=$('#key'), main=$('main'), dialog=$('dialog');
+let selected, serial=0, photo=null, files=[], remote=false, panels=[], layers=[];
+const colors={F:'#ff676b',R:'#7efaac',S:'#77cfff',N:'#fff',H:'#ffe569',D:'#ff98ef'};
+function drawRefs(ctx){
+  ctx.lineWidth=3;ctx.strokeStyle='#fff';
+  for(const path of selected.poly) polygon(ctx,path);
+  ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const [x,y,t] of selected.dots){
+    ctx.fillStyle='#061c20';ctx.strokeStyle=colors[t]||'#fff';
+    ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle=ctx.strokeStyle;ctx.fillText(t.includes('?')?'?':t,x,y+1);
+  }
+}
+function polygon(ctx,path){
+  ctx.beginPath();for(const [x,y] of path)ctx.lineTo(x,y);ctx.closePath();ctx.stroke();
+}
+async function mask(data,side){
+  if(!data)return null;
+  const pic=new Image();pic.src='data:image/png;base64,'+data;await pic.decode();
+  const c=document.createElement('canvas');c.width=pic.width;c.height=pic.height;
+  const g=c.getContext('2d');g.drawImage(pic,0,0);
+  const buffer=g.getImageData(0,0,c.width,c.height),p=buffer.data;
+  for(let i=0;i<p.length;i+=4){
+    p[i+3]=p[i]?220:0;p[i]=side?16:252;p[i+1]=side?147:49;p[i+2]=side?255:69;
+  }
+  g.putImageData(buffer,0,0);return c;
+}
+function render(){
+  panels.forEach(({canvas,select,detail},index)=>{
+    const ctx=canvas.getContext('2d'),n=selected.size;
+    ctx.fillStyle='#354742';ctx.fillRect(0,0,n,n);
+    if(photo)ctx.drawImage(photo,0,0,n,n);
+    if(index>=2){
+      const run=selected.runs[select.value];
+      detail.textContent=run.detail+' · '+run.commit;
+      ctx.save();ctx.globalAlpha=Number($('#opacity').value)/100;
+      if(run.masks)for(const layer of layers[select.value]||[]){if(layer)ctx.drawImage(layer,0,0)}
+      else for(const [partial,shape,[x,y],poly] of run.features){
+        ctx.lineWidth=2.4;ctx.strokeStyle=partial?'#ff8b38':'#ffed51';ctx.setLineDash(partial?[7,4]:[]);
+        polygon(ctx,poly);ctx.fillStyle=shape==='diamond'?'#ff8bee':ctx.strokeStyle;ctx.fillRect(x-2,y-2,4,4);
+      }
+      ctx.restore();
+    }
+    if(index===1||(index>=2&&$('#refs').checked))drawRefs(ctx);
+  });
+}
+function enlarge(canvas,title){
+  const copy=$('dialog canvas');copy.width=copy.height=canvas.width;copy.getContext('2d').drawImage(canvas,0,0);
+  $('#zoomlabel').textContent=selected.id+' · '+title;dialog.showModal();
+}
+async function load(){
+  const rev=++serial,row=selected=cases[menu.selectedIndex],size=row.size;
+  $('#counter').textContent=(menu.selectedIndex+1)+' / '+cases.length;
+  $('#note').textContent=row.note;$('#source').textContent=row.path+' · SHA-256 '+row.hash;
+  $('#status').textContent='Loading crop…';panels=[];layers=[];photo=null;main.replaceChildren();
+  for(const [i,title] of ['Original','Visual reference','Before','After'].entries()){
+    const item=document.createElement('figure');
+    item.innerHTML='<figcaption>'+title+'<small></small></figcaption><canvas tabindex="0" role="button"></canvas>';
+    const canvas=item.querySelector('canvas'),detail=item.querySelector('small');
+    canvas.width=canvas.height=size;canvas.setAttribute('aria-label','Enlarge '+title);
+    const select=document.createElement('select');
+    if(i>=2){
+      select.setAttribute('aria-label',title+' run');
+      row.runs.forEach((v,j)=>select.add(new Option(v.label+' · '+v.commit,j)));
+      select.selectedIndex=i-2;select.onchange=render;item.append(select);
+    }else detail.textContent=i?'Points and tentative outlines':size+' × '+size+' · nominal width 10 cm';
+    canvas.onclick=()=>enlarge(canvas,i<2?title:select.selectedOptions[0].text);
+    canvas.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();canvas.click()}};
+    panels.push({canvas,select,detail});main.append(item);
+  }
+  const overlays=await Promise.all(row.runs.map(r=>Promise.all((r.masks||[]).map((v,i)=>mask(v,i)))));
+  if(rev!==serial)return;layers=overlays;render();
+  const pic=new Image(), file=files.find(v=>v.webkitRelativePath.endsWith(row.path));
+  let url;
+  try{
+    if(file||remote||location.protocol!=='file:'){
+      const path=remote?'https://raw.githubusercontent.com/zolaci/bark-microquadrat-analyzer/483b4b809360dcbfd81411464b09c91b570b0b42/':'../../';
+      const blob=file||await fetch(path+row.path).then(r=>{if(!r.ok)throw Error();return r.blob()});
+      if(crypto.subtle){
+        const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+        if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!==row.hash)throw Error('Hash mismatch');
+      }
+      pic.src=url=URL.createObjectURL(blob);
+    }else pic.src='../../'+row.path;
+    await pic.decode();
+    if(rev!==serial)return;
+    if(pic.width!==size||pic.height!==size)throw Error('Wrong dimensions');
+    photo=pic;render();$('#status').textContent=selected.path+(url&&crypto.subtle?' · SHA-256 verified':'');
+  }catch(e){
+    if(rev!==serial)return;
+    $('#status').textContent='Crop unavailable. Choose the learn_images folder below or load repository copies. The reference and detection layers remain visible.';
+    $('#tools').open=true;
+  }finally{if(url)URL.revokeObjectURL(url)}
+}
+cases.forEach((r,i)=>menu.add(new Option(r.id+' · '+r.note.split(' · ')[0],i)));
+menu.onchange=load;
+function step(d){menu.selectedIndex=(menu.selectedIndex+d+cases.length)%cases.length;load()}
+$('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1);
+$('#close').onclick=$('dialog canvas').onclick=()=>dialog.close();
+$('#refs').onchange=$('#opacity').oninput=render;
+$('#files').onchange=e=>{files=Array.from(e.target.files);remote=false;load()};
+$('#remote').onclick=()=>{files=[];remote=true;load()};
+load();
+</script>
+</html>

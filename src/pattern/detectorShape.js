@@ -59,6 +59,7 @@ export function flood(mask, w, seed, tone) {
     if (x < x0) x0 = x;
     if (x > x1) x1 = x;
     if (y > y1) y1 = y;
+    if (y < y0) y0 = y;
     for (let row = p-w; row <= p+w; row += w) {
       for (let q = row-1; q <= row+1; q++) {
         if (mask[q] !== tone) continue;

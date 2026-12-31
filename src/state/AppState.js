@@ -88,6 +88,7 @@ const _initialState = {
     minAreaCm2: 0.15,
     minLineLengthCm: 0.05,
     analyzeSides: false,
+    refineChannels: false,
   },
 
   // ── Analysis results ───────────────────────────────────────

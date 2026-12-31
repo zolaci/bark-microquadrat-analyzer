@@ -255,3 +255,28 @@ test('a dark and a bright parallel bar are two objects, even when close', () => 
   assert.equal(objects.length,2);
   for (const y of [65,82]) assert.ok(objects.some(o => Math.abs(measureObject(o.points,40).center[1]-(y+0.5))<1.5));
 });
+
+test('native contour recovery preserves both signs of textured diamonds', () => {
+  const field = image(400,240,(x,y) => {
+    const inside = Math.abs(x%100-50)/19 + Math.abs(y%80-40)/10 <= 1;
+    return ((x+y)%2 ? 10 : -10) + (inside ? (x%200<100 ? 75 : -75) : 0);
+  });
+  for (const target of ['mixed','acrossLenticel']) {
+    const {objects} = detectPatterns(field,40,{target});
+    assert.equal(objects.length,12);
+    for (const o of objects) {
+      const m = measureObject(o.points,40);
+      assert.equal(m.shape,'diamond');
+      assert.ok(Math.abs(m.areaMm2*16 - 380) < 80);
+    }
+  }
+});
+
+test('a compact raised feature with light and shaded faces produces one proposal', () => {
+  const img = image(200,150,(x,y) => (x-90)**2+(y-70)**2 <= 15**2 ? (y>70?-65:65) : 0);
+  const {objects} = detectPatterns(img,40,{target:'knob'});
+  assert.equal(objects.length,1);
+  const m = measureObject(objects[0].points,40);
+  assert.ok(Math.hypot(m.center[0]-90,m.center[1]-70)<2);
+  assert.ok(m.widthMm > 6 && m.widthMm < 9);
+});

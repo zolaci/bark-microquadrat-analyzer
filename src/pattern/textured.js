@@ -12,7 +12,53 @@ function boundary(f, w, h) {
   return box ? { ...f, ...box, points } : f;
 }
 
-function components({ width: w, height: h, eligible }, mask, mean, px, response, warm, peakThreshold) {
+// Density and box means locate a mark but round off its tips. Refit the
+// connected support at native contrast only when both sides agree on a
+// distinct core. Reject fragmented cores and large shifts in the centroid.
+function recoverCore(f, w, left, right, y0, y1, mean, sign, image) {
+  const { x, y, angle, minor } = f;
+  if (minor < 5 || f.aspect < 1.25 || !image.eligible(x,y)) return f;
+  const r = Math.max(1, Math.floor(minor / 7));
+  const centre = mean(Math.floor(x), Math.floor(y), r);
+  let contrast = Infinity;
+  for (const d of [-0.9*minor, 0.9*minor]) {
+    const i = Math.floor(x - d*Math.sin(angle)), j = Math.floor(y + d*Math.cos(angle));
+    if (!image.eligible(i,j)) return f;
+    contrast = Math.min(contrast, sign * (centre - mean(i,j,r)));
+  }
+  if (contrast < 34) return f;
+  // Include sharp tips just beyond the smoothed component. Only follow
+  // neighbours connected to the thresholded core, within a bounded pad.
+  const pad = Math.min(6, Math.ceil(minor * 0.25));
+  const x0 = Math.floor(Math.min(...f.points.map(p => p[0]))) - pad;
+  const x1 = Math.ceil(Math.max(...f.points.map(p => p[0]))) + pad;
+  const top = y0-pad, bottom = y1+pad;
+  if (x0 <= 0 || top <= 0 || x1 >= w-1 || bottom >= image.height-1) return f;
+  const pitch = x1-x0+3;
+  const size = pitch*(bottom-top+3);
+  if (size > 65536) return f;
+  const local = new Int32Array(size);
+  const cutoff = sign*centre - contrast*0.52;
+  for (let j=top; j<=bottom; j++) for (let i=x0; i<=x1; i++)
+    if (image.included(j*w+i) && sign*mean(i,j,0) >= cutoff) local[(j-top+1)*pitch+i-x0+1] = 1;
+  const start = (Math.floor(y)-top+1)*pitch+Math.floor(x)-x0+1;
+  if (!local[start]) return f;
+  const bounds = flood(local,pitch,start,1);
+  if (bounds.x0===1 || bounds.x1===pitch-2 || bounds.y0===1 || bounds.y1===bottom-top+1) return f;
+  const core = outline(local,start,pitch,left,right,bounds.y0,bounds.y1,
+    (i,j) => mean(i+x0-1,j+top-1,0),sign,-Infinity);
+  if (core) {
+    for (const p of core.points) { p[0]+=x0-1; p[1]+=top-1; }
+    Object.assign(core, shape(core.points));
+  }
+  if (!core || core.solidity < 0.8 || core.area < 0.33*f.area ||
+      Math.hypot(core.x-x, core.y-y) > minor*0.18) return f;
+  core.texture = f.texture; // the field classifier needs the original neighbourhood
+  return core;
+}
+
+function components(image, mask, mean, px, response, warm, peakThreshold) {
+  const { width: w, height: h, eligible } = image;
   const left = new Int32Array(h), right = new Int32Array(h);
   const list = [];
   for (let p = w+1; p < mask.length-w; p++) {
@@ -21,7 +67,7 @@ function components({ width: w, height: h, eligible }, mask, mean, px, response,
     if (count < Math.max(5, (warm ? 0.55 : 1) * px*px) || count > (warm ? 50 : 1200) * px*px) continue;
     const contour = outline(mask, p, w, left, right, y0, y1, mean, -1, -Infinity);
     if (!contour || contour.solidity < 0.44) continue;
-    const f = boundary(contour, w, h);
+    const f = boundary(warm ? contour : recoverCore(contour, w, left, right, y0, y1, mean, -1, image), w, h);
     if (!eligible(f.x, f.y)) continue;
     if (warm ? f.major < 1.2*px || f.major > 16*px || f.minor < 0.4*px || f.aspect > 10 :
       f.major < 1.6*px || f.minor < 0.75*px || f.minor > 16*px) continue;
@@ -230,7 +276,8 @@ export function lenticelSearch(image, mean, mask, px, settings) {
     if (count < Math.max(6, px*px*(warm ? 0.24 : 0.55)) || count > (dark ? 250 : 110)*px*px) continue;
     const contour = outline(mask, p, w, left, right, y0, y1, mean, -1, -Infinity);
     if (!contour || contour.solidity < 0.37) continue;
-    const f = boundary(contour, w, h);
+    const sign = settings.tone === 'light' ? 1 : -1;
+    const f = boundary(warm ? contour : recoverCore(contour, w, left, right, y0, y1, mean, sign, image), w, h);
     if (!eligible(f.x,f.y) || f.minor < 0.32*px || f.minor > (dark ? 9 : 5.5)*px || f.aspect > 18) continue;
     const across = Math.abs(Math.sin(f.angle - axis)) <= 0.50;
     if (warm ? (!across && f.aspect > 1.8) : (!across || f.aspect < 1.5 || f.major < 2.4*px)) continue;

@@ -4,7 +4,7 @@ import { checkDimensions, checkScale } from '../algorithms/limits.js';
 export const PATTERN_VERSION = 1;
 export const MAX_OBJECTS = 1000;
 export const MAX_VERTICES = 128;
-export const lenticelTargets = ['acrossLenticel', 'warmLenticel'];
+export const lenticelTargets = ['acrossLenticel', 'warmLenticel', 'diamondLenticel'];
 const methods = [...lenticelTargets, 'contrast', 'warm', 'groups', 'strips'];
 export const kinds = ['lenticel', 'knob', 'other', 'unknown'];
 export const shapes = ['round', 'ellipse', 'diamond', 'irregular', 'unknown'];

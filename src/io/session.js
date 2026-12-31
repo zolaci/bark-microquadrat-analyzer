@@ -149,6 +149,7 @@ export function buildSessionJson(state, imgWidth, imgHeight) {
     mean_fissure_length_cm: pyRound(meanFissureLengthCm, 4),
     estimated_3d_side_area_cm2: analysis.estimatedSideArea3dCm2 ?? null,
     analyze_sides: Boolean(params.analyzeSides),
+    refine_channels: Boolean(params.refineChannels),
     slider_kernel: Number(params.kernelCm ?? 0.05),
     slider_area: Number(params.minAreaCm2 ?? 0.15),
     slider_width: Number(params.minLineLengthCm ?? 0.05),
@@ -703,6 +704,7 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
       minAreaCm2: Number(session.slider_area ?? 0.15),
       minLineLengthCm: Number(session.slider_width ?? 0.05),
       analyzeSides: Boolean(session.analyze_sides ?? false),
+      refineChannels: session.refine_channels === true,
     },
     overlays: {
       fissures: Boolean(session.show_mask ?? true),
@@ -747,6 +749,7 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
         minAreaCm2: Number(session.slider_area ?? 0.15),
         minLineLengthCm: Number(session.slider_width ?? 0.05),
         analyzeSides: Boolean(session.analyze_sides ?? false),
+        refineChannels: session.refine_channels === true,
       },
       timingMs: null,
     },

@@ -3,6 +3,7 @@ import { checkDimensions, checkScale } from '../algorithms/limits.js';
 import { contains, lenticelTargets, MAX_OBJECTS, defaultSettings, validSettings } from './model.js';
 import { fieldMean, searchDomain } from './summed.js';
 import { lenticelSearch, texturedSearch } from './textured.js';
+import { reliefCandidates } from './relief.js';
 import { flood, outline, shape } from './detectorShape.js';
 
 const clamp = x => Math.max(0, Math.min(1, x));
@@ -179,7 +180,9 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
   const mask = new Int32Array(w*h);
   const px = pxPerCm / 10;
   if (lenticelTargets.includes(config.target)) {
-    const features = lenticelSearch(image, mean, mask, px, config);
+    const features = config.target === 'diamondLenticel'
+      ? reliefCandidates(image, mean, mask, px, config)
+      : lenticelSearch(image, mean, mask, px, config);
     progress(85);
     const output = rank(features.filter(f => f.major >= minPx && f.major <= maxPx),
       examples, config, image, mean, features.length >= 4 * MAX_OBJECTS);
@@ -202,6 +205,10 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
   // evidence that the photograph contains no bright objects. Keep the
   // grouped outlines and search the remaining polarities at native scale.
   const grouped = field?.features.filter(f => f.major >= minPx && f.major <= maxPx) ?? [];
+  if (config.target === 'knob' && tone === 'both') {
+    grouped.push(...reliefCandidates(image, mean, mask, px, config)
+      .filter(f => f.major >= minPx && f.major <= maxPx));
+  }
   const searchDark = tone !== 'light' && (!field || field.method === 'warm');
   const candidates = [];
   let truncated = false;

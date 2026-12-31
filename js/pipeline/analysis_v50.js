@@ -38,6 +38,7 @@ import {
   rgbaToBgrMat,
   smoothAndDeislandMask,
 } from '../../src/algorithms/cvUtils.js';
+import { refineChannels, refineWalls } from '../v53/channels.js';
 import { FISSURE_TONES, runToneSegmentation } from '../../src/algorithms/segmentation.js';
 import { classifyRidgeAndSide } from '../../src/algorithms/ridgeSideClassify.js';
 
@@ -489,6 +490,8 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
       closeAxial(cv, fusedMat, fusedMat, pxPerCm / 10, 4);
       recoverLightBands(cv, bgrMat, fusedMat, pxPerCm);
     }
+    if (refine && params.refineChannels)
+      refineChannels(cv, imageInput, fusedMat, pxPerCm/10, fissureTone === FISSURE_TONES.LIGHT, mixed);
     const intermediateMasks = segRes.intermediateMasks;
 
     const cleanedMaskData = matToUint8Array(fusedMat);
@@ -701,7 +704,7 @@ export function runPostRidgeStage(cv, stage1, ridgeMaskIn, sideMaskIn, analyzeSi
     fissureSkeleton: new Uint8Array(stage1.fissureSkeleton),
   };
 
-  if (analyzeSides && !stage1.combinedSides) {
+  if (analyzeSides && !stage1.combinedSides && !stage1.preserveChannels) {
     reclassifySideIslands(cv, stateObj.ridgeMask, stateObj.fissureMask, stateObj.sideMask, width, height, 4, stage1.gain);
     if (stage1.v53 && stateObj.fissureMask.every(Boolean)) return {status:"mask_saturated"};
   }
@@ -1028,6 +1031,10 @@ export function runFissurePipelineV50(cv, imageInput, params, onProgress, option
     stage1.labMat.delete();
   }
 
+  if (stage1.refine && params.refineChannels && analyzeSides && !options.injectRidgeSide) {
+    refineWalls(cv, imageInput, stage1.fissureMask, ridgeMaskData, sideMaskData, stage1.pxPerCm/10);
+    stage1.preserveChannels = true;
+  }
   const out = runPostRidgeStage(cv, stage1, ridgeMaskData, sideMaskData, analyzeSides, onProgress);
   out.paramsUsed = {
     pxPerCm: stage1.pxPerCm,

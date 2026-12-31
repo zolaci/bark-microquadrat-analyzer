@@ -185,8 +185,10 @@ test('directed lenticel search ignores axial cracks and never samples outside a 
   const settings = { area: 'fissure', target: 'acrossLenticel' };
   const mask = { width: 320, height: 220, data: new Uint8Array(320 * 220).fill(255) };
   const search = () => detectPatterns(sample, 100, settings, [], undefined, mask).objects;
-  assert.equal(search().length, 1);
+  assert.equal(search().length, 2); // Both the dark oval and the light diamond.
   for (let i=0; i<mask.data.length; i++) if (i%320 < 120) mask.data[i] = 0;
+  assert.equal(search().length, 1);
+  settings.tone = 'dark';
   assert.equal(search().length, 0);
 });
 
@@ -222,4 +224,34 @@ test('transparent pixels cannot change local contrast or move a neighbouring fea
   assert.equal(dark.objects.length, 1);
   const [x,y] = measureObject(dark.objects[0].points, 50).center;
   assert.ok(Math.abs(x-66.5) < 0.1 && Math.abs(y-80.5) < 0.1);
+});
+
+test('both polarities survive texture grouping and transverse searches without duplicate flanks', () => {
+  for (const grain of [0, 10]) {
+    const field = image(400, 240, (x, y) => {
+      const noise = (x+y)%2 ? grain : -grain;
+      const dx = x%100-50, dy = y%80-40;
+      return noise + ((dx/18)**2 + (dy/7)**2 <= 1 ? (x%200 < 100 ? 75 : -75) : 0);
+    });
+    for (const target of ['mixed','lenticel','acrossLenticel']) {
+      for (const tone of ['both','dark','light']) {
+        const { objects } = detectPatterns(field, 40, { target, tone });
+        const centers = objects.map(o => measureObject(o.points,40).center);
+        assert.equal(centers.length, tone === 'both' ? 12 : 6, [grain,target,tone].join(' '));
+        for (let x = 50; x < 400; x += 100) {
+          if (tone !== 'both' && tone !== (x%200 < 100 ? 'light' : 'dark')) continue;
+          for (let y = 40; y < 240; y += 80)
+            assert.equal(centers.filter(([u,v]) => Math.hypot(u-x,v-y) < 2).length, 1);
+        }
+      }
+    }
+  }
+});
+
+test('a dark and a bright parallel bar are two objects, even when close', () => {
+  const bars = image(220,160,(x,y) => Math.abs(x-110) > 30 ? 0 :
+    Math.abs(y-65) <= 5 ? 80 : Math.abs(y-82) <= 5 ? -80 : 0);
+  const {objects} = detectPatterns(bars,40,{target:'acrossLenticel'});
+  assert.equal(objects.length,2);
+  for (const y of [65,82]) assert.ok(objects.some(o => Math.abs(measureObject(o.points,40).center[1]-(y+0.5))<1.5));
 });

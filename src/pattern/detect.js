@@ -186,9 +186,10 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
     progress(100);
     return { ...output, method: config.target };
   }
+  let field = null;
   if (tone !== 'light' && config.target !== 'knob' && px >= 3 && minPx <= maxPx) {
-    const field = texturedSearch(image, mean, mask, px, config);
-    if (field) {
+    field = texturedSearch(image, mean, mask, px, config);
+    if (field && tone === 'dark') {
       progress(85);
       const features = field.features.filter(f => f.major >= minPx && f.major <= maxPx);
       const output = rank(features, examples, config, image, mean, false);
@@ -197,6 +198,11 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
     }
   }
   const left = new Int32Array(h).fill(w), right = new Int32Array(h);
+  // Grouping on textured bark models shadows or warmth. Neither is
+  // evidence that the photograph contains no bright objects. Keep the
+  // grouped outlines and search the remaining polarities at native scale.
+  const grouped = field?.features.filter(f => f.major >= minPx && f.major <= maxPx) ?? [];
+  const searchDark = tone !== 'light' && (!field || field.method === 'warm');
   const candidates = [];
   let truncated = false;
   const bands = Math.max(1, Math.ceil(Math.log(maxPx / minPx) / Math.log(3)));
@@ -213,7 +219,7 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
         }
         const d = mean(x, y, r) - mean(x, y, outer);
         mask[p] = d >= threshold && tone !== 'dark' ? 1
-          : d <= -threshold && tone !== 'light' ? 2 : 0;
+          : d <= -threshold && searchDark ? 2 : 0;
       }
     }
     progress(Math.round(10 + 80 * (band + 0.5) / bands));
@@ -244,7 +250,7 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
     }
     progress(Math.round(10 + 80 * (band+1) / bands));
   }
-  const output = rank(candidates, examples, config, image, mean, truncated);
+  const output = rank(grouped.concat(candidates), examples, config, image, mean, truncated);
   progress(100);
-  return output;
+  return field ? { ...output, method: field.method } : output;
 }

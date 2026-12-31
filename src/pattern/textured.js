@@ -170,7 +170,36 @@ function darkStripReference(image, mean, fine) {
 // In combined bark the strongest contrast often belongs to an axial crack.
 // Seek compact warm islands or contrast sustained across the trunk instead.
 // All box means and all centres are restricted to the requested 4/a class.
+// A flat shoulder of a bright bar can look like a dark bar (and vice
+// versa) against the broad local average. Require contrast on both
+// sides of the short axis instead of merging nearby parallel objects.
+function supportedBar(f, image, mean) {
+  const c = Math.cos(f.angle), s = Math.sin(f.angle);
+  const offset = Math.max(2, f.minor * 0.88);
+  const radius = Math.floor(f.minor / 7);
+  const sums = [0, 0], counts = [0, 0];
+  for (const u of [-0.22, 0, 0.22]) {
+    const x = f.x + u*f.major*c, y = f.y + u*f.major*s;
+    if (!image.eligible(x, y)) continue;
+    const level = mean(Math.floor(x), Math.floor(y), radius);
+    for (let j = 0; j < 2; j++) {
+      const v = j ? offset : -offset;
+      const i = Math.floor(x - v*s), k = Math.floor(y + v*c);
+      if (!image.eligible(i, k)) continue;
+      sums[j] += f.sign * (level - mean(i, k, radius));
+      counts[j]++;
+    }
+  }
+  return sums.every((sum, j) => !counts[j] || sum >= counts[j] * 4);
+}
+
 export function lenticelSearch(image, mean, mask, px, settings) {
+  if (settings.target === 'acrossLenticel' && settings.tone === 'both') {
+    // Reuse the scratch mask. Never join fragments of opposite sign.
+    const dark = lenticelSearch(image, mean, mask, px, { ...settings, tone: 'dark' });
+    const light = lenticelSearch(image, mean, mask, px, { ...settings, tone: 'light' });
+    return dark.concat(light);
+  }
   const { width: w, height: h, data, included, eligible } = image;
   const warm = settings.target === 'warmLenticel';
   const axis = settings.axisDeg * Math.PI / 180;
@@ -208,6 +237,7 @@ export function lenticelSearch(image, mean, mask, px, settings) {
     let sum = 0;
     for (let i = p; i > 0; i = -mask[i]) sum += response(i%w, Math.floor(i/w));
     f.sign = warm ? 2 : settings.tone === 'light' ? 1 : -1;
+    if (!warm && !dark && !supportedBar(f, image, mean)) continue;
     f.contrast = sum / count;
     f.level = mean(Math.floor(f.x), Math.floor(f.y), 1);
     f.score = 0.30 + Math.min(0.36, f.contrast / 85) + 0.16*f.solidity + (across ? 0.12 : 0.04);

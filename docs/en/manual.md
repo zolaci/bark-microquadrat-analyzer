@@ -158,6 +158,8 @@ Choose Add metadata to record sample ID, species, circumference, diameter at bre
 
 ## 7. Measure fissures and ridges
 
+Leave Refine narrow channels off for a standard analysis. If a narrow groove breaks up, compare a second run with it on. For yellow-brown grooves try Light first and compare the refined result against the photograph. Check that pale crowns stay outside the fissure mask. With Side analysis on, the refinement also assigns more shaded surfaces to sides. Inspect genuine ridge crossings and flat reddish bark closely. Save the two runs separately.
+
 Open 4/a. Fissure analysis, which starts collapsed. Choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Choose Reddish-brown when the grooves are warm in colour and the dark areas are mainly their sloping sides. Choose Mixed when separate dark grooves are present too. Both settings look for continuous reddish bands along an upright trunk. If no such bands stand out, Mixed also checks the brightness of the surrounding bark. On Turkey oak, check that shaded ridges near the edges and tan patches in the centre remain separate from the fissures. Compare the coloured areas with the photo before measuring patterns. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or Minimum line length to exclude short lines along fissure bottoms and ridge tops. Lower a threshold if real features disappear.
 
 ### How to read the bark
@@ -200,11 +202,17 @@ The fissure statistics include sample details and settings, fissures, ridges, de
 
 ## 9. Count and measure bark features
 
+In Advanced settings choose a Target. Try Diamond-like lenticels for pointed marks and Transverse lenticels for horizontal bars. Light and dark searches both kinds of contrast. For Knob-like, check the bright face and shadow together. One mark should have one outline. The shape label comes from the outline, independently of the selected target.
+
+For smooth striped bark choose Stripe. Start with Light and try Dark if the stripes are shaded. Check the visible stripe width, direction and cover. For broad flakes on plane trees choose Plate. For overlapping spruce flakes choose Scale and inspect the seams between neighbours. These three searches use the visible pattern at the scale of the frame. The length fields are inactive. Partial objects touch a boundary and are excluded from complete-object size averages. The visible portions still contribute to cover.
+
+These targets leave the fissure analysis unchanged. Save a separate .bark file before switching surface types. Fine texture and peeling edges can trigger many suggestions on smooth bark. Review the outlines before reporting counts.
+
 Open a rectified photo with a known width. Open 4/b. Pattern analysis, leave Analysis area at Microquadrat and choose Run pattern analysis. This works independently of 4/a. You can start without adjusting settings or marking examples.
 
 Combined bark retains earlier surface features after cracking develops. The paper also includes dual bark, where the base and upper trunk differ. Photograph those zones separately. A younger pattern often survives on a ridge, but inspect the actual surface before choosing the search area.
 
-![White poplar (*Populus alba*). Use 4/b, Lenticel. Check that each enlarged diamond counts once, even when split vertically.](../figures/poplar.jpg)
+![White poplar (*Populus alba*). Use 4/b, Diamond-like lenticels. Check that each enlarged diamond counts once, even when split vertically.](../figures/poplar.jpg)
 ![Common hackberry (*Celtis occidentalis*). Use 4/b, Knob-like. Check each knob’s outline against its shadow.](../figures/hackberry.jpg)
 
 ![Silver birch (*Betula pendula*). Run 4/a, Reddish-brown with Side analysis. Then use 4/b, Ridges only, for Transverse lenticels on the pale bark.](../figures/birch.jpg)

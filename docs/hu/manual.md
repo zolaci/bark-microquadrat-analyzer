@@ -158,6 +158,8 @@ A Metaadatok hozzáadása gombbal adja meg a minta azonosítóját, a fajt, a t�
 
 ## 7. A barázdák és az ormók mérése
 
+A szokásos elemzéshez hagyja kikapcsolva a Keskeny barázdák finomítása beállítást. Ha a barázda megszakad, ismételje meg az elemzést bekapcsolt finomítással. Sárgásbarna barázdáknál először a Világos tónust próbálja ki. Ellenőrizze, hogy a világos ormók kimaradnak-e a barázdamaszkból. Az Oldalak elemzése mellett a finomítás több árnyékos felületet sorolhat az oldalak közé. Külön ellenőrizze az ép ormókat és a lapos vöröses felületeket. Mentse külön a két eredményt.
+
 Nyissa meg az induláskor összecsukott 4/a. Barázdaelemzés panelt, és válassza ki a barázdák tónusát. A lehetőségek a Sötét, Vörösesbarna, Vegyes és Világos. Ha a barázdák vörösesbarnák és főleg a lejtős oldalak sötétek, válassza a Vörösesbarna tónust. Ha különálló sötét barázdák is láthatók, próbálja ki a Vegyes tónust. Mindkét beállítás hosszanti vöröses sávokat keres a függőlegesen álló törzsön. Ha ilyen sávok nem különülnek el, a Vegyes beállítás a környező kéreg világosságát is figyelembe veszi. Csertölgyön ellenőrizze, hogy a kép szélén az árnyékos ormók és középen a barnás foltok elkülönülnek-e a barázdáktól. A mintázatelemzés előtt hasonlítsa össze a színes területeket a fényképpel. Induljon az alapértékekkel. A nagyobb szerkezeti kernel elsimítja a kis sötét részleteket. A minimális barázdaterület növelésével az apró foltokat, a minimális vonalhossz növelésével a barázdaaljak és ormótetők rövid vonalait szűrheti ki. Ha valódi részletek vesznek el, csökkentse a küszöböt.
 
 ### A kéreg értelmezése
@@ -166,7 +168,7 @@ A képekhez ajánlott beállítások kiindulópontok. A tónust a saját felvét
 
 Zoltán és Korda (2025) nyomán különítse el az összefüggő barázdákat az egyedi felszíni képletektől. A sima kérgen paraszemölcsök és növekedési vonalak látszódhatnak. A pöndörödő kéreg széle felhajlik. A dudoros kérgen fás kiemelkedések vannak. A rombuszos paraszemölcsű típusnál a megnagyobbodott, gyakran függőlegesen felhasadt paraszemölcsök átmérője legalább 1 cm. A rombusz alakú körvonal önmagában nem igazolja ezt a típust.
 
-![Közönséges bükk (*Fagus sylvatica*). 4/b, Paraszemölcs. Az apró pontok közül szűrje ki a finom növekedési vonalakat.](../figures/beech.jpg)
+![Közönséges bükk (*Fagus sylvatica*). 4/b, Rombusz alakú paraszemölcsök. Az apró pontok közül szűrje ki a finom növekedési vonalakat.](../figures/beech.jpg)
 ![Madárcseresznye (*Prunus avium*). 4/b, Keresztirányú paraszemölcsök. Hagyja ki a felpöndörödő kéregszéleket.](../figures/cherry.jpg)
 
 A hosszan kiemelkedő felület az ormó. Mély keresztbarázdák az ormókat cserepekre tagolhatják. A kiemelkedés és a barázda között lejtős oldal húzódik. Az ormótetőt és a barázdaaljat vonal jelzi a képen. A ferdén kereszteződő barázdák hálózata még nem feltétlenül cserepes kéreg. A cikk terepi szabálya szerint a 2 cm-t meghaladó átlagos távolság ritka, a 2 cm-nél magasabb ormó mély barázdáltságot jelez. Ezeket a terepen ellenőrizze. Az automatikus irányosztály egyetlen mikrokvadrátra vonatkozik.
@@ -200,11 +202,17 @@ A barázdaelemzés statisztikájában a mintaadatok és a beállítások után a
 
 ## 9. A kéreg felszínén látható képletek számlálása és mérése
 
+A speciális beállítások között válassza ki a vizsgált képletet. Hegyes végű foltokhoz próbálja ki a Rombusz alakú paraszemölcsök, vízszintes sávokhoz a Keresztirányú paraszemölcsök lehetőséget. A kétféle kontraszt együttes beállítása a világos és sötét képleteket is keresi. Dudornál a világos részt és az árnyékot együtt ellenőrizze. Egy képlethez egy körvonal tartozzon. Az alakot a körvonal alapján értékeli a program.
+
+Sima, csíkos kérgen válassza a Csík lehetőséget. Kezdje a világos csíkokkal, majd szükség esetén keressen sötét csíkokat. Ellenőrizze a látható szélességet, az irányt és a borítást. A platán nagy lemezeihez a Kéreglemez, a lucfenyő átfedő pikkelyeihez a Kéregpikkely beállítást használja. Ellenőrizze a szomszédos pikkelyek határát. E három keresés a képmérethez viszonyít, a hosszkorlátok inaktívak. A képszélen levágott foltok látható része beleszámít a borításba, de a teljes képletek átlagméretébe nem.
+
+Ezek a vizsgálatok nem változtatják meg a barázdaelemzést. A képlettípus váltása előtt mentsen külön .bark fájlt. Sima kérgen is sok téves javaslatot okozhat a finom mintázat vagy a leváló kéreg széle. A darabszám közlése előtt ellenőrizze a körvonalakat.
+
 Töltsön be egy ismert szélességű rektifikált képet. Nyissa meg a 4/b. Mintázatelemzés részt, hagyja a Vizsgálati terület mezőt a Mikrokvadrát értéken, és indítsa el a mintázatelemzést. Ehhez nem kell elvégeznie a 4/a lépést, és nem szükséges előre példákat jelölnie.
 
 Kombinált kéregnél a korábbi mintázat a barázdák kialakulása után is látható. A cikk ide sorolja a kettős kérget is, amikor a törzs töve és felsőbb része eltér. A két zónát külön fényképezze. A fiatalabb kéreg mintázata gyakran az ormón marad meg. A keresési területet a tényleges felszín alapján válassza ki.
 
-![Fehér nyár (*Populus alba*). 4/b, Paraszemölcs. A nagy rombuszokat függőleges hasadás esetén is csak egyszer számolja.](../figures/poplar.jpg)
+![Fehér nyár (*Populus alba*). 4/b, Rombusz alakú paraszemölcsök. A nagy rombuszokat függőleges hasadás esetén is csak egyszer számolja.](../figures/poplar.jpg)
 ![Nyugati ostorfa (*Celtis occidentalis*). 4/b, Dudor. Ellenőrizze, hogy a körvonal a dudort követi-e az árnyéka helyett.](../figures/hackberry.jpg)
 
 ![Bibircses nyír (*Betula pendula*). 4/a, Vörösesbarna, oldalelemzéssel. Utána 4/b, Csak az ormók, Keresztirányú paraszemölcsök a világos kérgen.](../figures/birch.jpg)

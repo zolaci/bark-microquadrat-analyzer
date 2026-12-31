@@ -300,7 +300,15 @@ export function analyzePatterns(objects, width, height, pxPerCm, axisDeg = 0, ma
     stats[shape === 'unknown' ? 'unknownShapeCount' : shape + 'Count'] = n;
     if (shape !== 'unknown' && n) entropy -= n / known * Math.log(n / known);
   }
+  // Stripes often run out of frame. Report the visible mean width
+  // (area / long span) and axial circular mean separately from complete
+  // object metrics, which must continue to exclude clipped shapes.
+  const stripes = members.filter(m => m.kind === 'stripe' && m.lengthMm && m.angleDeg != null);
+  const c = mean(stripes.map(m => Math.cos(2*m.angleDeg*rad)));
+  const s = mean(stripes.map(m => Math.sin(2*m.angleDeg*rad)));
   const summary = {
+    stripeWidthMm: mean(stripes.map(m => m.areaMm2 / m.lengthMm)),
+    stripeDirectionDeg: Math.hypot(s,c)>1e-8 ? (Math.atan2(s,c)/(2*rad)+180)%180 : null,
     ...stats, outlinedCount: complete.length, edgeCount: members.filter(m => m.edge).length,
     coveragePct: coverage(window), centerOnlyCount: members.filter(m => m.points.length === 1).length,
     unknownShapePct: percent(count - known, count),

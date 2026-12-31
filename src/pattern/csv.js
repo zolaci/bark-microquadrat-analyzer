@@ -13,6 +13,7 @@ const metrics = [
   'unknownShapePct', 'diamondPct', 'shapeDiversity', 'meanElongation', 'meanCircularity',
   'meanSolidity', 'meanFill', 'orientedCount', 'transversePct', 'axialPct', 'obliquePct',
   'directionBalance', 'orientationStrength', 'dispersionDeg',
+  'stripeWidthMm', 'stripeDirectionDeg',
   'aggregationRatio', 'bandCount', 'bandMembershipPct', 'bandContinuityPct',
 ];
 

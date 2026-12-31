@@ -1,6 +1,7 @@
 import { marginPixels, restricted, validSamplingMask } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
-import { contains, lenticelTargets, MAX_OBJECTS, defaultSettings, validSettings } from './model.js';
+import { structureSearch } from './structures.js';
+import { contains, structures, lenticelTargets, MAX_OBJECTS, defaultSettings, validSettings } from './model.js';
 import { fieldMean, searchDomain } from './summed.js';
 import { lenticelSearch, texturedSearch } from './textured.js';
 import { reliefCandidates } from './relief.js';
@@ -144,7 +145,7 @@ function rank(candidates, examples, config, image, mean, truncated) {
   eligible.sort(strongerFirst);
   const selected = [];
   for (const f of eligible) {
-    if (selected.some(other => samePosition(f, other) || samePosition(other, f))) continue;
+    if (!structures.includes(config.target) && selected.some(other => samePosition(f, other) || samePosition(other, f))) continue;
     if (selected.length === MAX_OBJECTS) {
       truncated = true;
       break;
@@ -166,7 +167,7 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
   checkDimensions(w, h, true);
   checkScale(w, pxPerCm);
   if (data?.length !== 4 * w * h) throw Error('Expected an RGBA image.');
-  const config = { ...defaultSettings, ...settings };
+  const config = { ...defaultSettings, ...(settings?.target === 'stripe' ? { tone: 'light' } : {}), ...settings };
   if (!validSettings(config, w, h, pxPerCm)) throw Error('Invalid pattern detection settings.');
   const { minMm, maxMm, sensitivity, tone, axisDeg } = config;
   const axis = axisDeg * Math.PI / 180;
@@ -179,6 +180,15 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
   const mean = luminance(image);
   const mask = new Int32Array(w*h);
   const px = pxPerCm / 10;
+  if (structures.includes(config.target)) {
+    const features = structureSearch(image, mean, mask, config);
+    progress(85);
+    // The full height of a stripe or a clipped plate can exceed the
+    // standard 80 mm search range for small features.
+    const output = rank(features, examples, config, image, mean, features.length >= 4*MAX_OBJECTS);
+    progress(100);
+    return { ...output, method: config.target };
+  }
   if (lenticelTargets.includes(config.target)) {
     const features = config.target === 'diamondLenticel'
       ? reliefCandidates(image, mean, mask, px, config)

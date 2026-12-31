@@ -338,6 +338,8 @@ export function mergeCsvTexts(files) {
     // columns. Unrelated or damaged files still fail the strict schema check.
     const allHeaders = [...v53Headers, ...PATTERN_HEADERS];
     const schemas = [CSV_HEADERS, v53Headers, patternOnlyHeaders, combinedHeaders, allHeaders]
+      // Earlier 4/b exports predate the optional surface structures.
+      .flatMap(schema => [schema, schema.filter(key => !/^Pattern_(reviewed_)?(stripe|plate|scale)/.test(key))])
       .flatMap(schema => [schema,[...schema,'Rectification']]);
     for (const table of tables) {
       if (!schemas.some(schema => matches(table, schema))) throw Error('CSV fields differ in ' + table.file);

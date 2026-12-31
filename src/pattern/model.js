@@ -5,8 +5,9 @@ export const PATTERN_VERSION = 1;
 export const MAX_OBJECTS = 1000;
 export const MAX_VERTICES = 128;
 export const lenticelTargets = ['acrossLenticel', 'warmLenticel', 'diamondLenticel'];
-const methods = [...lenticelTargets, 'contrast', 'warm', 'groups', 'strips'];
-export const kinds = ['lenticel', 'knob', 'other', 'unknown'];
+export const structures = ['stripe', 'plate', 'scale'];
+const methods = [...lenticelTargets, ...structures, 'contrast', 'warm', 'groups', 'strips'];
+export const kinds = ['lenticel', 'knob', 'other', 'unknown', ...structures];
 export const shapes = ['round', 'ellipse', 'diamond', 'irregular', 'unknown'];
 export const defaultSettings = Object.freeze({
   area: 'whole', target: 'mixed', tone: 'both', minMm: 0.8, maxMm: 80, sensitivity: 50,
@@ -20,7 +21,7 @@ function requireValid(value) {
 
 export function validParameters(s) {
   const within = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
-  return !!s && ['whole', 'ridge', 'fissure'].includes(s.area) && ['mixed', 'lenticel', 'knob', 'other', ...lenticelTargets].includes(s.target) &&
+  return !!s && ['whole', 'ridge', 'fissure'].includes(s.area) && ['mixed', 'lenticel', 'knob', 'other', ...lenticelTargets, ...structures].includes(s.target) &&
     ['both', 'light', 'dark'].includes(s.tone) &&
     within(s.minMm, 0.01, 1000) && within(s.maxMm, 0.01, 1000) && s.minMm < s.maxMm &&
     Number.isInteger(s.sensitivity) && within(s.sensitivity, 1, 100) &&

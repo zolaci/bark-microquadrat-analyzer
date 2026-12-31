@@ -4,7 +4,7 @@ import { setCanvasStatus, setStatusIndicator } from '../ui/guide.js';
 import { notify } from '../ui/toast.js';
 import { compactLayout } from '../ui/mobile.js';
 import { checkDimensions } from '../algorithms/limits.js';
-import { lenticelTargets, defaultSettings, defaultLayers, newEdit, newPattern, validSettings, validParameters, MAX_OBJECTS } from './model.js';
+import { structures, lenticelTargets, defaultSettings, defaultLayers, newEdit, newPattern, validSettings, validParameters, MAX_OBJECTS } from './model.js';
 import { searchPatterns } from './search.js';
 import { areaAvailable, restricted } from './area.js';
 import { editAction, startReview, resetHistory, hasHistory } from './editor.js';
@@ -142,7 +142,12 @@ export function initPatterns() {
   button('run-pattern').onclick = run;
   button('stop-pattern').onclick = stop;
   button('review-pattern').onclick = enterReview;
-  control('area').onchange = control('target').onchange = () => sync(getState(), true);
+  control('area').onchange = () => sync(getState(), true);
+  control('target').onchange = () => {
+    if (control('target').value === 'stripe') control('tone').value = 'light';
+    else if (structures.includes(control('target').value)) control('tone').value = 'both';
+    sync(getState(), true);
+  };
   button('pattern-metadata').onclick = () => button('metadata').click();
   button('clear-pattern').onclick = () => {
     if (!confirm(label('confirmClear'))) return;
@@ -217,6 +222,8 @@ export function initPatterns() {
       control('tone').value = 'both';
       control('tone').disabled = true;
     }
+    for (const key of ['minMm','maxMm'])
+      control(key).disabled = busy || structures.includes(control('target').value);
     control('area').disabled = busy || !!(state.batch && state.batch.phase !== 'ready');
     control('useExamples').closest('label').hidden = !!state.batch;
     button('pattern-metadata').hidden = !!state.batch;

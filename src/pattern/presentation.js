@@ -1,6 +1,6 @@
 import { statRow } from '../ui/statistics.js';
 import { t, getLanguage } from '../i18n/index.js';
-import { kinds, shapes } from './model.js';
+import { kinds, shapes, structures } from './model.js';
 import { patternResults } from './results.js';
 
 export const label = (name, args) => t('pattern.' + name, args);
@@ -97,11 +97,12 @@ export function statisticsHTML(state) {
     <dl>${rows([
       ['count', n('count')], ['density100', n('densityPer100Cm2')], ['densityM2', n('densityPerM2')],
       ['coverage', pct('coveragePct')], ['areaLabel', label(cfg.area ?? 'whole')], ['window', avg('areaCm2', 'cm²')],
+      ...(s.stripeCount ? [['stripeWidth', avg('stripeWidthMm', 'mm')], ['stripeDirection', avg('stripeDirectionDeg', '°')]] : []),
       ['outlined', n('outlinedCount')], ['edges', n('edgeCount')],
       ...(s.centerOnlyCount ? [['centresOnly', n('centerOnlyCount')]] : []),
     ])}</dl>
     <h4>${label('byKind')}</h4>
-    <dl>${rows(kinds.map(kind => [kind, n(kind + 'Count') + ' / ' + n(kind + 'DensityPer100Cm2')]))}</dl>
+    <dl>${rows(kinds.filter(kind => !structures.includes(kind) || s[kind + 'Count'] || cfg.target === kind).map(kind => [kind, n(kind + 'Count') + ' / ' + n(kind + 'DensityPer100Cm2')]))}</dl>
     <h4>${label('size')}</h4>
     <dl>${rows([['length', avg('meanLengthMm', 'mm')], ['width', avg('meanWidthMm', 'mm')], ['area', avg('meanAreaMm2', 'mm²')]])}</dl>
     <h4>${label('shape')}</h4>
@@ -118,7 +119,7 @@ export function statisticsHTML(state) {
       ['continuity', pct('bandContinuityPct')]])}</dl>
     <h4>${label('options')}</h4>
     <dl>${rows([['method', run ? label(run.method) : label('manual')], ['target', label(cfg.target)], ['tone', label(cfg.tone)],
-      ['range', value(cfg.minMm) + '–' + value(cfg.maxMm) + ' mm'], ['sensitivity', cfg.sensitivity],
+      ...(structures.includes(cfg.target) ? [] : [['range', value(cfg.minMm) + '–' + value(cfg.maxMm) + ' mm']]), ['sensitivity', cfg.sensitivity],
       ['axis', value(cfg.axisDeg) + '°'], ['margin', value(cfg.marginMm) + ' mm'],
       ['examplesCount', run?.examples.length ?? 0]])}</dl>`;
 }

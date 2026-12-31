@@ -1,0 +1,32 @@
+﻿id;config;tone;status;fissure_points;fissure_points_hit;ridge_points;ridge_points_hit;fissures;fissure_coverage
+T021;baseline mixed;Mixed (Dark & Reddish-brown);ok;2;0;1;1;2;0.42656792534722227
+T021;dark;Dark;ok;2;1;1;1;12;4.808383517795139
+T021;warm;Reddish-brown;ok;2;1;1;1;5;2.504984537760417
+T022;baseline mixed;Mixed (Dark & Reddish-brown);ok;2;1;1;1;3;0.6903754340277779
+T022;dark;Dark;ok;2;1;1;1;4;4.512871636284722
+T022;warm;Reddish-brown;ok;2;0;1;1;1;0.5077785915798612
+T023;baseline mixed;Mixed (Dark & Reddish-brown);ok;2;1;1;1;4;0.99334716796875
+T023;dark;Dark;ok;2;2;1;1;15;3.997633192274306
+T023;warm;Reddish-brown;ok;2;1;1;1;5;1.9161648220486112
+T024;baseline mixed;Mixed (Dark & Reddish-brown);zero_detected;0;0;2;2;0;0
+T024;dark;Dark;ok;0;0;2;2;19;7.892862955729168
+T024;warm;Reddish-brown;ok;0;0;2;2;2;0.38486056857638895
+T025;baseline mixed;Mixed (Dark & Reddish-brown);ok;2;1;1;1;10;8.067999945746529
+T025;dark;Dark;ok;2;0;1;1;10;5.8197021484375
+T025;warm;Reddish-brown;ok;2;1;1;1;10;8.03103976779514
+T002;dark cohort baseline mixed;Mixed (Dark & Reddish-brown);ok;2;1;1;1;13;7.730272081163195
+T002;dark cohort dark;Dark;ok;2;1;1;1;13;7.661268446180556
+T005;dark cohort baseline mixed;Mixed (Dark & Reddish-brown);ok;2;1;1;1;18;11.35219997829861
+T005;dark cohort dark;Dark;ok;2;1;1;1;18;11.359151204427086
+T014;dark cohort baseline mixed;Mixed (Dark & Reddish-brown);ok;2;0;1;1;15;5.159844292534723
+T014;dark cohort dark;Dark;ok;2;0;1;0;17;17.68561469184028
+T017;dark cohort baseline mixed;Mixed (Dark & Reddish-brown);ok;2;0;1;1;24;10.950724283854168
+T017;dark cohort dark;Dark;ok;2;0;1;1;24;14.71405029296875
+T020;dark cohort baseline mixed;Mixed (Dark & Reddish-brown);ok;2;1;1;1;8;2.9571533203125
+T020;dark cohort dark;Dark;ok;2;1;1;1;6;4.857889811197917
+T031;dark cohort baseline mixed;Mixed (Dark & Reddish-brown);ok;2;0;1;1;8;2.6531643337673616
+T031;dark cohort dark;Dark;ok;2;0;1;1;9;3.1149970160590277
+T033;dark cohort baseline mixed;Mixed (Dark & Reddish-brown);ok;2;1;1;1;10;4.599338107638889
+T033;dark cohort dark;Dark;ok;2;1;1;1;11;5.352952745225695
+T034;dark cohort baseline mixed;Mixed (Dark & Reddish-brown);ok;2;0;1;1;9;4.6661376953125
+T034;dark cohort dark;Dark;ok;2;0;1;1;8;5.005221896701389

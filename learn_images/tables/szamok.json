@@ -1,0 +1,48 @@
+{
+  "samples": 100,
+  "sources": {
+    "TRUNK12": 60,
+    "Wikimedia Commons": 5,
+    "Robert et al. 2020": 35
+  },
+  "modes": {
+    "A": 78,
+    "B": 22
+  },
+  "engines": {
+    "contrast": 76,
+    "groups": 12,
+    "warm": 12
+  },
+  "A_F": [
+    59,
+    140
+  ],
+  "A_F_1pct": [
+    74,
+    140
+  ],
+  "A_R": [
+    69,
+    82
+  ],
+  "B_H": [
+    8,
+    23
+  ],
+  "B_D": [
+    12,
+    17
+  ],
+  "B_all": [
+    20,
+    40
+  ],
+  "B_N": [
+    35,
+    44
+  ],
+  "A_zero": [],
+  "B_controls": 12,
+  "B_control_max": 561
+}

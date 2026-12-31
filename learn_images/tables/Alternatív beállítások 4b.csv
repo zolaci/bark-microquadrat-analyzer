@@ -1,0 +1,22 @@
+﻿id;config;target;tone;method;proposals;positive;positive_hit;negative;negative_correct;lenticel_kind;diamond_reported
+P03;baseline mixed;mixed;both;warm;312;9;8;2;2;7;0
+P03;lenticel both;lenticel;both;warm;254;9;8;2;2;8;0
+P03;lenticel dark;lenticel;dark;groups;29;9;2;2;2;2;0
+P04;baseline mixed;mixed;both;warm;319;10;6;2;1;6;0
+P04;acrossLenticel both;acrossLenticel;both;acrossLenticel;57;10;7;2;2;7;0
+P04;acrossLenticel dark;acrossLenticel;dark;acrossLenticel;57;10;7;2;2;7;0
+P07;baseline mixed;mixed;both;warm;348;8;4;2;0;1;0
+P07;lenticel both;lenticel;both;warm;249;8;2;2;1;2;0
+P07;lenticel dark;lenticel;dark;contrast;78;8;1;2;2;1;0
+T011;baseline mixed;mixed;both;contrast;65;2;0;1;1;0;0
+T011;acrossLenticel both;acrossLenticel;both;acrossLenticel;62;2;0;1;1;0;0
+T011;acrossLenticel dark;acrossLenticel;dark;acrossLenticel;4;2;0;1;1;0;0
+T012;baseline mixed;mixed;both;contrast;137;2;0;1;1;0;0
+T012;acrossLenticel both;acrossLenticel;both;acrossLenticel;103;2;1;1;1;1;0
+T012;acrossLenticel dark;acrossLenticel;dark;acrossLenticel;103;2;1;1;1;1;0
+T013;baseline mixed;mixed;both;contrast;81;2;0;1;1;0;0
+T013;acrossLenticel both;acrossLenticel;both;acrossLenticel;84;2;0;1;1;0;0
+T013;acrossLenticel dark;acrossLenticel;dark;acrossLenticel;84;2;0;1;1;0;0
+T015;baseline mixed;mixed;both;groups;36;2;0;1;1;0;0
+T015;acrossLenticel both;acrossLenticel;both;acrossLenticel;79;2;1;1;1;1;0
+T015;acrossLenticel dark;acrossLenticel;dark;acrossLenticel;79;2;1;1;1;1;0

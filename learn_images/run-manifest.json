@@ -1,0 +1,502 @@
+[
+  {
+    "id": "T001",
+    "path": "visuals/T001/crop.jpg",
+    "species": "alder"
+  },
+  {
+    "id": "T002",
+    "path": "visuals/T002/crop.jpg",
+    "species": "alder"
+  },
+  {
+    "id": "T003",
+    "path": "visuals/T003/crop.jpg",
+    "species": "alder"
+  },
+  {
+    "id": "T004",
+    "path": "visuals/T004/crop.jpg",
+    "species": "alder"
+  },
+  {
+    "id": "T005",
+    "path": "visuals/T005/crop.jpg",
+    "species": "alder"
+  },
+  {
+    "id": "T006",
+    "path": "visuals/T006/crop.jpg",
+    "species": "beech"
+  },
+  {
+    "id": "T007",
+    "path": "visuals/T007/crop.jpg",
+    "species": "beech"
+  },
+  {
+    "id": "T008",
+    "path": "visuals/T008/crop.jpg",
+    "species": "beech"
+  },
+  {
+    "id": "T009",
+    "path": "visuals/T009/crop.jpg",
+    "species": "beech"
+  },
+  {
+    "id": "T010",
+    "path": "visuals/T010/crop.jpg",
+    "species": "beech"
+  },
+  {
+    "id": "T011",
+    "path": "visuals/T011/crop.jpg",
+    "species": "birch"
+  },
+  {
+    "id": "T012",
+    "path": "visuals/T012/crop.jpg",
+    "species": "birch"
+  },
+  {
+    "id": "T013",
+    "path": "visuals/T013/crop.jpg",
+    "species": "birch"
+  },
+  {
+    "id": "T014",
+    "path": "visuals/T014/crop.jpg",
+    "species": "birch"
+  },
+  {
+    "id": "T015",
+    "path": "visuals/T015/crop.jpg",
+    "species": "birch"
+  },
+  {
+    "id": "T016",
+    "path": "visuals/T016/crop.jpg",
+    "species": "chestnut"
+  },
+  {
+    "id": "T017",
+    "path": "visuals/T017/crop.jpg",
+    "species": "chestnut"
+  },
+  {
+    "id": "T018",
+    "path": "visuals/T018/crop.jpg",
+    "species": "chestnut"
+  },
+  {
+    "id": "T019",
+    "path": "visuals/T019/crop.jpg",
+    "species": "chestnut"
+  },
+  {
+    "id": "T020",
+    "path": "visuals/T020/crop.jpg",
+    "species": "chestnut"
+  },
+  {
+    "id": "T021",
+    "path": "visuals/T021/crop.jpg",
+    "species": "ginkgo biloba"
+  },
+  {
+    "id": "T022",
+    "path": "visuals/T022/crop.jpg",
+    "species": "ginkgo biloba"
+  },
+  {
+    "id": "T023",
+    "path": "visuals/T023/crop.jpg",
+    "species": "ginkgo biloba"
+  },
+  {
+    "id": "T024",
+    "path": "visuals/T024/crop.jpg",
+    "species": "ginkgo biloba"
+  },
+  {
+    "id": "T025",
+    "path": "visuals/T025/crop.jpg",
+    "species": "ginkgo biloba"
+  },
+  {
+    "id": "T026",
+    "path": "visuals/T026/crop.jpg",
+    "species": "hornbeam"
+  },
+  {
+    "id": "T027",
+    "path": "visuals/T027/crop.jpg",
+    "species": "hornbeam"
+  },
+  {
+    "id": "T028",
+    "path": "visuals/T028/crop.jpg",
+    "species": "hornbeam"
+  },
+  {
+    "id": "T029",
+    "path": "visuals/T029/crop.jpg",
+    "species": "hornbeam"
+  },
+  {
+    "id": "T030",
+    "path": "visuals/T030/crop.jpg",
+    "species": "hornbeam"
+  },
+  {
+    "id": "T031",
+    "path": "visuals/T031/crop.jpg",
+    "species": "horse chestnut"
+  },
+  {
+    "id": "T032",
+    "path": "visuals/T032/crop.jpg",
+    "species": "horse chestnut"
+  },
+  {
+    "id": "T033",
+    "path": "visuals/T033/crop.jpg",
+    "species": "horse chestnut"
+  },
+  {
+    "id": "T034",
+    "path": "visuals/T034/crop.jpg",
+    "species": "horse chestnut"
+  },
+  {
+    "id": "T035",
+    "path": "visuals/T035/crop.jpg",
+    "species": "horse chestnut"
+  },
+  {
+    "id": "T036",
+    "path": "visuals/T036/crop.jpg",
+    "species": "linden"
+  },
+  {
+    "id": "T037",
+    "path": "visuals/T037/crop.jpg",
+    "species": "linden"
+  },
+  {
+    "id": "T038",
+    "path": "visuals/T038/crop.jpg",
+    "species": "linden"
+  },
+  {
+    "id": "T039",
+    "path": "visuals/T039/crop.jpg",
+    "species": "linden"
+  },
+  {
+    "id": "T040",
+    "path": "visuals/T040/crop.jpg",
+    "species": "linden"
+  },
+  {
+    "id": "T041",
+    "path": "visuals/T041/crop.jpg",
+    "species": "oak"
+  },
+  {
+    "id": "T042",
+    "path": "visuals/T042/crop.jpg",
+    "species": "oak"
+  },
+  {
+    "id": "T043",
+    "path": "visuals/T043/crop.jpg",
+    "species": "oak"
+  },
+  {
+    "id": "T044",
+    "path": "visuals/T044/crop.jpg",
+    "species": "oak"
+  },
+  {
+    "id": "T045",
+    "path": "visuals/T045/crop.jpg",
+    "species": "oak"
+  },
+  {
+    "id": "T046",
+    "path": "visuals/T046/crop.jpg",
+    "species": "oriental plane"
+  },
+  {
+    "id": "T047",
+    "path": "visuals/T047/crop.jpg",
+    "species": "oriental plane"
+  },
+  {
+    "id": "T048",
+    "path": "visuals/T048/crop.jpg",
+    "species": "oriental plane"
+  },
+  {
+    "id": "T049",
+    "path": "visuals/T049/crop.jpg",
+    "species": "oriental plane"
+  },
+  {
+    "id": "T050",
+    "path": "visuals/T050/crop.jpg",
+    "species": "oriental plane"
+  },
+  {
+    "id": "T051",
+    "path": "visuals/T051/crop.jpg",
+    "species": "pine"
+  },
+  {
+    "id": "T052",
+    "path": "visuals/T052/crop.jpg",
+    "species": "pine"
+  },
+  {
+    "id": "T053",
+    "path": "visuals/T053/crop.jpg",
+    "species": "pine"
+  },
+  {
+    "id": "T054",
+    "path": "visuals/T054/crop.jpg",
+    "species": "pine"
+  },
+  {
+    "id": "T055",
+    "path": "visuals/T055/crop.jpg",
+    "species": "pine"
+  },
+  {
+    "id": "T056",
+    "path": "visuals/T056/crop.jpg",
+    "species": "spruce"
+  },
+  {
+    "id": "T057",
+    "path": "visuals/T057/crop.jpg",
+    "species": "spruce"
+  },
+  {
+    "id": "T058",
+    "path": "visuals/T058/crop.jpg",
+    "species": "spruce"
+  },
+  {
+    "id": "T059",
+    "path": "visuals/T059/crop.jpg",
+    "species": "spruce"
+  },
+  {
+    "id": "T060",
+    "path": "visuals/T060/crop.jpg",
+    "species": "spruce"
+  },
+  {
+    "id": "P01",
+    "path": "visuals/P01/crop.png",
+    "species": "Betula pendula"
+  },
+  {
+    "id": "P03",
+    "path": "visuals/P03/crop.png",
+    "species": "Populus alba (forrás besorolása)"
+  },
+  {
+    "id": "P04",
+    "path": "visuals/P04/crop.png",
+    "species": "Betula pendula"
+  },
+  {
+    "id": "P05",
+    "path": "visuals/P05/crop.png",
+    "species": "Larix sp."
+  },
+  {
+    "id": "P07",
+    "path": "visuals/P07/crop.png",
+    "species": "Populus alba"
+  },
+  {
+    "id": "ROB-EL06",
+    "path": "visuals/ROB-EL06/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL07",
+    "path": "visuals/ROB-EL07/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL09",
+    "path": "visuals/ROB-EL09/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL10",
+    "path": "visuals/ROB-EL10/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL11",
+    "path": "visuals/ROB-EL11/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL14",
+    "path": "visuals/ROB-EL14/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL17",
+    "path": "visuals/ROB-EL17/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL20",
+    "path": "visuals/ROB-EL20/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL23",
+    "path": "visuals/ROB-EL23/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL24",
+    "path": "visuals/ROB-EL24/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL25",
+    "path": "visuals/ROB-EL25/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL29",
+    "path": "visuals/ROB-EL29/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL32",
+    "path": "visuals/ROB-EL32/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL37",
+    "path": "visuals/ROB-EL37/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL38",
+    "path": "visuals/ROB-EL38/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL42",
+    "path": "visuals/ROB-EL42/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL44",
+    "path": "visuals/ROB-EL44/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL46",
+    "path": "visuals/ROB-EL46/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL47",
+    "path": "visuals/ROB-EL47/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-EL49",
+    "path": "visuals/ROB-EL49/crop.png",
+    "species": "Ulmus sp. (a forrásban: elm)"
+  },
+  {
+    "id": "ROB-RP02",
+    "path": "visuals/ROB-RP02/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP04",
+    "path": "visuals/ROB-RP04/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP06",
+    "path": "visuals/ROB-RP06/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP10",
+    "path": "visuals/ROB-RP10/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP11",
+    "path": "visuals/ROB-RP11/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP13",
+    "path": "visuals/ROB-RP13/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP14",
+    "path": "visuals/ROB-RP14/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP20",
+    "path": "visuals/ROB-RP20/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP22",
+    "path": "visuals/ROB-RP22/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP30",
+    "path": "visuals/ROB-RP30/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP31",
+    "path": "visuals/ROB-RP31/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP39",
+    "path": "visuals/ROB-RP39/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP44",
+    "path": "visuals/ROB-RP44/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP48",
+    "path": "visuals/ROB-RP48/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  },
+  {
+    "id": "ROB-RP49",
+    "path": "visuals/ROB-RP49/crop.png",
+    "species": "Pinus resinosa (a forrásban: red pine)"
+  }
+]

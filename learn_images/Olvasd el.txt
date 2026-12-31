@@ -1,0 +1,16 @@
+Bark Microquadrat Analyzer, 100 képes próba | 2026-12-31
+
+A visuals/ az elemzett kéregkivágásokat tartalmazza. A sources.json képenként tartalmazza a forrás URL-jét, archívumtagját, licencét vagy státuszát, SHA-256 hashét és a kivágás EXIF-helyes koordinátáit.
+Koordináták: crop_xyxy = x0,y0,x1,y1 (jobb és alsó vég nélkül); x jobbra, y lefelé nő. Vizuális jelölések: tables/Jelöléspontok.csv.
+A 4/a PNG-maszkban a fehér a jelölt osztály. A 4/b a result.json fájlban adja a javasolt poligonokat és a középpontokat. A pending nem elfogadott képlet.
+A native CSV-k az alkalmazás exportfüggvényéből származnak. A Robert EL sorokban a futáskor adott U. americana címke nem a forrás által igazolt fajnév; az egyeztetett forráscímke a sources.json és az Excel szerint: Ulmus sp. (elm). A címke nem változtat az elemzésen.
+Száz egyedi eredeti és bemeneti képhash; 4950 páros perceptuális ellenőrzésben a legkisebb 63 bites pHash-távolság 16, 8 alatt nem volt jelölt. A korábbi Codex 30 képének listája nem állt rendelkezésre; két próba között nincs teljes deduplikációs garancia.
+A 10 cm szélesség kizárólag technikai feltevés; nincs itt valódi helyszíni skálázás, és nincs mélységmérés. A jelölések nem teljes referencia-maszkok.
+A kontroll/ két mesterséges képet és a próbák táblázatát tartalmazza, ezek nincsenek benne a 100 fotóban.
+
+Reprodukció változatlan app-modulokkal:
+git clone https://github.com/zolaci/bark-microquadrat-analyzer.git repo
+git -C repo checkout 532df7f743e3231c0f7f3117c17ce66c69bf1334
+(cd repo && npm ci)
+BARK_REPO="$PWD/repo" node run.mjs run-manifest.json rerun
+Node.js 24.24.0, OpenCV.js 4.12.0-release.1, ImageMagick; a segédfuttató az appfájlokat nem módosítja. A forrásfájlok továbbosztásánál ellenőrizd az egyedi felhasználási feltételeket és az attribúciót. A TRUNK12 és a Robert-képeknek nincs igazolt külön képlicence ebben a jelentésben. A csomag magánellenőrzésre van a Drive-ban, nem nyilvános letöltésre.

@@ -894,6 +894,7 @@ async function _handleCanvasLeftClick(imgX, imgY) {
   }
 
   if (state.mode !== 'ADD_DEPTH') return;
+  if (imgX < 0 || imgX >= state.imageInfo.width || imgY < 0 || imgY >= state.imageInfo.height) return;
   const metrics = state.analysis?.fissureMetrics;
   if (!metrics || metrics.length === 0) return;
 

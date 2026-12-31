@@ -106,7 +106,7 @@ export function drawPatterns(ctx, state, png) {
     }
     if (preview && visibleFeature(preview.object, patternLayers)) {
       const { object, lengthMm, widthMm, areaMm2, center } = preview;
-      const shape = object.shapeOverride ?? preview.shape;
+      const shape = preview.reportedShape;
       const title = '#' + object.id + ' · ' + t('pattern.' + (shape === 'unknown' ? 'otherShape' : shape));
       const lines = [title];
       if (lengthMm != null) {

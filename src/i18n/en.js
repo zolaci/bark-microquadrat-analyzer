@@ -112,7 +112,7 @@ const en = {
   'pattern.shape': "Shape",
   'pattern.centerOnly': "Centre only · counts without dimensions",
   'pattern.outside': "Outside counting frame",
-  'pattern.partial': "Clipped by photo edge",
+  'pattern.partial': "Touches the photo or sampling-area boundary",
   'pattern.discard': "Discard the unfinished drawing?",
   'pattern.invalidOutline': "Trace a larger outline without crossing its edges. Undo the last point to adjust.",
   'pattern.invalidSplit': "Mark two points on opposite sides to divide the outline into two pieces.",

@@ -146,3 +146,33 @@ test('ridge results retain their reference mask through .bark, and reject stale 
   delete old.settings.area;
   assert.equal(restorePatterns(old, 40, 40, 10).settings.area, 'whole');
 });
+
+test('a half-pixel inset uses the same boundary for counts, overlays and ridge area', () => {
+  const imageInfo = {width:218, height:218};
+  const analysis = {ridgeMask: mask(218,218,x => x < 100)};
+  const pattern = appendObjects(newPattern({...settings, marginMm:25}), [
+    mark([[54.5,90]]), mark([[54.49,90]]), mark([[72,163.5]]),
+  ]);
+  const state = {imageInfo, analysis, pxPerCm:21.8, pattern};
+  const result = patternResults(state);
+  assert.equal(result.margin, 54.5);
+  assert.deepEqual(result.entries.map(e => e.inside), [true,false,false]);
+  assert.equal(result.summary.count, 1);
+  assert.equal(result.summary.areaCm2, 46 * 109 / 21.8**2);
+  assert.equal(patternSummaries(state).reviewed.count, 1);
+});
+
+test('the inspector and summary agree on manual shape overrides and clipped outlines', () => {
+  const imageInfo = {width:100, height:100};
+  const initial = appendObjects(newPattern(settings), [box(10,20,16,10), box(40,20,16,10)]);
+  const pattern = {...initial, objects: initial.objects.map(o => ({...o,shapeOverride:'ellipse'}))};
+  const analysis = {ridgeMask:mask(100,100,x => x < 50)};
+  const state = {imageInfo, analysis, pxPerCm:10, pattern};
+  const {entries, summary} = patternResults(state);
+  assert.deepEqual(entries.map(e=>e.reportedShape), ['ellipse','unknown']);
+  assert.equal(summary.ellipseCount, 1);
+  assert.equal(summary.unknownShapeCount, 1);
+  const expanded = patternResults({...state, analysis:{ridgeMask:mask(100,100,x=>x<80)}});
+  assert.equal(expanded.entries[1].reportedShape, 'ellipse');
+  assert.equal(expanded.summary.ellipseCount, 2);
+});

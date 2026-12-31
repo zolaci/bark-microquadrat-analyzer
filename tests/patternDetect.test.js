@@ -207,3 +207,19 @@ test('dark transverse search on even bark keeps broad neighbours separate', () =
     }
   }
 });
+
+test('transparent pixels cannot change local contrast or move a neighbouring feature', () => {
+  const withMargin = hidden => {
+    const photo = image(210, 160, (x, y) => ((x-66)/21)**2 + ((y-80)/8)**2 <= 1 ? -60 : 0);
+    for (let y = 0; y < photo.height; y++) for (let x = 0; x < 35; x++) {
+      photo.data.set([hidden, hidden, hidden, 64], 4 * (y * photo.width + x));
+    }
+    return photo;
+  };
+  const dark = detectPatterns(withMargin(0), 50, {});
+  const bright = detectPatterns(withMargin(255), 50, {});
+  assert.deepEqual(dark, bright);
+  assert.equal(dark.objects.length, 1);
+  const [x,y] = measureObject(dark.objects[0].points, 50).center;
+  assert.ok(Math.abs(x-66.5) < 0.1 && Math.abs(y-80.5) < 0.1);
+});

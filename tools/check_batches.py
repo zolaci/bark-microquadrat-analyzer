@@ -101,45 +101,62 @@ def check_batch(browser, url, mobile, *, device=None):
             page.fill("#pattern-sensitivity", "42")
             activate("#pattern-options summary")
         expect(run).to_be_enabled(timeout=20000)
+        parts = []
+        if mode == "both" and area == "ridge":
+            activate("#btn-run-analysis")
+            expect(page.locator("#batch-mode")).to_be_disabled()
+            activate("#btn-run-analysis")
+            page.wait_for_selector("#btn-batch-download:not(.hidden)")
+            assert page.input_value("#pattern-area") == "ridge"
+            assert page.input_value("#pattern-axisDeg") == "8"
+            if not mobile:
+                # A paused download must retire only the saved part. The
+                # phone path keeps the ZIP open across Stop and Continue.
+                with page.expect_download() as partial:
+                    activate("#btn-batch-download")
+                parts.append(partial.value)
+                expect(page.locator("#btn-batch-download")).to_be_hidden()
+                expect(run).to_be_enabled()
         with page.expect_download(timeout=90000) as downloaded:
             activate("#btn-run-analysis")
-            if mode == "both" and area == "ridge":
-                expect(page.locator("#batch-mode")).to_be_disabled()
-                activate("#btn-run-analysis")
-                page.wait_for_selector("#btn-batch-download:not(.hidden)")
-                assert page.input_value("#pattern-area") == "ridge"
-                assert page.input_value("#pattern-axisDeg") == "8"
-                activate("#btn-run-analysis")
+        parts.append(downloaded.value)
         page.wait_for_selector("#batch-options", state="hidden")
         assert page.is_hidden("#batch-actions") and page.is_visible("#single-actions #btn-run-analysis")
         print(dialogs[-1], flush=True)
-        with zipfile.ZipFile(downloaded.value.path()) as archive:
-            assert len(archive.namelist()) == 4, (archive.namelist(), dialogs)
-            for name in ("bark", "features"):
-                record = row(archive.read(name + ".csv"))
-                assert record["Image_Name"] == name + ".png"
-                assert ("Analysis_Status" in record) == (mode != "pattern")
-                assert ("Pattern_count" in record) == bool(area)
-                with zipfile.ZipFile(io.BytesIO(archive.read(name + ".bark"))) as saved:
-                    data = json.loads(saved.read("session.json"))
-                    assert data["original_path"] == name + ".png"
-                    assert ("pattern_summary" in data) == bool(area)
-                    if area:
-                        summary = data["pattern_summary"]
-                        assert summary["Pattern_count"] == int(record["Pattern_count"])
-                        assert summary["Pattern_axisDeg"] == 8 and summary["Pattern_sensitivity"] == 42
-                        assert summary["Pattern_area"] == area == record["Pattern_area"]
-                        assert data["pattern_analysis"]["run"]["examples"] == []
-                        assert not data["pattern_analysis"]["settings"]["useExamples"]
-                        key = {"ridge": "Ridge_Area_cm2", "fissure": "Total_Fissure_Area_cm2"}.get(area, "Image_Area_cm2")
-                        assert abs(float(record[key]) - float(record["Pattern_areaCm2"])) < 1e-7
-                        if area in ("fissure", "ridge"):
-                            assert area + "_mask.png" in saved.namelist() and data["pattern_layers"]["areaLayer"]
-                        if mode == "pattern":
-                            assert data["analysis_status"] == "not_run"
-                            assert "fissure_mask.png" not in saved.namelist()
-                if mode == "both" and area == "ridge" and name == "features":
-                    joint, expected = archive.read(name + ".bark"), record
+        files_in_zip = {}
+        for index, part in enumerate(parts, 1):
+            if len(parts) > 1:
+                assert part.suggested_filename == f"bark-results-{index}.zip"
+            with zipfile.ZipFile(part.path()) as archive:
+                assert len(archive.namelist()) == 4 // len(parts), (archive.namelist(), dialogs)
+                for member in archive.namelist():
+                    assert member not in files_in_zip
+                    files_in_zip[member] = archive.read(member)
+        for name in ("bark", "features"):
+            record = row(files_in_zip[name + ".csv"])
+            assert record["Image_Name"] == name + ".png"
+            assert ("Analysis_Status" in record) == (mode != "pattern")
+            assert ("Pattern_count" in record) == bool(area)
+            with zipfile.ZipFile(io.BytesIO(files_in_zip[name + ".bark"])) as saved:
+                data = json.loads(saved.read("session.json"))
+                assert data["original_path"] == name + ".png"
+                assert ("pattern_summary" in data) == bool(area)
+                if area:
+                    summary = data["pattern_summary"]
+                    assert summary["Pattern_count"] == int(record["Pattern_count"])
+                    assert summary["Pattern_axisDeg"] == 8 and summary["Pattern_sensitivity"] == 42
+                    assert summary["Pattern_area"] == area == record["Pattern_area"]
+                    assert data["pattern_analysis"]["run"]["examples"] == []
+                    assert not data["pattern_analysis"]["settings"]["useExamples"]
+                    key = {"ridge": "Ridge_Area_cm2", "fissure": "Total_Fissure_Area_cm2"}.get(area, "Image_Area_cm2")
+                    assert abs(float(record[key]) - float(record["Pattern_areaCm2"])) < 1e-7
+                    if area in ("fissure", "ridge"):
+                        assert area + "_mask.png" in saved.namelist() and data["pattern_layers"]["areaLayer"]
+                    if mode == "pattern":
+                        assert data["analysis_status"] == "not_run"
+                        assert "fissure_mask.png" not in saved.namelist()
+            if mode == "both" and area == "ridge" and name == "features":
+                joint, expected = files_in_zip[name + ".bark"], record
 
     page.set_input_files("#file-input-session", {"name":"features.bark", "mimeType":"application/zip", "buffer":joint})
     page.locator("#pattern-stats:not([hidden])").wait_for(state="attached")

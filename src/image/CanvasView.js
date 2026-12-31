@@ -1,4 +1,5 @@
 import { fitWithScale, paintMobileScale } from './mobileScale.js';
+import { marginPixels } from '../pattern/area.js';
 import { inspectingFeatures, viewingPatterns } from '../pattern/view.js';
 import { drawPatterns, pickFeature } from '../pattern/overlay.js';
 import { initPrecisionPointer } from '../ui/precision.js';
@@ -363,7 +364,7 @@ export function render(png = false) {
 
   if (patterns && current.patternLayers.areaLayer) {
     const { area, marginMm } = current.pattern.settings;
-    const inset = marginMm * current.pxPerCm / 10;
+    const inset = marginPixels(marginMm, current.pxPerCm);
     _ctx.save();
     _ctx.beginPath();
     _ctx.rect(inset, inset, iw - 2*inset, ih - 2*inset);
@@ -393,7 +394,7 @@ export function render(png = false) {
 
   if (inspectedPatch && (!png || !inspectedPatch.preview)) _drawSelectedPatchHighlight(inspectedPatch,scale,panX,panY);
   const depths=overlays.fissureBottoms ? analysis.fissureDepthRecords : [];
-  if (depths.length) _drawDepthSubsegments(depths,hoverDepthId,scale,panX,panY);
+  if (depths.length) _drawDepthSubsegments(depths,png ? null : hoverDepthId,scale,panX,panY);
   const commands=buildVxDrawCommands(patterns ? [] : analysis.vxRecords, !!overlays.vxSegments,
     blocksHover(mode) ? null : getState().hoverVx, view, png === true, getLanguage()==='hu'
       ? r => t('note.'+r.cls)+' '+r.kind+' #'+r.id : undefined);

@@ -3,6 +3,14 @@
 // when its centre lies inside the frame.
 const limit = edge => Math.ceil(edge - 0.5);
 
+// Use one conversion for the outline, inclusion tests and denominator.
+// A margin landing on a pixel centre must not lose a row to round-off.
+export function marginPixels(mm, pxPerCm) {
+  const pixels = mm * pxPerCm / 10;
+  const half = Math.round(pixels * 2) / 2;
+  return Math.abs(pixels - half) <= 4 * Number.EPSILON * pixels ? half : pixels;
+}
+
 export function inSamplingMask(mask, x, y) {
   return !!mask && x >= 0 && y >= 0 && x < mask.width && y < mask.height &&
     !!mask.data[Math.floor(y) * mask.width + Math.floor(x)];
@@ -38,7 +46,7 @@ export function samplingMask(analysis, area) {
 
 export function areaAvailable({ analysis, imageInfo, pxPerCm }, settings) {
   return !!imageInfo && pxPerCm > 0 && validSamplingMask(samplingMask(analysis, settings?.area ?? 'ridge'), imageInfo.width, imageInfo.height,
-    (settings?.marginMm ?? 0) * pxPerCm / 10);
+    marginPixels(settings?.marginMm ?? 0, pxPerCm));
 }
 
 // Rasterise the union in the same sampling grid as the selected class.

@@ -1,11 +1,15 @@
-import { inSamplingMask } from './area.js';
+// The detector must not see colour hidden by transparency. Ordinary opaque
+// photos without a class mask still take the single-table path.
+function hasTransparentPixels(data) {
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] < 128) return true;
+  }
+  return false;
+}
 
-// All feature channels share one summed mask so local contrast is computed
-// from the selected class only. Simply blackening the other pixels would create
-// artificial edges along each fissure. The normal search needs no extra table.
 export function searchDomain({ data, width, height }, areaMask) {
   const size = (width + 1) * (height + 1);
-  const support = areaMask ? new Uint32Array(size) : null;
+  const support = areaMask || hasTransparentPixels(data) ? new Uint32Array(size) : null;
   const included = i => (!areaMask || !!areaMask.data[i]) && data[4*i+3] >= 128;
   if (support) {
     for (let y = 0, i = 0, p = width + 2; y < height; y++, p++) {
@@ -16,9 +20,10 @@ export function searchDomain({ data, width, height }, areaMask) {
       }
     }
   }
-  const eligible = (x, y) => !areaMask || inSamplingMask(areaMask, x, y);
+  const eligible = (x, y) => x >= 0 && y >= 0 && x < width && y < height &&
+    included(Math.floor(y)*width + Math.floor(x));
   const sizePx = support ? support[size-1] : width*height;
-  return { data, width, height, included, eligible, support, sizePx };
+  return { data, width, height, included, eligible, support, sizePx, restricted: !!areaMask };
 }
 
 export function fieldMean(table, { width, height, included, support }, sample) {

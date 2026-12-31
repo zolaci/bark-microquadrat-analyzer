@@ -175,7 +175,7 @@ export function lenticelSearch(image, mean, mask, px, settings) {
   const warm = settings.target === 'warmLenticel';
   const axis = settings.axisDeg * Math.PI / 180;
   const fine = Math.max(1, Math.round(0.22 * px)), wide = Math.max(2, Math.round(2.4 * px));
-  const dark = !warm && settings.tone === 'dark' && !image.support
+  const dark = !warm && settings.tone === 'dark' && !image.restricted
     ? darkStripReference(image, mean, fine) : null;
   const channel = warm ? fieldMean(new Float32Array((w+1)*(h+1)), image, (_, __, i) =>
     data[i] - data[i+1] + 0.24*(data[i] - data[i+2])) : mean;

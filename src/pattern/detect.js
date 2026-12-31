@@ -1,4 +1,4 @@
-import { restricted, validSamplingMask } from './area.js';
+import { marginPixels, restricted, validSamplingMask } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 import { contains, lenticelTargets, MAX_OBJECTS, defaultSettings, validSettings } from './model.js';
 import { fieldMean, searchDomain } from './summed.js';
@@ -172,7 +172,7 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
   const minPx = Math.max(2, minMm * pxPerCm / 10), maxPx = Math.min(Math.hypot(w, h), maxMm * pxPerCm / 10);
   progress(0);
   const masked = restricted(config.area);
-  if (masked && !validSamplingMask(areaMask, w, h, config.marginMm * pxPerCm / 10))
+  if (masked && !validSamplingMask(areaMask, w, h, marginPixels(config.marginMm, pxPerCm)))
     throw Error('A nonempty ' + config.area + ' mask is required.');
   const image = searchDomain(imageData, masked ? areaMask : null);
   const mean = luminance(image);

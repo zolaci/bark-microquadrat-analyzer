@@ -1,4 +1,4 @@
-import { inSamplingMask, maskedFootprints, samplingPixels, validSamplingMask } from './area.js';
+import { marginPixels, inSamplingMask, maskedFootprints, samplingPixels, validSamplingMask } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 import { kinds, shapes, MAX_OBJECTS } from './model.js';
 import { boxGeometry, measureObject } from './geometry.js';
@@ -28,11 +28,15 @@ export function touchesEdge(points, width, height) {
   return points.length > 1 && points.some(([u, v]) => u <= 0 || v <= 0 || u >= width || v >= height);
 }
 
-function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly = false, areaMask = null) {
+export function reportedShape(object, measurement, edge) {
+  return edge || object.points.length === 1 ? 'unknown' : object.shapeOverride ?? measurement.shape;
+}
+
+function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly = false, areaMask = null, measure = measureObject) {
   checkDimensions(width, height, true);
   checkScale(width, pxPerCm);
   const px = pxPerCm / 10;
-  const x0 = marginMm * px, x1 = width - x0, y0 = x0, y1 = height - y0;
+  const x0 = marginPixels(marginMm, pxPerCm), x1 = width - x0, y0 = x0, y1 = height - y0;
   if (!Array.isArray(objects) || objects.length > MAX_OBJECTS || !Number.isFinite(axisDeg) ||
       !Number.isFinite(marginMm) || marginMm < 0 || x0 >= x1 || y0 >= y1) throw Error('Invalid sampling window.');
   if (areaMask && !validSamplingMask(areaMask, width, height, x0)) throw Error('Invalid sampling mask.');
@@ -45,7 +49,7 @@ function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly 
       const { x, y } = boxGeometry(points);
       m = { center: [x, y] };
     } else {
-      m = measureObject(points, pxPerCm, axisDeg);
+      m = measure(points, pxPerCm, axisDeg);
     }
     const [x, y] = m.center;
     if (areaMask && !inSamplingMask(areaMask, x, y)) continue;
@@ -54,7 +58,7 @@ function sample(objects, width, height, pxPerCm, axisDeg, marginMm, centersOnly 
     // The counting inset is distinct from the physical photograph boundary.
     // An outline can cross the inset and still be completely visible.
     const edge = touchesEdge(points, width, height);
-    const shape = edge ? 'unknown' : o.shapeOverride ?? m.shape;
+    const shape = reportedShape(o, m, edge);
     members.push({ ...m, points, edge, shape, kind: o.kind ?? 'unknown', id: o.id });
   }
   const area = areaMask ? samplingPixels(areaMask, x0) : (x1 - x0) * (y1 - y0);
@@ -272,8 +276,8 @@ export function findBands(objects, width, height, pxPerCm, axisDeg = 0, marginMm
     .map(({ start, end, ids }) => ({ start, end, ids }));
 }
 
-export function analyzePatterns(objects, width, height, pxPerCm, axisDeg = 0, marginMm = 0, areaMask = null) {
-  const window = sample(objects, width, height, pxPerCm, axisDeg, marginMm, false, areaMask);
+export function analyzePatterns(objects, width, height, pxPerCm, axisDeg = 0, marginMm = 0, areaMask = null, measure = measureObject) {
+  const window = sample(objects, width, height, pxPerCm, axisDeg, marginMm, false, areaMask, measure);
   const { members, x0, x1, y0, y1, px } = window;
   const count = members.length;
   const areaCm2 = window.area / (pxPerCm * pxPerCm);

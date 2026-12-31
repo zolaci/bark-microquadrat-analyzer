@@ -1,4 +1,4 @@
-import { restricted, validSamplingMask } from './area.js';
+import { marginPixels, restricted, validSamplingMask } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 
 export const PATTERN_VERSION = 1;
@@ -29,7 +29,7 @@ export function validParameters(s) {
 }
 
 export function validSettings(s, width, height, pxPerCm) {
-  return validParameters(s) && Math.min(width, height) - 2 * s.marginMm * pxPerCm / 10 >= 1;
+  return validParameters(s) && Math.min(width, height) - 2 * marginPixels(s.marginMm, pxPerCm) >= 1;
 }
 
 export function newPattern(settings) {
@@ -163,7 +163,7 @@ export function restorePatterns(saved, width, height, pxPerCm, areaMask = null) 
   // Version 1 archives written before the ridge option always sampled the full frame.
   const source = { area: 'whole', ...saved.settings };
   requireValid(saved.version === PATTERN_VERSION && validSettings(source, width, height, pxPerCm));
-  if (restricted(source.area)) requireValid(validSamplingMask(areaMask, width, height, source.marginMm * pxPerCm / 10));
+  if (restricted(source.area)) requireValid(validSamplingMask(areaMask, width, height, marginPixels(source.marginMm, pxPerCm)));
   requireValid(Array.isArray(saved.objects) && saved.objects.length <= MAX_OBJECTS);
   const settings = Object.fromEntries(Object.keys(defaultSettings).map(k => [k, source[k]]));
   const ids = new Set();

@@ -20,7 +20,7 @@ function select(name, options, selected, title) {
 }
 
 function measurements(entry) {
-  const { object, lengthMm, widthMm, areaMm2, direction, angleDeg, shape, inside } = entry;
+  const { object, lengthMm, widthMm, areaMm2, direction, angleDeg, reportedShape, inside } = entry;
   const lines = [
     object.points.length > 1
       ? value(lengthMm) + ' × ' + value(widthMm) + ' mm · ' + value(areaMm2) + ' mm²'
@@ -33,7 +33,7 @@ function measurements(entry) {
     <div class="pattern-pair">
       ${select('kind', kinds, object.kind, label('kind'))}
       ${object.points.length > 1 ? select('shape', ['auto', ...shapes], object.shapeOverride ?? 'auto',
-        label('shape') + ' · ' + shapeLabel(shape)) : ''}
+        label('shape') + ' · ' + shapeLabel(reportedShape)) : ''}
     </div>`;
 }
 

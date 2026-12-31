@@ -100,7 +100,7 @@ const hu = {
   'pattern.shape': "Alak",
   'pattern.centerOnly': "Csak középpont · méretadatok nélkül",
   'pattern.outside': "A számlálókereten kívül",
-  'pattern.partial': "A kép széle levágja",
+  'pattern.partial': "Érinti a kép vagy a vizsgált terület határát",
   'pattern.discard': "Elveti a befejezetlen rajzot?",
   'pattern.invalidOutline': "Rajzoljon nagyobb, önmagát nem metsző körvonalat. A javításhoz vonja vissza az utolsó pontot.",
   'pattern.invalidSplit': "Jelöljön meg két pontot a körvonal két oldalán, hogy két részre ossza.",

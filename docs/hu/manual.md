@@ -96,6 +96,8 @@ Két referenciaskálát tartalmazó terepi felvételhez kattintson a Kép betöl
 
 A .bark fájl betöltése... gombbal visszakapja a mentett képet, a léptéket és az eredményeket. A fájlt a vászonra is húzhatja.
 
+Több fájlt együtt is kijelölhet. A vásznon megjelenő nyilakkal válthat a képek között. A tömbösített elemzést és a mentést a 12. fejezet ismerteti.
+
 A Tesztképek betöltése gomb az alkalmazáshoz mellékelt mintákat mutatja. A rektifikálás gyakorlásához válasszon terepi fényképet. Közvetlenül elemezhető képet a 4/a. Barázdaelemzés, a 4/b. Mintázatelemzés vagy a 4/a + 4/b. Kombinált kéreg csoportban talál. Mindhárom csoport rektifikált képei 10 cm szélesek. Ellenőrizze a beállításokat, majd indítsa el az elemzést.
 
 A *Quercus cerris*, DBH=47 cm felirat például a fajt és a törzs mellmagassági átmérőjét (DBH) adja meg. Az átmérő a fa azonosítását segíti. A léptéket a kép szélessége határozza meg. Ugyanannak a fának a terepi és a rektifikált képe külön csoportban szerepelhet.
@@ -275,17 +277,29 @@ A kép törlése kiüríti a munkaterületet. Törlés, képcsere vagy a lap bez
 
 ## 12. Több kép tömbösített elemzése
 
-Azonos valós szélességű, már rektifikált képeket használjon. A fájlnevek kiterjesztés nélkül is legyenek egyediek. Nyissa meg a mappát tömbösített elemzéshez, vagy jelöljön ki több képet. Írja be a közös szélességet, ellenőrizze az előnézetet, majd válasszon a Tömbösített elemzés lehetőségei közül.
+### Több kép megnyitása és összehasonlítása
 
-A 4/a. Barázdaelemzés minden képen a kiválasztott barázdatónust, küszöbértékeket és az oldalelemzés beállítását használja.
+Jelöljön ki több fájlt egyszerre a fájlválasztóban, vagy húzza őket együtt a vászonra. Fényképeket és .bark fájlokat együtt is megnyithat. A Rektifikált kép betöltése lehetőségnél a fényképek közös valós szélességét adja meg. A .bark fájlok megőrzik a mentett léptéket. Eltérő szélességű fényképek esetén válassza a Kép betöltése lehetőséget, majd képenként állítsa be a léptéket.
 
-A 4/b. Mintázatelemzés minden képen a mikrokvadrát képleteit keresi. Indítás előtt igény szerint módosíthatja a Speciális beállításokat. Ehhez az elemzéshez nem kell barázdatónust választani.
+Gyakorláshoz válassza a Tesztképek betöltése → Több kijelölése lehetőséget. Jelöljön ki két rektifikált mintát, majd kattintson a Kijelöltek megnyitása gombra. Több csoportból is választhat. Az elemzés külön indítható el.
 
-A 4/a + 4/b mód minden fényképen először elvégzi az osztályozást. A Mikrokvadrát, Csak az ormók vagy Csak a barázdák közül választhat. Az eredmény mindig az adott kép maszkját használja. Ha a margón belül üres a kiválasztott terület, a kép a nem mentett fájlok közé kerül, a feldolgozás folytatódik. Az eltérő tónust vagy képlettípust igénylő képeket külön csoportban elemezze.
+A vásznon látható nyilakkal válthat a fájlok között. A számláló mutatja, hányadik képnél tart. Telefonon a nyilakkal képet, az ujj oldalirányú húzásával oldalt válthat. Az egyedi elemzés csak az éppen látható képre vonatkozik. Visszalépve ismét eléri a kép beállításait, méréseit, rétegeit és javításait.
 
-A beállítások alatt válassza a Tömbösített elemzés indítása gombot. Minden képhez egy .bark munkamenet és egyetlen adatsort tartalmazó CSV készül. A képletek ellenőrzéséhez vagy módosításához nyissa meg a kép .bark fájlját, és válassza az Ellenőrzés lehetőséget. Az egyik képen hozott döntések nem befolyásolják más képek elemzését. Az egyedi vágást a tömbösített elemzés előtt végezze el, a mintaadatokat pedig a mentett munkamenetekben adja meg.
+### Tömbösített elemzés közös beállításokkal
 
-Ha a böngésző engedi a mappa használatát, a képek mellé kerül a .bark és a CSV fájl. Meglévő fájlpároknál dönthet a kihagyásról vagy az újrafeldolgozásról. A .bark.pending fájl megszakadt mentést jelez. A hiányos fájlpár felülírása előtt ellenőrizze a meglévő eredményeket. Fájlkijelölés esetén mentsen el minden letöltött ZIP-fájlt. Sok kép esetén a program a letöltések között szünetet tart. A szünetben az elkészült eredményeket is letöltheti. Leállításkor az aktuális kép még elkészül. Folytatáskor az aktuális beállítások vonatkoznak a hátralévő képekre. Mentésig ne zárja be a lapot. Nézze át az összesítés figyelmeztetéseit és a sikertelen fájlokat.
+Először egy jellemző képen próbálja ki a beállításokat. Hasonló kérgű mintákat célszerű együtt elemezni. A terepi felvételeket előbb rektifikálja, és állítsa be a léptéket. A folyamatjelző ablak felsorolja a kihagyott fájlokat és a kihagyás okát.
+
+Barázdaelemzéshez a 4/a szakaszban állítsa be a barázda tónusát, az oldalak elemzését és a paramétereket. Kattintson a Tömbösített elemzés · 4/a gombra. Mintázatelemzéshez válassza ki a keresett képletet, a vizsgálati területet és a keresés beállításait a 4/b szakaszban. Kattintson a Tömbösített elemzés · 4/b gombra. Korábbi ormó- vagy barázdamaszkok használatához először lépjen olyan képre, amelyen már lefutott a 4/a.
+
+Új kombinált elemzéshez állítsa be a 4/a paramétereit, majd a 4/b szakaszban jelölje be az Előbb a 4/a elemzés fusson le minden képen lehetőséget. Válasszon vizsgálati területet (Mikrokvadrát, Csak az ormók vagy Csak a barázdák), majd indítsa el a 4/b tömbösített elemzést. A program minden képnél az adott kép osztályozását használja. Sikertelen keresés esetén az adott kép korábbi eredményei megmaradnak.
+
+Újrafuttatás előtt mentse a megőrzendő eredményeket. A tömbösített mintázatelemzés minden képen kézi jelölések és ellenőrzött példák nélkül indul. A 4/a újrafuttatásakor az ormókra vagy barázdákra korlátozott korábbi keresés érvényét veszti. A Megállás a fájl után gombbal az elkészült eredmények megmaradnak. A nyilakkal lépjen végig a képeken, ellenőrizze és szükség esetén javítsa az eredményeket.
+
+### Az eredmények mentése
+
+Az Összes PNG mentése minden képet teljes egészében, a látható rétegeivel együtt ment. Az Összes .bark fájl mentése képenként külön, tovább szerkeszthető munkamenetet készít. Az Összes CSV mentése külön táblázatot készít minden elemzett képről. Az Egyesített CSV mentése egy táblázatban, a megnyitás sorrendjében képenként egy sort rögzít. A CSV mentésekor a program jelzi és kihagyja az eredmény nélküli képeket.
+
+Ha a böngésző kéri, engedélyezze több fájl letöltését. Hiányzó fájl esetén kattintson a nevére az összesítő ablakban. A megnyitott képek és a módosítások az aktuális böngészőlapon maradnak. A lap bezárása vagy más fájlok betöltése előtt mentse a munkáját.
 
 ## 13. Nyelv, súgó és kapcsolat
 

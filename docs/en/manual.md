@@ -96,6 +96,8 @@ For a field photo with reference scales, choose Load image or drop the file on t
 
 Choose Load .bark file... to restore a saved picture, its scale and available results. You can also drop a .bark file on the canvas.
 
+To open several files at once, select them together. Use the canvas arrows to switch pictures. Section 12 explains batch analysis and export.
+
 Load test images lists the samples included with the application. Start with a field photograph to practise rectification. For a ready-to-measure example, choose a photo under 4/a. Fissure analysis, 4/b. Pattern analysis or 4/a + 4/b. Combined bark. All three groups open at a calibrated width of 10 cm. Check the settings and start the analysis when ready.
 
 A label such as *Quercus cerris*, DBH=47 cm gives the species and the trunk diameter at breast height (DBH). The diameter identifies the tree. The image width sets the measurement scale. A tree can appear in both the field and the rectified groups.
@@ -275,17 +277,29 @@ Clear image empties the workspace. Save before clearing, replacing a picture or 
 
 ## 12. Process several pictures together
 
-Use rectified photographs of the same physical width. Give each a distinct name before the extension. Choose Open folder for batch analysis, select the folder or multiple images, enter the common width and check the preview. Choose a mode under Batch analysis before starting.
+### Open a set and compare pictures
 
-4/a. Fissure analysis runs the selected fissure tone, thresholds and side setting on each image.
+Choose two or more files in the same file picker, or drop them together on the canvas. You can mix photographs and .bark sessions. For several rectified photos, choose Load rectified… and enter the real width shared by the photos. Each .bark file keeps its saved scale. If the photographs have different widths, load them as ordinary images and calibrate each separately.
 
-4/b. Pattern analysis searches the microquadrat on each image. You can adjust Advanced settings before starting. This mode needs no fissure tone.
+To practise, choose Load test images → Select multiple. Select two rectified samples, then choose Open selected. You can select pictures from different groups. Opening them starts no analysis.
 
-With 4/a + 4/b the app classifies each photo first. Choose Microquadrat, Ridges only or Fissures only. Results use that photo’s own mask. If no selected area remains inside the margin, that image is listed as unsaved and the batch continues. Group photos needing different tones or targets into separate runs.
+Use the arrows on the canvas to move through the files. The counter shows your position. On a phone, the arrows change the picture and swiping changes the page. The usual Run analysis and Run pattern analysis buttons affect only the visible picture. Switch back to check its settings, measurements, overlays or corrections.
 
-Choose Run batch analysis below the settings. Each successfully processed image gets one .bark session and one CSV with a single data row. To inspect or change detections, open that image’s .bark file and choose Review. Decisions on one photo never train the detector for another. Crop individual images before batching and add individual metadata in the saved sessions.
+### Apply the same settings to several pictures
 
-With folder access, the app writes a .bark and CSV beside each image. Review the choice to skip existing pairs or process them again. A .bark.pending file marks an interrupted save. Check the original files before approving replacement of an incomplete pair. With file selection, save each ZIP download. Large batches pause between downloads. You can also download completed results while paused. Stop finishes the current file. Continue applies current settings to the remaining pictures. Stay on the page until the files are saved. Review warnings and failed files in the final summary.
+First check one representative photo. Group similar bark types so the same settings make sense for all of them. A raw field photo still needs rectification and calibration. The progress window lists skipped files and the reasons.
+
+For fissures, choose the tone, side analysis and parameters in 4/a. Select Batch analysis · 4/a. For patterns, choose the target, area and detection settings in 4/b. Select Batch analysis · 4/b. To use existing ridge or fissure masks, first display a picture with a completed 4/a analysis.
+
+For a new combined run, set up 4/a, then enable Run 4/a first for the batch in 4/b. Choose Microquadrat, Ridges only or Fissures only. Start Batch analysis · 4/b. Each picture uses its own classification. A failed search leaves the previous results for that picture intact.
+
+Save any work you want to keep before repeating an analysis. Each batch pattern search starts afresh without manual additions or reviewed examples. Repeating 4/a invalidates earlier searches confined to ridges or fissures. Stop after this file keeps completed results. Use the arrows to check each picture and adjust individual results.
+
+### Save the set
+
+In Export options, Save all PNGs fits each full picture with its visible layers in the frame. Save all .bark files keeps a separate editable session for each picture. Save all CSVs creates a separate table per analysed picture. Save merged CSV creates one table with one row per analysed picture, in opening order. Pictures without results are listed and skipped for CSV.
+
+Allow multiple downloads if the browser asks. If any file is missing, select its name in the completion window before closing it. The files are kept in the current tab until you close or replace the set. Save before leaving the page.
 
 ## 13. Language, help and contact
 

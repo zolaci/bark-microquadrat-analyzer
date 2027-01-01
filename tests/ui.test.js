@@ -363,8 +363,10 @@ test('standalone manuals and technical guides are available in both languages', 
     assert.ok(technical.match(/^## /gm).length >= 16);
     const labels = lang === 'en' ? en : hu;
     assert.doesNotMatch(manual, /test_images|geometry\.bark|Jelkulcs v05/);
+    for (const key of ['choose', 'fissure', 'pattern', 'combined', 'png', 'bark', 'csv', 'merged'])
+      assert.ok(manual.includes(labels['files.' + key]), lang + ' missing multi-file instruction for ' + key);
     for (const word of [labels['repo.open'], labels['btn.loadSession'], labels['tool.inspect'],
-      labels['params.analyzeSides'], labels['rect.single'], labels['demo.combined'], 'Quercus cerris, DBH=47 cm', 'HEIC', 'Esc', 'CSV', 'ZIP'])
+      labels['params.analyzeSides'], labels['rect.single'], labels['demo.combined'], 'Quercus cerris, DBH=47 cm', 'HEIC', 'Esc', 'CSV'])
       assert.ok(manual.includes(word), lang + ' missing ' + word);
     for (const word of ['Kernel_cm', 'Min_Line_Length_cm', 'RI =', 'R₂', 'CLAHE', 'Depth_Width_Ratio', 'Dice', 'npm test'])
       assert.ok(technical.includes(word));

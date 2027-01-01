@@ -148,6 +148,54 @@ def check_batch(browser, url, mobile, *, device=None):
     with page.expect_download() as save:
         activate("#btn-export-csv-panel")
     assert row(save.value.path().read_bytes()) == expected
+    expect(page.locator("#collection-export")).to_be_hidden()
+    expect(page.locator("#file-switcher")).to_be_hidden()
+
+    # A rectified photo and a saved session may have different scales.
+    # Run only the second photo, switch twice, and compare the first CSV.
+    page.set_input_files("#file-input-rectified", [
+        {"name": "features.bark", "mimeType": "application/zip", "buffer": joint}, files[1],
+    ])
+    page.fill("#modal-width-input", "10")
+    activate("#modal-ok")
+    expect(page.locator("#file-number")).to_have_text("1 / 2")
+    navigate("image")
+    activate("#file-next")
+    expect(page.locator("#file-number")).to_have_text("2 / 2")
+    navigate("workflow")
+    expand("pattern")
+    expect(page.locator("#btn-review-pattern")).to_be_hidden()
+    activate("#btn-run-pattern")
+    page.wait_for_selector("#btn-review-pattern:not([hidden])", state="attached")
+    navigate("image")
+    activate("#file-prev")
+    expect(page.locator("#file-number")).to_have_text("1 / 2")
+    navigate("results")
+    expand("export")
+    with page.expect_download() as save:
+        activate("#btn-export-csv-panel")
+    assert row(save.value.path().read_bytes()) == expected
+    navigate("image")
+    activate("#file-next")
+    expect(page.locator("#file-number")).to_have_text("2 / 2")
+    navigate("workflow")
+    expand("pattern")
+    expect(page.locator("#btn-review-pattern")).to_be_visible()
+
+    # Choose across sample categories without automatically running either pass.
+    expand("image-loading")
+    activate("#btn-open-repo")
+    activate("#repo-select")
+    for group in ("patterns", "combined"):
+        activate(f"#repo-{group} + button")
+    activate("#repo-load")
+    expect(page.locator("#file-number")).to_have_text("1 / 2")
+    navigate("image")
+    first = page.get_attribute("#file-number", "title")
+    activate("#file-next")
+    expect(page.locator("#file-number")).to_have_text("2 / 2")
+    assert page.get_attribute("#file-number", "title") != first
+    expect(page.locator("#btn-export-csv-panel")).to_be_disabled()
     assert not errors, errors
     page.close()
 

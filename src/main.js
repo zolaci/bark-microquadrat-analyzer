@@ -2,7 +2,7 @@ import { restricted } from './pattern/area.js';
 import { graduationProjection } from './algorithms/geometry.js';
 import { inspectingFeatures, viewingPatterns } from './pattern/view.js';
 import { downloadBlob } from './io/download.js';
-import { initPatterns, openPatternPanel, enterReview } from './pattern/controller.js';
+import { initPatterns, enterReview } from './pattern/controller.js';
 import { patternClick, editAction } from './pattern/editor.js';
 import { defaultLayers } from './pattern/model.js';
 import { APP_VERSION } from '../js/config/citation.js';
@@ -34,10 +34,10 @@ import { inspectInWorker } from './workers/workerClient.js';
 import {withDepths} from '../js/v53/depth.js';
 import {flagged} from '../js/v53/result.js';
 import { analyzePicture, runGuard } from './algorithms/analyzePicture.js';
-import { initBatch, leaveBatch } from './ui/batch.js';
+import { initCollection, openCollection, closeCollection } from './ui/collection.js';
+import { sessionFile } from './io/collection.js';
 import { t, browserLanguage, setLanguage, applyTranslationsToDOM, onLanguageChange } from './i18n/index.js';
 import { getState, setState, resetState, subscribe }   from './state/AppState.js';
-import { loadImageFile, isSupportedFormat }            from './image/ImageLoader.js';
 import { initCanvasView, setImage, clearImage, clearOverlayCache,
          clearTransientPreviews, dismissPointer, togglePrecision,
          resetView, zoomIn, zoomOut, render } from './image/CanvasView.js';
@@ -57,8 +57,8 @@ import { welcome, askImageWidthCm, askFissureDepthMm,
          openMetadataDialog, showHelpModal,
          showAboutModal }                              from './ui/modals.js';
 import { notify }                                      from './ui/toast.js';
-import { resetAnalysisState, getInitialAnalysisState, getInitialMetadata } from './state/AppState.js';
-import { saveBarkSession, loadBarkSession }            from './io/session.js';
+import { resetAnalysisState, getInitialAnalysisState } from './state/AppState.js';
+import { saveBarkSession }            from './io/session.js';
 import { exportCsv, mergeCsvFiles, canExportCsv }                    from './io/csv.js';
 import { openFilePicker }                              from './utils/index.js';
 
@@ -92,6 +92,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   _initStateReactions();
   _initPanelButtons();
   initPatterns();
+  initCollection();
   initMobile({
     resetView, dismissPointer, cancel: cancelTool, zoom: _handleToggleBoxZoom,
     finish: () => _handleCanvasRightClick(),
@@ -128,28 +129,7 @@ function _initUI() {
 
   // Panels (left & right)
   initPanels({
-    onRunAnalysis: initBatch({
-      single: _handleRunAnalysis,
-      async load(file, width, tone) {
-        if (getState().batch && getState().image) {
-          clearImage();
-          setState({image:null, imageData:null, mode:null, pattern:null, analysis:getInitialAnalysisState()});
-        }
-        const input = file.getFile ? await file.getFile() : file;
-        const loaded = await _loadImage(input, width, tone);
-        const state = getState();
-        if (!loaded || loaded !== state.image) throw Error(t('batch.read'));
-        return state;
-      },
-      async analyze(input) {
-        const analysis = await analyzePicture(input, runAnalysisPipeline);
-        if (!analysis.status && !analysis.fissureMetrics.length) throw new Error(t('batch.empty'));
-        return {...input, analysis};
-      },
-      release() {
-        _handleClearImage(true);
-      },
-    }),
+    onRunAnalysis: _handleRunAnalysis,
     onSetScale:             _handleSetScale,
     onRetryOpenCV:          _handleRetryOpenCV,
     onAddDepth:             _handleEnableAddDepth,
@@ -212,10 +192,7 @@ function _initDropZone() {
       dropZone.classList.remove('drag-over');
       _updateDropZoneText(false);
 
-      const file = e.dataTransfer?.files?.[0];
-      if (!file) return;
-      if (/\.bark$/i.test(file.name)) _handleLoadSessionFile(file);
-      else _loadImage(file);
+      openCollection(Array.from(e.dataTransfer?.files ?? [], file => ({file})));
     });
   }
 }
@@ -239,12 +216,18 @@ function _updateDropZoneText(isDragging) {
 function _initFileInputs() {
   // Raw image file input
   const rawInput  = document.getElementById('file-input');
+  const rectified = document.getElementById('file-input-rectified');
+  rectified.accept = imageAccept + ',.bark';
+  rectified.onchange = () => {
+    const files = Array.from(rectified.files);
+    rectified.value = '';
+    if (files.length) _loadWithWidth(files);
+  };
   const sessInput = document.getElementById('file-input-session');
   const csvMergeInput = document.getElementById('file-input-csv-merge');
 
   rawInput?.addEventListener('change', () => {
-    const file = rawInput.files?.[0];
-    if (file) _loadImage(file);
+    openCollection(Array.from(rawInput.files, file => ({file})));
   });
 
   document.getElementById('btn-take-photo').onclick = async () => {
@@ -253,8 +236,7 @@ function _initFileInputs() {
   };
 
   sessInput?.addEventListener('change', () => {
-    const file = sessInput.files?.[0];
-    if (file) _handleLoadSessionFile(file);
+    openCollection(Array.from(sessInput.files, file => ({file})));
   });
 
   csvMergeInput?.addEventListener('change', () => {
@@ -317,21 +299,7 @@ function _initKeyboardShortcuts() {
 
 function _initPanelButtons() {
   document.getElementById('btn-open-repo').onclick = async () => {
-    const selection = await chooseRepositoryFile();
-    if (!selection) return;
-    if (/\.bark$/i.test(selection.file.name)) return _handleLoadSessionFile(selection.file);
-    if (selection.widthCm) {
-      const loaded = await _loadImage(selection.file, selection.widthCm);
-      if (loaded && loaded === getState().image && selection.plan) {
-        setState({ fissureTone: selection.plan.tone, params: { analyzeSides: selection.plan.sides }, samplePlan: selection.plan });
-      }
-      if (loaded && loaded === getState().image) {
-        if (selection.patternSample) openPatternPanel();
-        else document.querySelector('[data-section="analysis"] .section-header[aria-expanded=false]')?.click();
-      }
-      return;
-    }
-    return _loadImage(selection.file);
+    await openCollection(await chooseRepositoryFile());
   };
   document.getElementById('btn-load-raw-panel')?.addEventListener('click',       _handleLoadRaw);
   document.getElementById('btn-load-rectified-panel')?.addEventListener('click', _handleLoadRectified);
@@ -423,7 +391,7 @@ function _handleRetryOpenCV() {
 async function _handleLoadRaw() {
   const rawInput = document.getElementById('file-input');
   if (!rawInput) return;
-  rawInput.accept = imageAccept;
+  rawInput.accept = imageAccept + ',.bark';
   rawInput.value  = '';
   rawInput.click();
   // Actual loading is handled in the 'change' event listener above
@@ -432,168 +400,28 @@ async function _handleLoadRaw() {
 // ── Load pre-rectified image ───────────────────────────────
 
 async function _handleLoadRectified() {
-  // The raw picker has its own change handler, which would load twice on resume.
-  const rawInput = document.createElement('input');
-  rawInput.type = 'file';
-
-  rawInput.accept = imageAccept;
-  rawInput.value  = '';
-
-  // We need to know the width before proceeding, so listen for file selection:
-  const file = await new Promise((resolve) => {
-    const onChange = () => {
-      rawInput.removeEventListener('change', onChange);
-      resolve(rawInput.files?.[0] ?? null);
-    };
-    rawInput.addEventListener('change', onChange);
-    rawInput.click();
-  });
-
-  if (!file) return;
-
-  return _loadWithWidth(file);
+  document.getElementById('file-input-rectified').click();
 }
 
-async function _loadWithWidth(file) {
+async function _loadWithWidth(files) {
+  const count = files.filter(file => !sessionFile(file)).length;
   let widthCm;
-  try {
-    widthCm = await askImageWidthCm();
-  } catch {
-    return; // User cancelled
+  if (count) {
+    try {
+      widthCm = await askImageWidthCm({ batchCount: count > 1 ? count : 0, shared: true });
+    } catch { return; }
   }
-
-  await _loadImage(file, widthCm);
+  return openCollection(files.map(file => ({file, widthCm})));
 }
 
-// ── Core image load logic ──────────────────────────────────
-
-/**
- * Load an image file and update application state.
- *
- * @param {File}        file
- * @param {number|null} [preRectifiedWidthCm] - If provided, sets pxPerCm from image width / this value.
- */
-async function _loadImage(file, preRectifiedWidthCm = null, batchTone = null) {
-  if (batchTone === null && !leaveBatch()) return;
-  const request = ++imageRequest;
-  if (!isSupportedFormat(file)) {
-    notify.error(t('toast.formatUnsupported'));
-    return;
-  }
-
-  setStatusIndicator('working', t('status.loading'));
-  setCanvasStatus(() => t('status.loading'));
-
-  let loaded;
-  try {
-    loaded = await loadImageFile(file);
-    if (request!==imageRequest) {
-      if (loaded.objectUrl) URL.revokeObjectURL(loaded.objectUrl);
-      return;
-    }
-    const prevUrl = getState().imageObjectUrl;
-    const imageData = loaded.imageData || extractImageData(loaded.element);
-
-    // Compute pxPerCm if loading a pre-rectified image
-    let pxPerCm = null;
-    if (preRectifiedWidthCm !== null && preRectifiedWidthCm > 0) {
-      pxPerCm = loaded.info.width / preRectifiedWidthCm;
-      checkScale(loaded.info.width,pxPerCm);
-    }
-    if (prevUrl) URL.revokeObjectURL(prevUrl);
-
-    clearOverlayCache();
-    clearTransientPreviews();
-
-    // Update state
-    setState({
-      busy:false,
-      image:          loaded.element,
-      samplePlan: null,
-      imageInfo:      loaded.info,
-      imageObjectUrl: loaded.objectUrl,
-      imageData:      imageData,
-      pattern: null,
-      patternLayers: defaultLayers,
-      analysisView: 'fissure',
-      pxPerCm:        pxPerCm,
-      inspectedPatch: null,
-      hoverDepthId:   null,
-      hoverVx:        null,
-      mode:           null,
-      view: {
-        zoomBoxActive: false,
-      },
-      rectification: {
-        sensitivity: 70,
-        lines: [],
-        currentLine: null,
-        tempPolyline: [],
-        calibRef1Idx: null,
-        calibRef2Idx: null,
-        singleScale: null,
-        locked: pxPerCm !== null,
-      },
-      crop: {
-        undoImageData: null, undo:null,
-        topMarginMm: 0.0,
-        botMarginMm: 0.0,
-      },
-      overlays: {
-      },
-      metadata: getInitialMetadata(),
-      // Reset analysis state when new image loaded
-      analysis: getInitialAnalysisState(),
-      fissureTone: batchTone ?? '',
-    });
-
-    const topIn = document.getElementById('input-crop-top');
-    const botIn = document.getElementById('input-crop-bottom');
-    if (topIn) topIn.value = '0.0';
-    if (botIn) botIn.value = '0.0';
-
-    // Update canvas
-    setImage(loaded.element);
-    _showCanvas();
-
-    // Update export buttons in right panel
-    _setRightPanelButtonState('btn-export-session',  true);
-    _setRightPanelButtonState('btn-export-canvas',   true);
-
-    if (batchTone !== null) {
-      setStatusIndicator('ok', t('status.loaded'));
-      setCanvasStatus(file.name);
-      return loaded.element;
-    }
-    // Status feedback
-    const statusMsg = () => t('toast.imageLoaded',{filename:loaded.info.filename})+
-      (pxPerCm ? ' · '+t('scale.calibrated',{value:pxPerCm.toFixed(2)}) : '');
-    setStatusIndicator('ok', t('status.loaded'));
-    setCanvasStatus(statusMsg);
-
-    notify.success(t('toast.imageLoaded', { filename: loaded.info.filename }), 2500);
-    return loaded.element;
-
-  } catch (err) {
-    if (loaded?.objectUrl && getState().imageObjectUrl !== loaded.objectUrl) URL.revokeObjectURL(loaded.objectUrl);
-    if (request !== imageRequest) return;
-    if (batchTone !== null) { setStatusIndicator('idle'); throw new Error(t('batch.read')); }
-    console.error('[BarkAnalyzer] Image load error:', err);
-    setStatusIndicator('error', t('status.error'));
-    setCanvasStatus(err?.message || t('error.loadFailed'));
-    notify.error(t(/\.hei[cf]$/i.test(file.name) ? 'toast.heicError' : 'toast.loadError'));
-  }
+// The camera and the isolated demo workspace supply one photo.
+function _loadImage(file, widthCm = null) {
+  return openCollection([{ file, widthCm }]);
 }
 
-// ── Clear image ────────────────────────────────────────────
-
-function _handleClearImage(internal = false) {
-  if (internal !== true && !leaveBatch()) return;
-  const prevUrl = getState().imageObjectUrl;
-  if (prevUrl) URL.revokeObjectURL(prevUrl);
-
-  imageRequest++;
-  resetState({ keepBatch: internal === true });
+function _handleClearImage() {
+  if (!closeCollection()) return;
+  resetState();
   clearImage();
   _hideCanvas();
 
@@ -641,7 +469,6 @@ async function _handleSetScale() {
 // ── Phase 2 Quantitative Analysis ──────────────────────────
 
 const beginRun = runGuard();
-let imageRequest = 0;
 const canExport = a => a.status ? a.status !== 'not_run' : !!a.fissureMetrics.length;
 const hasDepths = a => a.fissureDepthRecords.length || a.excludedDepthRecords?.length;
 
@@ -1600,87 +1427,6 @@ function _handleLoadSession() {
   sessInput.click();
 }
 
-async function _handleLoadSessionFile(file) {
-  if (!leaveBatch()) return;
-  setStatusIndicator('working', t('status.loading'));
-  setCanvasStatus(() => t('status.loading'));
-
-  const request = ++imageRequest;
-  try {
-    const restored = await loadBarkSession(file);
-    if (request !== imageRequest) {
-      if (restored.imageObjectUrl) URL.revokeObjectURL(restored.imageObjectUrl);
-      return;
-    }
-    const prevUrl = getState().imageObjectUrl;
-    if (prevUrl) URL.revokeObjectURL(prevUrl);
-
-    clearOverlayCache();
-    clearTransientPreviews();
-
-
-    setState({
-      busy:false,
-      image: restored.image,
-      imageInfo: restored.imageInfo,
-      imageObjectUrl: restored.imageObjectUrl,
-      imageData: restored.imageData,
-      pxPerCm: restored.pxPerCm,
-      fissureTone: restored.fissureTone,
-      params: restored.params,
-      overlays: restored.overlays,
-      metadata: restored.metadata,
-      analysis: restored.analysis,
-      pattern: restored.pattern,
-      patternLayers: restored.patternLayers,
-      analysisView: restored.analysisView,
-      inspectedPatch: null,
-      hoverDepthId: null,
-      hoverVx: null,
-      mode: restored.rectification?.tempPolyline?.length ? 'DRAW_POLYLINE' : null,
-      view: { zoomBoxActive: false },
-      crop: { undoImageData: null, undo:null, topMarginMm:0, botMarginMm:0 },
-      rectification: {
-        lines: [],
-        currentLine: null,
-        tempPolyline: [],
-        calibRef1Idx: null,
-        calibRef2Idx: null,
-        locked: !!restored.pxPerCm, sensitivity:70, singleScale:null,
-        ...restored.rectification,
-      },
-    });
-
-    for (const id of ['input-crop-top','input-crop-bottom']) document.getElementById(id).value = '0.0';
-    if (restored.pattern || restored.analysis.fissureMask) {
-      setPanelExpanded('analysis', restored.analysisView === 'fissure');
-      setPanelExpanded('pattern', restored.analysisView === 'pattern');
-    }
-    const scale = restored.rectification;
-    if (scale?.tempPolyline.length || scale?.currentLine || scale?.lines.length) {
-      setPanelExpanded('rectification', true);
-    }
-    setImage(restored.image);
-    _showCanvas();
-    render();
-
-    _setRightPanelButtonState('btn-export-session', true);
-    _setRightPanelButtonState('btn-export-canvas', true);
-
-
-    setStatusIndicator('ok', t('status.loaded'));
-    const scaleInfo = restored.pxPerCm ? ` | ${restored.pxPerCm.toFixed(2)} px/cm` : '';
-    setCanvasStatus(() => `${t('toast.sessionLoaded')} (${restored.imageInfo.width}×${restored.imageInfo.height} px${scaleInfo})`);
-    notify.success(t('toast.sessionLoaded'), 3000);
-  } catch (err) {
-    if (request !== imageRequest) return;
-    console.error('[BarkAnalyzer] Session load error:', err);
-    setStatusIndicator('error', t('status.error'));
-    setCanvasStatus(err?.message || t('error.loadFailed'));
-    notify.error(err?.message || t('error.loadFailed'), 5000);
-  }
-}
-
 async function _handleSaveSession() {
   const state = getState();
   if (!state.image) {
@@ -1787,13 +1533,6 @@ async function _exportCanvasAsPng() {
 // ─────────────────────────────────────────────────────────────────────────────
 // Canvas show/hide helpers
 // ─────────────────────────────────────────────────────────────────────────────
-
-function _showCanvas() {
-  const canvas   = document.getElementById('main-canvas');
-  const dropZone = document.getElementById('drop-zone');
-  canvas?.classList.add('visible');
-  dropZone?.classList.add('hidden');
-}
 
 function _hideCanvas() {
   const canvas   = document.getElementById('main-canvas');

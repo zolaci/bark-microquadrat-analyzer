@@ -7,6 +7,15 @@
 
 /** @type {Record<string, string>} */
 const hu = {
+  'files.choose': 'Több kijelölése',
+  'files.open': 'Kijelöltek megnyitása ({n})',
+  'files.prev': 'Előző fájl',
+  'files.next': 'Következő fájl',
+  'files.close': 'Összes fájl bezárása',
+  'files.replace': 'Bezárja az összes megnyitott fájlt? Előbb mentse a megtartandó módosításokat.',
+  'files.label': 'Fájlok',
+  'files.failed': 'A fájl nem nyitható meg: {name}.',
+
   'pattern.areaLabel': "Vizsgálati terület",
   'repo.combined': "4/a + 4/b. Kombinált kéreg · rektifikált, 10 cm",
   'pattern.fissure': "Csak a barázdák",

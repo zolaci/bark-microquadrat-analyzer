@@ -60,7 +60,6 @@
               <button id="btn-load-rectified-panel" class="panel-btn" data-i18n="btn.loadRectified">Load rectified…</button>
               <button id="btn-load-session-panel" class="panel-btn" data-i18n="btn.loadSession">Load .bark file...</button>
               <button id="btn-open-repo" class="panel-btn" data-i18n="repo.open">Load test images</button>
-              <button id="btn-open-batch" class="panel-btn" data-i18n="batch.open">Open folder for batch analysis</button>
             </div>
           </div>
         </section>
@@ -125,15 +124,6 @@
             </div>
           </div>
         </section>
-
-        <div id="batch-options" class="section-body hidden">
-          <label for="batch-mode" class="param-label" data-i18n="batch.mode">Batch analysis</label>
-          <select id="batch-mode" class="panel-select">
-            <option value="fissure" data-i18n="section.analysis">4/a. Fissure analysis</option>
-            <option value="pattern" data-i18n="section.pattern">4/b. Pattern analysis</option>
-            <option value="both" data-i18n="batch.both">4/a + 4/b. Both analyses</option>
-          </select>
-        </div>
 
         <!-- Independent analyses share the calibrated working image. -->
         <section class="collapsible-section" data-section="analysis">
@@ -260,9 +250,6 @@
             <div id="pattern-review" hidden></div>
           </div>
         </section>
-        <div id="batch-actions" class="section-body hidden">
-          <button id="btn-batch-download" class="panel-btn hidden" data-i18n="batch.download">Download completed results</button>
-        </div>
         <button id="btn-clear-image" class="panel-btn danger hidden" data-i18n="btn.clearImage">Clear image</button>
       </div><!-- /left-panel-content -->
     </aside>
@@ -288,6 +275,11 @@
 
         <!-- The actual canvas -->
         <canvas id="main-canvas"></canvas>
+        <nav id="file-switcher" hidden>
+          <button type="button" id="file-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span id="file-number" aria-live="polite"></span>
+          <button type="button" id="file-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </nav>
         <div id="touch-pointer" hidden>
           <div id="pointer-box" hidden></div>
           <div id="pointer-origin" hidden></div>
@@ -505,9 +497,9 @@
   </template>
 
   <!-- Ordinary file and session pickers -->
-  <input type="file" id="file-input" style="display:none" />
-  <input type="file" id="file-input-batch" multiple style="display:none" />
-  <input type="file" id="file-input-session" accept=".bark" style="display:none" />
+  <input type="file" id="file-input" multiple style="display:none" />
+  <input type="file" id="file-input-rectified" multiple style="display:none" />
+  <input type="file" id="file-input-session" multiple accept=".bark" style="display:none" />
   <input type="file" id="file-input-csv-merge" accept=".csv,.CSV" multiple style="display:none" />
 
   <script type="module" src="./src/main.js"></script>

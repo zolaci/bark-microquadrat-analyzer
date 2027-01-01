@@ -19,13 +19,18 @@ const compact = () => document.documentElement.classList.contains('compact');
 // the regular file picker. The lock only governs tracing new reference scales.
 const canUse = state => !!(state.image && state.pxPerCm > 0 && !state.batch);
 
-export function settingsFromForm(state) {
+export function patternFormValues() {
   const values = {};
   for (const [key, defaultValue] of Object.entries(defaultSettings)) {
     const field = control(key);
     values[key] = typeof defaultValue === 'boolean' ? field.checked :
       typeof defaultValue === 'number' ? field.valueAsNumber : field.value;
   }
+  return values;
+}
+
+export function settingsFromForm(state) {
+  const values = patternFormValues();
   if (state.batch) {
     // Every batch image starts without examples or edits. The counting margin
     // and availability of ridges are checked against each image separately.
@@ -199,7 +204,7 @@ export function initPatterns() {
       }
       resetHistory();
       if (!state.batch) {
-        populateForm(pattern?.settings ?? defaultSettings);
+        populateForm(state.patternDraft ?? pattern?.settings ?? defaultSettings);
         control('options').open = false;
       }
     }
@@ -217,7 +222,7 @@ export function initPatterns() {
     }
     const plan = state.samplePlan;
     const combined = !!plan?.area && !state.batch && !!state.analysis.fissureMask;
-    if (combined && !pattern && old.analysis?.fissureMask !== state.analysis.fissureMask) {
+    if (combined && !pattern && !(image !== old.image && state.patternDraft) && old.analysis?.fissureMask !== state.analysis.fissureMask) {
       control('target').value = plan.target;
       const available = areaAvailable(state, plan);
       if (available) control('area').value = plan.area;

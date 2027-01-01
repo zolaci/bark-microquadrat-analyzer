@@ -19,6 +19,15 @@
 
 /** @type {Record<string, string>} */
 const en = {
+  'files.choose': 'Select multiple',
+  'files.open': 'Open selected ({n})',
+  'files.prev': 'Previous file',
+  'files.next': 'Next file',
+  'files.close': 'Close all files',
+  'files.replace': 'Close all open files? Save any changes you want to keep first.',
+  'files.label': 'Files',
+  'files.failed': 'Unable to open {name}.',
+
   'pattern.areaLabel': "Analysis area",
   'repo.combined': "4/a + 4/b. Combined bark · rectified, 10 cm",
   'pattern.fissure': "Fissures only",

@@ -81,13 +81,13 @@ export function showModal(builder, { explicitClose = false } = {}) {
  * @returns {Promise<number>} Resolves with the entered width in cm.
  *                            Rejects if the user cancels.
  */
-export function askImageWidthCm({ batchCount = 0, zip = false } = {}) {
+export function askImageWidthCm({ batchCount = 0, zip = false, shared = false } = {}) {
   return showModal((overlay) => {
     return new Promise((resolve, reject) => {
       const modal = document.createElement('div');
       modal.className = 'modal';
       modal.innerHTML = `
-        <div class="modal-header">${t(batchCount ? 'batch.mode' : 'modal.loadRectified.title')}</div>
+        <div class="modal-header">${t(batchCount && !shared ? 'batch.mode' : 'modal.loadRectified.title')}</div>
         <div class="modal-body">
           <p class="info-placeholder">${batchCount ? t('batch.width', { n: batchCount }) : t('modal.loadRectified.prompt')}</p>
           ${zip ? `<p class="info-placeholder">${t('batch.zip')}</p>` : ''}

@@ -92,7 +92,8 @@ test('file action audit and right panel order', () => {
     );
   }
   for (const id of [
-    'btn-open-batch',
+    'file-prev',
+    'file-next',
     'btn-set-scale',
     'btn-clear-image',
     'toggle-vx',

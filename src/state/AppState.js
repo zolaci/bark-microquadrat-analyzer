@@ -17,6 +17,8 @@ import { APP_VERSION } from '../../js/config/citation.js';
 const _initialState = {
   batch: null,
   samplePlan: null,
+  patternDraft: null,
+  fileCount: 0,
   pattern: null,
   patternEdit: null,
   patternLayers: defaultLayers,
@@ -310,4 +312,11 @@ function _cloneInitial(obj) {
 
 export function getInitialMetadata() {
   return { ..._initialState.metadata };
+}
+
+// A file carries its own settings and measurements. Language and worker
+// readiness always come from the live application, even after a long import.
+export function newWorkspace() {
+  const { language, opencvStatus, opencvError, batch, ...workspace } = _cloneInitial(_initialState);
+  return workspace;
 }

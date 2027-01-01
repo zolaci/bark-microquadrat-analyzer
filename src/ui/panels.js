@@ -447,7 +447,7 @@ function _syncFromState(state) {
   updateGuide(state);
   const clear = document.getElementById('btn-clear-image');
   clear.classList.toggle('hidden', !state.image && !state.batch);
-  clear.textContent = t(state.batch ? 'batch.close' : 'btn.clearImage');
+  clear.textContent = t(state.fileCount > 1 ? 'files.close' : 'btn.clearImage');
   // Progress bar
   const progWrap = document.getElementById('analysis-progress-wrap');
   const progBar  = document.getElementById('analysis-progress-bar');
@@ -472,28 +472,11 @@ function _syncFromState(state) {
   const canRun   = hasImage && hasScale && hasTone && cvReady && !state.busy;
 
   const runBtn = document.getElementById('btn-run-analysis');
-  const job = state.batch;
-  const single = document.getElementById('single-actions');
-  const actions = document.getElementById('batch-actions');
-  const mode = document.getElementById('batch-mode');
-  single.classList.toggle('hidden', !!job);
-  actions.classList.toggle('hidden', !job);
-  document.getElementById('batch-options').classList.toggle('hidden', !job);
-  const target = job ? actions : single;
-  if (runBtn.parentElement !== target) target.prepend(runBtn);
-  mode.value = job?.mode ?? 'fissure';
-  mode.disabled = job?.phase !== 'ready';
-  document.querySelector('[data-section="analysis"]').classList.toggle('hidden', job?.mode === 'pattern');
-  document.querySelector('[data-section="pattern"]').classList.toggle('hidden', job?.mode === 'fissure');
-  document.getElementById('btn-batch-download').classList.toggle('hidden', !job?.canDownload);
-  document.getElementById('btn-metadata').disabled = !!job;
   if (runBtn) {
-    runBtn.textContent = job ? t('batch.' + job.phase, job) : t('btn.runAnalysis');
-    runBtn.disabled = !job ? !canRun : job.phase !== 'running' &&
-      (!['ready','paused'].includes(job.phase) || (job.mode !== 'pattern' && (!hasTone || !cvReady)));
+    runBtn.textContent = t('btn.runAnalysis');
+    runBtn.disabled = !canRun;
   }
-  const openBatch = document.getElementById('btn-open-batch');
-  if (openBatch) openBatch.disabled = state.busy || ['running','stopping','saving','finished'].includes(job?.phase);
+  document.getElementById('btn-metadata').disabled = !!state.busy;
 
   const hasFissureMetrics = Boolean(state.analysis?.fissureMetrics?.length);
   const addDepthBtn = document.getElementById('btn-add-depth');
@@ -503,7 +486,7 @@ function _syncFromState(state) {
   }
 
   const setScaleBtn = document.getElementById('btn-set-scale');
-  if (setScaleBtn) setScaleBtn.disabled = !hasImage || state.busy || !!job;
+  if (setScaleBtn) setScaleBtn.disabled = !hasImage || state.busy ;
 
   // Rectification UI state machine (Python: update_rectification_ui_state + update_calstatus)
   _syncRectificationUI(state);

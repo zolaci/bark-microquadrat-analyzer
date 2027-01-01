@@ -34,6 +34,7 @@ import { inspectInWorker } from './workers/workerClient.js';
 import {withDepths} from '../js/v53/depth.js';
 import {flagged} from '../js/v53/result.js';
 import { analyzePicture, runGuard } from './algorithms/analyzePicture.js';
+import { initBatch } from './ui/batch.js';
 import { initCollection, openCollection, closeCollection } from './ui/collection.js';
 import { sessionFile } from './io/collection.js';
 import { t, browserLanguage, setLanguage, applyTranslationsToDOM, onLanguageChange } from './i18n/index.js';
@@ -93,6 +94,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   _initPanelButtons();
   initPatterns();
   initCollection();
+  initBatch(input => analyzePicture(input, runAnalysisPipeline));
   initMobile({
     resetView, dismissPointer, cancel: cancelTool, zoom: _handleToggleBoxZoom,
     finish: () => _handleCanvasRightClick(),

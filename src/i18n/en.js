@@ -19,6 +19,18 @@
 
 /** @type {Record<string, string>} */
 const en = {
+  'files.fissure': "Batch analysis · 4/a",
+  'files.pattern': "Batch analysis · 4/b",
+  'files.combined': "Run 4/a first for the batch",
+  'files.tone': "Select a fissure tone in 4/a first.",
+  'files.png': "Save all PNGs",
+  'files.bark': "Save all .bark files",
+  'files.csv': "Save all CSVs",
+  'files.merged': "Save merged CSV",
+  'files.overwrite': "Replace existing results and edits for the selected analysis on all open files? Running 4/a also clears patterns limited to ridges or fissures.",
+  'files.retry': "If the browser blocked any downloads, select the filenames below to save them individually.",
+  'files.stop': "Stop after this file",
+  'files.completed': "Processed {done} of {total} files.",
   'files.choose': 'Select multiple',
   'files.open': 'Open selected ({n})',
   'files.prev': 'Previous file',

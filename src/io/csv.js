@@ -391,9 +391,12 @@ export async function mergeCsvFiles(fileList) {
  * @param {string} filename
  */
 export function downloadCsv(csvString, filename) {
+  downloadBlob(csvBlob(csvString), filename);
+}
+
+export function csvBlob(csvString) {
   const withBom = csvString.charCodeAt(0) === 0xFEFF ? csvString : `\uFEFF${csvString}`;
-  const blob = new Blob([withBom], { type: 'text/csv;charset=utf-8;' });
-  downloadBlob(blob, filename);
+  return new Blob([withBom], { type: 'text/csv;charset=utf-8;' });
 }
 
 /**

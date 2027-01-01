@@ -7,6 +7,18 @@
 
 /** @type {Record<string, string>} */
 const hu = {
+  'files.fissure': "Tömbösített elemzés · 4/a",
+  'files.pattern': "Tömbösített elemzés · 4/b",
+  'files.combined': "Előbb a 4/a elemzés fusson le minden képen",
+  'files.tone': "Előbb válassza ki a barázda tónusát a 4/a szakaszban.",
+  'files.png': "Összes PNG mentése",
+  'files.bark': "Összes .bark fájl mentése",
+  'files.csv': "Összes CSV mentése",
+  'files.merged': "Egyesített CSV mentése",
+  'files.overwrite': "Felülírja a kiválasztott elemzés eredményeit és kézi módosításait minden megnyitott fájlban? A 4/a újrafuttatása az ormókra vagy barázdákra korlátozott mintázatelemzést is törli.",
+  'files.retry': "Ha a böngésző letiltott egyes letöltéseket, a fájlnevekre kattintva egyenként mentheti a fájlokat.",
+  'files.stop': "Megállás a fájl után",
+  'files.completed': "Feldolgozott fájlok száma: {done}/{total}.",
   'files.choose': 'Több kijelölése',
   'files.open': 'Kijelöltek megnyitása ({n})',
   'files.prev': 'Előző fájl',

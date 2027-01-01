@@ -29,13 +29,13 @@ export function patternFormValues() {
   return values;
 }
 
-export function settingsFromForm(state) {
+export function settingsFromForm(state, batch = false) {
   const values = patternFormValues();
-  if (state.batch) {
+  if (batch) {
     // Every batch image starts without examples or edits. The counting margin
     // and availability of ridges are checked against each image separately.
     values.useExamples = false;
-    if (validParameters(values) && values.marginMm < state.batch.width * 5) return values;
+    if (validParameters(values)) return values;
     control('options').open = true;
     notify.warn(label('invalidSettings'));
     return null;
@@ -149,6 +149,8 @@ export function initPatterns() {
   const stats = control('stats');
   const viewport = compactLayout();
   let prev = {};
+  const combinedBatch = byId('batch-combined');
+  combinedBatch.addEventListener('change', () => sync(getState(), true));
   button('run-pattern').onclick = run;
   button('stop-pattern').onclick = stop;
   button('review-pattern').onclick = enterReview;
@@ -215,7 +217,7 @@ export function initPatterns() {
     const ready = canUse(state);
     for (const key of Object.keys(defaultSettings)) control(key).disabled = busy;
     for (const area of ['ridge', 'fissure']) {
-      const available = state.batch ? state.batch.mode === 'both' : areaAvailable(state, { area });
+      const available = (state.fileCount > 1 && combinedBatch.checked) || areaAvailable(state, { area });
       const field = control('area');
       field.querySelector('[value=' + area + ']').disabled = !available;
       if (!available && field.value === area) field.value = 'whole';

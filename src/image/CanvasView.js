@@ -1,3 +1,4 @@
+import { encodeCanvasPng } from './imageUtils.js';
 import { fitWithScale, paintMobileScale } from './mobileScale.js';
 import { marginPixels } from '../pattern/area.js';
 import { inspectingFeatures, viewingPatterns } from '../pattern/view.js';
@@ -323,19 +324,55 @@ export function render(png = false) {
     if(Math.abs(panX-v.panX)>1e-6 || Math.abs(panY-v.panY)>1e-6) setState({view:{panX,panY}});
   }
   const current = getState();
+  syncScrollbars(current.view,_image);
+  updateCursor();
+  paintWorkspace(current, png);
+}
+
+// Draw the entire photo at the same resolution as a fitted canvas export.
+// Rendering is synchronous. Restore the live context before encoding or yielding.
+export function workspacePng(state) {
+  const out = document.createElement('canvas');
+  out.width = _canvas.width;
+  out.height = _canvas.height;
+  const cw = out.width / (window.devicePixelRatio || 1);
+  const ch = out.height / (window.devicePixelRatio || 1);
+  const {width:iw, height:ih} = state.imageInfo;
+  const scale = Math.min(cw / iw, ch / ih) * 0.90;
+  const view = compact() && state.pxPerCm ? fitWithScale(cw, ch, iw, ih) :
+    {scale, panX:(cw - iw * scale)/2, panY:(ch - ih * scale)/2};
+  const context = _ctx, image = _image;
+  try {
+    clearOverlayCache();
+    _ctx = out.getContext('2d');
+    _image = state.image;
+    paintWorkspace({...state, view, inspectedPatch:null, hoverDepthId:null, hoverVx:null,
+      mode:null, patternEdit:null, featurePreview:null}, true);
+    _ctx.resetTransform();
+    _ctx.globalCompositeOperation = 'destination-over';
+    _ctx.fillStyle = '#111820';
+    _ctx.fillRect(0,0,out.width,out.height);
+  } finally {
+    _ctx = context;
+    _image = image;
+    clearOverlayCache();
+  }
+  return encodeCanvasPng(out);
+}
+
+function paintWorkspace(current, png) {
   const {view,analysis,inspectedPatch,hoverDepthId,mode,rectification} = current;
   const patterns = viewingPatterns(current);
   const overlays = patterns ? {} : current.overlays;
-  syncScrollbars(view,_image);
-  updateCursor();
+
   const { scale, panX, panY, zoomBoxActive } = view;
   const dpr = window.devicePixelRatio || 1;
 
-  if (zoomBoxActive) {
+  if (!png && zoomBoxActive) {
     _canvas.style.cursor = 'zoom-in';
-  } else if (mode) {
+  } else if (!png && mode) {
     _canvas.style.cursor = 'crosshair';
-  } else {
+  } else if (!png) {
     _canvas.style.cursor = '';
   }
 
@@ -396,14 +433,14 @@ export function render(png = false) {
   const depths=overlays.fissureBottoms ? analysis.fissureDepthRecords : [];
   if (depths.length) _drawDepthSubsegments(depths,png ? null : hoverDepthId,scale,panX,panY);
   const commands=buildVxDrawCommands(patterns ? [] : analysis.vxRecords, !!overlays.vxSegments,
-    blocksHover(mode) ? null : getState().hoverVx, view, png === true, getLanguage()==='hu'
+    blocksHover(mode) ? null : current.hoverVx, view, png === true, getLanguage()==='hu'
       ? r => t('note.'+r.cls)+' '+r.kind+' #'+r.id : undefined);
   const tip=commands.findIndex(c=>c.type==='box');
   let featureNote;
   paintLayers({
     frameAndPreviews:()=>{
       if (patterns) featureNote = drawPatterns(_ctx, current, png);
-      _drawGuides(iw,ih,view,mode,rectification,png);
+      _drawGuides(iw,ih,view,mode,rectification,png,current.pxPerCm);
       if (!png && calibrationHover != null && (mode === 'CALIB_P1' || mode === 'CALIB_P2')) {
         const point = rectification.currentLine?.points?.[calibrationHover];
         if (point) drawCalibrationTarget(point, calibrationHover, view);
@@ -430,9 +467,9 @@ export function render(png = false) {
   });
 }
 
-function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification,png) {
+function _drawGuides(iw,ih,{scale,panX,panY,zoomBoxActive},mode,rectification,png,pxPerCm) {
   // 5. Calibration scale frame if calibrated (Python: draw_scale_frame)
-  _drawScaleFrame(iw, ih, scale, panX, panY);
+  _drawScaleFrame(iw, ih, scale, panX, panY, pxPerCm);
 
   // 6. Rectification reference scale polylines & graduation marks (Python: draw_line_data)
   if (rectification?.lines?.length) {
@@ -884,8 +921,7 @@ export function imageToCanvas(ix, iy) {
  * @param {number} panX
  * @param {number} panY
  */
-function _drawScaleFrame(iw, ih, scale, panX, panY) {
-  const { pxPerCm } = getState();
+function _drawScaleFrame(iw, ih, scale, panX, panY, pxPerCm) {
   if (!pxPerCm) return;
 
   if (compact()) return paintMobileScale(_ctx, iw, ih, pxPerCm, scale, panX, panY);

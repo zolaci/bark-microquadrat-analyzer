@@ -47,7 +47,7 @@ export function closeCollection() {
 }
 
 export function openCollection(items) {
-  if (!items?.length || switching || getState().busy) return;
+  if (byId('app-layout').inert || !items?.length || switching || getState().busy) return;
   if (entries.length > 1 && !confirm(t('files.replace'))) return;
   return change(items, 0, 1, { params: getState().params, overlays: getState().overlays });
 }
@@ -93,6 +93,7 @@ async function change(items, start, step, initial) {
         }
       }
       const revisiting = !!item.saved;
+      if (items !== entries) byId('batch-combined').checked = false;
       entries = items;
       defaults = initial;
       index = next;

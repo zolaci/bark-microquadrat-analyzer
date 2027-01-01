@@ -1,189 +1,173 @@
-import { downloadBlob } from '../io/download.js';
-import {imageAccept} from '../image/formats.js';
-import { Batch, inventory, outputSink, stem } from '../io/batch.js';
-import { getState, setState } from '../state/AppState.js';
-import { t } from '../i18n/index.js';
-import { setPanelExpanded } from './panels.js';
-import { askImageWidthCm } from './modals.js';
+import { getState, getInitialAnalysisState, setState, subscribe } from '../state/AppState.js';
+import { currentFiles } from './collection.js';
+import { readWorkspace, parkWorkspace, releaseImage, sessionFile, outputNames } from '../io/collection.js';
+import { analyzeBatchPatterns } from '../io/batch.js';
+import { restricted } from '../pattern/area.js';
+import { resetHistory } from '../pattern/editor.js';
 import { settingsFromForm } from '../pattern/controller.js';
+import { clearOverlayCache, render, workspacePng } from '../image/CanvasView.js';
+import { buildCsvString, canExportCsv, csvBlob, mergeCsvTexts } from '../io/csv.js';
+import { createBarkArchive } from '../io/session.js';
+import { downloadBlob } from '../io/download.js';
+import { showModal } from './modals.js';
+import { t } from '../i18n/index.js';
 
-let batch;
-const button = () => document.getElementById('btn-run-analysis');
+const byId = id => document.getElementById(id);
+const label = (key, values) => t('files.' + key, values);
 
-export function leaveBatch() {
-  if (!batch) return true;
-  if (batch.phase === 'running' || batch.phase === 'saving') return false;
-  const message = batch.sink.hasOutput ? 'batch.leaveZip' : 'batch.leave';
-  if (batch.phase === 'paused' && !confirm(t(message, batch.progress))) return false;
-  batch = null;
-  setState({batch:null});
-  const pattern = document.getElementById('pattern-header');
-  const fissures = document.querySelector('[data-section="analysis"] .section-header');
-  if (pattern.getAttribute('aria-expanded') === 'true' && fissures.getAttribute('aria-expanded') === 'true')
-    setPanelExpanded('pattern', false);
-  return true;
-}
-
-function update() {
-  const phase = batch.stopping && batch.phase === 'running' ? 'stopping' : batch.phase;
-  setState({batch:{phase,mode:batch.mode,width:batch.width,...batch.progress,canDownload:phase === 'paused' && batch.sink.hasOutput}});
-}
-
-// Keep the Run/Stop button accessible while locking the rest of the interface.
-function lock() {
-  const locked = [];
-  for (let node = button(); node !== document.body; node = node.parentElement) {
-    for (const sibling of node.parentElement.children) {
-      if (sibling !== node && !sibling.inert) {
-        sibling.inert = true;
-        locked.push(sibling);
-      }
-    }
-  }
-  return () => locked.forEach(el => { el.inert = false; });
-}
-
-async function download(batch) {
-  const blob = await batch.sink.zip.generateAsync({type:'blob'});
-  const filename = batch.phase === 'finished' && !batch.parts ? 'bark-results.zip' : 'bark-results-'+(batch.parts+1)+'.zip';
-  downloadBlob(blob, filename);
-}
-
-function summary(job) {
-  const lines = [t('batch.finished',job.progress)];
-  if (job.flagged.length) {
-    lines.push(t('v53.review',{n:job.flagged.length}));
-    for (const f of job.flagged.slice(0,15)) lines.push(f.name+' — '+t('v53.'+f.status));
-    if (job.flagged.length>15) lines.push(t('batch.more',{n:job.flagged.length-15}));
-  }
-  if (job.failed.length) lines.push(t('batch.failed'));
-  for (const f of job.failed.slice(0,15)) lines.push(f.name+' — '+f.reason);
-  if (job.failed.length > 15) lines.push(t('batch.more',{n:job.failed.length-15}));
-  return lines.join('\n');
-}
-
-export function initBatch({load, analyze, release, single}) {
-  const options = document.getElementById('batch-options');
-  const mode = document.getElementById('batch-mode');
-  function selectMode() {
-    if (batch?.phase !== 'ready') return;
-    batch.mode = mode.value;
-    update();
-    if (batch.mode !== 'pattern') setPanelExpanded('analysis', true);
-    if (batch.mode !== 'fissure') setPanelExpanded('pattern', true);
-  }
-  // Native pickers can commit on input before change, especially after
-  // a previous batch has reset the same select. Apply each value once.
-  mode.oninput = mode.onchange = () => {
-    if (batch?.mode !== mode.value) selectMode();
+export function initBatch(analyze) {
+  const combined = byId('batch-combined');
+  const controls = {
+    fissure: 'btn-batch-fissure', pattern: 'btn-batch-pattern',
+    png: 'btn-all-png', bark: 'btn-all-bark', csv: 'btn-all-csv', merged: 'btn-merged-csv',
   };
-
-  async function prepare(entries, folder) {
-    const {pictures,duplicates,existing,remaining,partial} = inventory(entries);
-    const overwrite = new Set();
-    if (!pictures.length) return alert(t('batch.none'));
-    if (duplicates.size) return alert(t('batch.duplicate',{name:[...duplicates][0]}));
-    const width = await askImageWidthCm({ batchCount: pictures.length, zip: !folder }).catch(() => null);
-    if (width === null) return;
-    if (folder && partial.size) {
-      if (!confirm(t('batch.partial',{n:partial.size}))) return;
-      for (const f of partial) overwrite.add(stem(f.name));
+  function sync(state) {
+    for (const id of ['btn-batch-fissure', 'pattern-batch', 'collection-export'])
+      byId(id).hidden = !(state.fileCount > 1);
+    const needsTone = !state.fissureTone || state.opencvStatus !== 'ready';
+    for (const [action, id] of Object.entries(controls)) {
+      const needsFissures = action === 'fissure' || (action === 'pattern' && combined.checked);
+      byId(id).disabled = state.busy || state.mode === 'PATTERN' || (needsFissures && needsTone);
     }
-    let files = pictures;
-    if (folder && existing.size) {
-      const answer = prompt(t('batch.exists',{n:existing.size}),'2');
-      if (answer !== '1' && answer !== '2') return;
-      if (answer === '2') files = remaining;
-      else for (const f of existing) overwrite.add(stem(f.name));
-      if (!files.length) return alert(t('batch.all'));
-    }
-    const unlock = lock();
-    button().disabled = true;
-    batch = new Batch(files,width,outputSink(folder,undefined,overwrite));
-    try {
-      await load(files[0],width,'');
-    } catch {
-      release();
-      alert(t('batch.preview'));
-    } finally {
-      unlock();
-    }
-    mode.value = 'fissure';
-    selectMode();
-    options.scrollIntoView({ block: 'nearest' });
+    byId('batch-hint').hidden = !combined.checked || !!state.fissureTone;
   }
+  combined.addEventListener('change', () => sync(getState()));
+  subscribe(sync);
+  sync(getState());
+  for (const [action, id] of Object.entries(controls))
+    byId(id).onclick = () => run(action, combined.checked, analyze);
+}
 
-  // WebKit needs a live input throughout the native chooser handoff. Copy
-  // the files before clearing it so selecting the same photos works again.
-  const picker = document.getElementById('file-input-batch');
-  picker.accept = imageAccept;
-  picker.onchange = () => {
-    const files = [...picker.files];
-    picker.value = '';
-    if (files.length) prepare(files, null).catch(err => alert(t('batch.error', { reason: err.message })));
-  };
+async function classify(input, active, fissures, settings, analyze) {
+  let result = input;
+  if (!input.pxPerCm) throw Error(t('error.noScale'));
+  if (fissures) {
+    const params = { ...active.params }, fissureTone = active.fissureTone;
+    const analysis = await analyze({ ...input, params, fissureTone });
+    result = { ...input, params, fissureTone, analysis: { ...getInitialAnalysisState(), ...analysis },
+      pattern: restricted(input.pattern?.settings.area) ? null : input.pattern,
+      analysisView: 'fissure', overlays: { ...input.overlays, fissures:true, fissureBottoms:true } };
+  }
+  // Publish a combined result only when both passes succeeded for this picture.
+  return settings ? analyzeBatchPatterns(result, settings) : result;
+}
 
-  document.getElementById('btn-open-batch').onclick = async () => {
-    if (getState().busy || !leaveBatch()) return;
+function applyResult(result, entry, visible, settings) {
+  if (visible) {
+    const { analysis, pattern, analysisView, overlays, patternLayers } = result;
+    if (pattern !== getState().pattern) resetHistory();
+    clearOverlayCache();
+    setState({ analysis, pattern, analysisView, overlays, patternLayers,
+      mode:null, inspectedPatch:null, hoverDepthId:null, hoverVx:null });
+    render();
+  } else {
+    entry.saved = { ...parkWorkspace(result), patternDraft: settings || result.patternDraft };
+  }
+}
+
+function run(action, combined, analyze) {
+  const {entries, index, defaults} = currentFiles();
+  const active = getState();
+  if (entries.length < 2 || active.busy) return;
+  const patterns = action === 'pattern';
+  const fissures = action === 'fissure' || (patterns && combined);
+  const settings = patterns && settingsFromForm(active, true);
+  if (patterns && !settings) return;
+  if ((fissures || patterns) && entries.some((entry, i) => {
+    const state = i === index ? active : entry.saved;
+    if (!state) return sessionFile(entry.file);
+    return (patterns && state.pattern) || (fissures && state.analysis.fissureMask);
+  }) && !confirm(label('overwrite'))) return;
+
+  const names = outputNames(entries);
+  const rows = [];
+  return progressDialog(action, entries, async (entry, i, save) => {
+    const visible = i === index;
+    const input = visible ? active : await readWorkspace(entry, defaults);
+    const name = names[i];
     try {
-      if (window.showDirectoryPicker) {
-        const folder = await window.showDirectoryPicker({mode:'readwrite'});
-        const entries = [];
-        for await (const handle of folder.values()) {
-          if (handle.kind !== 'file') continue;
-          entries.push(/\.(csv|bark)$/i.test(handle.name) ? await handle.getFile() : handle);
-        }
-        await prepare(entries,folder);
+      if (fissures || patterns) {
+        const result = await classify(input, active, fissures, settings, analyze);
+        applyResult(result, entry, visible, settings);
+        if (fissures && result.analysis.status && result.analysis.status !== 'ok')
+          return t('v53.' + result.analysis.status);
+      } else if (action === 'png') {
+        save(await workspacePng(input), name + '.png');
+      } else if (action === 'bark') {
+        save(await createBarkArchive(input), name + '_session.bark');
       } else {
-        picker.click();
+        if (!canExportCsv(input)) throw Error(t('error.noAnalysis'));
+        const text = buildCsvString(input);
+        if (action === 'merged') rows.push({name, text});
+        else save(csvBlob(text), name + '_results.csv');
       }
-    } catch (err) {
-      if (err.name !== 'AbortError') alert(t('batch.error',{reason:err.message}));
-    }
-  };
-
-  document.getElementById('btn-batch-download').onclick = async () => {
-    if (!batch?.sink.hasOutput || batch.phase !== 'paused') return;
-    const unlock = lock();
-    try { await batch.savePart(download, update); }
-    catch (error) { alert(t('batch.error',{reason:error.message})); }
-    finally { unlock(); }
-  };
-
-  return async () => {
-    if (!batch) return single();
-    if (batch.phase === 'running') {
-      batch.stop();
-      update();
-      return;
-    }
-    const state = getState();
-    const tone = state.fissureTone;
-    if (!['ready','paused'].includes(batch.phase) || (batch.mode !== 'pattern' && (!tone || state.opencvStatus !== 'ready'))) return;
-    const patternSettings = batch.mode !== 'fissure' ? settingsFromForm(state) : null;
-    if (batch.mode !== 'fissure' && !patternSettings) return;
-    const unlock = lock();
-    try {
-      if (batch.sink.full) await batch.savePart(download, update);
-      await batch.run(tone,{load,analyze,release,update,patternSettings,interrupted:()=>getState().opencvStatus==='error'});
-      if (batch.phase === 'paused' && batch.sink.full) await batch.savePart(download, update);
-      if (batch.phase === 'finished') {
-        if (batch.sink.hasOutput) {
-          try {
-            await download(batch);
-          } catch (err) {
-            batch.phase = 'paused';
-            update();
-            throw err;
-          }
-        }
-        alert(summary(batch));
-        leaveBatch();
-      }
-    } catch (err) {
-      alert(t('batch.error',{reason:err.message}));
     } finally {
-      unlock();
+      if (!visible) releaseImage(input);
     }
-  };
+  }, save => {
+    if (rows.length) save(csvBlob(mergeCsvTexts(rows).csvString), 'bark-merged.csv');
+  });
+}
+
+function progressDialog(action, entries, process, finish) {
+  return showModal(overlay => new Promise(resolve => {
+    overlay.innerHTML = `<div class="modal" id="file-progress">
+      <div class="modal-header">${label(action)}</div>
+      <div class="modal-body">
+        <progress max="${entries.length}" value="0"></progress>
+        <p role="status"></p><div class="issues"></div>
+        <div class="downloads" hidden><p>${label('retry')}</p></div>
+      </div>
+      <div class="modal-footer"><button class="modal-btn cancel">${label('stop')}</button></div>
+    </div>`;
+    const status = overlay.querySelector('[role=status]');
+    const meter = overlay.querySelector('progress');
+    const button = overlay.querySelector('button');
+    const downloads = overlay.querySelector('.downloads');
+    const issue = message => {
+      const row = document.createElement('p');
+      row.textContent = message;
+      overlay.querySelector('.issues').append(row);
+    };
+    function save(blob, filename) {
+      // Some mobile browsers allow just one automatic download per gesture.
+      const retry = document.createElement('button');
+      retry.className = 'panel-btn';
+      retry.textContent = filename;
+      retry.onclick = () => downloadBlob(blob, filename);
+      downloads.append(retry);
+      downloadBlob(blob, filename);
+    }
+    let stopped = false, done = 0;
+    button.onclick = () => {
+      stopped = true;
+      button.disabled = true;
+      button.textContent = t('batch.stopping');
+    };
+    button.focus();
+    async function loop() {
+      for (let i = 0; i < entries.length && !stopped; i++) {
+        const entry = entries[i], name = entry.file.name;
+        status.textContent = (i + 1) + ' / ' + entries.length + ' · ' + name;
+        try {
+          const note = await process(entry, i, save);
+          if (note) issue(name + ' · ' + note);
+          done++;
+        } catch (error) {
+          issue(name + ' · ' + error.message);
+        }
+        meter.value = i + 1;
+        await new Promise(next => setTimeout(next, 40));
+      }
+      finish(save);
+      status.textContent = label('completed', {done, total:entries.length});
+    }
+    loop().catch(error => { status.textContent = error.message; }).finally(() => {
+      downloads.hidden = !downloads.querySelector('button');
+      button.disabled = false;
+      button.textContent = t('modal.ok');
+      button.id = 'batch-done';
+      button.onclick = () => resolve();
+    });
+  }), {explicitClose:true});
 }

@@ -182,6 +182,7 @@
 
             <div id="single-actions" class="btn-group vertical">
               <button id="btn-run-analysis" class="panel-btn accent" disabled data-i18n="btn.runAnalysis">Run analysis</button>
+              <button id="btn-batch-fissure" class="panel-btn" hidden data-i18n="files.fissure">Batch analysis · 4/a</button>
               <button id="btn-add-depth" class="panel-btn" disabled data-i18n="btn.addDepth">Add fissure depth</button>
               <button id="btn-metadata" class="panel-btn" data-i18n="btn.metadata">Add metadata</button>
             </div>
@@ -204,6 +205,11 @@
                 </select>
               </label>
               <button id="btn-run-pattern" class="panel-btn accent" disabled data-i18n="pattern.run">Run pattern analysis</button>
+              <div id="pattern-batch" hidden>
+                <label class="toggle-row"><input id="batch-combined" type="checkbox"> <span data-i18n="files.combined">Run 4/a first for the batch</span></label>
+                <p id="batch-hint" hidden data-i18n="files.tone">Select a fissure tone in 4/a first.</p>
+                <button id="btn-batch-pattern" class="panel-btn" data-i18n="files.pattern">Batch analysis · 4/b</button>
+              </div>
               <button id="btn-stop-pattern" hidden class="panel-btn" data-i18n="pattern.stop">Stop detection</button>
               <button id="btn-review-pattern" class="panel-btn" hidden data-i18n="pattern.review">Review</button>
               <details id="pattern-options">
@@ -424,6 +430,12 @@
             <button id="btn-export-csv-panel" class="panel-btn success" disabled data-i18n="btn.exportCsv">Export CSV…</button>
             <button id="btn-export-canvas" class="panel-btn" disabled data-i18n="btn.exportCanvas">Save canvas as PNG…</button>
             <button id="btn-merge-csv" class="panel-btn" data-i18n="btn.mergeCsv">CSV merger…</button>
+            <div class="btn-group vertical" id="collection-export" hidden>
+              <button class="panel-btn" id="btn-all-png" data-i18n="files.png">Save all PNGs</button>
+              <button class="panel-btn" id="btn-all-bark" data-i18n="files.bark">Save all .bark files</button>
+              <button class="panel-btn" id="btn-all-csv" data-i18n="files.csv">Save all CSVs</button>
+              <button class="panel-btn" id="btn-merged-csv" data-i18n="files.merged">Save merged CSV</button>
+            </div>
           </div>
         </div>
       </section>

@@ -25,10 +25,37 @@ async function pixelsFrom(saved) {
   return new ImageData(new Uint8ClampedArray(await saved.bytes.arrayBuffer()), saved.width, saved.height);
 }
 
+// A full-resolution width map alone can be as large as the original RGBA
+// photo. Park these buffers with the pixels, retaining their numerical types.
+const masks = ['fissureMask', 'ridgeMask', 'sideMask', 'fissureSkeleton', 'ridgeSkeleton'];
+function packAnalysis(analysis) {
+  const packed = { ...analysis };
+  const fields = [];
+  function store(path, key) {
+    const target = path ? packed[path] : packed;
+    const values = target[key];
+    if (!ArrayBuffer.isView(values)) return;
+    fields.push({ path, key, type: values.constructor });
+    target[key] = new Blob([values]);
+  }
+  store(null, 'widthMap');
+  for (const key of masks) {
+    if (!analysis[key]) continue;
+    packed[key] = { ...analysis[key] };
+    store(key, 'data');
+  }
+  if (analysis.intermediateMasks) {
+    packed.intermediateMasks = { ...analysis.intermediateMasks };
+    for (const key of Object.keys(packed.intermediateMasks)) store('intermediateMasks', key);
+  }
+  return { packed, fields };
+}
+
 export function parkWorkspace(state) {
   const { imageInfo, pxPerCm, overlays, params, analysis, metadata, pattern, patternLayers,
     analysisView, rectification, crop, samplePlan, fissureTone, view } = state;
-  return { imageInfo, pxPerCm, overlays, params, analysis, metadata, pattern, patternLayers,
+  const { packed, fields } = packAnalysis(analysis);
+  return { imageInfo, pxPerCm, overlays, params, analysis:packed, fields, metadata, pattern, patternLayers,
     analysisView, samplePlan, fissureTone, view: { ...view, zoomBoxActive: false },
     rectification: { ...rectification, calibRef1Idx: null, calibRef2Idx: null },
     imageData: storePixels(state.imageData),
@@ -38,11 +65,17 @@ export function parkWorkspace(state) {
 export async function readWorkspace(entry, defaults) {
   const state = newWorkspace();
   if (entry.saved) {
-    const saved = entry.saved;
+    const {fields, ...saved} = entry.saved;
+    const analysis = { ...saved.analysis };
+    for (const {path, key, type} of fields) {
+      if (path && analysis[path] === saved.analysis[path]) analysis[path] = { ...analysis[path] };
+      const target = path ? analysis[path] : analysis;
+      target[key] = new type(await target[key].arrayBuffer());
+    }
     const imageData = await pixelsFrom(saved.imageData);
     const undoImageData = await pixelsFrom(saved.crop.undoImageData);
     const { element, objectUrl } = await imageDataToHtmlImage(imageData);
-    return { ...state, ...saved, image: element, imageObjectUrl: objectUrl, imageData,
+    return { ...state, ...saved, analysis, image: element, imageObjectUrl: objectUrl, imageData,
       crop: { ...saved.crop, undoImageData } };
   }
   const { file, widthCm, plan, patternSample } = entry;

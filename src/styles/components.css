@@ -344,3 +344,11 @@
 .repository .repo-list button[aria-pressed=true]::before { content:"☑ "; }
 .repository .modal-footer { flex-wrap:wrap; }
 .repository .modal-footer button[hidden] { display:none; }
+
+#collection-export[hidden], #btn-batch-fissure[hidden], #pattern-batch[hidden] { display:none !important; }
+#pattern-batch:not([hidden]) { display:grid; gap:6px; }
+#pattern-batch label { display:flex; align-items:center; gap:6px; cursor:pointer; }
+#batch-hint { margin:0; color:var(--color-accent-cyan); }
+#file-progress .modal-body { overflow:auto; overflow-wrap:anywhere; }
+#file-progress progress { width:100%; accent-color:var(--color-accent-cyan); }
+#file-progress .downloads button { width:100%; white-space:normal; overflow-wrap:anywhere; height:auto; margin:3px 0; }

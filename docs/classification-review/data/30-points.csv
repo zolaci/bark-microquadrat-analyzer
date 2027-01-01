@@ -1,0 +1,2186 @@
+﻿stage,id,point,type,label,hit,count,x_pct,y_pct
+base,A01,1,selected,Fissure / seam,1,29,30.0,27.25
+base,A01,2,selected,Fissure / seam,0,29,14.0,28.0
+base,A01,3,selected,Fissure / seam,1,29,29.0,51.75
+base,A01,4,selected,Fissure / seam,0,29,63.5,38.25
+base,A01,5,selected,Fissure / seam,1,29,68.25,52.75
+base,A01,6,selected,Fissure / seam,1,29,37.75,69.25
+base,A01,7,selected,Other,1,29,6.75,5.0
+base,A01,8,selected,Other,1,29,4.0,27.25
+base,A01,9,selected,Other,1,29,35.5,16.5
+base,A01,10,selected,Other,1,29,56.75,22.0
+base,A01,11,selected,Other,1,29,22.25,83.5
+base,A01,12,selected,Other,1,29,50.25,74.0
+base,A02,1,selected,Fissure / seam,1,22,9.0,6.75
+base,A02,2,selected,Fissure / seam,1,22,11.5,29.25
+base,A02,3,selected,Fissure / seam,1,22,38.0,24.25
+base,A02,4,selected,Fissure / seam,1,22,44.5,43.0
+base,A02,5,selected,Fissure / seam,1,22,25.0,71.5
+base,A02,6,selected,Fissure / seam,1,22,70.0,95.5
+base,A02,7,selected,Other,1,22,3.5,24.75
+base,A02,8,selected,Other,1,22,20.0,19.0
+base,A02,9,selected,Other,1,22,70.75,22.0
+base,A02,10,selected,Other,1,22,87.0,13.0
+base,A02,11,selected,Other,0,22,63.5,68.0
+base,A02,12,selected,Other,1,22,81.75,49.0
+base,N02,1,selected,Fissure / seam,0,14,18.25,22.25
+base,N02,2,selected,Fissure / seam,0,14,22.25,28.25
+base,N02,3,selected,Fissure / seam,1,14,59.25,8.0
+base,N02,4,selected,Fissure / seam,0,14,74.5,18.5
+base,N02,5,selected,Fissure / seam,1,14,83.75,63.25
+base,N02,6,selected,Fissure / seam,0,14,64.0,74.75
+base,N02,7,selected,Other,1,14,28.0,11.5
+base,N02,8,selected,Other,1,14,10.75,59.25
+base,N02,9,selected,Other,1,14,50.25,46.5
+base,N02,10,selected,Other,1,14,70.75,75.5
+base,N02,11,selected,Other,1,14,88.5,48.25
+base,N02,12,selected,Other,1,14,83.0,15.5
+base,N06,1,selected,Fissure / seam,0,22,14.75,22.5
+base,N06,2,selected,Fissure / seam,1,22,33.75,36.5
+base,N06,3,selected,Fissure / seam,0,22,21.25,66.5
+base,N06,4,selected,Fissure / seam,1,22,51.75,29.5
+base,N06,5,selected,Fissure / seam,0,22,78.5,57.5
+base,N06,6,selected,Fissure / seam,0,22,22.75,43.25
+base,N06,7,selected,Other,1,22,10.25,17.0
+base,N06,8,selected,Other,1,22,30.75,32.0
+base,N06,9,selected,Other,1,22,49.75,48.25
+base,N06,10,selected,Other,1,22,43.0,61.5
+base,N06,11,selected,Other,1,22,85.0,35.75
+base,N06,12,selected,Other,1,22,60.0,19.0
+base,V09,1,selected,Fissure / seam,1,26,19.25,14.5
+base,V09,2,selected,Fissure / seam,1,26,17.5,25.25
+base,V09,3,selected,Fissure / seam,1,26,21.75,33.75
+base,V09,4,selected,Fissure / seam,1,26,65.25,24.75
+base,V09,5,selected,Fissure / seam,1,26,77.0,12.0
+base,V09,6,selected,Fissure / seam,1,26,74.75,83.75
+base,V09,7,selected,Other,1,26,7.75,9.0
+base,V09,8,selected,Other,1,26,33.5,3.25
+base,V09,9,selected,Other,0,26,64.25,9.25
+base,V09,10,selected,Other,1,26,79.75,40.25
+base,V09,11,selected,Other,1,26,50.75,68.75
+base,V09,12,selected,Other,1,26,60.0,89.75
+base,V13,1,selected,Fissure / seam,0,14,19.25,19.75
+base,V13,2,selected,Fissure / seam,1,14,34.75,43.0
+base,V13,3,selected,Fissure / seam,0,14,40.0,64.5
+base,V13,4,selected,Fissure / seam,1,14,64.5,46.5
+base,V13,5,selected,Fissure / seam,0,14,78.0,16.75
+base,V13,6,selected,Fissure / seam,0,14,45.25,81.5
+base,V13,7,selected,Other,1,14,26.5,21.5
+base,V13,8,selected,Other,1,14,39.75,40.75
+base,V13,9,selected,Other,1,14,54.5,16.0
+base,V13,10,selected,Other,1,14,71.5,32.25
+base,V13,11,selected,Other,1,14,89.5,8.75
+base,V13,12,selected,Other,1,14,52.25,72.0
+base,V20,1,selected,Fissure / seam,1,11,8.75,22.75
+base,V20,2,selected,Fissure / seam,1,11,32.75,36.0
+base,V20,3,selected,Fissure / seam,1,11,53.25,8.25
+base,V20,4,selected,Fissure / seam,1,11,56.5,55.25
+base,V20,5,selected,Fissure / seam,1,11,80.75,36.5
+base,V20,6,selected,Fissure / seam,1,11,70.25,83.5
+base,V20,7,selected,Other,1,11,20.0,15.25
+base,V20,8,selected,Other,1,11,41.5,22.75
+base,V20,9,selected,Other,1,11,41.0,56.5
+base,V20,10,selected,Other,1,11,70.0,46.0
+base,V20,11,selected,Other,1,11,74.0,18.75
+base,V20,12,selected,Other,1,11,84.25,66.5
+base,V36,1,selected,Fissure / seam,0,19,16.5,19.25
+base,V36,2,selected,Fissure / seam,1,19,22.25,53.0
+base,V36,3,selected,Fissure / seam,1,19,38.75,34.0
+base,V36,4,selected,Fissure / seam,1,19,60.25,31.75
+base,V36,5,selected,Fissure / seam,1,19,74.0,59.25
+base,V36,6,selected,Fissure / seam,1,19,89.75,38.25
+base,V36,7,selected,Other,1,19,8.75,18.75
+base,V36,8,selected,Other,1,19,25.75,30.25
+base,V36,9,selected,Other,1,19,49.25,41.75
+base,V36,10,selected,Other,1,19,39.75,77.5
+base,V36,11,selected,Other,1,19,62.75,67.5
+base,V36,12,selected,Other,1,19,83.25,54.0
+base,V50,1,selected,Fissure / seam,1,16,9.25,8.75
+base,V50,2,selected,Fissure / seam,1,16,13.0,47.0
+base,V50,3,selected,Fissure / seam,1,16,21.5,28.75
+base,V50,4,selected,Fissure / seam,1,16,40.25,25.25
+base,V50,5,selected,Fissure / seam,1,16,43.25,79.25
+base,V50,6,selected,Fissure / seam,0,16,32.25,92.75
+base,V50,7,selected,Other,1,16,9.5,29.75
+base,V50,8,selected,Other,1,16,24.0,14.0
+base,V50,9,selected,Other,1,16,34.75,24.75
+base,V50,10,selected,Other,1,16,25.5,45.25
+base,V50,11,selected,Other,1,16,35.75,56.75
+base,V50,12,selected,Other,1,16,56.0,83.25
+base,Tc400,1,selected,Fissure / seam,1,13,8.5,10.5
+base,Tc400,2,selected,Fissure / seam,1,13,13.0,47.5
+base,Tc400,3,selected,Fissure / seam,1,13,32.25,28.75
+base,Tc400,4,selected,Fissure / seam,1,13,46.75,16.5
+base,Tc400,5,selected,Fissure / seam,1,13,62.25,49.0
+base,Tc400,6,selected,Fissure / seam,1,13,83.5,20.75
+base,Tc400,7,selected,Other,1,13,19.75,27.5
+base,Tc400,8,selected,Other,1,13,25.0,48.75
+base,Tc400,9,selected,Other,1,13,44.5,61.0
+base,Tc400,10,selected,Other,1,13,54.75,18.75
+base,Tc400,11,selected,Other,1,13,71.5,69.5
+base,Tc400,12,selected,Other,1,13,93.0,16.0
+base,Tf43,1,selected,Fissure / seam,1,20,17.25,36.25
+base,Tf43,2,selected,Fissure / seam,0,20,28.5,27.75
+base,Tf43,3,selected,Fissure / seam,0,20,41.0,19.0
+base,Tf43,4,selected,Fissure / seam,1,20,46.5,34.5
+base,Tf43,5,selected,Fissure / seam,1,20,60.0,25.75
+base,Tf43,6,selected,Fissure / seam,1,20,73.25,54.75
+base,Tf43,7,selected,Other,1,20,12.0,18.0
+base,Tf43,8,selected,Other,1,20,21.0,57.5
+base,Tf43,9,selected,Other,1,20,26.0,28.5
+base,Tf43,10,selected,Other,1,20,44.0,23.5
+base,Tf43,11,selected,Other,1,20,55.25,22.75
+base,Tf43,12,selected,Other,1,20,66.0,25.75
+base,N04,1,selected,Fissure / seam,1,17,18.5,21.25
+base,N04,2,selected,Fissure / seam,1,17,33.0,35.75
+base,N04,3,selected,Fissure / seam,1,17,60.75,17.75
+base,N04,4,selected,Fissure / seam,1,17,93.25,41.75
+base,N04,5,selected,Fissure / seam,1,17,29.5,78.25
+base,N04,6,selected,Fissure / seam,1,17,89.75,75.75
+base,N04,7,selected,Other,1,17,8.25,25.5
+base,N04,8,selected,Other,1,17,26.25,36.25
+base,N04,9,selected,Other,1,17,48.5,43.0
+base,N04,10,selected,Other,1,17,70.75,23.0
+base,N04,11,selected,Other,1,17,75.5,57.25
+base,N04,12,selected,Other,1,17,20.25,73.75
+base,N05,1,selected,Fissure / seam,0,0,12.25,16.75
+base,N05,2,selected,Fissure / seam,0,0,23.75,33.25
+base,N05,3,selected,Fissure / seam,0,0,36.0,9.0
+base,N05,4,selected,Fissure / seam,0,0,55.5,34.5
+base,N05,5,selected,Fissure / seam,0,0,68.25,23.25
+base,N05,6,selected,Fissure / seam,0,0,82.75,42.75
+base,N05,7,selected,Other,1,0,18.5,9.25
+base,N05,8,selected,Other,1,0,29.0,39.75
+base,N05,9,selected,Other,1,0,44.5,23.75
+base,N05,10,selected,Other,1,0,48.75,40.75
+base,N05,11,selected,Other,1,0,64.5,49.0
+base,N05,12,selected,Other,1,0,78.0,26.5
+base,V19,1,selected,Fissure / seam,1,18,6.75,15.25
+base,V19,2,selected,Fissure / seam,1,18,42.5,28.75
+base,V19,3,selected,Fissure / seam,1,18,60.0,16.75
+base,V19,4,selected,Fissure / seam,1,18,41.75,57.25
+base,V19,5,selected,Fissure / seam,1,18,79.75,75.0
+base,V19,6,selected,Fissure / seam,1,18,44.5,89.75
+base,V19,7,selected,Other,1,18,20.25,19.75
+base,V19,8,selected,Other,1,18,33.75,40.25
+base,V19,9,selected,Other,1,18,49.25,15.75
+base,V19,10,selected,Other,1,18,67.0,45.0
+base,V19,11,selected,Other,1,18,49.0,72.0
+base,V19,12,selected,Other,1,18,12.0,68.5
+base,V09h,1,grid,Fissure / seam,0,15,10,10
+base,V09h,2,grid,Other,1,15,30,10
+base,V09h,3,grid,Other,1,15,50,10
+base,V09h,4,grid,Fissure / seam,0,15,70,10
+base,V09h,6,grid,Other,1,15,10,30
+base,V09h,7,grid,Other,1,15,30,30
+base,V09h,9,grid,Fissure / seam,0,15,70,30
+base,V09h,10,grid,Other,1,15,90,30
+base,V09h,11,grid,Other,1,15,10,50
+base,V09h,12,grid,Other,1,15,30,50
+base,V09h,13,grid,Fissure / seam,1,15,50,50
+base,V09h,14,grid,Other,1,15,70,50
+base,V09h,15,grid,Other,1,15,90,50
+base,V09h,16,grid,Fissure / seam,0,15,10,70
+base,V09h,17,grid,Other,1,15,30,70
+base,V09h,18,grid,Fissure / seam,1,15,50,70
+base,V09h,19,grid,Other,1,15,70,70
+base,V09h,20,grid,Other,1,15,90,70
+base,V09h,21,grid,Fissure / seam,1,15,10,90
+base,V09h,22,grid,Other,0,15,30,90
+base,V09h,25,grid,Other,1,15,90,90
+base,V13h,1,grid,Other,1,16,10,10
+base,V13h,2,grid,Fissure / seam,1,16,30,10
+base,V13h,3,grid,Other,1,16,50,10
+base,V13h,4,grid,Other,1,16,70,10
+base,V13h,5,grid,Other,1,16,90,10
+base,V13h,6,grid,Other,1,16,10,30
+base,V13h,7,grid,Other,1,16,30,30
+base,V13h,8,grid,Other,1,16,50,30
+base,V13h,9,grid,Other,1,16,70,30
+base,V13h,10,grid,Other,1,16,90,30
+base,V13h,11,grid,Other,1,16,10,50
+base,V13h,12,grid,Fissure / seam,1,16,30,50
+base,V13h,13,grid,Other,1,16,50,50
+base,V13h,15,grid,Other,1,16,90,50
+base,V13h,16,grid,Fissure / seam,1,16,10,70
+base,V13h,17,grid,Other,1,16,30,70
+base,V13h,18,grid,Other,1,16,50,70
+base,V13h,19,grid,Other,1,16,70,70
+base,V13h,21,grid,Other,1,16,10,90
+base,V13h,22,grid,Other,1,16,30,90
+base,V13h,23,grid,Other,1,16,50,90
+base,V13h,24,grid,Other,1,16,70,90
+base,V13h,25,grid,Other,1,16,90,90
+base,V19h,1,grid,Other,1,12,10,10
+base,V19h,2,grid,Other,1,12,30,10
+base,V19h,3,grid,Fissure / seam,1,12,50,10
+base,V19h,4,grid,Other,1,12,70,10
+base,V19h,5,grid,Fissure / seam,0,12,90,10
+base,V19h,6,grid,Other,1,12,10,30
+base,V19h,7,grid,Other,1,12,30,30
+base,V19h,8,grid,Fissure / seam,0,12,50,30
+base,V19h,9,grid,Other,1,12,70,30
+base,V19h,10,grid,Other,1,12,90,30
+base,V19h,11,grid,Fissure / seam,1,12,10,50
+base,V19h,12,grid,Other,1,12,30,50
+base,V19h,13,grid,Other,1,12,50,50
+base,V19h,14,grid,Other,1,12,70,50
+base,V19h,15,grid,Other,1,12,90,50
+base,V19h,16,grid,Fissure / seam,0,12,10,70
+base,V19h,17,grid,Other,1,12,30,70
+base,V19h,18,grid,Other,1,12,50,70
+base,V19h,19,grid,Other,1,12,70,70
+base,V19h,20,grid,Other,1,12,90,70
+base,V19h,21,grid,Fissure / seam,0,12,10,90
+base,V19h,22,grid,Other,1,12,30,90
+base,V19h,23,grid,Other,1,12,50,90
+base,V19h,24,grid,Other,1,12,70,90
+base,V19h,25,grid,Fissure / seam,1,12,90,90
+base,V20h,1,grid,Other,1,10,10,10
+base,V20h,2,grid,Other,1,10,30,10
+base,V20h,3,grid,Fissure / seam,0,10,50,10
+base,V20h,4,grid,Other,1,10,70,10
+base,V20h,5,grid,Other,1,10,90,10
+base,V20h,6,grid,Other,1,10,10,30
+base,V20h,7,grid,Other,1,10,30,30
+base,V20h,9,grid,Other,1,10,70,30
+base,V20h,10,grid,Other,1,10,90,30
+base,V20h,11,grid,Other,1,10,10,50
+base,V20h,12,grid,Other,1,10,30,50
+base,V20h,13,grid,Other,1,10,50,50
+base,V20h,14,grid,Other,1,10,70,50
+base,V20h,15,grid,Other,1,10,90,50
+base,V20h,16,grid,Other,1,10,10,70
+base,V20h,17,grid,Other,1,10,30,70
+base,V20h,18,grid,Other,1,10,50,70
+base,V20h,19,grid,Other,1,10,70,70
+base,V20h,20,grid,Other,1,10,90,70
+base,V20h,21,grid,Other,1,10,10,90
+base,V20h,22,grid,Other,1,10,30,90
+base,V20h,23,grid,Fissure / seam,1,10,50,90
+base,V20h,24,grid,Other,1,10,70,90
+base,V20h,25,grid,Other,1,10,90,90
+base,V36h,1,grid,Other,1,13,10,10
+base,V36h,2,grid,Fissure / seam,1,13,30,10
+base,V36h,3,grid,Fissure / seam,1,13,50,10
+base,V36h,4,grid,Other,1,13,70,10
+base,V36h,5,grid,Other,0,13,90,10
+base,V36h,6,grid,Other,1,13,10,30
+base,V36h,8,grid,Fissure / seam,1,13,50,30
+base,V36h,9,grid,Other,1,13,70,30
+base,V36h,10,grid,Other,1,13,90,30
+base,V36h,12,grid,Other,1,13,30,50
+base,V36h,13,grid,Fissure / seam,1,13,50,50
+base,V36h,14,grid,Other,1,13,70,50
+base,V36h,15,grid,Other,1,13,90,50
+base,V36h,16,grid,Other,1,13,10,70
+base,V36h,18,grid,Fissure / seam,1,13,50,70
+base,V36h,19,grid,Other,1,13,70,70
+base,V36h,20,grid,Other,1,13,90,70
+base,V36h,21,grid,Other,1,13,10,90
+base,V36h,22,grid,Other,1,13,30,90
+base,V36h,23,grid,Fissure / seam,1,13,50,90
+base,V36h,24,grid,Other,1,13,70,90
+base,V36h,25,grid,Fissure / seam,1,13,90,90
+base,V50h,1,grid,Other,1,13,10,10
+base,V50h,2,grid,Other,1,13,30,10
+base,V50h,3,grid,Fissure / seam,0,13,50,10
+base,V50h,4,grid,Other,1,13,70,10
+base,V50h,5,grid,Other,1,13,90,10
+base,V50h,6,grid,Other,1,13,10,30
+base,V50h,7,grid,Other,1,13,30,30
+base,V50h,8,grid,Other,1,13,50,30
+base,V50h,9,grid,Other,1,13,70,30
+base,V50h,10,grid,Other,1,13,90,30
+base,V50h,11,grid,Other,1,13,10,50
+base,V50h,12,grid,Fissure / seam,1,13,30,50
+base,V50h,13,grid,Other,1,13,50,50
+base,V50h,14,grid,Other,1,13,70,50
+base,V50h,16,grid,Other,1,13,10,70
+base,V50h,18,grid,Other,1,13,50,70
+base,V50h,19,grid,Other,1,13,70,70
+base,V50h,20,grid,Fissure / seam,0,13,90,70
+base,V50h,21,grid,Other,1,13,10,90
+base,V50h,22,grid,Other,1,13,30,90
+base,V50h,23,grid,Other,1,13,50,90
+base,V50h,24,grid,Other,1,13,70,90
+base,V50h,25,grid,Other,1,13,90,90
+base,Tc549,1,bars,Feature,1,61,28.0,26.25
+base,Tc549,2,bars,Feature,0,61,31.25,33.0
+base,Tc549,3,bars,Feature,0,61,46.25,37.0
+base,Tc549,4,bars,Feature,1,61,64.5,32.5
+base,Tc549,5,bars,Feature,1,61,73.0,29.5
+base,Tc549,6,bars,Feature,1,61,64.75,40.75
+base,Tc549,7,bars,Feature,0,61,30.0,42.25
+base,Tc549,8,bars,Feature,1,61,50.5,47.25
+base,Tc549,9,bars,Feature,1,61,59.25,48.25
+base,Tc549,10,bars,Feature,1,61,65.5,44.75
+base,Tc549,11,bars,Feature,1,61,72.5,44.75
+base,Tc549,12,bars,Feature,0,61,46.25,51.75
+base,Tc549,13,bars,Feature,0,61,38.0,50.0
+base,Tc549,14,bars,Feature,1,61,40.0,57.75
+base,Tc549,15,bars,Feature,0,61,40.75,61.5
+base,Tc549,16,bars,Feature,1,61,69.5,60.0
+base,Tc549,17,bars,Feature,1,61,74.0,62.5
+base,Tc549,18,bars,Feature,1,61,40.25,66.5
+base,Tc549,19,bars,Feature,0,61,59.5,66.75
+base,Tc549,20,bars,Feature,0,61,66.0,68.75
+base,Tc549,21,bars,Feature,1,61,66.25,72.5
+base,Tc549,22,bars,Feature,1,61,43.0,73.25
+base,Tc549,23,bars,Feature,0,61,39.75,75.0
+base,Tc549,24,bars,Feature,0,61,31.0,63.0
+base,Tc55,1,bars,Feature,0,30,32.5,28.5
+base,Tc55,2,bars,Feature,0,30,24.75,37.25
+base,Tc55,3,bars,Feature,0,30,28.25,57.0
+base,Tc55,4,bars,Feature,1,30,20.25,66.25
+base,Tc55,5,bars,Feature,1,30,64.0,45.25
+base,Tf16,1,bars,Feature,1,79,59.25,43.75
+base,Tf16,2,bars,Feature,1,79,58.25,49.5
+base,Tf16,3,bars,Feature,1,79,48.25,54.0
+base,Tf16,4,bars,Feature,0,79,39.25,57.0
+base,Tf16,5,bars,Feature,1,79,52.75,57.25
+base,Tf16,6,bars,Feature,1,79,64.0,58.75
+base,Tf16,7,bars,Feature,1,79,74.25,54.0
+base,Tf16,8,bars,Feature,0,79,47.5,69.75
+base,Tf16,9,bars,Feature,1,79,67.5,74.25
+base,Tf16,10,bars,Feature,1,79,27.0,56.25
+base,Tf16,11,bars,Feature,0,79,56.75,41.5
+base,Tf190,1,other,Feature,0,2,34.0,10.75
+base,Tf190,2,other,Feature,0,2,50.5,16.0
+base,Tf190,3,other,Feature,0,2,71.75,24.5
+base,Tf190,4,other,Feature,0,2,56.25,30.5
+base,Tf190,5,other,Feature,0,2,54.25,37.0
+base,Tf190,6,other,Feature,0,2,62.25,39.0
+base,Tf190,7,other,Feature,0,2,47.75,47.5
+base,Tf190,8,other,Feature,0,2,72.0,47.0
+base,Tf190,9,other,Feature,0,2,46.25,56.75
+base,Tf190,10,other,Feature,0,2,54.25,53.0
+base,Tf190,11,other,Feature,0,2,35.5,68.5
+base,Tf190,12,other,Feature,0,2,49.75,68.75
+base,Tf190,13,other,Feature,0,2,60.0,68.25
+base,Tf190,14,other,Feature,0,2,67.75,67.0
+base,Tf190,15,other,Feature,0,2,85.25,68.25
+base,Tf190,16,other,Feature,0,2,49.0,87.75
+base,Tf190,17,other,Feature,0,2,62.5,85.25
+base,V24,1,other,Feature,0,9,12.5,20.0
+base,V24,2,other,Feature,0,9,23.25,18.5
+base,V24,3,other,Feature,0,9,34.75,14.5
+base,V24,4,other,Feature,0,9,47.25,19.5
+base,V24,5,other,Feature,0,9,58.5,21.5
+base,V24,6,other,Feature,0,9,70.75,21.75
+base,V24,7,other,Feature,0,9,90.0,19.0
+base,V24,8,other,Feature,0,9,22.25,38.25
+base,V24,9,other,Feature,0,9,36.0,35.75
+base,V24,10,other,Feature,0,9,46.0,35.75
+base,V24,11,other,Feature,0,9,55.0,38.5
+base,V24,12,other,Feature,0,9,69.0,39.5
+base,V24,13,other,Feature,0,9,87.25,35.75
+base,V24,14,other,Feature,0,9,22.25,54.75
+base,V24,15,other,Feature,0,9,32.25,56.25
+base,V24,16,other,Feature,0,9,42.25,56.5
+base,V24,17,other,Feature,0,9,58.0,57.25
+base,V24,18,other,Feature,0,9,76.5,59.75
+base,V24,19,other,Feature,0,9,88.25,59.0
+base,V24,20,other,Feature,0,9,16.75,75.0
+base,V24,21,other,Feature,0,9,23.5,74.0
+base,V24,22,other,Feature,0,9,35.25,71.75
+base,V24,23,other,Feature,0,9,48.0,69.0
+base,V24,24,other,Feature,0,9,58.5,69.5
+base,V24,25,other,Feature,0,9,66.25,76.75
+base,V24,26,other,Feature,0,9,80.75,73.0
+base,V01d,1,bars,Feature,0,104,18.5,18.75
+base,V01d,2,bars,Feature,0,104,22.0,21.75
+base,V01d,3,bars,Feature,0,104,39.0,17.5
+base,V01d,4,bars,Feature,0,104,45.75,18.5
+base,V01d,5,bars,Feature,1,104,58.75,25.0
+base,V01d,6,bars,Feature,0,104,79.5,15.5
+base,V01d,7,bars,Feature,0,104,21.5,30.0
+base,V01d,8,bars,Feature,0,104,35.25,35.5
+base,V01d,9,bars,Feature,1,104,65.0,37.25
+base,V01d,10,bars,Feature,0,104,57.75,46.75
+base,V01d,11,bars,Feature,1,104,64.0,49.5
+base,V01d,12,bars,Feature,0,104,28.0,56.5
+base,V01d,13,bars,Feature,0,104,28.0,66.25
+base,V01d,14,bars,Feature,1,104,48.25,63.25
+base,V01d,15,bars,Feature,0,104,64.0,63.25
+base,V01d,16,bars,Feature,0,104,38.25,80.5
+base,V01d,17,bars,Feature,1,104,55.5,74.0
+base,V01d,18,bars,Feature,0,104,70.0,80.5
+base,V22,1,other,Feature,0,20,15.5,6.75
+base,V22,2,other,Feature,0,20,23.0,9.5
+base,V22,3,other,Feature,0,20,36.0,12.25
+base,V22,4,other,Feature,0,20,37.25,21.5
+base,V22,5,other,Feature,0,20,54.5,25.0
+base,V22,6,other,Feature,0,20,46.25,23.5
+base,V22,7,other,Feature,1,20,33.75,30.75
+base,V22,8,other,Feature,0,20,30.0,37.75
+base,V22,9,other,Feature,0,20,56.0,32.5
+base,V22,10,other,Feature,0,20,49.0,34.25
+base,V22,11,other,Feature,0,20,73.5,24.0
+base,V22,12,other,Feature,0,20,35.75,52.75
+base,V22,13,other,Feature,0,20,52.0,53.5
+base,V22,14,other,Feature,0,20,43.0,57.25
+base,V22,15,other,Feature,0,20,64.25,62.75
+base,V22,16,other,Feature,1,20,72.0,60.25
+base,V22,17,other,Feature,0,20,69.5,80.25
+base,Tc453,1,other,Feature,0,5,17.75,17.5
+base,Tc453,2,other,Feature,0,5,34.5,21.75
+base,Tc453,3,other,Feature,0,5,51.0,19.25
+base,Tc453,4,other,Feature,0,5,63.5,21.75
+base,Tc453,5,other,Feature,0,5,46.0,31.25
+base,Tc453,6,other,Feature,0,5,60.25,31.5
+base,Tc453,7,other,Feature,0,5,81.25,10.0
+base,Tc453,8,other,Feature,0,5,24.0,35.5
+base,Tc453,9,other,Feature,0,5,19.0,59.5
+base,Tc453,10,other,Feature,0,5,43.75,66.25
+base,Tc453,11,other,Feature,0,5,52.5,62.75
+base,Tc453,12,other,Feature,0,5,37.75,50.5
+base,Tc453,13,other,Feature,0,5,35.0,77.5
+polarity,A01,1,selected,Fissure / seam,1,29,30.0,27.25
+polarity,A01,2,selected,Fissure / seam,0,29,14.0,28.0
+polarity,A01,3,selected,Fissure / seam,1,29,29.0,51.75
+polarity,A01,4,selected,Fissure / seam,0,29,63.5,38.25
+polarity,A01,5,selected,Fissure / seam,1,29,68.25,52.75
+polarity,A01,6,selected,Fissure / seam,1,29,37.75,69.25
+polarity,A01,7,selected,Other,1,29,6.75,5.0
+polarity,A01,8,selected,Other,1,29,4.0,27.25
+polarity,A01,9,selected,Other,1,29,35.5,16.5
+polarity,A01,10,selected,Other,1,29,56.75,22.0
+polarity,A01,11,selected,Other,1,29,22.25,83.5
+polarity,A01,12,selected,Other,1,29,50.25,74.0
+polarity,A02,1,selected,Fissure / seam,1,22,9.0,6.75
+polarity,A02,2,selected,Fissure / seam,1,22,11.5,29.25
+polarity,A02,3,selected,Fissure / seam,1,22,38.0,24.25
+polarity,A02,4,selected,Fissure / seam,1,22,44.5,43.0
+polarity,A02,5,selected,Fissure / seam,1,22,25.0,71.5
+polarity,A02,6,selected,Fissure / seam,1,22,70.0,95.5
+polarity,A02,7,selected,Other,1,22,3.5,24.75
+polarity,A02,8,selected,Other,1,22,20.0,19.0
+polarity,A02,9,selected,Other,1,22,70.75,22.0
+polarity,A02,10,selected,Other,1,22,87.0,13.0
+polarity,A02,11,selected,Other,0,22,63.5,68.0
+polarity,A02,12,selected,Other,1,22,81.75,49.0
+polarity,N02,1,selected,Fissure / seam,0,14,18.25,22.25
+polarity,N02,2,selected,Fissure / seam,0,14,22.25,28.25
+polarity,N02,3,selected,Fissure / seam,1,14,59.25,8.0
+polarity,N02,4,selected,Fissure / seam,0,14,74.5,18.5
+polarity,N02,5,selected,Fissure / seam,1,14,83.75,63.25
+polarity,N02,6,selected,Fissure / seam,0,14,64.0,74.75
+polarity,N02,7,selected,Other,1,14,28.0,11.5
+polarity,N02,8,selected,Other,1,14,10.75,59.25
+polarity,N02,9,selected,Other,1,14,50.25,46.5
+polarity,N02,10,selected,Other,1,14,70.75,75.5
+polarity,N02,11,selected,Other,1,14,88.5,48.25
+polarity,N02,12,selected,Other,1,14,83.0,15.5
+polarity,N06,1,selected,Fissure / seam,0,22,14.75,22.5
+polarity,N06,2,selected,Fissure / seam,1,22,33.75,36.5
+polarity,N06,3,selected,Fissure / seam,0,22,21.25,66.5
+polarity,N06,4,selected,Fissure / seam,1,22,51.75,29.5
+polarity,N06,5,selected,Fissure / seam,0,22,78.5,57.5
+polarity,N06,6,selected,Fissure / seam,0,22,22.75,43.25
+polarity,N06,7,selected,Other,1,22,10.25,17.0
+polarity,N06,8,selected,Other,1,22,30.75,32.0
+polarity,N06,9,selected,Other,1,22,49.75,48.25
+polarity,N06,10,selected,Other,1,22,43.0,61.5
+polarity,N06,11,selected,Other,1,22,85.0,35.75
+polarity,N06,12,selected,Other,1,22,60.0,19.0
+polarity,V09,1,selected,Fissure / seam,1,26,19.25,14.5
+polarity,V09,2,selected,Fissure / seam,1,26,17.5,25.25
+polarity,V09,3,selected,Fissure / seam,1,26,21.75,33.75
+polarity,V09,4,selected,Fissure / seam,1,26,65.25,24.75
+polarity,V09,5,selected,Fissure / seam,1,26,77.0,12.0
+polarity,V09,6,selected,Fissure / seam,1,26,74.75,83.75
+polarity,V09,7,selected,Other,1,26,7.75,9.0
+polarity,V09,8,selected,Other,1,26,33.5,3.25
+polarity,V09,9,selected,Other,0,26,64.25,9.25
+polarity,V09,10,selected,Other,1,26,79.75,40.25
+polarity,V09,11,selected,Other,1,26,50.75,68.75
+polarity,V09,12,selected,Other,1,26,60.0,89.75
+polarity,V13,1,selected,Fissure / seam,0,14,19.25,19.75
+polarity,V13,2,selected,Fissure / seam,1,14,34.75,43.0
+polarity,V13,3,selected,Fissure / seam,0,14,40.0,64.5
+polarity,V13,4,selected,Fissure / seam,1,14,64.5,46.5
+polarity,V13,5,selected,Fissure / seam,0,14,78.0,16.75
+polarity,V13,6,selected,Fissure / seam,0,14,45.25,81.5
+polarity,V13,7,selected,Other,1,14,26.5,21.5
+polarity,V13,8,selected,Other,1,14,39.75,40.75
+polarity,V13,9,selected,Other,1,14,54.5,16.0
+polarity,V13,10,selected,Other,1,14,71.5,32.25
+polarity,V13,11,selected,Other,1,14,89.5,8.75
+polarity,V13,12,selected,Other,1,14,52.25,72.0
+polarity,V20,1,selected,Fissure / seam,1,11,8.75,22.75
+polarity,V20,2,selected,Fissure / seam,1,11,32.75,36.0
+polarity,V20,3,selected,Fissure / seam,1,11,53.25,8.25
+polarity,V20,4,selected,Fissure / seam,1,11,56.5,55.25
+polarity,V20,5,selected,Fissure / seam,1,11,80.75,36.5
+polarity,V20,6,selected,Fissure / seam,1,11,70.25,83.5
+polarity,V20,7,selected,Other,1,11,20.0,15.25
+polarity,V20,8,selected,Other,1,11,41.5,22.75
+polarity,V20,9,selected,Other,1,11,41.0,56.5
+polarity,V20,10,selected,Other,1,11,70.0,46.0
+polarity,V20,11,selected,Other,1,11,74.0,18.75
+polarity,V20,12,selected,Other,1,11,84.25,66.5
+polarity,V36,1,selected,Fissure / seam,0,19,16.5,19.25
+polarity,V36,2,selected,Fissure / seam,1,19,22.25,53.0
+polarity,V36,3,selected,Fissure / seam,1,19,38.75,34.0
+polarity,V36,4,selected,Fissure / seam,1,19,60.25,31.75
+polarity,V36,5,selected,Fissure / seam,1,19,74.0,59.25
+polarity,V36,6,selected,Fissure / seam,1,19,89.75,38.25
+polarity,V36,7,selected,Other,1,19,8.75,18.75
+polarity,V36,8,selected,Other,1,19,25.75,30.25
+polarity,V36,9,selected,Other,1,19,49.25,41.75
+polarity,V36,10,selected,Other,1,19,39.75,77.5
+polarity,V36,11,selected,Other,1,19,62.75,67.5
+polarity,V36,12,selected,Other,1,19,83.25,54.0
+polarity,V50,1,selected,Fissure / seam,1,16,9.25,8.75
+polarity,V50,2,selected,Fissure / seam,1,16,13.0,47.0
+polarity,V50,3,selected,Fissure / seam,1,16,21.5,28.75
+polarity,V50,4,selected,Fissure / seam,1,16,40.25,25.25
+polarity,V50,5,selected,Fissure / seam,1,16,43.25,79.25
+polarity,V50,6,selected,Fissure / seam,0,16,32.25,92.75
+polarity,V50,7,selected,Other,1,16,9.5,29.75
+polarity,V50,8,selected,Other,1,16,24.0,14.0
+polarity,V50,9,selected,Other,1,16,34.75,24.75
+polarity,V50,10,selected,Other,1,16,25.5,45.25
+polarity,V50,11,selected,Other,1,16,35.75,56.75
+polarity,V50,12,selected,Other,1,16,56.0,83.25
+polarity,Tc400,1,selected,Fissure / seam,1,13,8.5,10.5
+polarity,Tc400,2,selected,Fissure / seam,1,13,13.0,47.5
+polarity,Tc400,3,selected,Fissure / seam,1,13,32.25,28.75
+polarity,Tc400,4,selected,Fissure / seam,1,13,46.75,16.5
+polarity,Tc400,5,selected,Fissure / seam,1,13,62.25,49.0
+polarity,Tc400,6,selected,Fissure / seam,1,13,83.5,20.75
+polarity,Tc400,7,selected,Other,1,13,19.75,27.5
+polarity,Tc400,8,selected,Other,1,13,25.0,48.75
+polarity,Tc400,9,selected,Other,1,13,44.5,61.0
+polarity,Tc400,10,selected,Other,1,13,54.75,18.75
+polarity,Tc400,11,selected,Other,1,13,71.5,69.5
+polarity,Tc400,12,selected,Other,1,13,93.0,16.0
+polarity,Tf43,1,selected,Fissure / seam,1,20,17.25,36.25
+polarity,Tf43,2,selected,Fissure / seam,0,20,28.5,27.75
+polarity,Tf43,3,selected,Fissure / seam,0,20,41.0,19.0
+polarity,Tf43,4,selected,Fissure / seam,1,20,46.5,34.5
+polarity,Tf43,5,selected,Fissure / seam,1,20,60.0,25.75
+polarity,Tf43,6,selected,Fissure / seam,1,20,73.25,54.75
+polarity,Tf43,7,selected,Other,1,20,12.0,18.0
+polarity,Tf43,8,selected,Other,1,20,21.0,57.5
+polarity,Tf43,9,selected,Other,1,20,26.0,28.5
+polarity,Tf43,10,selected,Other,1,20,44.0,23.5
+polarity,Tf43,11,selected,Other,1,20,55.25,22.75
+polarity,Tf43,12,selected,Other,1,20,66.0,25.75
+polarity,N04,1,selected,Fissure / seam,1,17,18.5,21.25
+polarity,N04,2,selected,Fissure / seam,1,17,33.0,35.75
+polarity,N04,3,selected,Fissure / seam,1,17,60.75,17.75
+polarity,N04,4,selected,Fissure / seam,1,17,93.25,41.75
+polarity,N04,5,selected,Fissure / seam,1,17,29.5,78.25
+polarity,N04,6,selected,Fissure / seam,1,17,89.75,75.75
+polarity,N04,7,selected,Other,1,17,8.25,25.5
+polarity,N04,8,selected,Other,1,17,26.25,36.25
+polarity,N04,9,selected,Other,1,17,48.5,43.0
+polarity,N04,10,selected,Other,1,17,70.75,23.0
+polarity,N04,11,selected,Other,1,17,75.5,57.25
+polarity,N04,12,selected,Other,1,17,20.25,73.75
+polarity,N05,1,selected,Fissure / seam,0,0,12.25,16.75
+polarity,N05,2,selected,Fissure / seam,0,0,23.75,33.25
+polarity,N05,3,selected,Fissure / seam,0,0,36.0,9.0
+polarity,N05,4,selected,Fissure / seam,0,0,55.5,34.5
+polarity,N05,5,selected,Fissure / seam,0,0,68.25,23.25
+polarity,N05,6,selected,Fissure / seam,0,0,82.75,42.75
+polarity,N05,7,selected,Other,1,0,18.5,9.25
+polarity,N05,8,selected,Other,1,0,29.0,39.75
+polarity,N05,9,selected,Other,1,0,44.5,23.75
+polarity,N05,10,selected,Other,1,0,48.75,40.75
+polarity,N05,11,selected,Other,1,0,64.5,49.0
+polarity,N05,12,selected,Other,1,0,78.0,26.5
+polarity,V19,1,selected,Fissure / seam,1,18,6.75,15.25
+polarity,V19,2,selected,Fissure / seam,1,18,42.5,28.75
+polarity,V19,3,selected,Fissure / seam,1,18,60.0,16.75
+polarity,V19,4,selected,Fissure / seam,1,18,41.75,57.25
+polarity,V19,5,selected,Fissure / seam,1,18,79.75,75.0
+polarity,V19,6,selected,Fissure / seam,1,18,44.5,89.75
+polarity,V19,7,selected,Other,1,18,20.25,19.75
+polarity,V19,8,selected,Other,1,18,33.75,40.25
+polarity,V19,9,selected,Other,1,18,49.25,15.75
+polarity,V19,10,selected,Other,1,18,67.0,45.0
+polarity,V19,11,selected,Other,1,18,49.0,72.0
+polarity,V19,12,selected,Other,1,18,12.0,68.5
+polarity,V09h,1,grid,Fissure / seam,0,15,10,10
+polarity,V09h,2,grid,Other,1,15,30,10
+polarity,V09h,3,grid,Other,1,15,50,10
+polarity,V09h,4,grid,Fissure / seam,0,15,70,10
+polarity,V09h,6,grid,Other,1,15,10,30
+polarity,V09h,7,grid,Other,1,15,30,30
+polarity,V09h,9,grid,Fissure / seam,0,15,70,30
+polarity,V09h,10,grid,Other,1,15,90,30
+polarity,V09h,11,grid,Other,1,15,10,50
+polarity,V09h,12,grid,Other,1,15,30,50
+polarity,V09h,13,grid,Fissure / seam,1,15,50,50
+polarity,V09h,14,grid,Other,1,15,70,50
+polarity,V09h,15,grid,Other,1,15,90,50
+polarity,V09h,16,grid,Fissure / seam,0,15,10,70
+polarity,V09h,17,grid,Other,1,15,30,70
+polarity,V09h,18,grid,Fissure / seam,1,15,50,70
+polarity,V09h,19,grid,Other,1,15,70,70
+polarity,V09h,20,grid,Other,1,15,90,70
+polarity,V09h,21,grid,Fissure / seam,1,15,10,90
+polarity,V09h,22,grid,Other,0,15,30,90
+polarity,V09h,25,grid,Other,1,15,90,90
+polarity,V13h,1,grid,Other,1,16,10,10
+polarity,V13h,2,grid,Fissure / seam,1,16,30,10
+polarity,V13h,3,grid,Other,1,16,50,10
+polarity,V13h,4,grid,Other,1,16,70,10
+polarity,V13h,5,grid,Other,1,16,90,10
+polarity,V13h,6,grid,Other,1,16,10,30
+polarity,V13h,7,grid,Other,1,16,30,30
+polarity,V13h,8,grid,Other,1,16,50,30
+polarity,V13h,9,grid,Other,1,16,70,30
+polarity,V13h,10,grid,Other,1,16,90,30
+polarity,V13h,11,grid,Other,1,16,10,50
+polarity,V13h,12,grid,Fissure / seam,1,16,30,50
+polarity,V13h,13,grid,Other,1,16,50,50
+polarity,V13h,15,grid,Other,1,16,90,50
+polarity,V13h,16,grid,Fissure / seam,1,16,10,70
+polarity,V13h,17,grid,Other,1,16,30,70
+polarity,V13h,18,grid,Other,1,16,50,70
+polarity,V13h,19,grid,Other,1,16,70,70
+polarity,V13h,21,grid,Other,1,16,10,90
+polarity,V13h,22,grid,Other,1,16,30,90
+polarity,V13h,23,grid,Other,1,16,50,90
+polarity,V13h,24,grid,Other,1,16,70,90
+polarity,V13h,25,grid,Other,1,16,90,90
+polarity,V19h,1,grid,Other,1,12,10,10
+polarity,V19h,2,grid,Other,1,12,30,10
+polarity,V19h,3,grid,Fissure / seam,1,12,50,10
+polarity,V19h,4,grid,Other,1,12,70,10
+polarity,V19h,5,grid,Fissure / seam,0,12,90,10
+polarity,V19h,6,grid,Other,1,12,10,30
+polarity,V19h,7,grid,Other,1,12,30,30
+polarity,V19h,8,grid,Fissure / seam,0,12,50,30
+polarity,V19h,9,grid,Other,1,12,70,30
+polarity,V19h,10,grid,Other,1,12,90,30
+polarity,V19h,11,grid,Fissure / seam,1,12,10,50
+polarity,V19h,12,grid,Other,1,12,30,50
+polarity,V19h,13,grid,Other,1,12,50,50
+polarity,V19h,14,grid,Other,1,12,70,50
+polarity,V19h,15,grid,Other,1,12,90,50
+polarity,V19h,16,grid,Fissure / seam,0,12,10,70
+polarity,V19h,17,grid,Other,1,12,30,70
+polarity,V19h,18,grid,Other,1,12,50,70
+polarity,V19h,19,grid,Other,1,12,70,70
+polarity,V19h,20,grid,Other,1,12,90,70
+polarity,V19h,21,grid,Fissure / seam,0,12,10,90
+polarity,V19h,22,grid,Other,1,12,30,90
+polarity,V19h,23,grid,Other,1,12,50,90
+polarity,V19h,24,grid,Other,1,12,70,90
+polarity,V19h,25,grid,Fissure / seam,1,12,90,90
+polarity,V20h,1,grid,Other,1,10,10,10
+polarity,V20h,2,grid,Other,1,10,30,10
+polarity,V20h,3,grid,Fissure / seam,0,10,50,10
+polarity,V20h,4,grid,Other,1,10,70,10
+polarity,V20h,5,grid,Other,1,10,90,10
+polarity,V20h,6,grid,Other,1,10,10,30
+polarity,V20h,7,grid,Other,1,10,30,30
+polarity,V20h,9,grid,Other,1,10,70,30
+polarity,V20h,10,grid,Other,1,10,90,30
+polarity,V20h,11,grid,Other,1,10,10,50
+polarity,V20h,12,grid,Other,1,10,30,50
+polarity,V20h,13,grid,Other,1,10,50,50
+polarity,V20h,14,grid,Other,1,10,70,50
+polarity,V20h,15,grid,Other,1,10,90,50
+polarity,V20h,16,grid,Other,1,10,10,70
+polarity,V20h,17,grid,Other,1,10,30,70
+polarity,V20h,18,grid,Other,1,10,50,70
+polarity,V20h,19,grid,Other,1,10,70,70
+polarity,V20h,20,grid,Other,1,10,90,70
+polarity,V20h,21,grid,Other,1,10,10,90
+polarity,V20h,22,grid,Other,1,10,30,90
+polarity,V20h,23,grid,Fissure / seam,1,10,50,90
+polarity,V20h,24,grid,Other,1,10,70,90
+polarity,V20h,25,grid,Other,1,10,90,90
+polarity,V36h,1,grid,Other,1,13,10,10
+polarity,V36h,2,grid,Fissure / seam,1,13,30,10
+polarity,V36h,3,grid,Fissure / seam,1,13,50,10
+polarity,V36h,4,grid,Other,1,13,70,10
+polarity,V36h,5,grid,Other,0,13,90,10
+polarity,V36h,6,grid,Other,1,13,10,30
+polarity,V36h,8,grid,Fissure / seam,1,13,50,30
+polarity,V36h,9,grid,Other,1,13,70,30
+polarity,V36h,10,grid,Other,1,13,90,30
+polarity,V36h,12,grid,Other,1,13,30,50
+polarity,V36h,13,grid,Fissure / seam,1,13,50,50
+polarity,V36h,14,grid,Other,1,13,70,50
+polarity,V36h,15,grid,Other,1,13,90,50
+polarity,V36h,16,grid,Other,1,13,10,70
+polarity,V36h,18,grid,Fissure / seam,1,13,50,70
+polarity,V36h,19,grid,Other,1,13,70,70
+polarity,V36h,20,grid,Other,1,13,90,70
+polarity,V36h,21,grid,Other,1,13,10,90
+polarity,V36h,22,grid,Other,1,13,30,90
+polarity,V36h,23,grid,Fissure / seam,1,13,50,90
+polarity,V36h,24,grid,Other,1,13,70,90
+polarity,V36h,25,grid,Fissure / seam,1,13,90,90
+polarity,V50h,1,grid,Other,1,13,10,10
+polarity,V50h,2,grid,Other,1,13,30,10
+polarity,V50h,3,grid,Fissure / seam,0,13,50,10
+polarity,V50h,4,grid,Other,1,13,70,10
+polarity,V50h,5,grid,Other,1,13,90,10
+polarity,V50h,6,grid,Other,1,13,10,30
+polarity,V50h,7,grid,Other,1,13,30,30
+polarity,V50h,8,grid,Other,1,13,50,30
+polarity,V50h,9,grid,Other,1,13,70,30
+polarity,V50h,10,grid,Other,1,13,90,30
+polarity,V50h,11,grid,Other,1,13,10,50
+polarity,V50h,12,grid,Fissure / seam,1,13,30,50
+polarity,V50h,13,grid,Other,1,13,50,50
+polarity,V50h,14,grid,Other,1,13,70,50
+polarity,V50h,16,grid,Other,1,13,10,70
+polarity,V50h,18,grid,Other,1,13,50,70
+polarity,V50h,19,grid,Other,1,13,70,70
+polarity,V50h,20,grid,Fissure / seam,0,13,90,70
+polarity,V50h,21,grid,Other,1,13,10,90
+polarity,V50h,22,grid,Other,1,13,30,90
+polarity,V50h,23,grid,Other,1,13,50,90
+polarity,V50h,24,grid,Other,1,13,70,90
+polarity,V50h,25,grid,Other,1,13,90,90
+polarity,Tc549,1,bars,Feature,1,100,28.0,26.25
+polarity,Tc549,2,bars,Feature,0,100,31.25,33.0
+polarity,Tc549,3,bars,Feature,0,100,46.25,37.0
+polarity,Tc549,4,bars,Feature,1,100,64.5,32.5
+polarity,Tc549,5,bars,Feature,1,100,73.0,29.5
+polarity,Tc549,6,bars,Feature,1,100,64.75,40.75
+polarity,Tc549,7,bars,Feature,0,100,30.0,42.25
+polarity,Tc549,8,bars,Feature,1,100,50.5,47.25
+polarity,Tc549,9,bars,Feature,1,100,59.25,48.25
+polarity,Tc549,10,bars,Feature,1,100,65.5,44.75
+polarity,Tc549,11,bars,Feature,1,100,72.5,44.75
+polarity,Tc549,12,bars,Feature,0,100,46.25,51.75
+polarity,Tc549,13,bars,Feature,0,100,38.0,50.0
+polarity,Tc549,14,bars,Feature,1,100,40.0,57.75
+polarity,Tc549,15,bars,Feature,1,100,40.75,61.5
+polarity,Tc549,16,bars,Feature,1,100,69.5,60.0
+polarity,Tc549,17,bars,Feature,1,100,74.0,62.5
+polarity,Tc549,18,bars,Feature,1,100,40.25,66.5
+polarity,Tc549,19,bars,Feature,1,100,59.5,66.75
+polarity,Tc549,20,bars,Feature,0,100,66.0,68.75
+polarity,Tc549,21,bars,Feature,1,100,66.25,72.5
+polarity,Tc549,22,bars,Feature,1,100,43.0,73.25
+polarity,Tc549,23,bars,Feature,0,100,39.75,75.0
+polarity,Tc549,24,bars,Feature,1,100,31.0,63.0
+polarity,Tc55,1,bars,Feature,0,57,32.5,28.5
+polarity,Tc55,2,bars,Feature,0,57,24.75,37.25
+polarity,Tc55,3,bars,Feature,0,57,28.25,57.0
+polarity,Tc55,4,bars,Feature,1,57,20.25,66.25
+polarity,Tc55,5,bars,Feature,1,57,64.0,45.25
+polarity,Tf16,1,bars,Feature,1,109,59.25,43.75
+polarity,Tf16,2,bars,Feature,1,109,58.25,49.5
+polarity,Tf16,3,bars,Feature,1,109,48.25,54.0
+polarity,Tf16,4,bars,Feature,1,109,39.25,57.0
+polarity,Tf16,5,bars,Feature,1,109,52.75,57.25
+polarity,Tf16,6,bars,Feature,1,109,64.0,58.75
+polarity,Tf16,7,bars,Feature,1,109,74.25,54.0
+polarity,Tf16,8,bars,Feature,0,109,47.5,69.75
+polarity,Tf16,9,bars,Feature,1,109,67.5,74.25
+polarity,Tf16,10,bars,Feature,0,109,27.0,56.25
+polarity,Tf16,11,bars,Feature,0,109,56.75,41.5
+polarity,Tf190,1,other,Feature,0,2,34.0,10.75
+polarity,Tf190,2,other,Feature,0,2,50.5,16.0
+polarity,Tf190,3,other,Feature,0,2,71.75,24.5
+polarity,Tf190,4,other,Feature,0,2,56.25,30.5
+polarity,Tf190,5,other,Feature,0,2,54.25,37.0
+polarity,Tf190,6,other,Feature,0,2,62.25,39.0
+polarity,Tf190,7,other,Feature,0,2,47.75,47.5
+polarity,Tf190,8,other,Feature,0,2,72.0,47.0
+polarity,Tf190,9,other,Feature,0,2,46.25,56.75
+polarity,Tf190,10,other,Feature,0,2,54.25,53.0
+polarity,Tf190,11,other,Feature,0,2,35.5,68.5
+polarity,Tf190,12,other,Feature,0,2,49.75,68.75
+polarity,Tf190,13,other,Feature,0,2,60.0,68.25
+polarity,Tf190,14,other,Feature,0,2,67.75,67.0
+polarity,Tf190,15,other,Feature,0,2,85.25,68.25
+polarity,Tf190,16,other,Feature,0,2,49.0,87.75
+polarity,Tf190,17,other,Feature,0,2,62.5,85.25
+polarity,V24,1,other,Feature,0,9,12.5,20.0
+polarity,V24,2,other,Feature,0,9,23.25,18.5
+polarity,V24,3,other,Feature,0,9,34.75,14.5
+polarity,V24,4,other,Feature,0,9,47.25,19.5
+polarity,V24,5,other,Feature,0,9,58.5,21.5
+polarity,V24,6,other,Feature,0,9,70.75,21.75
+polarity,V24,7,other,Feature,0,9,90.0,19.0
+polarity,V24,8,other,Feature,0,9,22.25,38.25
+polarity,V24,9,other,Feature,0,9,36.0,35.75
+polarity,V24,10,other,Feature,0,9,46.0,35.75
+polarity,V24,11,other,Feature,0,9,55.0,38.5
+polarity,V24,12,other,Feature,0,9,69.0,39.5
+polarity,V24,13,other,Feature,0,9,87.25,35.75
+polarity,V24,14,other,Feature,0,9,22.25,54.75
+polarity,V24,15,other,Feature,0,9,32.25,56.25
+polarity,V24,16,other,Feature,0,9,42.25,56.5
+polarity,V24,17,other,Feature,0,9,58.0,57.25
+polarity,V24,18,other,Feature,0,9,76.5,59.75
+polarity,V24,19,other,Feature,0,9,88.25,59.0
+polarity,V24,20,other,Feature,0,9,16.75,75.0
+polarity,V24,21,other,Feature,0,9,23.5,74.0
+polarity,V24,22,other,Feature,0,9,35.25,71.75
+polarity,V24,23,other,Feature,0,9,48.0,69.0
+polarity,V24,24,other,Feature,0,9,58.5,69.5
+polarity,V24,25,other,Feature,0,9,66.25,76.75
+polarity,V24,26,other,Feature,0,9,80.75,73.0
+polarity,V01d,1,bars,Feature,0,161,18.5,18.75
+polarity,V01d,2,bars,Feature,1,161,22.0,21.75
+polarity,V01d,3,bars,Feature,0,161,39.0,17.5
+polarity,V01d,4,bars,Feature,1,161,45.75,18.5
+polarity,V01d,5,bars,Feature,0,161,58.75,25.0
+polarity,V01d,6,bars,Feature,1,161,79.5,15.5
+polarity,V01d,7,bars,Feature,0,161,21.5,30.0
+polarity,V01d,8,bars,Feature,1,161,35.25,35.5
+polarity,V01d,9,bars,Feature,1,161,65.0,37.25
+polarity,V01d,10,bars,Feature,1,161,57.75,46.75
+polarity,V01d,11,bars,Feature,1,161,64.0,49.5
+polarity,V01d,12,bars,Feature,0,161,28.0,56.5
+polarity,V01d,13,bars,Feature,0,161,28.0,66.25
+polarity,V01d,14,bars,Feature,1,161,48.25,63.25
+polarity,V01d,15,bars,Feature,0,161,64.0,63.25
+polarity,V01d,16,bars,Feature,1,161,38.25,80.5
+polarity,V01d,17,bars,Feature,1,161,55.5,74.0
+polarity,V01d,18,bars,Feature,0,161,70.0,80.5
+polarity,V22,1,other,Feature,0,20,15.5,6.75
+polarity,V22,2,other,Feature,0,20,23.0,9.5
+polarity,V22,3,other,Feature,0,20,36.0,12.25
+polarity,V22,4,other,Feature,0,20,37.25,21.5
+polarity,V22,5,other,Feature,0,20,54.5,25.0
+polarity,V22,6,other,Feature,0,20,46.25,23.5
+polarity,V22,7,other,Feature,1,20,33.75,30.75
+polarity,V22,8,other,Feature,0,20,30.0,37.75
+polarity,V22,9,other,Feature,0,20,56.0,32.5
+polarity,V22,10,other,Feature,0,20,49.0,34.25
+polarity,V22,11,other,Feature,0,20,73.5,24.0
+polarity,V22,12,other,Feature,0,20,35.75,52.75
+polarity,V22,13,other,Feature,0,20,52.0,53.5
+polarity,V22,14,other,Feature,0,20,43.0,57.25
+polarity,V22,15,other,Feature,0,20,64.25,62.75
+polarity,V22,16,other,Feature,1,20,72.0,60.25
+polarity,V22,17,other,Feature,0,20,69.5,80.25
+polarity,Tc453,1,other,Feature,0,5,17.75,17.5
+polarity,Tc453,2,other,Feature,0,5,34.5,21.75
+polarity,Tc453,3,other,Feature,0,5,51.0,19.25
+polarity,Tc453,4,other,Feature,0,5,63.5,21.75
+polarity,Tc453,5,other,Feature,0,5,46.0,31.25
+polarity,Tc453,6,other,Feature,0,5,60.25,31.5
+polarity,Tc453,7,other,Feature,0,5,81.25,10.0
+polarity,Tc453,8,other,Feature,0,5,24.0,35.5
+polarity,Tc453,9,other,Feature,0,5,19.0,59.5
+polarity,Tc453,10,other,Feature,0,5,43.75,66.25
+polarity,Tc453,11,other,Feature,0,5,52.5,62.75
+polarity,Tc453,12,other,Feature,0,5,37.75,50.5
+polarity,Tc453,13,other,Feature,0,5,35.0,77.5
+second,A01,1,selected,Fissure / seam,1,29,30.0,27.25
+second,A01,2,selected,Fissure / seam,0,29,14.0,28.0
+second,A01,3,selected,Fissure / seam,1,29,29.0,51.75
+second,A01,4,selected,Fissure / seam,0,29,63.5,38.25
+second,A01,5,selected,Fissure / seam,1,29,68.25,52.75
+second,A01,6,selected,Fissure / seam,1,29,37.75,69.25
+second,A01,7,selected,Other,1,29,6.75,5.0
+second,A01,8,selected,Other,1,29,4.0,27.25
+second,A01,9,selected,Other,1,29,35.5,16.5
+second,A01,10,selected,Other,1,29,56.75,22.0
+second,A01,11,selected,Other,1,29,22.25,83.5
+second,A01,12,selected,Other,1,29,50.25,74.0
+second,A02,1,selected,Fissure / seam,1,22,9.0,6.75
+second,A02,2,selected,Fissure / seam,1,22,11.5,29.25
+second,A02,3,selected,Fissure / seam,1,22,38.0,24.25
+second,A02,4,selected,Fissure / seam,1,22,44.5,43.0
+second,A02,5,selected,Fissure / seam,1,22,25.0,71.5
+second,A02,6,selected,Fissure / seam,1,22,70.0,95.5
+second,A02,7,selected,Other,1,22,3.5,24.75
+second,A02,8,selected,Other,1,22,20.0,19.0
+second,A02,9,selected,Other,1,22,70.75,22.0
+second,A02,10,selected,Other,1,22,87.0,13.0
+second,A02,11,selected,Other,0,22,63.5,68.0
+second,A02,12,selected,Other,1,22,81.75,49.0
+second,N02,1,selected,Fissure / seam,0,14,18.25,22.25
+second,N02,2,selected,Fissure / seam,0,14,22.25,28.25
+second,N02,3,selected,Fissure / seam,1,14,59.25,8.0
+second,N02,4,selected,Fissure / seam,0,14,74.5,18.5
+second,N02,5,selected,Fissure / seam,1,14,83.75,63.25
+second,N02,6,selected,Fissure / seam,0,14,64.0,74.75
+second,N02,7,selected,Other,1,14,28.0,11.5
+second,N02,8,selected,Other,1,14,10.75,59.25
+second,N02,9,selected,Other,1,14,50.25,46.5
+second,N02,10,selected,Other,1,14,70.75,75.5
+second,N02,11,selected,Other,1,14,88.5,48.25
+second,N02,12,selected,Other,1,14,83.0,15.5
+second,N06,1,selected,Fissure / seam,0,22,14.75,22.5
+second,N06,2,selected,Fissure / seam,1,22,33.75,36.5
+second,N06,3,selected,Fissure / seam,0,22,21.25,66.5
+second,N06,4,selected,Fissure / seam,1,22,51.75,29.5
+second,N06,5,selected,Fissure / seam,0,22,78.5,57.5
+second,N06,6,selected,Fissure / seam,0,22,22.75,43.25
+second,N06,7,selected,Other,1,22,10.25,17.0
+second,N06,8,selected,Other,1,22,30.75,32.0
+second,N06,9,selected,Other,1,22,49.75,48.25
+second,N06,10,selected,Other,1,22,43.0,61.5
+second,N06,11,selected,Other,1,22,85.0,35.75
+second,N06,12,selected,Other,1,22,60.0,19.0
+second,V09,1,selected,Fissure / seam,1,26,19.25,14.5
+second,V09,2,selected,Fissure / seam,1,26,17.5,25.25
+second,V09,3,selected,Fissure / seam,1,26,21.75,33.75
+second,V09,4,selected,Fissure / seam,1,26,65.25,24.75
+second,V09,5,selected,Fissure / seam,1,26,77.0,12.0
+second,V09,6,selected,Fissure / seam,1,26,74.75,83.75
+second,V09,7,selected,Other,1,26,7.75,9.0
+second,V09,8,selected,Other,1,26,33.5,3.25
+second,V09,9,selected,Other,0,26,64.25,9.25
+second,V09,10,selected,Other,1,26,79.75,40.25
+second,V09,11,selected,Other,1,26,50.75,68.75
+second,V09,12,selected,Other,1,26,60.0,89.75
+second,V13,1,selected,Fissure / seam,0,14,19.25,19.75
+second,V13,2,selected,Fissure / seam,1,14,34.75,43.0
+second,V13,3,selected,Fissure / seam,0,14,40.0,64.5
+second,V13,4,selected,Fissure / seam,1,14,64.5,46.5
+second,V13,5,selected,Fissure / seam,0,14,78.0,16.75
+second,V13,6,selected,Fissure / seam,0,14,45.25,81.5
+second,V13,7,selected,Other,1,14,26.5,21.5
+second,V13,8,selected,Other,1,14,39.75,40.75
+second,V13,9,selected,Other,1,14,54.5,16.0
+second,V13,10,selected,Other,1,14,71.5,32.25
+second,V13,11,selected,Other,1,14,89.5,8.75
+second,V13,12,selected,Other,1,14,52.25,72.0
+second,V20,1,selected,Fissure / seam,1,11,8.75,22.75
+second,V20,2,selected,Fissure / seam,1,11,32.75,36.0
+second,V20,3,selected,Fissure / seam,1,11,53.25,8.25
+second,V20,4,selected,Fissure / seam,1,11,56.5,55.25
+second,V20,5,selected,Fissure / seam,1,11,80.75,36.5
+second,V20,6,selected,Fissure / seam,1,11,70.25,83.5
+second,V20,7,selected,Other,1,11,20.0,15.25
+second,V20,8,selected,Other,1,11,41.5,22.75
+second,V20,9,selected,Other,1,11,41.0,56.5
+second,V20,10,selected,Other,1,11,70.0,46.0
+second,V20,11,selected,Other,1,11,74.0,18.75
+second,V20,12,selected,Other,1,11,84.25,66.5
+second,V36,1,selected,Fissure / seam,0,19,16.5,19.25
+second,V36,2,selected,Fissure / seam,1,19,22.25,53.0
+second,V36,3,selected,Fissure / seam,1,19,38.75,34.0
+second,V36,4,selected,Fissure / seam,1,19,60.25,31.75
+second,V36,5,selected,Fissure / seam,1,19,74.0,59.25
+second,V36,6,selected,Fissure / seam,1,19,89.75,38.25
+second,V36,7,selected,Other,1,19,8.75,18.75
+second,V36,8,selected,Other,1,19,25.75,30.25
+second,V36,9,selected,Other,1,19,49.25,41.75
+second,V36,10,selected,Other,1,19,39.75,77.5
+second,V36,11,selected,Other,1,19,62.75,67.5
+second,V36,12,selected,Other,1,19,83.25,54.0
+second,V50,1,selected,Fissure / seam,1,16,9.25,8.75
+second,V50,2,selected,Fissure / seam,1,16,13.0,47.0
+second,V50,3,selected,Fissure / seam,1,16,21.5,28.75
+second,V50,4,selected,Fissure / seam,1,16,40.25,25.25
+second,V50,5,selected,Fissure / seam,1,16,43.25,79.25
+second,V50,6,selected,Fissure / seam,0,16,32.25,92.75
+second,V50,7,selected,Other,1,16,9.5,29.75
+second,V50,8,selected,Other,1,16,24.0,14.0
+second,V50,9,selected,Other,1,16,34.75,24.75
+second,V50,10,selected,Other,1,16,25.5,45.25
+second,V50,11,selected,Other,1,16,35.75,56.75
+second,V50,12,selected,Other,1,16,56.0,83.25
+second,Tc400,1,selected,Fissure / seam,1,13,8.5,10.5
+second,Tc400,2,selected,Fissure / seam,1,13,13.0,47.5
+second,Tc400,3,selected,Fissure / seam,1,13,32.25,28.75
+second,Tc400,4,selected,Fissure / seam,1,13,46.75,16.5
+second,Tc400,5,selected,Fissure / seam,1,13,62.25,49.0
+second,Tc400,6,selected,Fissure / seam,1,13,83.5,20.75
+second,Tc400,7,selected,Other,1,13,19.75,27.5
+second,Tc400,8,selected,Other,1,13,25.0,48.75
+second,Tc400,9,selected,Other,1,13,44.5,61.0
+second,Tc400,10,selected,Other,1,13,54.75,18.75
+second,Tc400,11,selected,Other,1,13,71.5,69.5
+second,Tc400,12,selected,Other,1,13,93.0,16.0
+second,Tf43,1,selected,Fissure / seam,1,20,17.25,36.25
+second,Tf43,2,selected,Fissure / seam,0,20,28.5,27.75
+second,Tf43,3,selected,Fissure / seam,0,20,41.0,19.0
+second,Tf43,4,selected,Fissure / seam,1,20,46.5,34.5
+second,Tf43,5,selected,Fissure / seam,1,20,60.0,25.75
+second,Tf43,6,selected,Fissure / seam,1,20,73.25,54.75
+second,Tf43,7,selected,Other,1,20,12.0,18.0
+second,Tf43,8,selected,Other,1,20,21.0,57.5
+second,Tf43,9,selected,Other,1,20,26.0,28.5
+second,Tf43,10,selected,Other,1,20,44.0,23.5
+second,Tf43,11,selected,Other,1,20,55.25,22.75
+second,Tf43,12,selected,Other,1,20,66.0,25.75
+second,N04,1,selected,Fissure / seam,1,17,18.5,21.25
+second,N04,2,selected,Fissure / seam,1,17,33.0,35.75
+second,N04,3,selected,Fissure / seam,1,17,60.75,17.75
+second,N04,4,selected,Fissure / seam,1,17,93.25,41.75
+second,N04,5,selected,Fissure / seam,1,17,29.5,78.25
+second,N04,6,selected,Fissure / seam,1,17,89.75,75.75
+second,N04,7,selected,Other,1,17,8.25,25.5
+second,N04,8,selected,Other,1,17,26.25,36.25
+second,N04,9,selected,Other,1,17,48.5,43.0
+second,N04,10,selected,Other,1,17,70.75,23.0
+second,N04,11,selected,Other,1,17,75.5,57.25
+second,N04,12,selected,Other,1,17,20.25,73.75
+second,N05,1,selected,Fissure / seam,0,0,12.25,16.75
+second,N05,2,selected,Fissure / seam,0,0,23.75,33.25
+second,N05,3,selected,Fissure / seam,0,0,36.0,9.0
+second,N05,4,selected,Fissure / seam,0,0,55.5,34.5
+second,N05,5,selected,Fissure / seam,0,0,68.25,23.25
+second,N05,6,selected,Fissure / seam,0,0,82.75,42.75
+second,N05,7,selected,Other,1,0,18.5,9.25
+second,N05,8,selected,Other,1,0,29.0,39.75
+second,N05,9,selected,Other,1,0,44.5,23.75
+second,N05,10,selected,Other,1,0,48.75,40.75
+second,N05,11,selected,Other,1,0,64.5,49.0
+second,N05,12,selected,Other,1,0,78.0,26.5
+second,V19,1,selected,Fissure / seam,1,18,6.75,15.25
+second,V19,2,selected,Fissure / seam,1,18,42.5,28.75
+second,V19,3,selected,Fissure / seam,1,18,60.0,16.75
+second,V19,4,selected,Fissure / seam,1,18,41.75,57.25
+second,V19,5,selected,Fissure / seam,1,18,79.75,75.0
+second,V19,6,selected,Fissure / seam,1,18,44.5,89.75
+second,V19,7,selected,Other,1,18,20.25,19.75
+second,V19,8,selected,Other,1,18,33.75,40.25
+second,V19,9,selected,Other,1,18,49.25,15.75
+second,V19,10,selected,Other,1,18,67.0,45.0
+second,V19,11,selected,Other,1,18,49.0,72.0
+second,V19,12,selected,Other,1,18,12.0,68.5
+second,V09h,1,grid,Fissure / seam,0,15,10,10
+second,V09h,2,grid,Other,1,15,30,10
+second,V09h,3,grid,Other,1,15,50,10
+second,V09h,4,grid,Fissure / seam,0,15,70,10
+second,V09h,6,grid,Other,1,15,10,30
+second,V09h,7,grid,Other,1,15,30,30
+second,V09h,9,grid,Fissure / seam,0,15,70,30
+second,V09h,10,grid,Other,1,15,90,30
+second,V09h,11,grid,Other,1,15,10,50
+second,V09h,12,grid,Other,1,15,30,50
+second,V09h,13,grid,Fissure / seam,1,15,50,50
+second,V09h,14,grid,Other,1,15,70,50
+second,V09h,15,grid,Other,1,15,90,50
+second,V09h,16,grid,Fissure / seam,0,15,10,70
+second,V09h,17,grid,Other,1,15,30,70
+second,V09h,18,grid,Fissure / seam,1,15,50,70
+second,V09h,19,grid,Other,1,15,70,70
+second,V09h,20,grid,Other,1,15,90,70
+second,V09h,21,grid,Fissure / seam,1,15,10,90
+second,V09h,22,grid,Other,0,15,30,90
+second,V09h,25,grid,Other,1,15,90,90
+second,V13h,1,grid,Other,1,16,10,10
+second,V13h,2,grid,Fissure / seam,1,16,30,10
+second,V13h,3,grid,Other,1,16,50,10
+second,V13h,4,grid,Other,1,16,70,10
+second,V13h,5,grid,Other,1,16,90,10
+second,V13h,6,grid,Other,1,16,10,30
+second,V13h,7,grid,Other,1,16,30,30
+second,V13h,8,grid,Other,1,16,50,30
+second,V13h,9,grid,Other,1,16,70,30
+second,V13h,10,grid,Other,1,16,90,30
+second,V13h,11,grid,Other,1,16,10,50
+second,V13h,12,grid,Fissure / seam,1,16,30,50
+second,V13h,13,grid,Other,1,16,50,50
+second,V13h,15,grid,Other,1,16,90,50
+second,V13h,16,grid,Fissure / seam,1,16,10,70
+second,V13h,17,grid,Other,1,16,30,70
+second,V13h,18,grid,Other,1,16,50,70
+second,V13h,19,grid,Other,1,16,70,70
+second,V13h,21,grid,Other,1,16,10,90
+second,V13h,22,grid,Other,1,16,30,90
+second,V13h,23,grid,Other,1,16,50,90
+second,V13h,24,grid,Other,1,16,70,90
+second,V13h,25,grid,Other,1,16,90,90
+second,V19h,1,grid,Other,1,12,10,10
+second,V19h,2,grid,Other,1,12,30,10
+second,V19h,3,grid,Fissure / seam,1,12,50,10
+second,V19h,4,grid,Other,1,12,70,10
+second,V19h,5,grid,Fissure / seam,0,12,90,10
+second,V19h,6,grid,Other,1,12,10,30
+second,V19h,7,grid,Other,1,12,30,30
+second,V19h,8,grid,Fissure / seam,0,12,50,30
+second,V19h,9,grid,Other,1,12,70,30
+second,V19h,10,grid,Other,1,12,90,30
+second,V19h,11,grid,Fissure / seam,1,12,10,50
+second,V19h,12,grid,Other,1,12,30,50
+second,V19h,13,grid,Other,1,12,50,50
+second,V19h,14,grid,Other,1,12,70,50
+second,V19h,15,grid,Other,1,12,90,50
+second,V19h,16,grid,Fissure / seam,0,12,10,70
+second,V19h,17,grid,Other,1,12,30,70
+second,V19h,18,grid,Other,1,12,50,70
+second,V19h,19,grid,Other,1,12,70,70
+second,V19h,20,grid,Other,1,12,90,70
+second,V19h,21,grid,Fissure / seam,0,12,10,90
+second,V19h,22,grid,Other,1,12,30,90
+second,V19h,23,grid,Other,1,12,50,90
+second,V19h,24,grid,Other,1,12,70,90
+second,V19h,25,grid,Fissure / seam,1,12,90,90
+second,V20h,1,grid,Other,1,10,10,10
+second,V20h,2,grid,Other,1,10,30,10
+second,V20h,3,grid,Fissure / seam,0,10,50,10
+second,V20h,4,grid,Other,1,10,70,10
+second,V20h,5,grid,Other,1,10,90,10
+second,V20h,6,grid,Other,1,10,10,30
+second,V20h,7,grid,Other,1,10,30,30
+second,V20h,9,grid,Other,1,10,70,30
+second,V20h,10,grid,Other,1,10,90,30
+second,V20h,11,grid,Other,1,10,10,50
+second,V20h,12,grid,Other,1,10,30,50
+second,V20h,13,grid,Other,1,10,50,50
+second,V20h,14,grid,Other,1,10,70,50
+second,V20h,15,grid,Other,1,10,90,50
+second,V20h,16,grid,Other,1,10,10,70
+second,V20h,17,grid,Other,1,10,30,70
+second,V20h,18,grid,Other,1,10,50,70
+second,V20h,19,grid,Other,1,10,70,70
+second,V20h,20,grid,Other,1,10,90,70
+second,V20h,21,grid,Other,1,10,10,90
+second,V20h,22,grid,Other,1,10,30,90
+second,V20h,23,grid,Fissure / seam,1,10,50,90
+second,V20h,24,grid,Other,1,10,70,90
+second,V20h,25,grid,Other,1,10,90,90
+second,V36h,1,grid,Other,1,13,10,10
+second,V36h,2,grid,Fissure / seam,1,13,30,10
+second,V36h,3,grid,Fissure / seam,1,13,50,10
+second,V36h,4,grid,Other,1,13,70,10
+second,V36h,5,grid,Other,0,13,90,10
+second,V36h,6,grid,Other,1,13,10,30
+second,V36h,8,grid,Fissure / seam,1,13,50,30
+second,V36h,9,grid,Other,1,13,70,30
+second,V36h,10,grid,Other,1,13,90,30
+second,V36h,12,grid,Other,1,13,30,50
+second,V36h,13,grid,Fissure / seam,1,13,50,50
+second,V36h,14,grid,Other,1,13,70,50
+second,V36h,15,grid,Other,1,13,90,50
+second,V36h,16,grid,Other,1,13,10,70
+second,V36h,18,grid,Fissure / seam,1,13,50,70
+second,V36h,19,grid,Other,1,13,70,70
+second,V36h,20,grid,Other,1,13,90,70
+second,V36h,21,grid,Other,1,13,10,90
+second,V36h,22,grid,Other,1,13,30,90
+second,V36h,23,grid,Fissure / seam,1,13,50,90
+second,V36h,24,grid,Other,1,13,70,90
+second,V36h,25,grid,Fissure / seam,1,13,90,90
+second,V50h,1,grid,Other,1,13,10,10
+second,V50h,2,grid,Other,1,13,30,10
+second,V50h,3,grid,Fissure / seam,0,13,50,10
+second,V50h,4,grid,Other,1,13,70,10
+second,V50h,5,grid,Other,1,13,90,10
+second,V50h,6,grid,Other,1,13,10,30
+second,V50h,7,grid,Other,1,13,30,30
+second,V50h,8,grid,Other,1,13,50,30
+second,V50h,9,grid,Other,1,13,70,30
+second,V50h,10,grid,Other,1,13,90,30
+second,V50h,11,grid,Other,1,13,10,50
+second,V50h,12,grid,Fissure / seam,1,13,30,50
+second,V50h,13,grid,Other,1,13,50,50
+second,V50h,14,grid,Other,1,13,70,50
+second,V50h,16,grid,Other,1,13,10,70
+second,V50h,18,grid,Other,1,13,50,70
+second,V50h,19,grid,Other,1,13,70,70
+second,V50h,20,grid,Fissure / seam,0,13,90,70
+second,V50h,21,grid,Other,1,13,10,90
+second,V50h,22,grid,Other,1,13,30,90
+second,V50h,23,grid,Other,1,13,50,90
+second,V50h,24,grid,Other,1,13,70,90
+second,V50h,25,grid,Other,1,13,90,90
+second,Tc549,1,bars,Feature,1,100,28.0,26.25
+second,Tc549,2,bars,Feature,0,100,31.25,33.0
+second,Tc549,3,bars,Feature,0,100,46.25,37.0
+second,Tc549,4,bars,Feature,1,100,64.5,32.5
+second,Tc549,5,bars,Feature,1,100,73.0,29.5
+second,Tc549,6,bars,Feature,1,100,64.75,40.75
+second,Tc549,7,bars,Feature,0,100,30.0,42.25
+second,Tc549,8,bars,Feature,1,100,50.5,47.25
+second,Tc549,9,bars,Feature,1,100,59.25,48.25
+second,Tc549,10,bars,Feature,1,100,65.5,44.75
+second,Tc549,11,bars,Feature,1,100,72.5,44.75
+second,Tc549,12,bars,Feature,0,100,46.25,51.75
+second,Tc549,13,bars,Feature,0,100,38.0,50.0
+second,Tc549,14,bars,Feature,1,100,40.0,57.75
+second,Tc549,15,bars,Feature,1,100,40.75,61.5
+second,Tc549,16,bars,Feature,1,100,69.5,60.0
+second,Tc549,17,bars,Feature,1,100,74.0,62.5
+second,Tc549,18,bars,Feature,1,100,40.25,66.5
+second,Tc549,19,bars,Feature,1,100,59.5,66.75
+second,Tc549,20,bars,Feature,0,100,66.0,68.75
+second,Tc549,21,bars,Feature,1,100,66.25,72.5
+second,Tc549,22,bars,Feature,1,100,43.0,73.25
+second,Tc549,23,bars,Feature,0,100,39.75,75.0
+second,Tc549,24,bars,Feature,1,100,31.0,63.0
+second,Tc55,1,bars,Feature,0,57,32.5,28.5
+second,Tc55,2,bars,Feature,0,57,24.75,37.25
+second,Tc55,3,bars,Feature,0,57,28.25,57.0
+second,Tc55,4,bars,Feature,1,57,20.25,66.25
+second,Tc55,5,bars,Feature,1,57,64.0,45.25
+second,Tf16,1,bars,Feature,1,109,59.25,43.75
+second,Tf16,2,bars,Feature,1,109,58.25,49.5
+second,Tf16,3,bars,Feature,1,109,48.25,54.0
+second,Tf16,4,bars,Feature,1,109,39.25,57.0
+second,Tf16,5,bars,Feature,1,109,52.75,57.25
+second,Tf16,6,bars,Feature,1,109,64.0,58.75
+second,Tf16,7,bars,Feature,1,109,74.25,54.0
+second,Tf16,8,bars,Feature,0,109,47.5,69.75
+second,Tf16,9,bars,Feature,1,109,67.5,74.25
+second,Tf16,10,bars,Feature,0,109,27.0,56.25
+second,Tf16,11,bars,Feature,0,109,56.75,41.5
+second,Tf190,1,other,Feature,0,2,34.0,10.75
+second,Tf190,2,other,Feature,0,2,50.5,16.0
+second,Tf190,3,other,Feature,0,2,71.75,24.5
+second,Tf190,4,other,Feature,0,2,56.25,30.5
+second,Tf190,5,other,Feature,0,2,54.25,37.0
+second,Tf190,6,other,Feature,0,2,62.25,39.0
+second,Tf190,7,other,Feature,0,2,47.75,47.5
+second,Tf190,8,other,Feature,0,2,72.0,47.0
+second,Tf190,9,other,Feature,0,2,46.25,56.75
+second,Tf190,10,other,Feature,0,2,54.25,53.0
+second,Tf190,11,other,Feature,0,2,35.5,68.5
+second,Tf190,12,other,Feature,0,2,49.75,68.75
+second,Tf190,13,other,Feature,0,2,60.0,68.25
+second,Tf190,14,other,Feature,0,2,67.75,67.0
+second,Tf190,15,other,Feature,0,2,85.25,68.25
+second,Tf190,16,other,Feature,0,2,49.0,87.75
+second,Tf190,17,other,Feature,0,2,62.5,85.25
+second,V24,1,other,Feature,0,9,12.5,20.0
+second,V24,2,other,Feature,0,9,23.25,18.5
+second,V24,3,other,Feature,0,9,34.75,14.5
+second,V24,4,other,Feature,0,9,47.25,19.5
+second,V24,5,other,Feature,0,9,58.5,21.5
+second,V24,6,other,Feature,0,9,70.75,21.75
+second,V24,7,other,Feature,0,9,90.0,19.0
+second,V24,8,other,Feature,0,9,22.25,38.25
+second,V24,9,other,Feature,0,9,36.0,35.75
+second,V24,10,other,Feature,0,9,46.0,35.75
+second,V24,11,other,Feature,0,9,55.0,38.5
+second,V24,12,other,Feature,0,9,69.0,39.5
+second,V24,13,other,Feature,0,9,87.25,35.75
+second,V24,14,other,Feature,0,9,22.25,54.75
+second,V24,15,other,Feature,0,9,32.25,56.25
+second,V24,16,other,Feature,0,9,42.25,56.5
+second,V24,17,other,Feature,0,9,58.0,57.25
+second,V24,18,other,Feature,0,9,76.5,59.75
+second,V24,19,other,Feature,0,9,88.25,59.0
+second,V24,20,other,Feature,0,9,16.75,75.0
+second,V24,21,other,Feature,0,9,23.5,74.0
+second,V24,22,other,Feature,0,9,35.25,71.75
+second,V24,23,other,Feature,0,9,48.0,69.0
+second,V24,24,other,Feature,0,9,58.5,69.5
+second,V24,25,other,Feature,0,9,66.25,76.75
+second,V24,26,other,Feature,0,9,80.75,73.0
+second,V01d,1,bars,Feature,0,161,18.5,18.75
+second,V01d,2,bars,Feature,1,161,22.0,21.75
+second,V01d,3,bars,Feature,0,161,39.0,17.5
+second,V01d,4,bars,Feature,1,161,45.75,18.5
+second,V01d,5,bars,Feature,0,161,58.75,25.0
+second,V01d,6,bars,Feature,1,161,79.5,15.5
+second,V01d,7,bars,Feature,0,161,21.5,30.0
+second,V01d,8,bars,Feature,1,161,35.25,35.5
+second,V01d,9,bars,Feature,1,161,65.0,37.25
+second,V01d,10,bars,Feature,1,161,57.75,46.75
+second,V01d,11,bars,Feature,1,161,64.0,49.5
+second,V01d,12,bars,Feature,0,161,28.0,56.5
+second,V01d,13,bars,Feature,0,161,28.0,66.25
+second,V01d,14,bars,Feature,1,161,48.25,63.25
+second,V01d,15,bars,Feature,0,161,64.0,63.25
+second,V01d,16,bars,Feature,1,161,38.25,80.5
+second,V01d,17,bars,Feature,1,161,55.5,74.0
+second,V01d,18,bars,Feature,0,161,70.0,80.5
+second,V22,1,other,Feature,0,20,15.5,6.75
+second,V22,2,other,Feature,0,20,23.0,9.5
+second,V22,3,other,Feature,0,20,36.0,12.25
+second,V22,4,other,Feature,0,20,37.25,21.5
+second,V22,5,other,Feature,0,20,54.5,25.0
+second,V22,6,other,Feature,0,20,46.25,23.5
+second,V22,7,other,Feature,1,20,33.75,30.75
+second,V22,8,other,Feature,0,20,30.0,37.75
+second,V22,9,other,Feature,0,20,56.0,32.5
+second,V22,10,other,Feature,0,20,49.0,34.25
+second,V22,11,other,Feature,0,20,73.5,24.0
+second,V22,12,other,Feature,0,20,35.75,52.75
+second,V22,13,other,Feature,0,20,52.0,53.5
+second,V22,14,other,Feature,0,20,43.0,57.25
+second,V22,15,other,Feature,0,20,64.25,62.75
+second,V22,16,other,Feature,1,20,72.0,60.25
+second,V22,17,other,Feature,0,20,69.5,80.25
+second,Tc453,1,other,Feature,0,9,17.75,17.5
+second,Tc453,2,other,Feature,0,9,34.5,21.75
+second,Tc453,3,other,Feature,0,9,51.0,19.25
+second,Tc453,4,other,Feature,0,9,63.5,21.75
+second,Tc453,5,other,Feature,0,9,46.0,31.25
+second,Tc453,6,other,Feature,0,9,60.25,31.5
+second,Tc453,7,other,Feature,0,9,81.25,10.0
+second,Tc453,8,other,Feature,0,9,24.0,35.5
+second,Tc453,9,other,Feature,0,9,19.0,59.5
+second,Tc453,10,other,Feature,1,9,43.75,66.25
+second,Tc453,11,other,Feature,0,9,52.5,62.75
+second,Tc453,12,other,Feature,0,9,37.75,50.5
+second,Tc453,13,other,Feature,0,9,35.0,77.5
+third,A01,1,selected,Fissure / seam,1,29,30.0,27.25
+third,A01,2,selected,Fissure / seam,0,29,14.0,28.0
+third,A01,3,selected,Fissure / seam,1,29,29.0,51.75
+third,A01,4,selected,Fissure / seam,0,29,63.5,38.25
+third,A01,5,selected,Fissure / seam,1,29,68.25,52.75
+third,A01,6,selected,Fissure / seam,1,29,37.75,69.25
+third,A01,7,selected,Other,1,29,6.75,5.0
+third,A01,8,selected,Other,1,29,4.0,27.25
+third,A01,9,selected,Other,1,29,35.5,16.5
+third,A01,10,selected,Other,1,29,56.75,22.0
+third,A01,11,selected,Other,1,29,22.25,83.5
+third,A01,12,selected,Other,1,29,50.25,74.0
+third,A02,1,selected,Fissure / seam,1,22,9.0,6.75
+third,A02,2,selected,Fissure / seam,1,22,11.5,29.25
+third,A02,3,selected,Fissure / seam,1,22,38.0,24.25
+third,A02,4,selected,Fissure / seam,1,22,44.5,43.0
+third,A02,5,selected,Fissure / seam,1,22,25.0,71.5
+third,A02,6,selected,Fissure / seam,1,22,70.0,95.5
+third,A02,7,selected,Other,1,22,3.5,24.75
+third,A02,8,selected,Other,1,22,20.0,19.0
+third,A02,9,selected,Other,1,22,70.75,22.0
+third,A02,10,selected,Other,1,22,87.0,13.0
+third,A02,11,selected,Other,0,22,63.5,68.0
+third,A02,12,selected,Other,1,22,81.75,49.0
+third,N02,1,selected,Fissure / seam,0,14,18.25,22.25
+third,N02,2,selected,Fissure / seam,0,14,22.25,28.25
+third,N02,3,selected,Fissure / seam,1,14,59.25,8.0
+third,N02,4,selected,Fissure / seam,0,14,74.5,18.5
+third,N02,5,selected,Fissure / seam,1,14,83.75,63.25
+third,N02,6,selected,Fissure / seam,0,14,64.0,74.75
+third,N02,7,selected,Other,1,14,28.0,11.5
+third,N02,8,selected,Other,1,14,10.75,59.25
+third,N02,9,selected,Other,1,14,50.25,46.5
+third,N02,10,selected,Other,1,14,70.75,75.5
+third,N02,11,selected,Other,1,14,88.5,48.25
+third,N02,12,selected,Other,1,14,83.0,15.5
+third,N06,1,selected,Fissure / seam,0,22,14.75,22.5
+third,N06,2,selected,Fissure / seam,1,22,33.75,36.5
+third,N06,3,selected,Fissure / seam,0,22,21.25,66.5
+third,N06,4,selected,Fissure / seam,1,22,51.75,29.5
+third,N06,5,selected,Fissure / seam,0,22,78.5,57.5
+third,N06,6,selected,Fissure / seam,0,22,22.75,43.25
+third,N06,7,selected,Other,1,22,10.25,17.0
+third,N06,8,selected,Other,1,22,30.75,32.0
+third,N06,9,selected,Other,1,22,49.75,48.25
+third,N06,10,selected,Other,1,22,43.0,61.5
+third,N06,11,selected,Other,1,22,85.0,35.75
+third,N06,12,selected,Other,1,22,60.0,19.0
+third,V09,1,selected,Fissure / seam,1,26,19.25,14.5
+third,V09,2,selected,Fissure / seam,1,26,17.5,25.25
+third,V09,3,selected,Fissure / seam,1,26,21.75,33.75
+third,V09,4,selected,Fissure / seam,1,26,65.25,24.75
+third,V09,5,selected,Fissure / seam,1,26,77.0,12.0
+third,V09,6,selected,Fissure / seam,1,26,74.75,83.75
+third,V09,7,selected,Other,1,26,7.75,9.0
+third,V09,8,selected,Other,1,26,33.5,3.25
+third,V09,9,selected,Other,0,26,64.25,9.25
+third,V09,10,selected,Other,1,26,79.75,40.25
+third,V09,11,selected,Other,1,26,50.75,68.75
+third,V09,12,selected,Other,1,26,60.0,89.75
+third,V13,1,selected,Fissure / seam,0,14,19.25,19.75
+third,V13,2,selected,Fissure / seam,1,14,34.75,43.0
+third,V13,3,selected,Fissure / seam,0,14,40.0,64.5
+third,V13,4,selected,Fissure / seam,1,14,64.5,46.5
+third,V13,5,selected,Fissure / seam,0,14,78.0,16.75
+third,V13,6,selected,Fissure / seam,0,14,45.25,81.5
+third,V13,7,selected,Other,1,14,26.5,21.5
+third,V13,8,selected,Other,1,14,39.75,40.75
+third,V13,9,selected,Other,1,14,54.5,16.0
+third,V13,10,selected,Other,1,14,71.5,32.25
+third,V13,11,selected,Other,1,14,89.5,8.75
+third,V13,12,selected,Other,1,14,52.25,72.0
+third,V20,1,selected,Fissure / seam,1,11,8.75,22.75
+third,V20,2,selected,Fissure / seam,1,11,32.75,36.0
+third,V20,3,selected,Fissure / seam,1,11,53.25,8.25
+third,V20,4,selected,Fissure / seam,1,11,56.5,55.25
+third,V20,5,selected,Fissure / seam,1,11,80.75,36.5
+third,V20,6,selected,Fissure / seam,1,11,70.25,83.5
+third,V20,7,selected,Other,1,11,20.0,15.25
+third,V20,8,selected,Other,1,11,41.5,22.75
+third,V20,9,selected,Other,1,11,41.0,56.5
+third,V20,10,selected,Other,1,11,70.0,46.0
+third,V20,11,selected,Other,1,11,74.0,18.75
+third,V20,12,selected,Other,1,11,84.25,66.5
+third,V36,1,selected,Fissure / seam,0,19,16.5,19.25
+third,V36,2,selected,Fissure / seam,1,19,22.25,53.0
+third,V36,3,selected,Fissure / seam,1,19,38.75,34.0
+third,V36,4,selected,Fissure / seam,1,19,60.25,31.75
+third,V36,5,selected,Fissure / seam,1,19,74.0,59.25
+third,V36,6,selected,Fissure / seam,1,19,89.75,38.25
+third,V36,7,selected,Other,1,19,8.75,18.75
+third,V36,8,selected,Other,1,19,25.75,30.25
+third,V36,9,selected,Other,1,19,49.25,41.75
+third,V36,10,selected,Other,1,19,39.75,77.5
+third,V36,11,selected,Other,1,19,62.75,67.5
+third,V36,12,selected,Other,1,19,83.25,54.0
+third,V50,1,selected,Fissure / seam,1,16,9.25,8.75
+third,V50,2,selected,Fissure / seam,1,16,13.0,47.0
+third,V50,3,selected,Fissure / seam,1,16,21.5,28.75
+third,V50,4,selected,Fissure / seam,1,16,40.25,25.25
+third,V50,5,selected,Fissure / seam,1,16,43.25,79.25
+third,V50,6,selected,Fissure / seam,0,16,32.25,92.75
+third,V50,7,selected,Other,1,16,9.5,29.75
+third,V50,8,selected,Other,1,16,24.0,14.0
+third,V50,9,selected,Other,1,16,34.75,24.75
+third,V50,10,selected,Other,1,16,25.5,45.25
+third,V50,11,selected,Other,1,16,35.75,56.75
+third,V50,12,selected,Other,1,16,56.0,83.25
+third,Tc400,1,selected,Fissure / seam,1,13,8.5,10.5
+third,Tc400,2,selected,Fissure / seam,1,13,13.0,47.5
+third,Tc400,3,selected,Fissure / seam,1,13,32.25,28.75
+third,Tc400,4,selected,Fissure / seam,1,13,46.75,16.5
+third,Tc400,5,selected,Fissure / seam,1,13,62.25,49.0
+third,Tc400,6,selected,Fissure / seam,1,13,83.5,20.75
+third,Tc400,7,selected,Other,1,13,19.75,27.5
+third,Tc400,8,selected,Other,1,13,25.0,48.75
+third,Tc400,9,selected,Other,1,13,44.5,61.0
+third,Tc400,10,selected,Other,1,13,54.75,18.75
+third,Tc400,11,selected,Other,1,13,71.5,69.5
+third,Tc400,12,selected,Other,1,13,93.0,16.0
+third,Tf43,1,selected,Fissure / seam,1,20,17.25,36.25
+third,Tf43,2,selected,Fissure / seam,0,20,28.5,27.75
+third,Tf43,3,selected,Fissure / seam,0,20,41.0,19.0
+third,Tf43,4,selected,Fissure / seam,1,20,46.5,34.5
+third,Tf43,5,selected,Fissure / seam,1,20,60.0,25.75
+third,Tf43,6,selected,Fissure / seam,1,20,73.25,54.75
+third,Tf43,7,selected,Other,1,20,12.0,18.0
+third,Tf43,8,selected,Other,1,20,21.0,57.5
+third,Tf43,9,selected,Other,1,20,26.0,28.5
+third,Tf43,10,selected,Other,1,20,44.0,23.5
+third,Tf43,11,selected,Other,1,20,55.25,22.75
+third,Tf43,12,selected,Other,1,20,66.0,25.75
+third,N04,1,selected,Fissure / seam,1,17,18.5,21.25
+third,N04,2,selected,Fissure / seam,1,17,33.0,35.75
+third,N04,3,selected,Fissure / seam,1,17,60.75,17.75
+third,N04,4,selected,Fissure / seam,1,17,93.25,41.75
+third,N04,5,selected,Fissure / seam,1,17,29.5,78.25
+third,N04,6,selected,Fissure / seam,1,17,89.75,75.75
+third,N04,7,selected,Other,1,17,8.25,25.5
+third,N04,8,selected,Other,1,17,26.25,36.25
+third,N04,9,selected,Other,1,17,48.5,43.0
+third,N04,10,selected,Other,1,17,70.75,23.0
+third,N04,11,selected,Other,1,17,75.5,57.25
+third,N04,12,selected,Other,1,17,20.25,73.75
+third,N05,1,selected,Fissure / seam,0,0,12.25,16.75
+third,N05,2,selected,Fissure / seam,0,0,23.75,33.25
+third,N05,3,selected,Fissure / seam,0,0,36.0,9.0
+third,N05,4,selected,Fissure / seam,0,0,55.5,34.5
+third,N05,5,selected,Fissure / seam,0,0,68.25,23.25
+third,N05,6,selected,Fissure / seam,0,0,82.75,42.75
+third,N05,7,selected,Other,1,0,18.5,9.25
+third,N05,8,selected,Other,1,0,29.0,39.75
+third,N05,9,selected,Other,1,0,44.5,23.75
+third,N05,10,selected,Other,1,0,48.75,40.75
+third,N05,11,selected,Other,1,0,64.5,49.0
+third,N05,12,selected,Other,1,0,78.0,26.5
+third,V19,1,selected,Fissure / seam,1,18,6.75,15.25
+third,V19,2,selected,Fissure / seam,1,18,42.5,28.75
+third,V19,3,selected,Fissure / seam,1,18,60.0,16.75
+third,V19,4,selected,Fissure / seam,1,18,41.75,57.25
+third,V19,5,selected,Fissure / seam,1,18,79.75,75.0
+third,V19,6,selected,Fissure / seam,1,18,44.5,89.75
+third,V19,7,selected,Other,1,18,20.25,19.75
+third,V19,8,selected,Other,1,18,33.75,40.25
+third,V19,9,selected,Other,1,18,49.25,15.75
+third,V19,10,selected,Other,1,18,67.0,45.0
+third,V19,11,selected,Other,1,18,49.0,72.0
+third,V19,12,selected,Other,1,18,12.0,68.5
+third,V09h,1,grid,Fissure / seam,0,15,10,10
+third,V09h,2,grid,Other,1,15,30,10
+third,V09h,3,grid,Other,1,15,50,10
+third,V09h,4,grid,Fissure / seam,0,15,70,10
+third,V09h,6,grid,Other,1,15,10,30
+third,V09h,7,grid,Other,1,15,30,30
+third,V09h,9,grid,Fissure / seam,0,15,70,30
+third,V09h,10,grid,Other,1,15,90,30
+third,V09h,11,grid,Other,1,15,10,50
+third,V09h,12,grid,Other,1,15,30,50
+third,V09h,13,grid,Fissure / seam,1,15,50,50
+third,V09h,14,grid,Other,1,15,70,50
+third,V09h,15,grid,Other,1,15,90,50
+third,V09h,16,grid,Fissure / seam,0,15,10,70
+third,V09h,17,grid,Other,1,15,30,70
+third,V09h,18,grid,Fissure / seam,1,15,50,70
+third,V09h,19,grid,Other,1,15,70,70
+third,V09h,20,grid,Other,1,15,90,70
+third,V09h,21,grid,Fissure / seam,1,15,10,90
+third,V09h,22,grid,Other,0,15,30,90
+third,V09h,25,grid,Other,1,15,90,90
+third,V13h,1,grid,Other,1,16,10,10
+third,V13h,2,grid,Fissure / seam,1,16,30,10
+third,V13h,3,grid,Other,1,16,50,10
+third,V13h,4,grid,Other,1,16,70,10
+third,V13h,5,grid,Other,1,16,90,10
+third,V13h,6,grid,Other,1,16,10,30
+third,V13h,7,grid,Other,1,16,30,30
+third,V13h,8,grid,Other,1,16,50,30
+third,V13h,9,grid,Other,1,16,70,30
+third,V13h,10,grid,Other,1,16,90,30
+third,V13h,11,grid,Other,1,16,10,50
+third,V13h,12,grid,Fissure / seam,1,16,30,50
+third,V13h,13,grid,Other,1,16,50,50
+third,V13h,15,grid,Other,1,16,90,50
+third,V13h,16,grid,Fissure / seam,1,16,10,70
+third,V13h,17,grid,Other,1,16,30,70
+third,V13h,18,grid,Other,1,16,50,70
+third,V13h,19,grid,Other,1,16,70,70
+third,V13h,21,grid,Other,1,16,10,90
+third,V13h,22,grid,Other,1,16,30,90
+third,V13h,23,grid,Other,1,16,50,90
+third,V13h,24,grid,Other,1,16,70,90
+third,V13h,25,grid,Other,1,16,90,90
+third,V19h,1,grid,Other,1,12,10,10
+third,V19h,2,grid,Other,1,12,30,10
+third,V19h,3,grid,Fissure / seam,1,12,50,10
+third,V19h,4,grid,Other,1,12,70,10
+third,V19h,5,grid,Fissure / seam,0,12,90,10
+third,V19h,6,grid,Other,1,12,10,30
+third,V19h,7,grid,Other,1,12,30,30
+third,V19h,8,grid,Fissure / seam,0,12,50,30
+third,V19h,9,grid,Other,1,12,70,30
+third,V19h,10,grid,Other,1,12,90,30
+third,V19h,11,grid,Fissure / seam,1,12,10,50
+third,V19h,12,grid,Other,1,12,30,50
+third,V19h,13,grid,Other,1,12,50,50
+third,V19h,14,grid,Other,1,12,70,50
+third,V19h,15,grid,Other,1,12,90,50
+third,V19h,16,grid,Fissure / seam,0,12,10,70
+third,V19h,17,grid,Other,1,12,30,70
+third,V19h,18,grid,Other,1,12,50,70
+third,V19h,19,grid,Other,1,12,70,70
+third,V19h,20,grid,Other,1,12,90,70
+third,V19h,21,grid,Fissure / seam,0,12,10,90
+third,V19h,22,grid,Other,1,12,30,90
+third,V19h,23,grid,Other,1,12,50,90
+third,V19h,24,grid,Other,1,12,70,90
+third,V19h,25,grid,Fissure / seam,1,12,90,90
+third,V20h,1,grid,Other,1,10,10,10
+third,V20h,2,grid,Other,1,10,30,10
+third,V20h,3,grid,Fissure / seam,0,10,50,10
+third,V20h,4,grid,Other,1,10,70,10
+third,V20h,5,grid,Other,1,10,90,10
+third,V20h,6,grid,Other,1,10,10,30
+third,V20h,7,grid,Other,1,10,30,30
+third,V20h,9,grid,Other,1,10,70,30
+third,V20h,10,grid,Other,1,10,90,30
+third,V20h,11,grid,Other,1,10,10,50
+third,V20h,12,grid,Other,1,10,30,50
+third,V20h,13,grid,Other,1,10,50,50
+third,V20h,14,grid,Other,1,10,70,50
+third,V20h,15,grid,Other,1,10,90,50
+third,V20h,16,grid,Other,1,10,10,70
+third,V20h,17,grid,Other,1,10,30,70
+third,V20h,18,grid,Other,1,10,50,70
+third,V20h,19,grid,Other,1,10,70,70
+third,V20h,20,grid,Other,1,10,90,70
+third,V20h,21,grid,Other,1,10,10,90
+third,V20h,22,grid,Other,1,10,30,90
+third,V20h,23,grid,Fissure / seam,1,10,50,90
+third,V20h,24,grid,Other,1,10,70,90
+third,V20h,25,grid,Other,1,10,90,90
+third,V36h,1,grid,Other,1,13,10,10
+third,V36h,2,grid,Fissure / seam,1,13,30,10
+third,V36h,3,grid,Fissure / seam,1,13,50,10
+third,V36h,4,grid,Other,1,13,70,10
+third,V36h,5,grid,Other,0,13,90,10
+third,V36h,6,grid,Other,1,13,10,30
+third,V36h,8,grid,Fissure / seam,1,13,50,30
+third,V36h,9,grid,Other,1,13,70,30
+third,V36h,10,grid,Other,1,13,90,30
+third,V36h,12,grid,Other,1,13,30,50
+third,V36h,13,grid,Fissure / seam,1,13,50,50
+third,V36h,14,grid,Other,1,13,70,50
+third,V36h,15,grid,Other,1,13,90,50
+third,V36h,16,grid,Other,1,13,10,70
+third,V36h,18,grid,Fissure / seam,1,13,50,70
+third,V36h,19,grid,Other,1,13,70,70
+third,V36h,20,grid,Other,1,13,90,70
+third,V36h,21,grid,Other,1,13,10,90
+third,V36h,22,grid,Other,1,13,30,90
+third,V36h,23,grid,Fissure / seam,1,13,50,90
+third,V36h,24,grid,Other,1,13,70,90
+third,V36h,25,grid,Fissure / seam,1,13,90,90
+third,V50h,1,grid,Other,1,13,10,10
+third,V50h,2,grid,Other,1,13,30,10
+third,V50h,3,grid,Fissure / seam,0,13,50,10
+third,V50h,4,grid,Other,1,13,70,10
+third,V50h,5,grid,Other,1,13,90,10
+third,V50h,6,grid,Other,1,13,10,30
+third,V50h,7,grid,Other,1,13,30,30
+third,V50h,8,grid,Other,1,13,50,30
+third,V50h,9,grid,Other,1,13,70,30
+third,V50h,10,grid,Other,1,13,90,30
+third,V50h,11,grid,Other,1,13,10,50
+third,V50h,12,grid,Fissure / seam,1,13,30,50
+third,V50h,13,grid,Other,1,13,50,50
+third,V50h,14,grid,Other,1,13,70,50
+third,V50h,16,grid,Other,1,13,10,70
+third,V50h,18,grid,Other,1,13,50,70
+third,V50h,19,grid,Other,1,13,70,70
+third,V50h,20,grid,Fissure / seam,0,13,90,70
+third,V50h,21,grid,Other,1,13,10,90
+third,V50h,22,grid,Other,1,13,30,90
+third,V50h,23,grid,Other,1,13,50,90
+third,V50h,24,grid,Other,1,13,70,90
+third,V50h,25,grid,Other,1,13,90,90
+third,Tc549,1,bars,Feature,1,100,28.0,26.25
+third,Tc549,2,bars,Feature,0,100,31.25,33.0
+third,Tc549,3,bars,Feature,0,100,46.25,37.0
+third,Tc549,4,bars,Feature,1,100,64.5,32.5
+third,Tc549,5,bars,Feature,1,100,73.0,29.5
+third,Tc549,6,bars,Feature,1,100,64.75,40.75
+third,Tc549,7,bars,Feature,0,100,30.0,42.25
+third,Tc549,8,bars,Feature,1,100,50.5,47.25
+third,Tc549,9,bars,Feature,1,100,59.25,48.25
+third,Tc549,10,bars,Feature,1,100,65.5,44.75
+third,Tc549,11,bars,Feature,1,100,72.5,44.75
+third,Tc549,12,bars,Feature,0,100,46.25,51.75
+third,Tc549,13,bars,Feature,0,100,38.0,50.0
+third,Tc549,14,bars,Feature,1,100,40.0,57.75
+third,Tc549,15,bars,Feature,1,100,40.75,61.5
+third,Tc549,16,bars,Feature,1,100,69.5,60.0
+third,Tc549,17,bars,Feature,1,100,74.0,62.5
+third,Tc549,18,bars,Feature,1,100,40.25,66.5
+third,Tc549,19,bars,Feature,1,100,59.5,66.75
+third,Tc549,20,bars,Feature,0,100,66.0,68.75
+third,Tc549,21,bars,Feature,1,100,66.25,72.5
+third,Tc549,22,bars,Feature,1,100,43.0,73.25
+third,Tc549,23,bars,Feature,0,100,39.75,75.0
+third,Tc549,24,bars,Feature,1,100,31.0,63.0
+third,Tc55,1,bars,Feature,0,57,32.5,28.5
+third,Tc55,2,bars,Feature,0,57,24.75,37.25
+third,Tc55,3,bars,Feature,0,57,28.25,57.0
+third,Tc55,4,bars,Feature,1,57,20.25,66.25
+third,Tc55,5,bars,Feature,1,57,64.0,45.25
+third,Tf16,1,bars,Feature,1,109,59.25,43.75
+third,Tf16,2,bars,Feature,1,109,58.25,49.5
+third,Tf16,3,bars,Feature,1,109,48.25,54.0
+third,Tf16,4,bars,Feature,1,109,39.25,57.0
+third,Tf16,5,bars,Feature,1,109,52.75,57.25
+third,Tf16,6,bars,Feature,1,109,64.0,58.75
+third,Tf16,7,bars,Feature,1,109,74.25,54.0
+third,Tf16,8,bars,Feature,0,109,47.5,69.75
+third,Tf16,9,bars,Feature,1,109,67.5,74.25
+third,Tf16,10,bars,Feature,0,109,27.0,56.25
+third,Tf16,11,bars,Feature,0,109,56.75,41.5
+third,Tf190,1,other,Feature,0,2,34.0,10.75
+third,Tf190,2,other,Feature,0,2,50.5,16.0
+third,Tf190,3,other,Feature,0,2,71.75,24.5
+third,Tf190,4,other,Feature,0,2,56.25,30.5
+third,Tf190,5,other,Feature,0,2,54.25,37.0
+third,Tf190,6,other,Feature,0,2,62.25,39.0
+third,Tf190,7,other,Feature,0,2,47.75,47.5
+third,Tf190,8,other,Feature,0,2,72.0,47.0
+third,Tf190,9,other,Feature,0,2,46.25,56.75
+third,Tf190,10,other,Feature,0,2,54.25,53.0
+third,Tf190,11,other,Feature,0,2,35.5,68.5
+third,Tf190,12,other,Feature,0,2,49.75,68.75
+third,Tf190,13,other,Feature,0,2,60.0,68.25
+third,Tf190,14,other,Feature,0,2,67.75,67.0
+third,Tf190,15,other,Feature,0,2,85.25,68.25
+third,Tf190,16,other,Feature,0,2,49.0,87.75
+third,Tf190,17,other,Feature,0,2,62.5,85.25
+third,V24,1,other,Feature,0,9,12.5,20.0
+third,V24,2,other,Feature,0,9,23.25,18.5
+third,V24,3,other,Feature,0,9,34.75,14.5
+third,V24,4,other,Feature,0,9,47.25,19.5
+third,V24,5,other,Feature,0,9,58.5,21.5
+third,V24,6,other,Feature,0,9,70.75,21.75
+third,V24,7,other,Feature,0,9,90.0,19.0
+third,V24,8,other,Feature,0,9,22.25,38.25
+third,V24,9,other,Feature,0,9,36.0,35.75
+third,V24,10,other,Feature,0,9,46.0,35.75
+third,V24,11,other,Feature,0,9,55.0,38.5
+third,V24,12,other,Feature,0,9,69.0,39.5
+third,V24,13,other,Feature,0,9,87.25,35.75
+third,V24,14,other,Feature,0,9,22.25,54.75
+third,V24,15,other,Feature,0,9,32.25,56.25
+third,V24,16,other,Feature,0,9,42.25,56.5
+third,V24,17,other,Feature,0,9,58.0,57.25
+third,V24,18,other,Feature,0,9,76.5,59.75
+third,V24,19,other,Feature,0,9,88.25,59.0
+third,V24,20,other,Feature,0,9,16.75,75.0
+third,V24,21,other,Feature,0,9,23.5,74.0
+third,V24,22,other,Feature,0,9,35.25,71.75
+third,V24,23,other,Feature,0,9,48.0,69.0
+third,V24,24,other,Feature,0,9,58.5,69.5
+third,V24,25,other,Feature,0,9,66.25,76.75
+third,V24,26,other,Feature,0,9,80.75,73.0
+third,V01d,1,bars,Feature,0,161,18.5,18.75
+third,V01d,2,bars,Feature,1,161,22.0,21.75
+third,V01d,3,bars,Feature,0,161,39.0,17.5
+third,V01d,4,bars,Feature,1,161,45.75,18.5
+third,V01d,5,bars,Feature,0,161,58.75,25.0
+third,V01d,6,bars,Feature,1,161,79.5,15.5
+third,V01d,7,bars,Feature,0,161,21.5,30.0
+third,V01d,8,bars,Feature,1,161,35.25,35.5
+third,V01d,9,bars,Feature,1,161,65.0,37.25
+third,V01d,10,bars,Feature,1,161,57.75,46.75
+third,V01d,11,bars,Feature,1,161,64.0,49.5
+third,V01d,12,bars,Feature,0,161,28.0,56.5
+third,V01d,13,bars,Feature,0,161,28.0,66.25
+third,V01d,14,bars,Feature,1,161,48.25,63.25
+third,V01d,15,bars,Feature,0,161,64.0,63.25
+third,V01d,16,bars,Feature,1,161,38.25,80.5
+third,V01d,17,bars,Feature,1,161,55.5,74.0
+third,V01d,18,bars,Feature,0,161,70.0,80.5
+third,V22,1,other,Feature,0,20,15.5,6.75
+third,V22,2,other,Feature,0,20,23.0,9.5
+third,V22,3,other,Feature,0,20,36.0,12.25
+third,V22,4,other,Feature,0,20,37.25,21.5
+third,V22,5,other,Feature,0,20,54.5,25.0
+third,V22,6,other,Feature,0,20,46.25,23.5
+third,V22,7,other,Feature,1,20,33.75,30.75
+third,V22,8,other,Feature,0,20,30.0,37.75
+third,V22,9,other,Feature,0,20,56.0,32.5
+third,V22,10,other,Feature,0,20,49.0,34.25
+third,V22,11,other,Feature,0,20,73.5,24.0
+third,V22,12,other,Feature,0,20,35.75,52.75
+third,V22,13,other,Feature,0,20,52.0,53.5
+third,V22,14,other,Feature,0,20,43.0,57.25
+third,V22,15,other,Feature,0,20,64.25,62.75
+third,V22,16,other,Feature,1,20,72.0,60.25
+third,V22,17,other,Feature,0,20,69.5,80.25
+third,Tc453,1,other,Feature,0,9,17.75,17.5
+third,Tc453,2,other,Feature,0,9,34.5,21.75
+third,Tc453,3,other,Feature,0,9,51.0,19.25
+third,Tc453,4,other,Feature,0,9,63.5,21.75
+third,Tc453,5,other,Feature,0,9,46.0,31.25
+third,Tc453,6,other,Feature,0,9,60.25,31.5
+third,Tc453,7,other,Feature,0,9,81.25,10.0
+third,Tc453,8,other,Feature,0,9,24.0,35.5
+third,Tc453,9,other,Feature,0,9,19.0,59.5
+third,Tc453,10,other,Feature,1,9,43.75,66.25
+third,Tc453,11,other,Feature,0,9,52.5,62.75
+third,Tc453,12,other,Feature,0,9,37.75,50.5
+third,Tc453,13,other,Feature,0,9,35.0,77.5
+final,A01,1,selected,Fissure / seam,1,29,30.0,27.25
+final,A01,2,selected,Fissure / seam,0,29,14.0,28.0
+final,A01,3,selected,Fissure / seam,1,29,29.0,51.75
+final,A01,4,selected,Fissure / seam,0,29,63.5,38.25
+final,A01,5,selected,Fissure / seam,1,29,68.25,52.75
+final,A01,6,selected,Fissure / seam,1,29,37.75,69.25
+final,A01,7,selected,Other,1,29,6.75,5.0
+final,A01,8,selected,Other,1,29,4.0,27.25
+final,A01,9,selected,Other,1,29,35.5,16.5
+final,A01,10,selected,Other,1,29,56.75,22.0
+final,A01,11,selected,Other,1,29,22.25,83.5
+final,A01,12,selected,Other,1,29,50.25,74.0
+final,A02,1,selected,Fissure / seam,1,22,9.0,6.75
+final,A02,2,selected,Fissure / seam,1,22,11.5,29.25
+final,A02,3,selected,Fissure / seam,1,22,38.0,24.25
+final,A02,4,selected,Fissure / seam,1,22,44.5,43.0
+final,A02,5,selected,Fissure / seam,1,22,25.0,71.5
+final,A02,6,selected,Fissure / seam,1,22,70.0,95.5
+final,A02,7,selected,Other,1,22,3.5,24.75
+final,A02,8,selected,Other,1,22,20.0,19.0
+final,A02,9,selected,Other,1,22,70.75,22.0
+final,A02,10,selected,Other,1,22,87.0,13.0
+final,A02,11,selected,Other,0,22,63.5,68.0
+final,A02,12,selected,Other,1,22,81.75,49.0
+final,N02,1,selected,Fissure / seam,0,14,18.25,22.25
+final,N02,2,selected,Fissure / seam,0,14,22.25,28.25
+final,N02,3,selected,Fissure / seam,1,14,59.25,8.0
+final,N02,4,selected,Fissure / seam,0,14,74.5,18.5
+final,N02,5,selected,Fissure / seam,1,14,83.75,63.25
+final,N02,6,selected,Fissure / seam,0,14,64.0,74.75
+final,N02,7,selected,Other,1,14,28.0,11.5
+final,N02,8,selected,Other,1,14,10.75,59.25
+final,N02,9,selected,Other,1,14,50.25,46.5
+final,N02,10,selected,Other,1,14,70.75,75.5
+final,N02,11,selected,Other,1,14,88.5,48.25
+final,N02,12,selected,Other,1,14,83.0,15.5
+final,N06,1,selected,Fissure / seam,0,22,14.75,22.5
+final,N06,2,selected,Fissure / seam,1,22,33.75,36.5
+final,N06,3,selected,Fissure / seam,0,22,21.25,66.5
+final,N06,4,selected,Fissure / seam,1,22,51.75,29.5
+final,N06,5,selected,Fissure / seam,0,22,78.5,57.5
+final,N06,6,selected,Fissure / seam,0,22,22.75,43.25
+final,N06,7,selected,Other,1,22,10.25,17.0
+final,N06,8,selected,Other,1,22,30.75,32.0
+final,N06,9,selected,Other,1,22,49.75,48.25
+final,N06,10,selected,Other,1,22,43.0,61.5
+final,N06,11,selected,Other,1,22,85.0,35.75
+final,N06,12,selected,Other,1,22,60.0,19.0
+final,V09,1,selected,Fissure / seam,1,26,19.25,14.5
+final,V09,2,selected,Fissure / seam,1,26,17.5,25.25
+final,V09,3,selected,Fissure / seam,1,26,21.75,33.75
+final,V09,4,selected,Fissure / seam,1,26,65.25,24.75
+final,V09,5,selected,Fissure / seam,1,26,77.0,12.0
+final,V09,6,selected,Fissure / seam,1,26,74.75,83.75
+final,V09,7,selected,Other,1,26,7.75,9.0
+final,V09,8,selected,Other,1,26,33.5,3.25
+final,V09,9,selected,Other,0,26,64.25,9.25
+final,V09,10,selected,Other,1,26,79.75,40.25
+final,V09,11,selected,Other,1,26,50.75,68.75
+final,V09,12,selected,Other,1,26,60.0,89.75
+final,V13,1,selected,Fissure / seam,0,14,19.25,19.75
+final,V13,2,selected,Fissure / seam,1,14,34.75,43.0
+final,V13,3,selected,Fissure / seam,0,14,40.0,64.5
+final,V13,4,selected,Fissure / seam,1,14,64.5,46.5
+final,V13,5,selected,Fissure / seam,0,14,78.0,16.75
+final,V13,6,selected,Fissure / seam,0,14,45.25,81.5
+final,V13,7,selected,Other,1,14,26.5,21.5
+final,V13,8,selected,Other,1,14,39.75,40.75
+final,V13,9,selected,Other,1,14,54.5,16.0
+final,V13,10,selected,Other,1,14,71.5,32.25
+final,V13,11,selected,Other,1,14,89.5,8.75
+final,V13,12,selected,Other,1,14,52.25,72.0
+final,V20,1,selected,Fissure / seam,1,11,8.75,22.75
+final,V20,2,selected,Fissure / seam,1,11,32.75,36.0
+final,V20,3,selected,Fissure / seam,1,11,53.25,8.25
+final,V20,4,selected,Fissure / seam,1,11,56.5,55.25
+final,V20,5,selected,Fissure / seam,1,11,80.75,36.5
+final,V20,6,selected,Fissure / seam,1,11,70.25,83.5
+final,V20,7,selected,Other,1,11,20.0,15.25
+final,V20,8,selected,Other,1,11,41.5,22.75
+final,V20,9,selected,Other,1,11,41.0,56.5
+final,V20,10,selected,Other,1,11,70.0,46.0
+final,V20,11,selected,Other,1,11,74.0,18.75
+final,V20,12,selected,Other,1,11,84.25,66.5
+final,V36,1,selected,Fissure / seam,0,19,16.5,19.25
+final,V36,2,selected,Fissure / seam,1,19,22.25,53.0
+final,V36,3,selected,Fissure / seam,1,19,38.75,34.0
+final,V36,4,selected,Fissure / seam,1,19,60.25,31.75
+final,V36,5,selected,Fissure / seam,1,19,74.0,59.25
+final,V36,6,selected,Fissure / seam,1,19,89.75,38.25
+final,V36,7,selected,Other,1,19,8.75,18.75
+final,V36,8,selected,Other,1,19,25.75,30.25
+final,V36,9,selected,Other,1,19,49.25,41.75
+final,V36,10,selected,Other,1,19,39.75,77.5
+final,V36,11,selected,Other,1,19,62.75,67.5
+final,V36,12,selected,Other,1,19,83.25,54.0
+final,V50,1,selected,Fissure / seam,1,16,9.25,8.75
+final,V50,2,selected,Fissure / seam,1,16,13.0,47.0
+final,V50,3,selected,Fissure / seam,1,16,21.5,28.75
+final,V50,4,selected,Fissure / seam,1,16,40.25,25.25
+final,V50,5,selected,Fissure / seam,1,16,43.25,79.25
+final,V50,6,selected,Fissure / seam,0,16,32.25,92.75
+final,V50,7,selected,Other,1,16,9.5,29.75
+final,V50,8,selected,Other,1,16,24.0,14.0
+final,V50,9,selected,Other,1,16,34.75,24.75
+final,V50,10,selected,Other,1,16,25.5,45.25
+final,V50,11,selected,Other,1,16,35.75,56.75
+final,V50,12,selected,Other,1,16,56.0,83.25
+final,Tc400,1,selected,Fissure / seam,1,13,8.5,10.5
+final,Tc400,2,selected,Fissure / seam,1,13,13.0,47.5
+final,Tc400,3,selected,Fissure / seam,1,13,32.25,28.75
+final,Tc400,4,selected,Fissure / seam,1,13,46.75,16.5
+final,Tc400,5,selected,Fissure / seam,1,13,62.25,49.0
+final,Tc400,6,selected,Fissure / seam,1,13,83.5,20.75
+final,Tc400,7,selected,Other,1,13,19.75,27.5
+final,Tc400,8,selected,Other,1,13,25.0,48.75
+final,Tc400,9,selected,Other,1,13,44.5,61.0
+final,Tc400,10,selected,Other,1,13,54.75,18.75
+final,Tc400,11,selected,Other,1,13,71.5,69.5
+final,Tc400,12,selected,Other,1,13,93.0,16.0
+final,Tf43,1,selected,Fissure / seam,1,20,17.25,36.25
+final,Tf43,2,selected,Fissure / seam,0,20,28.5,27.75
+final,Tf43,3,selected,Fissure / seam,0,20,41.0,19.0
+final,Tf43,4,selected,Fissure / seam,1,20,46.5,34.5
+final,Tf43,5,selected,Fissure / seam,1,20,60.0,25.75
+final,Tf43,6,selected,Fissure / seam,1,20,73.25,54.75
+final,Tf43,7,selected,Other,1,20,12.0,18.0
+final,Tf43,8,selected,Other,1,20,21.0,57.5
+final,Tf43,9,selected,Other,1,20,26.0,28.5
+final,Tf43,10,selected,Other,1,20,44.0,23.5
+final,Tf43,11,selected,Other,1,20,55.25,22.75
+final,Tf43,12,selected,Other,1,20,66.0,25.75
+final,N04,1,selected,Fissure / seam,1,17,18.5,21.25
+final,N04,2,selected,Fissure / seam,1,17,33.0,35.75
+final,N04,3,selected,Fissure / seam,1,17,60.75,17.75
+final,N04,4,selected,Fissure / seam,1,17,93.25,41.75
+final,N04,5,selected,Fissure / seam,1,17,29.5,78.25
+final,N04,6,selected,Fissure / seam,1,17,89.75,75.75
+final,N04,7,selected,Other,1,17,8.25,25.5
+final,N04,8,selected,Other,1,17,26.25,36.25
+final,N04,9,selected,Other,1,17,48.5,43.0
+final,N04,10,selected,Other,1,17,70.75,23.0
+final,N04,11,selected,Other,1,17,75.5,57.25
+final,N04,12,selected,Other,1,17,20.25,73.75
+final,N05,1,selected,Fissure / seam,0,0,12.25,16.75
+final,N05,2,selected,Fissure / seam,0,0,23.75,33.25
+final,N05,3,selected,Fissure / seam,0,0,36.0,9.0
+final,N05,4,selected,Fissure / seam,0,0,55.5,34.5
+final,N05,5,selected,Fissure / seam,0,0,68.25,23.25
+final,N05,6,selected,Fissure / seam,0,0,82.75,42.75
+final,N05,7,selected,Other,1,0,18.5,9.25
+final,N05,8,selected,Other,1,0,29.0,39.75
+final,N05,9,selected,Other,1,0,44.5,23.75
+final,N05,10,selected,Other,1,0,48.75,40.75
+final,N05,11,selected,Other,1,0,64.5,49.0
+final,N05,12,selected,Other,1,0,78.0,26.5
+final,V19,1,selected,Fissure / seam,1,18,6.75,15.25
+final,V19,2,selected,Fissure / seam,1,18,42.5,28.75
+final,V19,3,selected,Fissure / seam,1,18,60.0,16.75
+final,V19,4,selected,Fissure / seam,1,18,41.75,57.25
+final,V19,5,selected,Fissure / seam,1,18,79.75,75.0
+final,V19,6,selected,Fissure / seam,1,18,44.5,89.75
+final,V19,7,selected,Other,1,18,20.25,19.75
+final,V19,8,selected,Other,1,18,33.75,40.25
+final,V19,9,selected,Other,1,18,49.25,15.75
+final,V19,10,selected,Other,1,18,67.0,45.0
+final,V19,11,selected,Other,1,18,49.0,72.0
+final,V19,12,selected,Other,1,18,12.0,68.5
+final,V09h,1,grid,Fissure / seam,0,15,10,10
+final,V09h,2,grid,Other,1,15,30,10
+final,V09h,3,grid,Other,1,15,50,10
+final,V09h,4,grid,Fissure / seam,0,15,70,10
+final,V09h,6,grid,Other,1,15,10,30
+final,V09h,7,grid,Other,1,15,30,30
+final,V09h,9,grid,Fissure / seam,0,15,70,30
+final,V09h,10,grid,Other,1,15,90,30
+final,V09h,11,grid,Other,1,15,10,50
+final,V09h,12,grid,Other,1,15,30,50
+final,V09h,13,grid,Fissure / seam,1,15,50,50
+final,V09h,14,grid,Other,1,15,70,50
+final,V09h,15,grid,Other,1,15,90,50
+final,V09h,16,grid,Fissure / seam,0,15,10,70
+final,V09h,17,grid,Other,1,15,30,70
+final,V09h,18,grid,Fissure / seam,1,15,50,70
+final,V09h,19,grid,Other,1,15,70,70
+final,V09h,20,grid,Other,1,15,90,70
+final,V09h,21,grid,Fissure / seam,1,15,10,90
+final,V09h,22,grid,Other,0,15,30,90
+final,V09h,25,grid,Other,1,15,90,90
+final,V13h,1,grid,Other,1,16,10,10
+final,V13h,2,grid,Fissure / seam,1,16,30,10
+final,V13h,3,grid,Other,1,16,50,10
+final,V13h,4,grid,Other,1,16,70,10
+final,V13h,5,grid,Other,1,16,90,10
+final,V13h,6,grid,Other,1,16,10,30
+final,V13h,7,grid,Other,1,16,30,30
+final,V13h,8,grid,Other,1,16,50,30
+final,V13h,9,grid,Other,1,16,70,30
+final,V13h,10,grid,Other,1,16,90,30
+final,V13h,11,grid,Other,1,16,10,50
+final,V13h,12,grid,Fissure / seam,1,16,30,50
+final,V13h,13,grid,Other,1,16,50,50
+final,V13h,15,grid,Other,1,16,90,50
+final,V13h,16,grid,Fissure / seam,1,16,10,70
+final,V13h,17,grid,Other,1,16,30,70
+final,V13h,18,grid,Other,1,16,50,70
+final,V13h,19,grid,Other,1,16,70,70
+final,V13h,21,grid,Other,1,16,10,90
+final,V13h,22,grid,Other,1,16,30,90
+final,V13h,23,grid,Other,1,16,50,90
+final,V13h,24,grid,Other,1,16,70,90
+final,V13h,25,grid,Other,1,16,90,90
+final,V19h,1,grid,Other,1,12,10,10
+final,V19h,2,grid,Other,1,12,30,10
+final,V19h,3,grid,Fissure / seam,1,12,50,10
+final,V19h,4,grid,Other,1,12,70,10
+final,V19h,5,grid,Fissure / seam,0,12,90,10
+final,V19h,6,grid,Other,1,12,10,30
+final,V19h,7,grid,Other,1,12,30,30
+final,V19h,8,grid,Fissure / seam,0,12,50,30
+final,V19h,9,grid,Other,1,12,70,30
+final,V19h,10,grid,Other,1,12,90,30
+final,V19h,11,grid,Fissure / seam,1,12,10,50
+final,V19h,12,grid,Other,1,12,30,50
+final,V19h,13,grid,Other,1,12,50,50
+final,V19h,14,grid,Other,1,12,70,50
+final,V19h,15,grid,Other,1,12,90,50
+final,V19h,16,grid,Fissure / seam,0,12,10,70
+final,V19h,17,grid,Other,1,12,30,70
+final,V19h,18,grid,Other,1,12,50,70
+final,V19h,19,grid,Other,1,12,70,70
+final,V19h,20,grid,Other,1,12,90,70
+final,V19h,21,grid,Fissure / seam,0,12,10,90
+final,V19h,22,grid,Other,1,12,30,90
+final,V19h,23,grid,Other,1,12,50,90
+final,V19h,24,grid,Other,1,12,70,90
+final,V19h,25,grid,Fissure / seam,1,12,90,90
+final,V20h,1,grid,Other,1,10,10,10
+final,V20h,2,grid,Other,1,10,30,10
+final,V20h,3,grid,Fissure / seam,0,10,50,10
+final,V20h,4,grid,Other,1,10,70,10
+final,V20h,5,grid,Other,1,10,90,10
+final,V20h,6,grid,Other,1,10,10,30
+final,V20h,7,grid,Other,1,10,30,30
+final,V20h,9,grid,Other,1,10,70,30
+final,V20h,10,grid,Other,1,10,90,30
+final,V20h,11,grid,Other,1,10,10,50
+final,V20h,12,grid,Other,1,10,30,50
+final,V20h,13,grid,Other,1,10,50,50
+final,V20h,14,grid,Other,1,10,70,50
+final,V20h,15,grid,Other,1,10,90,50
+final,V20h,16,grid,Other,1,10,10,70
+final,V20h,17,grid,Other,1,10,30,70
+final,V20h,18,grid,Other,1,10,50,70
+final,V20h,19,grid,Other,1,10,70,70
+final,V20h,20,grid,Other,1,10,90,70
+final,V20h,21,grid,Other,1,10,10,90
+final,V20h,22,grid,Other,1,10,30,90
+final,V20h,23,grid,Fissure / seam,1,10,50,90
+final,V20h,24,grid,Other,1,10,70,90
+final,V20h,25,grid,Other,1,10,90,90
+final,V36h,1,grid,Other,1,13,10,10
+final,V36h,2,grid,Fissure / seam,1,13,30,10
+final,V36h,3,grid,Fissure / seam,1,13,50,10
+final,V36h,4,grid,Other,1,13,70,10
+final,V36h,5,grid,Other,0,13,90,10
+final,V36h,6,grid,Other,1,13,10,30
+final,V36h,8,grid,Fissure / seam,1,13,50,30
+final,V36h,9,grid,Other,1,13,70,30
+final,V36h,10,grid,Other,1,13,90,30
+final,V36h,12,grid,Other,1,13,30,50
+final,V36h,13,grid,Fissure / seam,1,13,50,50
+final,V36h,14,grid,Other,1,13,70,50
+final,V36h,15,grid,Other,1,13,90,50
+final,V36h,16,grid,Other,1,13,10,70
+final,V36h,18,grid,Fissure / seam,1,13,50,70
+final,V36h,19,grid,Other,1,13,70,70
+final,V36h,20,grid,Other,1,13,90,70
+final,V36h,21,grid,Other,1,13,10,90
+final,V36h,22,grid,Other,1,13,30,90
+final,V36h,23,grid,Fissure / seam,1,13,50,90
+final,V36h,24,grid,Other,1,13,70,90
+final,V36h,25,grid,Fissure / seam,1,13,90,90
+final,V50h,1,grid,Other,1,13,10,10
+final,V50h,2,grid,Other,1,13,30,10
+final,V50h,3,grid,Fissure / seam,0,13,50,10
+final,V50h,4,grid,Other,1,13,70,10
+final,V50h,5,grid,Other,1,13,90,10
+final,V50h,6,grid,Other,1,13,10,30
+final,V50h,7,grid,Other,1,13,30,30
+final,V50h,8,grid,Other,1,13,50,30
+final,V50h,9,grid,Other,1,13,70,30
+final,V50h,10,grid,Other,1,13,90,30
+final,V50h,11,grid,Other,1,13,10,50
+final,V50h,12,grid,Fissure / seam,1,13,30,50
+final,V50h,13,grid,Other,1,13,50,50
+final,V50h,14,grid,Other,1,13,70,50
+final,V50h,16,grid,Other,1,13,10,70
+final,V50h,18,grid,Other,1,13,50,70
+final,V50h,19,grid,Other,1,13,70,70
+final,V50h,20,grid,Fissure / seam,0,13,90,70
+final,V50h,21,grid,Other,1,13,10,90
+final,V50h,22,grid,Other,1,13,30,90
+final,V50h,23,grid,Other,1,13,50,90
+final,V50h,24,grid,Other,1,13,70,90
+final,V50h,25,grid,Other,1,13,90,90
+final,Tc549,1,bars,Feature,1,100,28.0,26.25
+final,Tc549,2,bars,Feature,0,100,31.25,33.0
+final,Tc549,3,bars,Feature,0,100,46.25,37.0
+final,Tc549,4,bars,Feature,1,100,64.5,32.5
+final,Tc549,5,bars,Feature,1,100,73.0,29.5
+final,Tc549,6,bars,Feature,1,100,64.75,40.75
+final,Tc549,7,bars,Feature,0,100,30.0,42.25
+final,Tc549,8,bars,Feature,1,100,50.5,47.25
+final,Tc549,9,bars,Feature,1,100,59.25,48.25
+final,Tc549,10,bars,Feature,1,100,65.5,44.75
+final,Tc549,11,bars,Feature,1,100,72.5,44.75
+final,Tc549,12,bars,Feature,0,100,46.25,51.75
+final,Tc549,13,bars,Feature,0,100,38.0,50.0
+final,Tc549,14,bars,Feature,1,100,40.0,57.75
+final,Tc549,15,bars,Feature,1,100,40.75,61.5
+final,Tc549,16,bars,Feature,1,100,69.5,60.0
+final,Tc549,17,bars,Feature,1,100,74.0,62.5
+final,Tc549,18,bars,Feature,1,100,40.25,66.5
+final,Tc549,19,bars,Feature,1,100,59.5,66.75
+final,Tc549,20,bars,Feature,0,100,66.0,68.75
+final,Tc549,21,bars,Feature,1,100,66.25,72.5
+final,Tc549,22,bars,Feature,1,100,43.0,73.25
+final,Tc549,23,bars,Feature,0,100,39.75,75.0
+final,Tc549,24,bars,Feature,1,100,31.0,63.0
+final,Tc55,1,bars,Feature,0,57,32.5,28.5
+final,Tc55,2,bars,Feature,0,57,24.75,37.25
+final,Tc55,3,bars,Feature,0,57,28.25,57.0
+final,Tc55,4,bars,Feature,1,57,20.25,66.25
+final,Tc55,5,bars,Feature,1,57,64.0,45.25
+final,Tf16,1,bars,Feature,1,110,59.25,43.75
+final,Tf16,2,bars,Feature,1,110,58.25,49.5
+final,Tf16,3,bars,Feature,1,110,48.25,54.0
+final,Tf16,4,bars,Feature,1,110,39.25,57.0
+final,Tf16,5,bars,Feature,1,110,52.75,57.25
+final,Tf16,6,bars,Feature,1,110,64.0,58.75
+final,Tf16,7,bars,Feature,1,110,74.25,54.0
+final,Tf16,8,bars,Feature,0,110,47.5,69.75
+final,Tf16,9,bars,Feature,1,110,67.5,74.25
+final,Tf16,10,bars,Feature,0,110,27.0,56.25
+final,Tf16,11,bars,Feature,0,110,56.75,41.5
+final,Tf190,1,other,Feature,0,2,34.0,10.75
+final,Tf190,2,other,Feature,0,2,50.5,16.0
+final,Tf190,3,other,Feature,0,2,71.75,24.5
+final,Tf190,4,other,Feature,0,2,56.25,30.5
+final,Tf190,5,other,Feature,0,2,54.25,37.0
+final,Tf190,6,other,Feature,0,2,62.25,39.0
+final,Tf190,7,other,Feature,0,2,47.75,47.5
+final,Tf190,8,other,Feature,0,2,72.0,47.0
+final,Tf190,9,other,Feature,0,2,46.25,56.75
+final,Tf190,10,other,Feature,0,2,54.25,53.0
+final,Tf190,11,other,Feature,0,2,35.5,68.5
+final,Tf190,12,other,Feature,0,2,49.75,68.75
+final,Tf190,13,other,Feature,0,2,60.0,68.25
+final,Tf190,14,other,Feature,0,2,67.75,67.0
+final,Tf190,15,other,Feature,0,2,85.25,68.25
+final,Tf190,16,other,Feature,0,2,49.0,87.75
+final,Tf190,17,other,Feature,0,2,62.5,85.25
+final,V24,1,other,Feature,0,9,12.5,20.0
+final,V24,2,other,Feature,0,9,23.25,18.5
+final,V24,3,other,Feature,0,9,34.75,14.5
+final,V24,4,other,Feature,0,9,47.25,19.5
+final,V24,5,other,Feature,0,9,58.5,21.5
+final,V24,6,other,Feature,0,9,70.75,21.75
+final,V24,7,other,Feature,0,9,90.0,19.0
+final,V24,8,other,Feature,0,9,22.25,38.25
+final,V24,9,other,Feature,0,9,36.0,35.75
+final,V24,10,other,Feature,0,9,46.0,35.75
+final,V24,11,other,Feature,0,9,55.0,38.5
+final,V24,12,other,Feature,0,9,69.0,39.5
+final,V24,13,other,Feature,0,9,87.25,35.75
+final,V24,14,other,Feature,0,9,22.25,54.75
+final,V24,15,other,Feature,0,9,32.25,56.25
+final,V24,16,other,Feature,0,9,42.25,56.5
+final,V24,17,other,Feature,0,9,58.0,57.25
+final,V24,18,other,Feature,0,9,76.5,59.75
+final,V24,19,other,Feature,0,9,88.25,59.0
+final,V24,20,other,Feature,0,9,16.75,75.0
+final,V24,21,other,Feature,0,9,23.5,74.0
+final,V24,22,other,Feature,0,9,35.25,71.75
+final,V24,23,other,Feature,0,9,48.0,69.0
+final,V24,24,other,Feature,0,9,58.5,69.5
+final,V24,25,other,Feature,0,9,66.25,76.75
+final,V24,26,other,Feature,0,9,80.75,73.0
+final,V01d,1,bars,Feature,0,162,18.5,18.75
+final,V01d,2,bars,Feature,1,162,22.0,21.75
+final,V01d,3,bars,Feature,0,162,39.0,17.5
+final,V01d,4,bars,Feature,1,162,45.75,18.5
+final,V01d,5,bars,Feature,0,162,58.75,25.0
+final,V01d,6,bars,Feature,1,162,79.5,15.5
+final,V01d,7,bars,Feature,0,162,21.5,30.0
+final,V01d,8,bars,Feature,1,162,35.25,35.5
+final,V01d,9,bars,Feature,1,162,65.0,37.25
+final,V01d,10,bars,Feature,1,162,57.75,46.75
+final,V01d,11,bars,Feature,1,162,64.0,49.5
+final,V01d,12,bars,Feature,0,162,28.0,56.5
+final,V01d,13,bars,Feature,0,162,28.0,66.25
+final,V01d,14,bars,Feature,1,162,48.25,63.25
+final,V01d,15,bars,Feature,0,162,64.0,63.25
+final,V01d,16,bars,Feature,1,162,38.25,80.5
+final,V01d,17,bars,Feature,1,162,55.5,74.0
+final,V01d,18,bars,Feature,0,162,70.0,80.5
+final,V22,1,other,Feature,0,20,15.5,6.75
+final,V22,2,other,Feature,0,20,23.0,9.5
+final,V22,3,other,Feature,0,20,36.0,12.25
+final,V22,4,other,Feature,0,20,37.25,21.5
+final,V22,5,other,Feature,0,20,54.5,25.0
+final,V22,6,other,Feature,0,20,46.25,23.5
+final,V22,7,other,Feature,1,20,33.75,30.75
+final,V22,8,other,Feature,0,20,30.0,37.75
+final,V22,9,other,Feature,0,20,56.0,32.5
+final,V22,10,other,Feature,0,20,49.0,34.25
+final,V22,11,other,Feature,0,20,73.5,24.0
+final,V22,12,other,Feature,0,20,35.75,52.75
+final,V22,13,other,Feature,0,20,52.0,53.5
+final,V22,14,other,Feature,0,20,43.0,57.25
+final,V22,15,other,Feature,0,20,64.25,62.75
+final,V22,16,other,Feature,1,20,72.0,60.25
+final,V22,17,other,Feature,0,20,69.5,80.25
+final,Tc453,1,other,Feature,0,9,17.75,17.5
+final,Tc453,2,other,Feature,0,9,34.5,21.75
+final,Tc453,3,other,Feature,0,9,51.0,19.25
+final,Tc453,4,other,Feature,0,9,63.5,21.75
+final,Tc453,5,other,Feature,0,9,46.0,31.25
+final,Tc453,6,other,Feature,0,9,60.25,31.5
+final,Tc453,7,other,Feature,0,9,81.25,10.0
+final,Tc453,8,other,Feature,0,9,24.0,35.5
+final,Tc453,9,other,Feature,0,9,19.0,59.5
+final,Tc453,10,other,Feature,1,9,43.75,66.25
+final,Tc453,11,other,Feature,0,9,52.5,62.75
+final,Tc453,12,other,Feature,0,9,37.75,50.5
+final,Tc453,13,other,Feature,0,9,35.0,77.5

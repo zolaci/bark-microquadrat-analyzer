@@ -1,0 +1,259 @@
+﻿stage,commit,field,target,tone,mark,centred,marks,responses,duplicates,spurious,diamonds_labelled,diamonds_present,diamond_labels
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,single,acrossLenticel,dark,dark,31,36,33,1,1,,,
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,single,acrossLenticel,light,dark,0,36,40,20,20,,,
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,single,acrossLenticel,both,dark,31,36,33,1,1,,,
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,single,acrossLenticel,dark,light,0,36,40,20,20,,,
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,single,acrossLenticel,light,light,31,36,33,1,1,,,
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,single,acrossLenticel,both,light,0,36,40,20,20,,,
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,mixed,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,mixed,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,mixed,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,mixed,dark,light,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,mixed,light,dark,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,lenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,lenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,lenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,acrossLenticel,both,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,acrossLenticel,both,light,0,36,48,24,24,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,acrossLenticel,dark,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,acrossLenticel,dark,light,0,36,48,24,24,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,acrossLenticel,light,dark,0,36,48,24,24,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,plain,acrossLenticel,light,light,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,mixed,both,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,mixed,both,light,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,mixed,dark,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,mixed,dark,light,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,mixed,light,dark,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,lenticel,both,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,lenticel,both,light,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,lenticel,dark,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,acrossLenticel,both,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,acrossLenticel,both,light,0,36,62,28,34,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,acrossLenticel,dark,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,acrossLenticel,dark,light,0,36,62,28,34,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,acrossLenticel,light,dark,0,36,64,31,33,0,12,{}
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,grain,acrossLenticel,light,light,36,36,36,0,0,1,12,"{""ellipse"": 11, ""diamond"": 1}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,single,acrossLenticel,dark,dark,31,36,33,1,1,,,
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,single,acrossLenticel,light,dark,0,36,0,0,0,,,
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,single,acrossLenticel,both,dark,31,36,33,1,1,,,
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,single,acrossLenticel,dark,light,0,36,0,0,0,,,
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,single,acrossLenticel,light,light,31,36,33,1,1,,,
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,single,acrossLenticel,both,light,31,36,33,1,1,,,
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,mixed,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,mixed,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,mixed,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,mixed,dark,light,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,mixed,light,dark,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,lenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,lenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,lenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,acrossLenticel,both,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,acrossLenticel,both,light,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,acrossLenticel,dark,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,plain,acrossLenticel,light,light,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,mixed,both,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,mixed,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,mixed,dark,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,mixed,dark,light,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,mixed,light,dark,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,lenticel,both,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,lenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,lenticel,dark,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,acrossLenticel,both,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,acrossLenticel,both,light,36,36,36,0,0,1,12,"{""ellipse"": 11, ""diamond"": 1}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,acrossLenticel,dark,dark,36,36,36,0,0,0,12,"{""ellipse"": 12}"
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+polarity,ce4efec7bfac2a968e4f33b30ce996dd58718373,grain,acrossLenticel,light,light,36,36,36,0,0,1,12,"{""ellipse"": 11, ""diamond"": 1}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,single,acrossLenticel,dark,dark,30,36,32,1,1,,,
+second,dbd513c1566097d971f5af6871c48a6663343c40,single,acrossLenticel,light,dark,0,36,0,0,0,,,
+second,dbd513c1566097d971f5af6871c48a6663343c40,single,acrossLenticel,both,dark,30,36,32,1,1,,,
+second,dbd513c1566097d971f5af6871c48a6663343c40,single,acrossLenticel,dark,light,0,36,0,0,0,,,
+second,dbd513c1566097d971f5af6871c48a6663343c40,single,acrossLenticel,light,light,30,36,32,1,1,,,
+second,dbd513c1566097d971f5af6871c48a6663343c40,single,acrossLenticel,both,light,30,36,32,1,1,,,
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,mixed,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,mixed,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,mixed,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,mixed,dark,light,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,mixed,light,dark,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,lenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,lenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,lenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,plain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,mixed,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,mixed,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,mixed,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,mixed,dark,light,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,mixed,light,dark,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,lenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,lenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,lenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+second,dbd513c1566097d971f5af6871c48a6663343c40,grain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,single,acrossLenticel,dark,dark,30,36,32,1,1,,,
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,single,acrossLenticel,light,dark,0,36,0,0,0,,,
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,single,acrossLenticel,both,dark,30,36,32,1,1,,,
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,single,acrossLenticel,dark,light,0,36,0,0,0,,,
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,single,acrossLenticel,light,light,30,36,32,1,1,,,
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,single,acrossLenticel,both,light,30,36,32,1,1,,,
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,mixed,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,mixed,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,mixed,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,mixed,dark,light,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,mixed,light,dark,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,lenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,lenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,lenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,plain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,mixed,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,mixed,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,mixed,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,mixed,dark,light,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,mixed,light,dark,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,lenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,lenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,lenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+third,e5c7666953699c5f687c6c76d0b4ea6b9edef0e9,grain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,single,acrossLenticel,dark,dark,32,36,34,1,1,,,
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,single,acrossLenticel,light,dark,0,36,0,0,0,,,
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,single,acrossLenticel,both,dark,32,36,34,1,1,,,
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,single,acrossLenticel,dark,light,0,36,0,0,0,,,
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,single,acrossLenticel,light,light,32,36,34,1,1,,,
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,single,acrossLenticel,both,light,32,36,34,1,1,,,
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,plain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,plain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,plain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,plain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,plain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,plain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,grain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,grain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,grain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,grain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,grain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,grain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,single,acrossLenticel,dark,dark,35,36,35,0,0,,,
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,single,acrossLenticel,light,dark,0,36,0,0,0,,,
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,single,acrossLenticel,both,dark,35,36,35,0,0,,,
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,single,acrossLenticel,dark,light,0,36,0,0,0,,,
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,single,acrossLenticel,light,light,35,36,35,0,0,,,
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,single,acrossLenticel,both,light,35,36,35,0,0,,,
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+smooth,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,mixed,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,mixed,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,mixed,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,mixed,dark,light,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,mixed,light,dark,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,lenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,lenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,lenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,plain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,mixed,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,mixed,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,mixed,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,mixed,dark,light,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,mixed,light,dark,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,mixed,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,lenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,lenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,lenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,lenticel,dark,light,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,lenticel,light,dark,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,lenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+confirm,dcec9e31fecf2470f2ed7ac1afcf68622a85d55f,grain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,single,acrossLenticel,dark,dark,35,36,35,0,0,,,
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,single,acrossLenticel,light,dark,0,36,0,0,0,,,
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,single,acrossLenticel,both,dark,35,36,35,0,0,,,
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,single,acrossLenticel,dark,light,0,36,0,0,0,,,
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,single,acrossLenticel,light,light,35,36,35,0,0,,,
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,single,acrossLenticel,both,light,35,36,35,0,0,,,
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,plain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,plain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,plain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,plain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,plain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,plain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,grain,acrossLenticel,both,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,grain,acrossLenticel,both,light,36,36,36,0,0,12,12,"{""diamond"": 12}"
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,grain,acrossLenticel,dark,dark,36,36,36,0,0,12,12,"{""diamond"": 12}"
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,grain,acrossLenticel,dark,light,0,36,0,0,0,0,12,{}
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,grain,acrossLenticel,light,dark,0,36,0,0,0,0,12,{}
+adjacent,ad38e66454c690e1ed5d33527e6fb56e2a34570a,grain,acrossLenticel,light,light,36,36,36,0,0,12,12,"{""diamond"": 12}"

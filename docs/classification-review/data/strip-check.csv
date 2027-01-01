@@ -1,0 +1,4 @@
+﻿stage,commit,case,sha256,settings,method,pending
+base,a952811c964ce98d654f23f63e8dd6ad9a64d16f,S06,aa25a8d83f6027ca6c3c3b536086b5f0380cea51743e1903c151e0cbfc6416ec,"{""area"": ""whole"", ""target"": ""mixed"", ""tone"": ""both"", ""minMm"": 0.8, ""maxMm"": 80, ""sensitivity"": 50, ""axisDeg"": 0, ""marginMm"": 0, ""useExamples"": true}",strips,7
+fixes,e7d2989e6630d1ff89219b7e9379e464ac29ff2f,S06,aa25a8d83f6027ca6c3c3b536086b5f0380cea51743e1903c151e0cbfc6416ec,"{""area"": ""whole"", ""target"": ""mixed"", ""tone"": ""both"", ""minMm"": 0.8, ""maxMm"": 80, ""sensitivity"": 50, ""axisDeg"": 0, ""marginMm"": 0, ""useExamples"": true}",strips,48
+strip,c547c2bd3cc8a0fbdba60f9edc5d1333d110e2f2,S06,aa25a8d83f6027ca6c3c3b536086b5f0380cea51743e1903c151e0cbfc6416ec,"{""area"": ""whole"", ""target"": ""mixed"", ""tone"": ""both"", ""minMm"": 0.8, ""maxMm"": 80, ""sensitivity"": 50, ""axisDeg"": 0, ""marginMm"": 0, ""useExamples"": true}",strips,7

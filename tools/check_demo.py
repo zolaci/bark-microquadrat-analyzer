@@ -169,7 +169,7 @@ def exercise(browser, url, mobile):
             assert frame.locator(button).is_enabled()
         assert not page.locator(".demo-coach a").count()
         message = page.locator(".demo-coach p").inner_text()
-        assert ("Tesztképek betöltése" if mobile else "Load test images") in message
+        assert ("Tesztképek betöltése" if mobile else "Load test image(s)") in message
         # Check the actual working image and scale saved by each independent tour.
         with page.expect_download() as save:
             activate("#btn-export-session", frame)

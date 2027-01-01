@@ -357,7 +357,11 @@
 #fissure-layers > :nth-child(even) { grid-column: -2; }
 .toggle-row { padding:2px 0; gap:6px; font-size:11px; }
 
-[data-section=export] .btn-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-[data-section=export] .panel-btn { padding:5px; font-size:11px; }
+:is([data-section=export], [data-section=batch-export]) .btn-group {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+}
+[data-section=batch-export] .btn-group { grid-auto-rows:1fr; }
+[data-section=batch-export] .panel-btn { white-space:normal; overflow-wrap:anywhere; min-width:0; }
+:is([data-section=export], [data-section=batch-export]) .panel-btn { padding:5px; font-size:11px; }
 #stats-content:not(:has(h3)) { white-space:pre-wrap; }
 #right-panel [data-section=statistics] { flex-grow:1; }

@@ -97,7 +97,16 @@ def check_batch(browser, url, mobile, *, device=None):
             activate("#pattern-options summary")
         perform("#btn-batch-pattern" if area else "#btn-batch-fissure")
         navigate("results")
-        expand("export")
+        expand("batch-export")
+        grid = page.locator("#collection-export .btn-group")
+        expect(grid).to_be_visible()
+        assert grid.evaluate("""el => {
+            const boxes = Array.from(el.children, b => b.getBoundingClientRect());
+            const [a,b,c,d] = boxes;
+            return boxes.every(r => Math.abs(r.width-a.width)<1 && Math.abs(r.height-a.height)<1) &&
+                a.top === b.top && c.top === d.top && a.left === c.left && b.left === d.left &&
+                a.right <= b.left && a.bottom <= c.top && el.scrollWidth <= el.clientWidth+1;
+        }""")
         files_out = perform("#btn-all-csv", 2)
         files_out.update(perform("#btn-all-bark", 2))
         if mode == "both" and area == "ridge":
@@ -186,11 +195,20 @@ def check_batch(browser, url, mobile, *, device=None):
     expand("image-loading")
     activate("#btn-open-repo")
     activate("#repo-select")
+    activate("#repo-patterns + button")
+    activate("#repo-select")
+    expect(page.locator("#repo-load")).to_be_hidden()
+    assert not page.locator(".repo-list [aria-pressed]").count()
+    activate("#repo-select")
+    expect(page.locator("#repo-load")).to_be_disabled()
     for group in ("patterns", "combined"):
         activate(f"#repo-{group} + button")
     activate("#repo-load")
     expect(page.locator("#file-number")).to_have_text("1 / 2")
     navigate("image")
+    for button in ("#file-next", "#file-prev"):
+        box = page.locator(button).bounding_box()
+        assert min(box["width"], box["height"]) >= (72 if mobile else 64)
     first = page.get_attribute("#file-number", "title")
     activate("#file-next")
     expect(page.locator("#file-number")).to_have_text("2 / 2")

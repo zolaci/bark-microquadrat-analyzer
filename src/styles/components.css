@@ -329,16 +329,18 @@
 #file-switcher:not([hidden]) {
   position:absolute; z-index:6; bottom:14px; left:50%; transform:translateX(-50%);
   display:flex; align-items:center; background:#0e202bed; color:white; border:1px solid #68808d;
-  border-radius:25px; box-shadow:0 2px 6px #0005;
+  border-radius:40px; box-shadow:0 2px 6px #0005;
 }
 #file-switcher button {
   display:grid; place-items:center; background:transparent; color:inherit;
-  border:0; border-radius:50%; cursor:pointer; width:46px; height:46px;
+  border:0; border-radius:50%; padding:0; cursor:pointer; width:64px; height:64px;
 }
 #file-switcher button:hover { color:var(--color-accent-cyan); background:#ffffff18; }
 #file-switcher button:disabled { opacity:.4; cursor:default; }
-#file-switcher svg { width:26px; height:26px; stroke:currentColor; stroke-width:2.4; fill:none; }
-#file-number { font-size:16px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#file-switcher svg { width:42px; height:42px; stroke:currentColor; stroke-width:2.8; stroke-linejoin:round; stroke-linecap:round; fill:none; }
+.compact #file-switcher button { width:72px; height:72px; }
+.compact #file-switcher svg { width:48px; height:48px; }
+#file-number { font-size:20px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .repository .repo-list button[aria-pressed]::before { content:"☐ "; }
 .repository .repo-list button[aria-pressed=true] { border-color:var(--color-accent-cyan); color:var(--color-accent-cyan); }
 .repository .repo-list button[aria-pressed=true]::before { content:"☑ "; }

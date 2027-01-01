@@ -56,10 +56,10 @@
                 <span data-i18n="phone.photo"></span>
               </button>
               <p id="photo-hint" data-i18n="phone.photoHint"></p>
-              <button id="btn-load-raw-panel" class="panel-btn primary" data-i18n="btn.loadRaw">Load image…</button>
-              <button id="btn-load-rectified-panel" class="panel-btn" data-i18n="btn.loadRectified">Load rectified…</button>
-              <button id="btn-load-session-panel" class="panel-btn" data-i18n="btn.loadSession">Load .bark file...</button>
-              <button id="btn-open-repo" class="panel-btn" data-i18n="repo.open">Load test images</button>
+              <button id="btn-load-raw-panel" class="panel-btn primary" data-i18n="btn.loadRaw">Load image(s)...</button>
+              <button id="btn-load-rectified-panel" class="panel-btn" data-i18n="btn.loadRectified">Load rectified image(s)...</button>
+              <button id="btn-load-session-panel" class="panel-btn" data-i18n="btn.loadSession">Load Bark file(s)...</button>
+              <button id="btn-open-repo" class="panel-btn" data-i18n="repo.open">Load test image(s)</button>
             </div>
           </div>
         </section>
@@ -274,7 +274,7 @@
               <polyline points="28,10 32,14 36,10" stroke-dasharray="0"/>
             </svg>
             <span class="drop-title" data-i18n="dropzone.title">Load an image to begin</span>
-            <span class="drop-hint" data-i18n="dropzone.hint">Click "Load image…" or drag a PNG / JPEG file here</span>
+            <span class="drop-hint" data-i18n="dropzone.hint">Click "Load image(s)..." or drag a PNG / JPEG file here</span>
             <span class="drop-formats" data-i18n="dropzone.formats">Supported: PNG, JPEG</span>
           </button>
         </div>
@@ -282,9 +282,9 @@
         <!-- The actual canvas -->
         <canvas id="main-canvas"></canvas>
         <nav id="file-switcher" hidden>
-          <button type="button" id="file-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" id="file-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3l-9 9 9 9"/></svg></button>
           <span id="file-number" aria-live="polite"></span>
-          <button type="button" id="file-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" id="file-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l9 9-9 9"/></svg></button>
         </nav>
         <div id="touch-pointer" hidden>
           <div id="pointer-box" hidden></div>
@@ -426,16 +426,25 @@
         </button>
         <div class="section-body">
           <div class="btn-group vertical" id="export-controls">
-            <button id="btn-export-session" class="panel-btn accent" disabled data-i18n="btn.saveSession">Save .bark session…</button>
+            <button id="btn-export-session" class="panel-btn accent" disabled data-i18n="btn.saveSession">Save Bark file...</button>
             <button id="btn-export-csv-panel" class="panel-btn success" disabled data-i18n="btn.exportCsv">Export CSV…</button>
             <button id="btn-export-canvas" class="panel-btn" disabled data-i18n="btn.exportCanvas">Save canvas as PNG…</button>
             <button id="btn-merge-csv" class="panel-btn" data-i18n="btn.mergeCsv">CSV merger…</button>
-            <div class="btn-group vertical" id="collection-export" hidden>
-              <button class="panel-btn" id="btn-all-png" data-i18n="files.png">Save all PNGs</button>
-              <button class="panel-btn" id="btn-all-bark" data-i18n="files.bark">Save all .bark files</button>
-              <button class="panel-btn" id="btn-all-csv" data-i18n="files.csv">Save all CSVs</button>
-              <button class="panel-btn" id="btn-merged-csv" data-i18n="files.merged">Save merged CSV</button>
-            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="collection-export" class="collapsible-section" data-section="batch-export" hidden>
+        <button class="section-header" aria-expanded="true">
+          <span class="section-arrow">▼</span>
+          <span data-i18n="files.export">Batch export</span>
+        </button>
+        <div class="section-body">
+          <div class="btn-group vertical">
+            <button class="panel-btn" id="btn-all-png" data-i18n="files.png">Save all PNGs</button>
+            <button class="panel-btn" id="btn-all-bark" data-i18n="files.bark">Save all Bark files</button>
+            <button class="panel-btn" id="btn-all-csv" data-i18n="files.csv">Save all CSVs</button>
+            <button class="panel-btn" id="btn-merged-csv" data-i18n="files.merged">Save merged CSV</button>
           </div>
         </div>
       </section>

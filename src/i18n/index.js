@@ -4,7 +4,7 @@
  * Usage:
  *   import { t, setLanguage, getLanguage, onLanguageChange } from './i18n/index.js';
  *
- *   t('btn.loadRaw')                   → "Load image…" (or Hungarian equivalent)
+ *   t('btn.loadRaw')                   → "Load image(s)..." (or Hungarian equivalent)
  *   t('toast.imageLoaded', { filename: 'bark.png' }) → "Image loaded: bark.png"
  *
  * Design decisions:

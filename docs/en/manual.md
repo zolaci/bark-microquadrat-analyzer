@@ -1,6 +1,6 @@
 # Bark Microquadrat Analyzer 1.0 · User manual
 
-A microquadrat is a small, measured area of bark. Use 4/a. Fissure analysis to map cracks (fissures), raised strips (ridges) and sloping surfaces (sides). Use 4/b. Pattern analysis to count and describe individual features such as lenticels or knobs. Both tools use the same picture and scale. You can use either one on its own or save both sets of results in one .bark session.
+A microquadrat is a small, measured area of bark. Use 4/a. Fissure analysis to map cracks (fissures), raised strips (ridges) and sloping surfaces (sides). Use 4/b. Pattern analysis to count and describe individual features such as lenticels or knobs. Both tools use the same picture and scale. You can use either one on its own or save both sets of results in one Bark file.
 
 Which part of the bark are you studying?
 
@@ -36,7 +36,7 @@ In the Pattern analysis demo, look for long dark marks running across the trunk.
 
 The Combined analysis demo opens a 10 cm silver birch photo (*Betula pendula*). Select Reddish-brown and enable Side analysis in 4/a. Compare the green ridges with the pale bark. In 4/b choose Ridges only, then Transverse lenticels under Advanced settings. Review the outlines with Patch inspector. Density refers to 100 cm² of ridge surface in the photo. The CSV row includes both analyses.
 
-Each demo ends with the export tools. Save a .bark file here to keep your practice results. After finishing, choose Image loading → Load test images for more free examples.
+Each demo ends with the export tools. Save a Bark file here to keep your practice results. After finishing, choose Image loading → Load test image(s) for more free examples.
 
 For your own measurements, use a photo without added outlines or coloured labels. Save your current work before opening another file.
 
@@ -88,17 +88,17 @@ Use a field sheet or a mobile form. Check the tree ID, species, position, diamet
 
 On a phone, choose Workflow → Image loading → Take photo. Allow access to the camera. The app requests the rear camera and shows a live preview. It uses no microphone. Include the bark and, if possible, two reference scales. Choose Capture photo, then check that the printed divisions are sharp. Retake lets you try again. Use photo opens the picture locally without a preset width. Close with × to keep your current work.
 
-If the live preview is blocked in Chrome on Android, tap the site controls beside the address and check Permissions → Camera. Also check Android Settings → Apps → Chrome → Permissions → Camera. Allow access and choose Try again. If a browser cannot show a live preview, choose Use phone camera app. Depending on the phone, this can open a camera or a file chooser. You can also take a photo separately and choose Load image to select it from the gallery.
+If the live preview is blocked in Chrome on Android, tap the site controls beside the address and check Permissions → Camera. Also check Android Settings → Apps → Chrome → Permissions → Camera. Allow access and choose Try again. If a browser cannot show a live preview, choose Use phone camera app. Depending on the phone, this can open a camera or a file chooser. You can also take a photo separately and choose Load image(s)... to select it from the gallery.
 
 Use Rectification to calibrate a new photo before analysis. The app opens images up to 25 megapixels and analyzes up to 13 megapixels. If a capture is too large, use the standard camera resolution or crop the photo while keeping the reference markings in view.
 
-For a field photo with reference scales, choose Load image or drop the file on the canvas. For a straightened photo with known width, choose Load rectified and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the reference scale step.
+For a field photo with reference scales, choose Load image(s)... or drop the file on the canvas. For a straightened photo with known width, choose Load rectified image(s)... and enter the real width of the whole picture in centimetres. For example, enter 10 if the left and right edges are 10 cm apart. Skip the reference scale step.
 
-Choose Load .bark file... to restore a saved picture, its scale and available results. You can also drop a .bark file on the canvas.
+Choose Load Bark file(s)... to restore a saved picture, its scale and available results. You can also drop a Bark file on the canvas.
 
 To open several files at once, select them together. Use the canvas arrows to switch pictures. Section 12 explains batch analysis and export.
 
-Load test images lists the samples included with the application. Start with a field photograph to practise rectification. For a ready-to-measure example, choose a photo under 4/a. Fissure analysis, 4/b. Pattern analysis or 4/a + 4/b. Combined bark. All three groups open at a calibrated width of 10 cm. Check the settings and start the analysis when ready.
+Load test image(s) lists the samples included with the application. Start with a field photograph to practise rectification. For a ready-to-measure example, choose a photo under 4/a. Fissure analysis, 4/b. Pattern analysis or 4/a + 4/b. Combined bark. All three groups open at a calibrated width of 10 cm. Check the settings and start the analysis when ready.
 
 A label such as *Quercus cerris*, DBH=47 cm gives the species and the trunk diameter at breast height (DBH). The diameter identifies the tree. The image width sets the measurement scale. A tree can appear in both the field and the rectified groups.
 
@@ -134,7 +134,7 @@ Drag with the left button when no tool is active, or use the middle button. Drag
 
 ## 5. Straighten a field photograph
 
-Open Rectification and choose Trace first scale. If you have two scales, start with the upper one. Click along the graduations in order, following any bend, then right-click or choose Finish trace. Box zoom pauses the trace. Choose Resume trace to continue from the last point. If you save a .bark file partway through tracing, reopen it to continue from the last point. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Choose Clear current or last scale to start that scale again.
+Open Rectification and choose Trace first scale. If you have two scales, start with the upper one. Click along the graduations in order, following any bend, then right-click or choose Finish trace. Box zoom pauses the trace. Choose Resume trace to continue from the last point. If you save a Bark file partway through tracing, reopen it to continue from the last point. Check that the numbered points follow the graduations. Adjust sensitivity and redraw if needed. Choose Clear current or last scale to start that scale again.
 
 On a sharp phone photo the detector may pick up the small millimetre divisions too. The numbers beside the marks show their order. Each gap must represent the same physical distance. For centimetre marks, trace across the long divisions where the shorter lines end. If there are still too many marks, tap a lower sensitivity and trace again. Check each scale for missing or extra marks before calibration.
 
@@ -148,13 +148,13 @@ Choose Trace lower scale and repeat the steps in the same direction, starting at
 
 Use a flexible horizontal scale that follows the curvature of the trunk. Trace and calibrate it as above. Use at least two marks and include the full length bordering the sample. Choose Rectify with one scale… and select the side containing the bark. Choose above or below the scale. Use the directions as you see the photo, even if you traced backwards. Cancel returns to the calibrated scale.
 
-The app straightens the marked edge and keeps the widest strip that fits inside the photo along its full length. Crop out any remaining frame or background. Check the green frame against another known length if possible. The app cannot measure how perspective changes away from this edge. Tilt and trunk curvature can bias lengths, areas and densities. Use two scales for comparisons whenever possible. Statistics and saved .bark sessions retain the warning. The CSV Rectification field records the selected side, for example single_scale_below.
+The app straightens the marked edge and keeps the widest strip that fits inside the photo along its full length. Crop out any remaining frame or background. Check the green frame against another known length if possible. The app cannot measure how perspective changes away from this edge. Tilt and trunk curvature can bias lengths, areas and densities. Use two scales for comparisons whenever possible. Statistics and saved Bark files retain the warning. The CSV Rectification field records the selected side, for example single_scale_below.
 
 Set image width is also available for an already straight picture. Changing the scale after analysis clears results when confirmed. Save a session first.
 
 ## 6. Crop and record the sample
 
-In Cropping, draw a rectangle around the bark you want to keep. Alternatively, enter top and bottom margins in millimetres and apply them. Zero margins leave the image unchanged. A real crop clears reference marks and measurements after confirmation when needed. Undo last crop restores the preceding image, reference marks, analysis and depths. Save a .bark file to keep work on reference scales between visits. Exclude reference scales, labels and background. Crop before measuring because changing the picture clears results.
+In Cropping, draw a rectangle around the bark you want to keep. Alternatively, enter top and bottom margins in millimetres and apply them. Zero margins leave the image unchanged. A real crop clears reference marks and measurements after confirmation when needed. Undo last crop restores the preceding image, reference marks, analysis and depths. Save a Bark file to keep work on reference scales between visits. Exclude reference scales, labels and background. Crop before measuring because changing the picture clears results.
 
 Choose Add metadata to record sample ID, species, circumference, diameter at breast height (DBH), bark thickness, orientation and comments. In Metadata, enter either DBH or circumference in centimetres. The other field updates automatically. Choose Save to keep the entries or Cancel to discard them. Check orientation when importing older sessions.
 
@@ -208,7 +208,7 @@ In Advanced settings choose a Target. Try Diamond-like lenticels for pointed mar
 
 For smooth striped bark choose Stripe. Start with Light and try Dark if the stripes are shaded. Check the visible stripe width, direction and cover. For broad flakes on plane trees choose Plate. For overlapping spruce flakes choose Scale and inspect the seams between neighbours. These three searches use the visible pattern at the scale of the frame. The length fields are inactive. Partial objects touch a boundary and are excluded from complete-object size averages. The visible portions still contribute to cover.
 
-These targets leave the fissure analysis unchanged. Save a separate .bark file before switching surface types. Fine texture and peeling edges can trigger many suggestions on smooth bark. Review the outlines before reporting counts.
+These targets leave the fissure analysis unchanged. Save a separate Bark file before switching surface types. Fine texture and peeling edges can trigger many suggestions on smooth bark. Review the outlines before reporting counts.
 
 Open a rectified photo with a known width. Open 4/b. Pattern analysis, leave Analysis area at Microquadrat and choose Run pattern analysis. This works independently of 4/a. You can start without adjusting settings or marking examples.
 
@@ -225,7 +225,7 @@ For *Betula pendula* and *Ulmus pumila* try Reddish-brown with Side analysis. On
 
 For *Broussonetia papyrifera* try the same tone without sides. Choose Fissures only and Reddish-brown lenticels. This tests the hypothesis that these marks lie in the grooved zones of this photograph. The paper also describes smooth, patterned bark in this species. Check the classification on each specimen.
 
-Turn on Analysed area to check the sampling surface. Counts use centres within the chosen class and margin. Only the overlap of outlines with that area contributes to cover. Clipped outlines are excluded from shape averages. Density uses that area, so record the area choice when comparing samples. Save a separate .bark file before changing the search area.
+Turn on Analysed area to check the sampling surface. Counts use centres within the chosen class and margin. Only the overlap of outlines with that area contributes to cover. Clipped outlines are excluded from shape averages. Density uses that area, so record the area choice when comparing samples. Save a separate Bark file before changing the search area.
 
 The search looks for repeating colour differences, textured patches, long transverse marks or local differences in brightness. Statistics shows the method used. Compare the yellow outlines with the bark, especially where features touch or meet the edge of the photo. The automatic results are ready to view or export. On a phone, open Results to see Statistics.
 
@@ -267,11 +267,11 @@ Reject keeps a record as a possible example. Turn on Rejected in View & Overlays
 
 ## 11. Save, export or start again
 
-Save .bark session keeps the image, scale, settings and results from both analyses, including the class masks, pattern outlines and review decisions. Reopening the file recalculates the pattern measurements from those records. Earlier sessions without a pattern summary still open. Keep the original photograph separately. Save canvas as PNG captures the current view, frame and visible overlays.
+Save Bark file... keeps the image, scale, settings and results from both analyses, including the class masks, pattern outlines and review decisions. Reopening the file recalculates the pattern measurements from those records. Earlier sessions without a pattern summary still open. Keep the original photograph separately. Save canvas as PNG captures the current view, frame and visible overlays.
 
 Export CSV saves one row per sample. You get fissure measurements after 4/a, pattern measurements after 4/b, or both sets of columns when both analyses are present. Switching overlays does not change the export. CSV merger combines compatible files and leaves unavailable fields blank.
 
-Pattern columns include the analysis area, settings, counts, cover and shape measurements. Pattern_count includes pending and accepted observations. Pattern_reviewed_count counts accepted observations in the frame. For individual outlines and decisions, save the .bark session. A blank measurement is different from a measured zero.
+Pattern columns include the analysis area, settings, counts, cover and shape measurements. Pattern_count includes pending and accepted observations. Pattern_reviewed_count counts accepted observations in the frame. For individual outlines and decisions, save the Bark file. A blank measurement is different from a measured zero.
 
 Clear image empties the workspace. Save before clearing, replacing a picture or closing the tab.
 
@@ -279,9 +279,9 @@ Clear image empties the workspace. Save before clearing, replacing a picture or 
 
 ### Open a set and compare pictures
 
-Choose two or more files in the same file picker, or drop them together on the canvas. You can mix photographs and .bark sessions. For several rectified photos, choose Load rectified… and enter the real width shared by the photos. Each .bark file keeps its saved scale. If the photographs have different widths, load them as ordinary images and calibrate each separately.
+Choose two or more files in the same file picker, or drop them together on the canvas. You can mix photographs and Bark files. For several rectified photos, choose Load rectified image(s)... and enter the real width shared by the photos. Each Bark file keeps its saved scale. If the photographs have different widths, load them as ordinary images and calibrate each separately.
 
-To practise, choose Load test images → Select multiple. Select two rectified samples, then choose Open selected. You can select pictures from different groups. Opening them starts no analysis.
+To practise, choose Load test image(s) → Select multiple. Select two rectified samples, then choose Open selected. Tap a selected picture again to deselect it. Choose Select one to clear the selection and return to opening one picture at a time. You can select pictures from different groups. Opening them starts no analysis.
 
 Use the arrows on the canvas to move through the files. The counter shows your position. On a phone, the arrows change the picture and swiping changes the page. The usual Run analysis and Run pattern analysis buttons affect only the visible picture. Switch back to check its settings, measurements, overlays or corrections.
 
@@ -297,7 +297,7 @@ Save any work you want to keep before repeating an analysis. Each batch pattern 
 
 ### Save the set
 
-In Export options, Save all PNGs fits each full picture with its visible layers in the frame. Save all .bark files keeps a separate editable session for each picture. Save all CSVs creates a separate table per analysed picture. Save merged CSV creates one table with one row per analysed picture, in opening order. Pictures without results are listed and skipped for CSV.
+In Export options, Save all PNGs fits each full picture with its visible layers in the frame. Save all Bark files keeps a separate editable session for each picture. Save all CSVs creates a separate table per analysed picture. Save merged CSV creates one table with one row per analysed picture, in opening order. Pictures without results are listed and skipped for CSV.
 
 Allow multiple downloads if the browser asks. If any file is missing, select its name in the completion window before closing it. The files are kept in the current tab until you close or replace the set. Save before leaving the page.
 
@@ -311,4 +311,4 @@ Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark 
 
 Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark Microquadrat Analyzer 1.0.
 
-Choose Bug Report in the top bar to open your default email app. Describe what happened and how to reproduce it. If you have an image open, choose Download .bark in the analyzer and attach the downloaded file to the email. It contains the image, measurements, metadata and notes. Check these before sending. You can also send the report without an attachment.
+Choose Bug Report in the top bar to open your default email app. Describe what happened and how to reproduce it. If you have an image open, choose Download Bark file in the analyzer and attach the downloaded file to the email. It contains the image, measurements, metadata and notes. Check these before sending. You can also send the report without an attachment.

@@ -73,9 +73,15 @@ export function chooseRepositoryFile() {
           submit.disabled = !selected.size;
         }
         choose.onclick = () => {
-          choose.hidden = true;
-          submit.hidden = false;
-          for (const button of list.querySelectorAll('button')) button.setAttribute('aria-pressed', 'false');
+          const multiple = submit.hidden;
+          submit.hidden = !multiple;
+          choose.textContent = t(multiple ? 'files.single' : 'files.choose');
+          selected.clear();
+          status.textContent = '';
+          for (const button of list.querySelectorAll('button')) {
+            if (multiple) button.setAttribute('aria-pressed', 'false');
+            else button.removeAttribute('aria-pressed');
+          }
           update();
         };
         submit.onclick = () => open([...selected]);

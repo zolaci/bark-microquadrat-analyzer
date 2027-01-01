@@ -1,6 +1,6 @@
 # Bark Microquadrat Analyzer 1.0 · Felhasználói kézikönyv
 
-A mikrokvadrát a kéreg egy kis, ismert méretű mintaterülete. A 4/a. Barázdaelemzés részben a barázdákat, a kiemelkedő ormókat és a lejtős oldalakat térképezheti fel. A 4/b. Mintázatelemzés részben az egyes képleteket, például a paraszemölcsöket és a dudorokat számolhatja meg és mérheti meg. A két elemzés ugyanazt a képet és léptéket használja. Külön is elvégezheti őket, az eredményeket pedig közös .bark fájlba mentheti.
+A mikrokvadrát a kéreg egy kis, ismert méretű mintaterülete. A 4/a. Barázdaelemzés részben a barázdákat, a kiemelkedő ormókat és a lejtős oldalakat térképezheti fel. A 4/b. Mintázatelemzés részben az egyes képleteket, például a paraszemölcsöket és a dudorokat számolhatja meg és mérheti meg. A két elemzés ugyanazt a képet és léptéket használja. Külön is elvégezheti őket, az eredményeket pedig közös Bark fájlba mentheti.
 
 Melyik kéregjelleget vizsgálja?
 
@@ -36,7 +36,7 @@ A Mintázatelemzés bemutatóban keresse meg a törzsön keresztben futó, hossz
 
 A Kombinált elemzés bemutatóban a bibircses nyír (*Betula pendula*) 10 cm széles képén dolgozhat. A 4/a lépésben válassza a Vörösesbarna tónust és kapcsolja be az oldalelemzést. Hasonlítsa össze a zöld ormókat a világos kéreggel. A 4/b lépésben válassza a Csak az ormók lehetőséget, majd a Speciális beállításoknál a Keresztirányú paraszemölcsöket. A foltvizsgálóval ellenőrizze a körvonalakat. A sűrűség a képen mért 100 cm² ormófelületre vonatkozik. A CSV egy sorában mindkét elemzés szerepel.
 
-Mind a négy bemutató végén megjelennek az exportálási lehetőségek. Ha meg szeretné őrizni a gyakorlás eredményét, mentse .bark fájlba. A bemutató után a Kép betöltése → Tesztképek betöltése gombbal további ingyenes mintákat nyithat meg.
+Mind a négy bemutató végén megjelennek az exportálási lehetőségek. Ha meg szeretné őrizni a gyakorlás eredményét, mentse Bark fájlba. A bemutató után a Kép betöltése → Tesztképek betöltése gombbal további ingyenes mintákat nyithat meg.
 
 Saját méréshez olyan fényképet használjon, amelyen nincsenek hozzáadott körvonalak vagy színes jelölések. Másik fájl megnyitása előtt mentse munkáját.
 
@@ -88,13 +88,13 @@ Használjon terepi adatlapot vagy mobilűrlapot. Ellenőrizze a faazonosítót, 
 
 Telefonon válassza a Lépések → Kép betöltése → Fénykép készítése lehetőséget. Engedélyezze a kamera használatát. Az alkalmazás a hátlapi kamera élőképét kéri, a mikrofont nem használja. A kéreg mellett lehetőleg mindkét referenciaskála férjen a képbe. Koppintson a Felvétel készítése gombra, majd ellenőrizze az osztásjelek élességét. Az Új felvétel gombbal megismételheti a fényképezést. A Kép használata gomb a készüléken, előre megadott szélesség nélkül nyitja meg a képet. A × gombbal az eddigi munkája megőrzésével léphet ki.
 
-Ha androidos telefonon a Chrome letiltotta az élőképet, koppintson a címsorban a webhely beállításaira, és ellenőrizze az Engedélyek → Kamera beállítást. Az Android Beállítások → Alkalmazások → Chrome → Engedélyek → Kamera menüpontját is ellenőrizze. Engedélyezze a hozzáférést, majd koppintson az Újrapróbálás gombra. Ha nincs élőkép, válassza a Telefon kamerája gombot. A készüléktől függően a kamera vagy a fájlválasztó nyílik meg. Külön is készíthet fényképet, majd a Kép betöltése gombbal kiválaszthatja a galériából.
+Ha androidos telefonon a Chrome letiltotta az élőképet, koppintson a címsorban a webhely beállításaira, és ellenőrizze az Engedélyek → Kamera beállítást. Az Android Beállítások → Alkalmazások → Chrome → Engedélyek → Kamera menüpontját is ellenőrizze. Engedélyezze a hozzáférést, majd koppintson az Újrapróbálás gombra. Ha nincs élőkép, válassza a Telefon kamerája gombot. A készüléktől függően a kamera vagy a fájlválasztó nyílik meg. Külön is készíthet fényképet, majd a Képek betöltése gombbal kiválaszthatja a galériából.
 
 Elemzés előtt kalibrálja az új felvételt a Rektifikáció részben. A program legfeljebb 25 megapixeles képet nyit meg, és legfeljebb 13 megapixeles képet elemez. Túl nagy kép esetén válassza a kamera normál felbontását, vagy vágja körbe a képet úgy, hogy az osztásjelek megmaradjanak.
 
-Két referenciaskálát tartalmazó terepi felvételhez kattintson a Kép betöltése gombra, vagy húzza a fájlt a vászonra. Ha a fénykép már rektifikált, vagyis a perspektivikus torzítást már javították, válassza a Rektifikált kép betöltése lehetőséget. Adja meg a teljes kép valós szélességét centiméterben. Ha a két széle között 10 cm a távolság, írjon be 10-et. A referenciaskálás lépés kimarad.
+Két referenciaskálát tartalmazó terepi felvételhez kattintson a Képek betöltése gombra, vagy húzza a fájlt a vászonra. Ha a fénykép már rektifikált, vagyis a perspektivikus torzítást már javították, válassza a Rektifikált képek betöltése lehetőséget. Adja meg a teljes kép valós szélességét centiméterben. Ha a két széle között 10 cm a távolság, írjon be 10-et. A referenciaskálás lépés kimarad.
 
-A .bark fájl betöltése... gombbal visszakapja a mentett képet, a léptéket és az eredményeket. A fájlt a vászonra is húzhatja.
+A Bark fájlok betöltése... gombbal visszakapja a mentett képet, a léptéket és az eredményeket. A fájlt a vászonra is húzhatja.
 
 Több fájlt együtt is kijelölhet. A vásznon megjelenő nyilakkal válthat a képek között. A tömbösített elemzést és a mentést a 12. fejezet ismerteti.
 
@@ -134,7 +134,7 @@ Ha nincs kiválasztott eszköz, a bal egérgombbal húzhatja a képet. A közép
 
 ## 5. Terepi kép rektifikálása
 
-A Rektifikáció részben válassza az Első skála kijelölése gombot. Két skála esetén kezdje a felsővel. A referenciaskála mentén egymás után kattintva kövesse az ívét is. Jobb kattintással vagy a Kijelölés kész gombbal fejezze be. A téglalapos nagyítás szünetelteti a kijelölést. A Kijelölés folytatása gombbal az utolsó ponttól haladhat tovább. Ha közben .bark fájlba menti a munkát, megnyitás után az utolsó ponttól folytathatja a kijelölést. Ellenőrizze, hogy a számozott pontok az osztásjeleken vannak-e. Szükség esetén állítsa az érzékenységet, törölje az aktív referenciaskálát és rajzolja újra.
+A Rektifikáció részben válassza az Első skála kijelölése gombot. Két skála esetén kezdje a felsővel. A referenciaskála mentén egymás után kattintva kövesse az ívét is. Jobb kattintással vagy a Kijelölés kész gombbal fejezze be. A téglalapos nagyítás szünetelteti a kijelölést. A Kijelölés folytatása gombbal az utolsó ponttól haladhat tovább. Ha közben Bark fájlba menti a munkát, megnyitás után az utolsó ponttól folytathatja a kijelölést. Ellenőrizze, hogy a számozott pontok az osztásjeleken vannak-e. Szükség esetén állítsa az érzékenységet, törölje az aktív referenciaskálát és rajzolja újra.
 
 Éles telefonos felvételen a program a milliméteres beosztást is felismerheti. A jelek melletti számok a sorrendet mutatják. Két szomszédos jel között mindenütt ugyanakkora valós távolság legyen. Ha centiméterenként szeretne jelet, ott húzza a vonalat, ahová már csak a hosszú osztásjelek érnek. Ha még mindig túl sok a jel, koppintással csökkentse az érzékenységet, majd rajzolja újra a vonalat. Kalibrálás előtt minden skálán ellenőrizze, hogy nincs-e hiányzó vagy felesleges jel.
 
@@ -148,13 +148,13 @@ Azonos nullpontból indulva, azonos irányban haladva ismételje meg a lépések
 
 A törzs görbületét követő, vízszintes, hajlékony skála szükséges. A fenti módon jelölje ki és kalibrálja. Legalább két osztásjel szükséges. A minta melletti teljes szakaszt jelölje ki. Válassza a Rektifikálás egy skálával… gombot, majd a mintát tartalmazó oldalt. A skála alatti vagy feletti területet tarthatja meg. A fényképen látható helyzet számít, a kijelölés iránya közömbös. A Mégse gombbal visszatérhet a kalibrált skálához.
 
-A program kiegyenesíti a kijelölt szélt, és a legszélesebb olyan sávot tartja meg, amely teljes hosszában elfér a képen. Vágja le a keret és a háttér maradványait. Ha lehet, ellenőrizze a zöld keret beosztását egy másik ismert hosszon. Egyetlen skálából nem mérhető a perspektíva változása a skálától távolodva. A ferde felvétel és a törzs görbülete torzíthatja a hosszt, a területet és a sűrűséget. Összehasonlításhoz lehetőleg használjon két skálát. A figyelmeztetés a statisztikában és a mentett .bark munkamenetben is megmarad. A CSV Rectification mezője a választott oldalt jelzi, például single_scale_below.
+A program kiegyenesíti a kijelölt szélt, és a legszélesebb olyan sávot tartja meg, amely teljes hosszában elfér a képen. Vágja le a keret és a háttér maradványait. Ha lehet, ellenőrizze a zöld keret beosztását egy másik ismert hosszon. Egyetlen skálából nem mérhető a perspektíva változása a skálától távolodva. A ferde felvétel és a törzs görbülete torzíthatja a hosszt, a területet és a sűrűséget. Összehasonlításhoz lehetőleg használjon két skálát. A figyelmeztetés a statisztikában és a mentett Bark fájlban is megmarad. A CSV Rectification mezője a választott oldalt jelzi, például single_scale_below.
 
 Már javított képen a képszélességet külön is megadhatja. A lépték utólagos módosítása jóváhagyás után törli az eredményeket. Előtte mentsen munkamenetet.
 
 ## 6. Kivágás és mintaadatok
 
-A Vágás részben rajzoljon téglalapot a megtartandó kéreg köré, vagy adja meg a felső és alsó margót milliméterben, majd alkalmazza a vágást. Ha mindkét margó nulla, a kép változatlan marad. A vágás törli a mérési eredményeket és a referenciaskálákat. A legutóbbi vágás visszavonásával a kép, a skálák, az elemzés és a mélységadatok is visszaállnak. Ha később folytatná a skálák szerkesztését, mentsen .bark fájlt. Hagyja ki a referenciaskálákat, feliratokat és a hátteret. A vágást a mérés előtt végezze el, mert a kép módosítása törli az eredményeket.
+A Vágás részben rajzoljon téglalapot a megtartandó kéreg köré, vagy adja meg a felső és alsó margót milliméterben, majd alkalmazza a vágást. Ha mindkét margó nulla, a kép változatlan marad. A vágás törli a mérési eredményeket és a referenciaskálákat. A legutóbbi vágás visszavonásával a kép, a skálák, az elemzés és a mélységadatok is visszaállnak. Ha később folytatná a skálák szerkesztését, mentsen Bark fájlt. Hagyja ki a referenciaskálákat, feliratokat és a hátteret. A vágást a mérés előtt végezze el, mert a kép módosítása törli az eredményeket.
 
 A Metaadatok hozzáadása gombbal adja meg a minta azonosítóját, a fajt, a törzskerületet, a mellmagassági átmérőt (DBH), a kéregvastagságot, a tájolást és a megjegyzéseket. A Metaadatok ablakban adja meg a DBH-t vagy a törzskerületet centiméterben. A másik mezőt a program automatikusan kitölti. A Mentés gombbal rögzítheti, a Mégse gombbal elvetheti a módosításokat. Régebbi munkamenetnél ellenőrizze a tájolást.
 
@@ -208,7 +208,7 @@ A speciális beállítások között válassza ki a vizsgált képletet. Hegyes 
 
 Sima, csíkos kérgen válassza a Csík lehetőséget. Kezdje a világos csíkokkal, majd szükség esetén keressen sötét csíkokat. Ellenőrizze a látható szélességet, az irányt és a borítást. A platán nagy lemezeihez a Kéreglemez, a lucfenyő átfedő pikkelyeihez a Kéregpikkely beállítást használja. Ellenőrizze a szomszédos pikkelyek határát. E három keresés a képmérethez viszonyít, a hosszkorlátok inaktívak. A képszélen levágott foltok látható része beleszámít a borításba, de a teljes képletek átlagméretébe nem.
 
-Ezek a vizsgálatok nem változtatják meg a barázdaelemzést. A képlettípus váltása előtt mentsen külön .bark fájlt. Sima kérgen is sok téves javaslatot okozhat a finom mintázat vagy a leváló kéreg széle. A darabszám közlése előtt ellenőrizze a körvonalakat.
+Ezek a vizsgálatok nem változtatják meg a barázdaelemzést. A képlettípus váltása előtt mentsen külön Bark fájlt. Sima kérgen is sok téves javaslatot okozhat a finom mintázat vagy a leváló kéreg széle. A darabszám közlése előtt ellenőrizze a körvonalakat.
 
 Töltsön be egy ismert szélességű rektifikált képet. Nyissa meg a 4/b. Mintázatelemzés részt, hagyja a Vizsgálati terület mezőt a Mikrokvadrát értéken, és indítsa el a mintázatelemzést. Ehhez nem kell elvégeznie a 4/a lépést, és nem szükséges előre példákat jelölnie.
 
@@ -225,7 +225,7 @@ A *Betula pendula* és az *Ulmus pumila* képén próbálja ki a Vörösesbarna 
 
 A *Broussonetia papyrifera* képén ugyanezt a tónust próbálja ki az oldalak elemzése nélkül. Válassza a Csak a barázdák és a Vörösesbarna paraszemölcsök beállítást. Így ellenőrizhető az a feltevés, hogy ezen a képen a képletek a barázdált részekre esnek. A tanulmány ennél a fajnál mintázott sima kérget is leír. Minden egyed besorolását külön ellenőrizze.
 
-A Vizsgált terület réteggel ellenőrizze a mintaterületet. Csak a kiválasztott osztályba és a margón belülre eső középpontok számítanak. A borításhoz a körvonalak területének ide eső részét vesszük figyelembe. A csonka körvonalak kimaradnak az alakátlagokból. A sűrűség a kiválasztott területre vonatkozik. Összehasonlításhoz jegyezze fel a választást. Területváltás előtt mentsen külön .bark fájlt.
+A Vizsgált terület réteggel ellenőrizze a mintaterületet. Csak a kiválasztott osztályba és a margón belülre eső középpontok számítanak. A borításhoz a körvonalak területének ide eső részét vesszük figyelembe. A csonka körvonalak kimaradnak az alakátlagokból. A sűrűség a kiválasztott területre vonatkozik. Összehasonlításhoz jegyezze fel a választást. Területváltás előtt mentsen külön Bark fájlt.
 
 A program ismétlődő színfoltokat, mintázott felületű képleteket, hosszú keresztirányú képleteket vagy helyi fényességkülönbségeket keres. Az alkalmazott módszert a Statisztika részben találja. Hasonlítsa össze a sárga körvonalakat a kéreggel, különösen az összeérő képleteknél és a kép szélein. Az automatikus eredmények azonnal megtekinthetők és menthetők. Telefonon az Eredmények lapon találja a statisztikát.
 
@@ -267,11 +267,11 @@ Az elvetett találat ellenpéldaként megmarad. A Nézet és rétegek részben a
 
 ## 11. Mentés és újrakezdés
 
-A .bark munkamenet megőrzi a képet, a léptéket, a beállításokat és mindkét elemzés eredményeit, így az osztályok térképét, a képletek körvonalait és az ellenőrzés során hozott döntéseket is. Megnyitáskor a program ezekből újraszámítja a mintázat mutatóit. A korábbi, mintázati összesítést még nem tartalmazó munkamenetek is megnyithatók. Az eredeti fényképet külön őrizze meg. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti.
+A Bark fájl megőrzi a képet, a léptéket, a beállításokat és mindkét elemzés eredményeit, így az osztályok térképét, a képletek körvonalait és az ellenőrzés során hozott döntéseket is. Megnyitáskor a program ezekből újraszámítja a mintázat mutatóit. A korábbi, mintázati összesítést még nem tartalmazó munkamenetek is megnyithatók. Az eredeti fényképet külön őrizze meg. A vászon PNG-ként mentése az aktuális nézetet, keretet és bekapcsolt rétegeket rögzíti.
 
 A CSV exportálása mintánként egy sort ment. A 4/a után a barázdaelemzés, a 4/b után a mintázatelemzés oszlopait tartalmazza. Ha mindkettőt elvégezte, mindkét eredmény ugyanabba a sorba kerül. A rétegek láthatósága nem módosítja az exportot. A CSV összefűzése az összeillő fájlokat egyesíti, és üresen hagyja a hiányzó mezőket.
 
-A mintázat oszlopai közé tartozik a vizsgált terület, a keresés beállításai, a darabszám, a borítás és az alak szerinti eloszlás. A Pattern_count az elfogadott és függőben lévő, a Pattern_reviewed_count csak az elfogadott képleteket számolja a kereten belül. Az egyedi körvonalak és döntések megőrzéséhez mentse a .bark munkamenetet. Az üres mező különbözik a mért nullától.
+A mintázat oszlopai közé tartozik a vizsgált terület, a keresés beállításai, a darabszám, a borítás és az alak szerinti eloszlás. A Pattern_count az elfogadott és függőben lévő, a Pattern_reviewed_count csak az elfogadott képleteket számolja a kereten belül. Az egyedi körvonalak és döntések megőrzéséhez mentse a Bark fájlt. Az üres mező különbözik a mért nullától.
 
 A kép törlése kiüríti a munkaterületet. Törlés, képcsere vagy a lap bezárása előtt mentsen.
 
@@ -279,9 +279,9 @@ A kép törlése kiüríti a munkaterületet. Törlés, képcsere vagy a lap bez
 
 ### Több kép megnyitása és összehasonlítása
 
-Jelöljön ki több fájlt egyszerre a fájlválasztóban, vagy húzza őket együtt a vászonra. Fényképeket és .bark fájlokat együtt is megnyithat. A Rektifikált kép betöltése lehetőségnél a fényképek közös valós szélességét adja meg. A .bark fájlok megőrzik a mentett léptéket. Eltérő szélességű fényképek esetén válassza a Kép betöltése lehetőséget, majd képenként állítsa be a léptéket.
+Jelöljön ki több fájlt egyszerre a fájlválasztóban, vagy húzza őket együtt a vászonra. Fényképeket és Bark fájlokat együtt is megnyithat. A Rektifikált képek betöltése lehetőségnél a fényképek közös valós szélességét adja meg. A Bark fájlok megőrzik a mentett léptéket. Eltérő szélességű fényképek esetén válassza a Képek betöltése lehetőséget, majd képenként állítsa be a léptéket.
 
-Gyakorláshoz válassza a Tesztképek betöltése → Több kijelölése lehetőséget. Jelöljön ki két rektifikált mintát, majd kattintson a Kijelöltek megnyitása gombra. Több csoportból is választhat. Az elemzés külön indítható el.
+Gyakorláshoz válassza a Tesztképek betöltése → Több kijelölése lehetőséget. Jelöljön ki két rektifikált mintát, majd kattintson a Kijelöltek megnyitása gombra. Több csoportból is választhat. Újabb kattintással megszüntetheti egy kép kijelölését. Az Egy kép kijelölése gomb törli a kijelöléseket, és visszaállítja az egyenkénti megnyitást. Az elemzés külön indítható el.
 
 A vásznon látható nyilakkal válthat a fájlok között. A számláló mutatja, hányadik képnél tart. Telefonon a nyilakkal képet, az ujj oldalirányú húzásával oldalt válthat. Az egyedi elemzés csak az éppen látható képre vonatkozik. Visszalépve ismét eléri a kép beállításait, méréseit, rétegeit és javításait.
 
@@ -297,7 +297,7 @@ Barázdaelemzéshez a 4/a szakaszban állítsa be a barázda tónusát, az oldal
 
 ### Az eredmények mentése
 
-Az Összes PNG mentése minden képet teljes egészében, a látható rétegeivel együtt ment. Az Összes .bark fájl mentése képenként külön, tovább szerkeszthető munkamenetet készít. Az Összes CSV mentése külön táblázatot készít minden elemzett képről. Az Egyesített CSV mentése egy táblázatban, a megnyitás sorrendjében képenként egy sort rögzít. A CSV mentésekor a program jelzi és kihagyja az eredmény nélküli képeket.
+Az Összes PNG mentése minden képet teljes egészében, a látható rétegeivel együtt ment. Az Összes Bark fájl mentése képenként külön, tovább szerkeszthető munkamenetet készít. Az Összes CSV mentése külön táblázatot készít minden elemzett képről. Az Egyesített CSV mentése egy táblázatban, a megnyitás sorrendjében képenként egy sort rögzít. A CSV mentésekor a program jelzi és kihagyja az eredmény nélküli képeket.
 
 Ha a böngésző kéri, engedélyezze több fájl letöltését. Hiányzó fájl esetén kattintson a nevére az összesítő ablakban. A megnyitott képek és a módosítások az aktuális böngészőlapon maradnak. A lap bezárása vagy más fájlok betöltése előtt mentse a munkáját.
 
@@ -311,4 +311,4 @@ Zoltán, L. & Korda, M. (2025). A Novel System for the Characterization of Bark 
 
 Zoltán L., Batári B., Szarvas G., Korda M. (2027): Bark Microquadrat Analyzer 1.0.
 
-A felső sáv bogár ikonjával megnyithatja az alapértelmezett levelezőprogramot. Írja le, milyen lépések után mit tapasztalt. Ha van megnyitott kép, az elemzőben válassza a .bark letöltése gombot, majd csatolja a fájlt a levélhez. A fájl tartalmazza a képet, a méréseket, a metaadatokat és a megjegyzéseket. Küldés előtt ellenőrizze őket. Melléklet nélkül is elküldheti a hibajelentést.
+A felső sáv bogár ikonjával megnyithatja az alapértelmezett levelezőprogramot. Írja le, milyen lépések után mit tapasztalt. Ha van megnyitott kép, az elemzőben válassza a Bark fájl letöltése gombot, majd csatolja a fájlt a levélhez. A fájl tartalmazza a képet, a méréseket, a metaadatokat és a megjegyzéseket. Küldés előtt ellenőrizze őket. Melléklet nélkül is elküldheti a hibajelentést.

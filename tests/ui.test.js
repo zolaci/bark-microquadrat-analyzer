@@ -115,6 +115,7 @@ test('file action audit and right panel order', () => {
       'system-status',
       'view-overlays',
       'export',
+      'batch-export',
       'statistics',
     ],
   );
@@ -376,7 +377,10 @@ test('standalone manuals and technical guides are available in both languages', 
 test('release 1.0 uses the same labels in the workspace, demos and help', () => {
   assert.equal(APP_VERSION, '1.0');
   for (const [key, label] of Object.entries({
-    'btn.loadSession': 'Load .bark file...',
+    'btn.loadRaw': 'Load image(s)...',
+    'btn.loadRectified': 'Load rectified image(s)...',
+    'btn.loadSession': 'Load Bark file(s)...',
+    'repo.open': 'Load test image(s)',
     'btn.addDepth': 'Add fissure depth',
     'btn.metadata': 'Add metadata',
     'params.analyzeSides': 'Side analysis',

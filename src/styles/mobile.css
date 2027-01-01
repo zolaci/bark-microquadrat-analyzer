@@ -223,7 +223,7 @@
   font-size: var(--text-size);
   line-height: 1.6;
 }
-.compact #right-panel [data-section='export'] .panel-btn {
+.compact #right-panel :is([data-section='export'],[data-section='batch-export']) .panel-btn {
   min-height: var(--control-size);
   font-size: var(--text-size);
 }

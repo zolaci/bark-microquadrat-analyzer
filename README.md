@@ -4,7 +4,7 @@
 
 [User manual](docs/en/manual.md) · [Technical guide](docs/en/methodology.md) · [Kézikönyv](docs/hu/manual.md) · [Módszertan](docs/hu/methodology.md) · [Verification results](docs/reliability.md)
 
-Use one calibrated photograph for **4/a. Fissure analysis** (fissures, ridges and sides), **4/b. Pattern analysis** (individual features such as lenticels and knobs), or both. Each analysis can run independently. Save one `.bark` session to resume work on the same image and scale.
+Use one calibrated photograph for **4/a. Fissure analysis** (fissures, ridges and sides), **4/b. Pattern analysis** (individual features such as lenticels and knobs), or both. Each analysis can run independently. Save one Bark file to resume work on the same image and scale.
 
 ## Guided demos and samples
 
@@ -15,15 +15,15 @@ Choose **Agree and start a guided demo** on the welcome screen or use the **play
 - **Pattern analysis** opens [for_pattern_analysis.jpg](demo/for_pattern_analysis.jpg). Run 4/b, inspect the yellow outlines of the long horizontal marks, open **Patch inspector** to review individual features and compare density with projected cover.
 - **Combined analysis** opens [for_combined_analysis.jpg](demo/for_combined_analysis.jpg), a separate 10 cm copy of the *Betula pendula* example. Use **Reddish-brown** with **Side analysis** in 4/a. In 4/b select **Ridges only** and **Transverse lenticels**. The density denominator is the projected ridge area. Export both results in a single CSV row.
 
-All four tours teach swipe navigation on phones and end with exports and a reminder about free samples under **Load test images**. Close with **×** at any time to return to your original workspace.
+All four tours teach swipe navigation on phones and end with exports and a reminder about free samples under **Load test image(s)**. Close with **×** at any time to return to your original workspace.
 
-For your own field photo, use **Trace first scale**, edit the graduation marks and calibrate a known interval. Prefer two reference scales. If only one is usable, it must be flexible, horizontal and follow the curvature of the trunk. Choose **Rectify with one scale…**, select the side containing bark, then crop. This approximation straightens the marked edge and assumes constant perpendicular scale. It cannot correct perspective away from the reference. Statistics and .bark sessions retain a precision warning. A single-scale CSV adds a **Rectification** column with the selected side.
+For your own field photo, use **Trace first scale**, edit the graduation marks and calibrate a known interval. Prefer two reference scales. If only one is usable, it must be flexible, horizontal and follow the curvature of the trunk. Choose **Rectify with one scale…**, select the side containing bark, then crop. This approximation straightens the marked edge and assumes constant perpendicular scale. It cannot correct perspective away from the reference. Statistics and Bark files retain a precision warning. A single-scale CSV adds a **Rectification** column with the selected side.
 
 Four supplier labels were removed from the reference scales in the demo JPEG. All four were outside the measured markings and the bark sample.
 
-Choose **Load test images** for the bundled examples. The picker groups the photos by workflow and shows species and diameter at breast height (DBH). Only files directly inside `test_images/` are included. Use the filename suffixes `_rectification`, `_fissure`, `_pattern` and `_fissure+pattern` to assign groups at build time. Field photographs require calibration. The other three groups open at 10 cm wide and wait for the user to run the analysis.
+Choose **Load test image(s)** for the bundled examples. The picker groups the photos by workflow and shows species and diameter at breast height (DBH). Only files directly inside `test_images/` are included. Use the filename suffixes `_rectification`, `_fissure`, `_pattern` and `_fissure+pattern` to assign groups at build time. Field photographs require calibration. The other three groups open at 10 cm wide and wait for the user to run the analysis.
 
-Choose **Load .bark file...** for a saved session. Sessions keep their saved calibration. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
+Choose **Load Bark file(s)...** for a saved session. Sessions keep their saved calibration. Hover over a marked interval to read its depth. In Patch inspector, hover to highlight a component and click to measure it. The magnifiers step in and out. Press Z for rectangle zoom.
 
 ## Phone controls
 
@@ -49,9 +49,9 @@ Measure fissure and ridge networks locally in a Web Worker. The numerical refere
 - Review **Ecological Indices** in the fissure statistics. Orientation vector (σ) measures axial angular spread in degrees. Add depths in millimetres near fissure bottoms. Overlapping intervals count once toward coverage and volume. Rugosity requires mapped sides and a valid depth.
 - The UTF-8 fissure-only CSV contains 67 fields. Minimum line length (`Min_Line_Length_cm`) applies to both fissure bottoms and ridge tops. CSV merger recognizes the earlier column heading. A valid zero detection has zero fissure cover. Quality flags leave measurement fields blank. Unanalysed images can be saved as sessions.
 - Opening a legacy session recalculates measurements from its stored masks, fissure bottoms and ridge tops. Verify inherited North aspects. Save a copy before rerunning detection, which replaces segmentation and clears readings after confirmation.
-- Select multiple photos, .bark sessions or built-in test images. The canvas arrows switch between independent files. **Load rectified…** asks for a shared photo width. Sessions retain their own scales. Run one photo at a time or use the batch controls in **4/a** and **4/b**. For a combined run set the fissure tone in 4/a, then enable **Run 4/a first for the batch** in 4/b. Review the results before saving separate PNG, .bark or CSV files or a single merged CSV.
+- Select multiple photos, Bark files or built-in test images. The canvas arrows switch between independent files. **Load rectified image(s)...** asks for a shared photo width. Sessions retain their own scales. Run one photo at a time or use the batch controls in **4/a** and **4/b**. For a combined run set the fissure tone in 4/a, then enable **Run 4/a first for the batch** in 4/b. Review the results before saving separate PNG, .bark or CSV files or a single merged CSV.
 
-New fissure classifications use revision `1.0-r7`, recorded in `Segmentation_Version` and the session method details. **Reddish-brown** and **Mixed** check for persistent warm bands on upright trunks. On ordinary warm-banded bark, the optional side test compares local brightness with sustained bright surfaces across the photo. Leave sides off where sloping walls are indistinct. Mixed can also recover short dark grooves. Where these bands are absent, Mixed compares local brightness at two scales and retains strongly red candidates. This limits false fissures on shaded or warm ridges. The check uses pixel colours, direction and physical scale. For combined samples, check the 4/a classification, then open 4/b and verify the proposed area and lenticel target. Earlier sessions retain their measurements when reopened. Reanalysis can change results. Keep the original .bark files and use a consistent revision across a study.
+New fissure classifications use revision `1.0-r7`, recorded in `Segmentation_Version` and the session method details. **Reddish-brown** and **Mixed** check for persistent warm bands on upright trunks. On ordinary warm-banded bark, the optional side test compares local brightness with sustained bright surfaces across the photo. Leave sides off where sloping walls are indistinct. Mixed can also recover short dark grooves. Where these bands are absent, Mixed compares local brightness at two scales and retains strongly red candidates. This limits false fissures on shaded or warm ridges. The check uses pixel colours, direction and physical scale. For combined samples, check the 4/a classification, then open 4/b and verify the proposed area and lenticel target. Earlier sessions retain their measurements when reopened. Reanalysis can change results. Keep the original Bark files and use a consistent revision across a study.
 
 ## 4/b. Pattern analysis
 
@@ -60,7 +60,7 @@ Open a rectified photo, check its physical width and go directly to **Pattern an
 1. Keep **Microquadrat** to measure the entire photograph. To restrict sampling, run 4/a on the same image first and choose **Ridges only** or **Fissures only** in 4/b. Use **Analysed area** to check the sampling region. Density and cover use the selected area.
 2. Choose **Run pattern analysis**. The search uses colour, local shading or contrast to propose outlines. Statistics appear immediately. **Advanced settings** are optional. See sections 8 and 9 of the manual for the meaning of each setting.
 3. Choose **Review** to inspect and correct the results if needed. Use **Add centre** for a missing count or **Outline** for a footprint and its shape. You can also redraw, split and merge outlines. **Patch inspector** gives details about the feature under the pointer. **Added features** controls the visibility of manual additions.
-4. Save the `.bark` session to retain both summaries, individual records, geometry and review decisions. A repeat search keeps reviewed objects and replaces pending proposals.
+4. Save the Bark file to retain both summaries, individual records, geometry and review decisions. A repeat search keeps reviewed objects and replaces pending proposals.
 
 **Export CSV** writes one row per sample to `*_results.csv`. The available results determine the columns. For 4/b alone the file includes sample metadata and pattern measurements. When both analyses are present, pattern fields follow the fissure measurements. `Pattern_count` includes pending and accepted features within the sampling area. `Pattern_reviewed_count` includes only accepted ones. Check the pending total before comparing trees. The CSV merger matches columns across these formats and leaves unavailable measurements blank.
 
@@ -172,7 +172,7 @@ bark/
 │   │   └── workerClient.js    # Main-thread worker lifecycle & job client
 │   │
 │   ├── io/
-│   │   ├── session.js         # .bark session import/export
+│   │   ├── session.js         # Bark file import/export
 │   │   └── csv.js             # CSV export/merge
 │   │
 │   └── utils/

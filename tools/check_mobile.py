@@ -85,6 +85,11 @@ def check(browser, url):
     order = page.locator("#phone-nav button").evaluate_all("tabs => tabs.map(t => t.dataset.page)")
     assert order == ["workflow", "image", "results"]
     assert page.get_attribute("html", "data-page") == "workflow"
+    contact("touchStart", (194, 792))
+    contact("touchMove", (110, 792))
+    assert -100 < page.locator('#left-panel').bounding_box()['x'] < -50
+    assert 0 < page.locator('#center-panel').bounding_box()['x'] < 390
+    contact("touchCancel")
     for dx, destination in [(-132, "image"), (-132, "results"), (132, "image"), (132, "workflow")]:
         drag(194, 792, dx, 0)
         assert page.get_attribute("html", "data-page") == destination
@@ -105,6 +110,18 @@ def check(browser, url):
         for name in names:
             slider = page.locator("#slider-" + name)
             before = slider.input_value()
+            if section == "analysis":
+                x, y = track(slider)
+                drag(x, y, 80, 0)
+                raised = float(slider.input_value())
+                drag(x+80, y, -100, 0)
+                assert float(slider.input_value()) < raised
+                assert page.get_attribute("html", "data-page") == "workflow"
+                page.evaluate("rangeChanges.length = 0")
+                before = slider.input_value()
+                drag(x, y, 1, -60)
+                assert slider.input_value() == before and not page.evaluate("rangeChanges")
+                continue
             for dx, dy, destination in [(-132, 0, "image"), (-42, 0, "workflow"), (2, -60, "workflow")]:
                 drag(*track(slider), dx, dy)
                 assert page.get_attribute("html", "data-page") == destination

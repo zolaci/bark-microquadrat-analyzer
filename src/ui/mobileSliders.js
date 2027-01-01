@@ -22,6 +22,7 @@ function setValue(input, value) {
 }
 
 export function sliderGesture(input, x, y, startedAt) {
+  const analysisSlider = ['slider-kernel', 'slider-min-area', 'slider-min-line'].includes(input.id);
   const initial = input.value;
   const bounds = trackBounds(input);
   const fraction = (Number(initial) - input.min) / (input.max - input.min);
@@ -35,7 +36,7 @@ export function sliderGesture(input, x, y, startedAt) {
     if (!intent && Math.hypot(dx, dy) > 8) {
       // Lock the first direction. An adjustment may reverse without paging.
       if (Math.abs(dx) <= Math.abs(dy) * 1.6) intent = 'scroll';
-      else if (dx > 0 || heldThumb(time)) intent = 'adjust';
+      else if (analysisSlider || dx > 0 || heldThumb(time)) intent = 'adjust';
       else intent = 'navigate';
     }
     if (intent === 'adjust') {
@@ -45,6 +46,7 @@ export function sliderGesture(input, x, y, startedAt) {
 
   return {
     move,
+    get navigating() { return intent === 'navigate'; },
     // Return true when the slider consumed the gesture, blocking page changes.
     end(touch, time) {
       move(touch, time);
@@ -86,8 +88,8 @@ export function initMobileSliders() {
     if (input.id === 'slider-kernel' || input.id === 'slider-graduation-sensitivity') {
       const hint = document.createElement('p');
       hint.className = 'slider-hint';
-      hint.dataset.i18n = 'phone.sliderHint';
-      hint.textContent = t('phone.sliderHint');
+      hint.dataset.i18n = input.id === 'slider-kernel' ? 'phone.analysisSliderHint' : 'phone.sliderHint';
+      hint.textContent = t(hint.dataset.i18n);
       track.closest('.param-row').before(hint);
     }
   }

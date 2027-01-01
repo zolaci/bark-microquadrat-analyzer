@@ -78,3 +78,15 @@ test('cancelling an adjustment restores the value without committing it', () => 
   drag.cancel();
   assert.deepEqual(events, [['input', '75'], ['input', '50']]);
 });
+
+test('4/a sliders respond immediately to a left drag without paging', () => {
+  for (const id of ['slider-kernel', 'slider-min-area', 'slider-min-line']) {
+    const { input } = slider();
+    input.id = id;
+    const drag = sliderGesture(input, 150, 10, 0);
+    drag.move(finger(90), 40);
+    assert.equal(input.value, '20');
+    assert.equal(drag.navigating, false);
+    assert.equal(drag.end(finger(60), 70), true);
+  }
+});

@@ -186,8 +186,45 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
   const edit = () => document.getElementById('btn-rect-edit-points').click();
   let previous = getState();
   const swipeHint = document.getElementById('swipe-hint');
-  let swipe;
+  // Move the real panes so active controls, canvas pixels and scroll offsets
+  // stay in sync. Only the two neighbours participate in each transition.
+  const panes = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let swipe, moving, cleanup;
+  function clearMotion() {
+    clearTimeout(cleanup);
+    for (const pane of moving?.pair ?? []) {
+      pane.classList.remove('swiping', 'settling');
+      pane.style.removeProperty('--slide-x');
+    }
+    moving = null;
+  }
+  function follow(dx) {
+    if (reduced.matches) return;
+    const i = tabs.findIndex(tab => tab.dataset.page === swipe.page);
+    const step = -Math.sign(dx);
+    if (!step || !panes[i+step]) return clearMotion();
+    if (moving?.step !== step) {
+      clearMotion();
+      moving = { step, pair: [panes[i], panes[i+step]] };
+      for (const pane of moving.pair) pane.classList.add('swiping');
+    }
+    const distance = Math.min(Math.abs(dx), panes[i].clientWidth);
+    const shift = -step * distance;
+    moving.pair[0].style.setProperty('--slide-x', shift+'px');
+    moving.pair[1].style.setProperty('--slide-x', (shift + step*panes[i].clientWidth)+'px');
+  }
+  function settle(change) {
+    if (!moving) return;
+    const {step, pair} = moving;
+    pair.forEach((pane, i) => {
+      pane.classList.add('settling');
+      pane.style.setProperty('--slide-x', ((i - Number(change))*step*100)+'%');
+    });
+    cleanup = setTimeout(clearMotion, 195);
+  }
   const cancelSwipe = () => {
+    clearMotion();
     swipe?.slider?.cancel();
     swipe = null;
   };
@@ -228,6 +265,10 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
     const touch = event.touches[0];
     const dx = Math.abs(touch.clientX - swipe.x), dy = Math.abs(touch.clientY - swipe.y);
     swipe.slider?.move(touch, event.timeStamp);
+    if (!swipe.slider || swipe.slider.navigating) {
+      if (!moving && dy > 8 && dx <= dy * 1.6) return cancelSwipe();
+      if (moving || dx > 6 && dx > dy * 1.6) follow(touch.clientX - swipe.x);
+    }
     // Keep vertical scrolling native. Cancel horizontal flings before the
     // browser can consume the next tap on the destination page.
     if (event.cancelable && dx > 6 && dx > dy * 1.6) event.preventDefault();
@@ -246,6 +287,8 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
         if (slider.end(touch, event.timeStamp)) return;
       }
       const dest = swipeDestination(page, dx, dy);
+      if (dest && moving && moving.step !== -Math.sign(dx)) clearMotion();
+      settle(!!dest);
       if (!dest) return;
       if (event.cancelable) event.preventDefault();
       if (canvas) resetView();

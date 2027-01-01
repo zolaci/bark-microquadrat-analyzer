@@ -115,6 +115,13 @@
   visibility: hidden;
   pointer-events: none;
 }
+.compact #app-layout > .swiping {
+  transform: translate3d(var(--slide-x), 0, 0);
+  will-change: transform;
+}
+.compact #app-layout > aside.swiping[aria-hidden='true'] { display: flex; pointer-events: none; }
+.compact #app-layout > #center-panel.swiping { visibility: visible; }
+.compact #app-layout > .swiping.settling { transition: transform 175ms ease-out; }
 .compact #left-panel-content,
 .compact #right-panel {
   overscroll-behavior: contain;

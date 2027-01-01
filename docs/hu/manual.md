@@ -110,9 +110,9 @@ Használható formátumok a PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC é
 
 Telefonon balra lapozva a Lépések → Kép → Eredmények sorrendben haladhat. Jobbra lapozva visszaléphet az előző lapra. A Lépések lapon betöltött fénykép a Kép lapon nyílik meg. Ha a teljes képen jobbra húzza az ujját, visszatér a Lépések lapra a beállításokhoz és az elemzéshez. Balra húzva az Eredmények lapra jut, ahol a rétegeket, a statisztikát és az exportálási lehetőségeket találja. Nagyítás vagy aktív eszköz mellett az alsó gombokkal váltson. A felső sávban a három pont alatt találja a felhasználói kézikönyvet, a műszaki részleteket, a hibabejelentést, az információkat és a hivatkozást.
 
-A Lépések lapról balra húzva az ujját a Kép lapra jut. A beállított érték akkor is megmarad, ha a mozdulatot egy csúszkán kezdi. A csúszkákon függőlegesen is görgethet.
+Lapozáskor a lap követi az ujját. A 4/a részben a szerkezeti kernel, a minimális barázdaterület és a minimális vonalhossz csúszkáját balra és jobbra is húzhatja. Lapozáshoz a csúszkákon kívül kezdje a mozdulatot.
 
-Az osztásjelek észlelési érzékenységének vagy az elemzés beállításainak módosításához koppintson a csúszka kívánt pontjára. Ha jobbra kezdi húzni a csúszkát, utána mindkét irányban finomíthatja az értéket. Ha rögtön balra szeretné húzni, előbb tartsa az ujját egy pillanatig a csúszka gombján.
+Az osztásjelek észlelési érzékenységét koppintással vagy jobbra húzással állíthatja be. Ha balra szeretné húzni a csúszkát, előbb tartsa rajta röviden az ujját.
 
 Az alsó sávban mindhárom lapon látható az állapot és a feldolgozás előrehaladása. A Kép lapon a fénykép alatt görgethet a Nézet és rétegek, illetve a Rendszer és feldolgozás részhez. Mindkét panel nyitva marad munka közben. Az alsó sáv gombjaival közvetlenül elérheti őket. Újabb koppintással visszatérhet a képeszközökhöz. A telefon elfordításakor a vezérlők a kép mellé kerülnek.
 

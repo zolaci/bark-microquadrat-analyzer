@@ -110,9 +110,9 @@ PNG, JPEG, JFIF, TIFF, BMP, GIF, WebP, AVIF, HEIC and HEIF are supported. Use a 
 
 On a phone, swipe left to move through Workflow → Image → Results and right to go back. A photo loaded in Workflow opens on Image. From the fitted photo, swipe right to return to Workflow for settings and analysis, or left to see layers, statistics and exports in Results. Use the bottom tabs while zoomed or using a tool. The three dots at the top open User manual, Technical details, Bug report, Info and Cite.
 
-Swipe left from Workflow to Image, even across a slider. The value stays the same. You can scroll vertically over the sliders too.
+The page follows your finger as you swipe. In 4/a, drag the kernel, minimum fissure area and minimum line length sliders in either direction. Start a page swipe outside the slider tracks.
 
-To change graduation sensitivity or an analysis setting, tap the value you want on the slider. You can also drag right, then move in either direction to fine-tune the value. To drag left from the start, hold the slider knob briefly before moving.
+To adjust graduation sensitivity, tap a value or drag right. To start by dragging left, hold the knob briefly first.
 
 The bottom bar shows status and progress on every page. On Image, scroll below the photo to see View & Overlays and System & Processing. Both stay open while you work. Tap either shortcut in the bottom bar to reach that section. Tap it again to return to the image tools. Turn the phone sideways to put the controls beside the image.
 

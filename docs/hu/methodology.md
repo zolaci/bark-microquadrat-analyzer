@@ -4,7 +4,7 @@ Az 1–3. fejezet a két elemzés közös mintavételi és kalibrálási alapjai
 
 ## 1. Mintavételi egység és vizsgálati terv
 
-Egy megfigyelés a rektifikálás és vágás után kapott téglalap alakú munkakép. A barázdaelemzésben minden képpont barázdához, ormóhoz vagy oldalhoz tartozik. A barázda optikai kontraszt és geometria alapján kijelölt árok. Az ormó kiemelkedő kérget jelöl. Az oldal az ormó és az árok közötti feltételezett lejtő, ha az elkülönítése be van kapcsolva. A szín önmagában nem igazolja a magasságkülönbséget.
+Egy megfigyelés a rektifikálás és vágás után kapott téglalap alakú munkakép. A barázdaelemzésben minden képpont barázdához, ormóhoz vagy oldalhoz tartozik. A program a barázdát az optikai kontraszt és a geometria alapján határolja le. Az ormó kiemelkedő kérget jelöl. Az oldal az ormó és a barázdaalj közötti feltételezett lejtő, ha az elkülönítése be van kapcsolva. A szín önmagában nem igazolja a magasságkülönbséget.
 
 A fényképezés előtt rögzítse a fák kiválasztását, a kvadrátok helyét és a kizárási feltételeket. A törzs tengelye legyen függőleges. Egységesítse a mintavételi magasságot, kitettséget, megvilágítást, élességet, tárgytávolságot és nedvességi állapotot. Rögzítse a fa és a kvadrát azonosítóját, a fajt, kerületet, mellmagassági átmérőt (DBH), kéregvastagságot és dátumot. A metaadat tájolása a kitettség. A képen mért szögek a képtengelyekhez viszonyítanak, így a kép forgatása megváltoztatja az értelmezésüket.
 
@@ -46,7 +46,7 @@ $$
 
 i és j két eltérő osztásjel száma, d a távolságuk cm-ben. Δ egy osztás hossza cm-ben. A k jel távolsága a nullától xₖ cm.
 
-A rektifikációs bemutató a demo/for_rectification.jpg kép két 10 cm-es skáláját használja. A skálákról eltávolítottuk a beszállító négy feliratát. Mind a négy felirat a méréshez használt osztásjeleken és a vizsgált kéregfelületen kívül volt. Mindkét skálán kövesse a kiemelt pontokat. A Mm-jelek betöltése gombbal visszaállíthatja az ellenőrzött, szerkeszthető jeleket. Minden milliméterre egy jel jut. A két végponttal együtt skálánként 101 jel van, 0-tól 100-ig számozva.
+A rektifikációs bemutató a demo/for_rectification.jpg kép két 10 cm-es skáláját használja. A skálákról eltávolítottuk a beszállító négy feliratát. Mind a négy felirat a méréshez használt osztásjeleken és a vizsgált kéregfelületen kívül volt. Mindkét skálán kövesse a kiemelt pontokat. A Osztásjelek betöltése gombbal visszaállíthatja az ellenőrzött, szerkeszthető jeleket. Minden milliméterre egy jel jut. A két végponttal együtt skálánként 101 jel van, 0-tól 100-ig számozva.
 
 Kalibráláshoz jelölje ki a 40-es (4 cm) és az 50-es (5 cm) jelet. Az 1 cm-es szakaszon 50 − 40 = 10 osztásköz van, így Δ = 1 cm / 10 = 0,1 cm = 1 mm. Az utolsó jel távolsága a kezdőponttól 100 × 0,1 cm = 10 cm.
 
@@ -98,7 +98,7 @@ Az ablakok méretét képpontra váltjuk, a legközelebbi egészre kerekítjük,
 
 A kétféle ablakméret segít elkülöníteni a csertölgy mintaképének felső és középső, barnás ormóit a köztük húzódó sötétebb barázdáktól. A szűrés függőlegesen álló törzset feltételez. A halvány barázdák megszakadhatnak, és sötét elszíneződések is megmaradhatnak. A küszöböket a csertölgy képeinek figyelembevételével alakítottuk ki. A besorolás pontosságának becslése függetlenül körülhatárolt mintákat igényel.
 
-Világos. Az egyidejű feltételek L > 110, b > 130, 128 ≤ a ≤ 148 és R ≥ G > B. Ez meleg, világos színeket keres. Fényfolt vagy világos, szabaddá vált faanyag is téves találat lehet. A csoportok összehasonlítása előtt jellemző fák ismert árkain válasszon tónust.
+Világos. Az egyidejű feltételek L > 110, b > 130, 128 ≤ a ≤ 148 és R ≥ G > B. Ez meleg, világos színeket keres. Fényfolt vagy világos, szabaddá vált faanyag is téves találat lehet. A csoportok összehasonlítása előtt jellemző fák ismert barázdáin válasszon tónust.
 
 Hosszanti sávok a Vörösesbarna és a Vegyes tónusnál. Az 1.0-r7 változat az általános eljárás előtt ellenőrzi, hogy a függőlegesen álló törzsön vannak-e összefüggő, meleg árnyalatú barázdák. A rövid keresztirányú paraszemölcs színe hasonlíthat a barázda színére, az árnyékos oldal pedig sötétebb lehet a barázdaaljnál. Ezért a szín mellett a hosszirányú folytonosságot is vizsgáljuk. A képpontok legalább 2,5%-án a vörös értéknek több mint 26 egységgel kell meghaladnia a zöldet. Ellenkező esetben az általános eljárás következik.
 
@@ -144,7 +144,7 @@ $$
 
 g az erősítés, aₛ az oldal súlya, t a közép felé csökkenő tényező, M a referencia világossága, b₀ a helyi háttér. A hányados korlátja 1 és 2,6.
 
-Ahol g > 1, a sötét jelölt kiesik, ha a szűrt L és g szorzata meghaladja a 0,55M és a két legsötétebb L középpont átlagának nagyobbikát. A cél a szélső árnyékok csökkentése. Valódi széles, sötét árok is elveszhet a szélen. Ellenőrizze az eredeti képet.
+Ahol g > 1, a sötét jelölt kiesik, ha a szűrt L és g szorzata meghaladja a 0,55M és a két legsötétebb L középpont átlagának nagyobbikát. A cél a szélső árnyékok csökkentése. Valódi széles, sötét barázda is elveszhet a szélen. Ellenőrizze az eredeti képet.
 
 A vörösesbarna és világos kezdőpontok hézagait vízszintes, függőleges és két átlós vonalelemmel zárjuk. A zárás tágítás, majd erózió. A négy egymástól független zárás eredményét egyesítjük a kezdőpontokkal. A tengelyirányú méret 0,15p, az átlós rácsméret 0,15p/√2, egészre kerekítve és szükség esetén a következő páratlan számra növelve, legalább három. A széleken a legközelebbi képpont ismétlődik.
 

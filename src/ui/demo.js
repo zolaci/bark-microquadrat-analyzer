@@ -1,3 +1,4 @@
+import { setPanelExpanded } from './panels.js';
 import { arrowLift } from './precision.js';
 import { t, getLanguage, setLanguage } from '../i18n/index.js';
 import { getState, setState, subscribe } from '../state/AppState.js';
@@ -131,6 +132,8 @@ function spotlight(target, page = 'image') {
     el.classList.remove('demo-fog');
   });
   document.querySelector('.demo-target')?.classList.remove('demo-target');
+  // Only expose 4/a while its own controls are in the spotlight.
+  if (!target?.closest('[data-section="analysis"]')) setPanelExpanded('analysis', false);
   if (target?.closest('#left-panel')) page = 'workflow';
   if (target?.closest('#right-panel')) page = 'results';
   const header = target?.closest('section')?.querySelector('.section-header');

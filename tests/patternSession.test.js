@@ -142,6 +142,7 @@ for (const target of ['stripe','scale','plate']) {
     assert.deepEqual(decoded.pattern,state.pattern);
     assert.deepEqual(decoded.analysis.fissureMask,state.analysis.fissureMask);
     assert.equal(decoded.analysis.paramsUsed.refineChannels,true);
+    assert.ok(!decoded.params.refineChannels, 'a historical mask must not silently enable refinement for new runs');
     const [names,row]=parseCsv(buildCsvString(state));
     assert.equal(row[names.indexOf('Pattern_'+target+'Count')],'1');
     assert.equal(row[names.indexOf('Pattern_edgeCount')],'1');

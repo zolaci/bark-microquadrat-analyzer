@@ -15,6 +15,8 @@ const button = (action, disabled = false, style = '') =>
   `<button id="pattern-${action}" data-action="${action}" class="panel-btn ${style}" ${disabled ? 'disabled' : ''}>${label(action)}</button>`;
 
 function select(name, options, selected, title) {
+  // A legacy plate can still be inspected and reclassified.
+  if (options === kinds) options = kinds.filter(kind => kind !== 'plate' || kind === selected);
   const values = options.map(key => `<option value="${key}" ${key === selected ? 'selected' : ''}>${name === 'shape' ? shapeLabel(key) : label(key)}</option>`);
   return `<label><span>${title}</span><select id="pattern-${name}" class="panel-select">${values.join('')}</select></label>`;
 }

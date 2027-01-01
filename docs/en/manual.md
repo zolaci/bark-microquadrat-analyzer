@@ -160,7 +160,7 @@ Choose Add metadata to record sample ID, species, circumference, diameter at bre
 
 ## 7. Measure fissures and ridges
 
-Leave Refine narrow channels off for a standard analysis. If a narrow groove breaks up, compare a second run with it on. For yellow-brown grooves try Light first and compare the refined result against the photograph. Check that pale crowns stay outside the fissure mask. With Side analysis on, the refinement also assigns more shaded surfaces to sides. Inspect genuine ridge crossings and flat reddish bark closely. Save the two runs separately.
+The default 4/a slider settings are recommended. Start with a 0.05 cm kernel, a minimum fissure area of 0.15 cm² and a minimum line length of 0.05 cm. For yellow-brown grooves try Light first and compare the mask with the photograph. Check that the bright ridges are excluded.
 
 Open 4/a. Fissure analysis, which starts collapsed. Choose the tone of the fissures, using Dark, Reddish-brown, Mixed or Light. Choose Reddish-brown when the grooves are warm in colour and the dark areas are mainly their sloping sides. Choose Mixed when separate dark grooves are present too. Both settings look for continuous reddish bands along an upright trunk. If no such bands stand out, Mixed also checks the brightness of the surrounding bark. On Turkey oak, check that shaded ridges near the edges and tan patches in the centre remain separate from the fissures. Compare the coloured areas with the photo before measuring patterns. Start with the defaults. Increase the structuring kernel to smooth small dark details. Increase minimum fissure area to discard small spots or Minimum line length to exclude short lines along fissure bottoms and ridge tops. Lower a threshold if real features disappear.
 
@@ -206,7 +206,7 @@ The fissure statistics include sample details and settings, fissures, ridges, de
 
 In Advanced settings choose a Target. Try Diamond-like lenticels for pointed marks and Transverse lenticels for horizontal bars. Light and dark searches both kinds of contrast. For Knob-like, check the bright face and shadow together. One mark should have one outline. The shape label comes from the outline, independently of the selected target.
 
-For smooth striped bark choose Stripe. Start with Light and try Dark if the stripes are shaded. Check the visible stripe width, direction and cover. For broad flakes on plane trees choose Plate. For overlapping spruce flakes choose Scale and inspect the seams between neighbours. These three searches use the visible pattern at the scale of the frame. The length fields are inactive. Partial objects touch a boundary and are excluded from complete-object size averages. The visible portions still contribute to cover.
+For smooth striped bark choose Stripe. Start with Light and try Dark if the stripes are shaded. Check the visible stripe width, direction and cover. For overlapping spruce flakes choose Scale and inspect the seams between neighbours. Both searches use the visible pattern at the scale of the frame. The length fields are inactive. Partial objects touch a boundary and are excluded from complete-object size averages. The visible portions still contribute to cover.
 
 These targets leave the fissure analysis unchanged. Save a separate Bark file before switching surface types. Fine texture and peeling edges can trigger many suggestions on smooth bark. Review the outlines before reporting counts.
 
@@ -291,13 +291,15 @@ First check one representative photo. Group similar bark types so the same setti
 
 For fissures, choose the tone, side analysis and parameters in 4/a. Select Batch analysis · 4/a. For patterns, choose the target, area and detection settings in 4/b. Select Batch analysis · 4/b. To use existing ridge or fissure masks, first display a picture with a completed 4/a analysis.
 
-For a new combined run, set up 4/a, then enable Run 4/a first for the batch in 4/b. Choose Microquadrat, Ridges only or Fissures only. Start Batch analysis · 4/b. Each picture uses its own classification. A failed search leaves the previous results for that picture intact.
+For a combined run, first run Batch analysis · 4/a. Inspect the results with the canvas arrows. Then open 4/b and choose Microquadrat, Ridges only or Fissures only. Run Batch analysis · 4/b. Each picture uses its own 4/a result. If the required mask is missing, the file is listed and skipped. The completed 4/a results are preserved.
 
 Save any work you want to keep before repeating an analysis. Each batch pattern search starts afresh without manual additions or reviewed examples. Repeating 4/a invalidates earlier searches confined to ridges or fissures. Stop after this file keeps completed results. Use the arrows to check each picture and adjust individual results.
 
 ### Save the set
 
-In Export options, Save all PNGs fits each full picture with its visible layers in the frame. Save all Bark files keeps a separate editable session for each picture. Save all CSVs creates a separate table per analysed picture. Save merged CSV creates one table with one row per analysed picture, in opening order. Pictures without results are listed and skipped for CSV.
+Batch export appears below Export options only when you open multiple files. Use the regular export buttons for the current picture.
+
+Choose Save all PNGs to fit each full picture and its visible layers in the frame. Choose Save all Bark files to keep a separate editable session for each picture. Choose Save all CSVs for a separate table per analysed picture, or Save merged CSV for one table with one row per analysed picture in opening order. Pictures without results are listed and skipped for CSV.
 
 Allow multiple downloads if the browser asks. If any file is missing, select its name in the completion window before closing it. The files are kept in the current tab until you close or replace the set. Save before leaving the page.
 

@@ -160,7 +160,7 @@ A Metaadatok hozzáadása gombbal adja meg a minta azonosítóját, a fajt, a t�
 
 ## 7. A barázdák és az ormók mérése
 
-A szokásos elemzéshez hagyja kikapcsolva a Keskeny barázdák finomítása beállítást. Ha a barázda megszakad, ismételje meg az elemzést bekapcsolt finomítással. Sárgásbarna barázdáknál először a Világos tónust próbálja ki. Ellenőrizze, hogy a világos ormók kimaradnak-e a barázdamaszkból. Az Oldalak elemzése mellett a finomítás több árnyékos felületet sorolhat az oldalak közé. Külön ellenőrizze az ép ormókat és a lapos vöröses felületeket. Mentse külön a két eredményt.
+A 4/a elemzéshez a csúszkák alapértékeit ajánljuk. A szerkezeti kernel 0,05 cm, a minimális barázdaterület 0,15 cm², a minimális vonalhossz 0,05 cm. Sárgásbarna barázdáknál először a Világos tónust próbálja ki. Ellenőrizze, hogy a világos ormók kimaradnak-e a barázdamaszkból.
 
 Nyissa meg az induláskor összecsukott 4/a. Barázdaelemzés panelt, és válassza ki a barázdák tónusát. A lehetőségek a Sötét, Vörösesbarna, Vegyes és Világos. Ha a barázdák vörösesbarnák és főleg a lejtős oldalak sötétek, válassza a Vörösesbarna tónust. Ha különálló sötét barázdák is láthatók, próbálja ki a Vegyes tónust. Mindkét beállítás hosszanti vöröses sávokat keres a függőlegesen álló törzsön. Ha ilyen sávok nem különülnek el, a Vegyes beállítás a környező kéreg világosságát is figyelembe veszi. Csertölgyön ellenőrizze, hogy a kép szélén az árnyékos ormók és középen a barnás foltok elkülönülnek-e a barázdáktól. A mintázatelemzés előtt hasonlítsa össze a színes területeket a fényképpel. Induljon az alapértékekkel. A nagyobb szerkezeti kernel elsimítja a kis sötét részleteket. A minimális barázdaterület növelésével az apró foltokat, a minimális vonalhossz növelésével a barázdaaljak és ormótetők rövid vonalait szűrheti ki. Ha valódi részletek vesznek el, csökkentse a küszöböt.
 
@@ -206,7 +206,7 @@ A barázdaelemzés statisztikájában a mintaadatok és a beállítások után a
 
 A speciális beállítások között válassza ki a vizsgált képletet. Hegyes végű foltokhoz próbálja ki a Rombusz alakú paraszemölcsök, vízszintes sávokhoz a Keresztirányú paraszemölcsök lehetőséget. A kétféle kontraszt együttes beállítása a világos és sötét képleteket is keresi. Dudornál a világos részt és az árnyékot együtt ellenőrizze. Egy képlethez egy körvonal tartozzon. Az alakot a körvonal alapján értékeli a program.
 
-Sima, csíkos kérgen válassza a Csík lehetőséget. Kezdje a világos csíkokkal, majd szükség esetén keressen sötét csíkokat. Ellenőrizze a látható szélességet, az irányt és a borítást. A platán nagy lemezeihez a Kéreglemez, a lucfenyő átfedő pikkelyeihez a Kéregpikkely beállítást használja. Ellenőrizze a szomszédos pikkelyek határát. E három keresés a képmérethez viszonyít, a hosszkorlátok inaktívak. A képszélen levágott foltok látható része beleszámít a borításba, de a teljes képletek átlagméretébe nem.
+Sima, szalagos kérgen válassza a Szalag lehetőséget. Kezdje a világos szalagokkal, majd szükség esetén keressen sötét szalagokat. Ellenőrizze a látható szélességet, az irányt és a borítást. A lucfenyő átfedő pikkelyeihez a Kéregpikkely beállítást használja. Ellenőrizze a szomszédos pikkelyek határát. Mindkét keresés a képmérethez viszonyít, a hosszkorlátok inaktívak. A képszélen levágott foltok látható része beleszámít a borításba, de a teljes képletek átlagméretébe nem.
 
 Ezek a vizsgálatok nem változtatják meg a barázdaelemzést. A képlettípus váltása előtt mentsen külön Bark fájlt. Sima kérgen is sok téves javaslatot okozhat a finom mintázat vagy a leváló kéreg széle. A darabszám közlése előtt ellenőrizze a körvonalakat.
 
@@ -291,11 +291,13 @@ Először egy jellemző képen próbálja ki a beállításokat. Hasonló kérg�
 
 Barázdaelemzéshez a 4/a szakaszban állítsa be a barázda tónusát, az oldalak elemzését és a paramétereket. Kattintson a Tömbösített elemzés · 4/a gombra. Mintázatelemzéshez válassza ki a keresett képletet, a vizsgálati területet és a keresés beállításait a 4/b szakaszban. Kattintson a Tömbösített elemzés · 4/b gombra. Korábbi ormó- vagy barázdamaszkok használatához először lépjen olyan képre, amelyen már lefutott a 4/a.
 
-Új kombinált elemzéshez állítsa be a 4/a paramétereit, majd a 4/b szakaszban jelölje be az Előbb a 4/a elemzés fusson le minden képen lehetőséget. Válasszon vizsgálati területet (Mikrokvadrát, Csak az ormók vagy Csak a barázdák), majd indítsa el a 4/b tömbösített elemzést. A program minden képnél az adott kép osztályozását használja. Sikertelen keresés esetén az adott kép korábbi eredményei megmaradnak.
+Kombinált elemzéshez előbb indítsa el a 4/a tömbösített elemzést. A vászon nyilaival ellenőrizze az eredményeket. A 4/b szakaszban válasszon vizsgálati területet (Mikrokvadrát, Csak az ormók vagy Csak a barázdák), majd indítsa el a 4/b tömbösített elemzést. A program minden képnél a saját 4/a eredményét használja. Ha a szükséges maszk hiányzik, a program jelzi és kihagyja az adott képet. A 4/a eredményei megmaradnak.
 
 Újrafuttatás előtt mentse a megőrzendő eredményeket. A tömbösített mintázatelemzés minden képen kézi jelölések és ellenőrzött példák nélkül indul. A 4/a újrafuttatásakor az ormókra vagy barázdákra korlátozott korábbi keresés érvényét veszti. A Megállás a fájl után gombbal az elkészült eredmények megmaradnak. A nyilakkal lépjen végig a képeken, ellenőrizze és szükség esetén javítsa az eredményeket.
 
 ### Az eredmények mentése
+
+A Tömbösített exportálás szakasz csak több fájl megnyitásakor jelenik meg az exportálási lehetőségek alatt. Az aktuális képet továbbra is az egyedi mentési gombokkal mentheti.
 
 Az Összes PNG mentése minden képet teljes egészében, a látható rétegeivel együtt ment. Az Összes Bark fájl mentése képenként külön, tovább szerkeszthető munkamenetet készít. Az Összes CSV mentése külön táblázatot készít minden elemzett képről. Az Egyesített CSV mentése egy táblázatban, a megnyitás sorrendjében képenként egy sort rögzít. A CSV mentésekor a program jelzi és kihagyja az eredmény nélküli képeket.
 

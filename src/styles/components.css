@@ -327,10 +327,11 @@
 
 /* Live controls sit above the canvas and are excluded from PNG exports. */
 #file-switcher:not([hidden]) {
-  position:absolute; z-index:6; bottom:14px; left:50%; transform:translateX(-50%);
+  justify-self:center; max-width:100%;
   display:flex; align-items:center; background:#0e202bed; color:white; border:1px solid #68808d;
   border-radius:40px; box-shadow:0 2px 6px #0005;
 }
+html:not(.compact) #file-switcher { grid-row:3; grid-column:1; margin:4px 0; }
 #file-switcher button {
   display:grid; place-items:center; background:transparent; color:inherit;
   border:0; border-radius:50%; padding:0; cursor:pointer; width:64px; height:64px;
@@ -338,7 +339,7 @@
 #file-switcher button:hover { color:var(--color-accent-cyan); background:#ffffff18; }
 #file-switcher button:disabled { opacity:.4; cursor:default; }
 #file-switcher svg { width:42px; height:42px; stroke:currentColor; stroke-width:2.8; stroke-linejoin:round; stroke-linecap:round; fill:none; }
-.compact #file-switcher button { width:72px; height:72px; }
+.compact #file-switcher button { width:72px; min-width:64px; height:72px; }
 .compact #file-switcher svg { width:48px; height:48px; }
 #file-number { font-size:20px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .repository .repo-list button[aria-pressed]::before { content:"☐ "; }
@@ -347,10 +348,8 @@
 .repository .modal-footer { flex-wrap:wrap; }
 .repository .modal-footer button[hidden] { display:none; }
 
-#collection-export[hidden], #btn-batch-fissure[hidden], #pattern-batch[hidden] { display:none !important; }
-#pattern-batch:not([hidden]) { display:grid; gap:6px; }
-#pattern-batch label { display:flex; align-items:center; gap:6px; cursor:pointer; }
-#batch-hint { margin:0; color:var(--color-accent-cyan); }
+#collection-export[hidden], #btn-batch-fissure[hidden], #btn-batch-pattern[hidden] { display:none !important; }
+.defaults-note { margin:0 0 8px; line-height:1.35; }
 #file-progress .modal-body { overflow:auto; overflow-wrap:anywhere; }
 #file-progress progress { width:100%; accent-color:var(--color-accent-cyan); }
 #file-progress .downloads button { width:100%; white-space:normal; overflow-wrap:anywhere; height:auto; margin:3px 0; }

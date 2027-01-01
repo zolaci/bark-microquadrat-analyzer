@@ -411,6 +411,11 @@ export function initMobile({ resetView, cancel, zoom, finish, removeDepth, dismi
     cancelSwipe();
     root.classList.toggle('compact', compact.matches);
     dock.layout(compact.matches && window.frameElement?.id !== 'demo-workspace');
+    // Put navigation alongside the canvas tools, clear of the picture and scale.
+    const actions = document.getElementById('canvas-actions');
+    const files = document.getElementById('file-switcher');
+    if (compact.matches) actions.prepend(files);
+    else actions.before(files);
     moreTools(compact.matches);
     const state = getState();
     select(state.image && !state.batch ? 'image' : 'workflow');

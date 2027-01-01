@@ -391,7 +391,7 @@ async function _decodePngInBrowser(pngBytes) {
     const element = await new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Failed to decode PNG image from .bark archive.'));
+      img.onerror = () => reject(new Error(t('error.sessionImage')));
       img.src = objectUrl;
     });
     checkDimensions(element.naturalWidth,element.naturalHeight);
@@ -545,16 +545,16 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
   try {
     zip = await JSZip.loadAsync(fileOrBuffer);
   } catch (err) {
-    throw new Error(`Invalid or corrupted .bark archive: ${err.message}`);
+    throw new Error(t('error.sessionArchive') + ' ' + err.message);
   }
 
   const imageEntry = zip.file('image.png');
   const sessionEntry = zip.file('session.json');
   if (!imageEntry) {
-    throw new Error('Invalid .bark archive: missing image.png.');
+    throw new Error(t('error.sessionMissing', {name:'image.png'}));
   }
   if (!sessionEntry) {
-    throw new Error('Invalid .bark archive: missing session.json.');
+    throw new Error(t('error.sessionMissing', {name:'session.json'}));
   }
 
   let session;
@@ -562,7 +562,7 @@ export async function decodeBarkArchive(fileOrBuffer, codecs = {}) {
     const jsonText = new TextDecoder().decode(await unpack(sessionEntry, 32 * MiB));
     session = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(`Invalid session.json in .bark archive: ${err.message}`);
+    throw new Error(t('error.sessionData') + ' ' + err.message);
   }
 
   const imgBytes = await unpack(imageEntry);
@@ -704,7 +704,6 @@ async function restoreDecoded({decodedImg,decodeMask,unpack,zip,session,fileOrBu
       minAreaCm2: Number(session.slider_area ?? 0.15),
       minLineLengthCm: Number(session.slider_width ?? 0.05),
       analyzeSides: Boolean(session.analyze_sides ?? false),
-      refineChannels: session.refine_channels === true,
     },
     overlays: {
       fissures: Boolean(session.show_mask ?? true),

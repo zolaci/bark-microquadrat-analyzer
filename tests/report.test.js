@@ -14,7 +14,8 @@ test('bug report opens the default mail client with localized prompts and no ses
       assert.deepEqual([...uri.searchParams.keys()], ['subject', 'body']);
       assert.ok(uri.searchParams.get('subject').includes(APP_VERSION));
       assert.equal(uri.searchParams.get('body'), labels[key]);
-      assert.equal(labels[key].includes('.bark'), key === 'report.promptSession');
+      assert.equal(labels[key].includes(labels === en ? 'Bark file' : 'Bark fájl'), key === 'report.promptSession');
+      assert.ok(!labels[key].includes('.bark'));
     }
   }
 });

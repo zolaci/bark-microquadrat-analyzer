@@ -60,6 +60,8 @@ export function settingsFromForm(state, batch = false) {
 }
 
 function populateForm(settings) {
+  // Retain retired Plate measurements on import, but offer a supported target for a new run.
+  if (settings.target === 'plate') settings = { ...settings, target: defaultSettings.target };
   for (const key of Object.keys(defaultSettings)) {
     const field = control(key);
     if (typeof settings[key] === 'boolean') field.checked = settings[key];
@@ -75,7 +77,7 @@ export function enterReview() {
     if (control('header').getAttribute('aria-expanded') === 'false') openPatternPanel();
     const selected = pattern.objects.find(o => o.status === 'pending') ?? pattern.objects.find(o => o.status === 'accepted');
     const { target } = pattern.settings;
-    const kind = lenticelTargets.includes(target) ? 'lenticel' : target === 'mixed' ? 'unknown' : target;
+    const kind = lenticelTargets.includes(target) ? 'lenticel' : ['mixed','plate'].includes(target) ? 'unknown' : target;
     startReview(pattern, newEdit('review', selected?.id, kind));
   }
   if (compact()) document.querySelector('#phone-nav [data-page=image]').click();
@@ -149,8 +151,6 @@ export function initPatterns() {
   const stats = control('stats');
   const viewport = compactLayout();
   let prev = {};
-  const combinedBatch = byId('batch-combined');
-  combinedBatch.addEventListener('change', () => sync(getState(), true));
   button('run-pattern').onclick = run;
   button('stop-pattern').onclick = stop;
   button('review-pattern').onclick = enterReview;
@@ -217,7 +217,7 @@ export function initPatterns() {
     const ready = canUse(state);
     for (const key of Object.keys(defaultSettings)) control(key).disabled = busy;
     for (const area of ['ridge', 'fissure']) {
-      const available = (state.fileCount > 1 && combinedBatch.checked) || areaAvailable(state, { area });
+      const available = areaAvailable(state, { area });
       const field = control('area');
       field.querySelector('[value=' + area + ']').disabled = !available;
       if (!available && field.value === area) field.value = 'whole';

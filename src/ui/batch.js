@@ -16,40 +16,32 @@ const byId = id => document.getElementById(id);
 const label = (key, values) => t('files.' + key, values);
 
 export function initBatch(analyze) {
-  const combined = byId('batch-combined');
   const controls = {
     fissure: 'btn-batch-fissure', pattern: 'btn-batch-pattern',
     png: 'btn-all-png', bark: 'btn-all-bark', csv: 'btn-all-csv', merged: 'btn-merged-csv',
   };
   function sync(state) {
-    for (const id of ['btn-batch-fissure', 'pattern-batch', 'collection-export'])
+    for (const id of ['btn-batch-fissure', 'btn-batch-pattern', 'collection-export'])
       byId(id).hidden = !(state.fileCount > 1);
     const needsTone = !state.fissureTone || state.opencvStatus !== 'ready';
     for (const [action, id] of Object.entries(controls)) {
-      const needsFissures = action === 'fissure' || (action === 'pattern' && combined.checked);
-      byId(id).disabled = state.busy || state.mode === 'PATTERN' || (needsFissures && needsTone);
+      byId(id).disabled = state.busy || state.mode === 'PATTERN' || (action === 'fissure' && needsTone);
     }
-    byId('batch-hint').hidden = !combined.checked || !!state.fissureTone;
   }
-  combined.addEventListener('change', () => sync(getState()));
   subscribe(sync);
   sync(getState());
   for (const [action, id] of Object.entries(controls))
-    byId(id).onclick = () => run(action, combined.checked, analyze);
+    byId(id).onclick = () => run(action, analyze);
 }
 
 async function classify(input, active, fissures, settings, analyze) {
-  let result = input;
   if (!input.pxPerCm) throw Error(t('error.noScale'));
-  if (fissures) {
-    const params = { ...active.params }, fissureTone = active.fissureTone;
-    const analysis = await analyze({ ...input, params, fissureTone });
-    result = { ...input, params, fissureTone, analysis: { ...getInitialAnalysisState(), ...analysis },
-      pattern: restricted(input.pattern?.settings.area) ? null : input.pattern,
-      analysisView: 'fissure', overlays: { ...input.overlays, fissures:true, fissureBottoms:true } };
-  }
-  // Publish a combined result only when both passes succeeded for this picture.
-  return settings ? analyzeBatchPatterns(result, settings) : result;
+  if (!fissures) return analyzeBatchPatterns(input, settings);
+  const params = { ...active.params }, fissureTone = active.fissureTone;
+  const analysis = await analyze({ ...input, params, fissureTone });
+  return { ...input, params, fissureTone, analysis: { ...getInitialAnalysisState(), ...analysis },
+    pattern: restricted(input.pattern?.settings.area) ? null : input.pattern,
+    analysisView: 'fissure', overlays: { ...input.overlays, fissures:true, fissureBottoms:true } };
 }
 
 function applyResult(result, entry, visible, settings) {
@@ -65,12 +57,12 @@ function applyResult(result, entry, visible, settings) {
   }
 }
 
-function run(action, combined, analyze) {
+function run(action, analyze) {
   const {entries, index, defaults} = currentFiles();
   const active = getState();
   if (entries.length < 2 || active.busy) return;
   const patterns = action === 'pattern';
-  const fissures = action === 'fissure' || (patterns && combined);
+  const fissures = action === 'fissure';
   const settings = patterns && settingsFromForm(active, true);
   if (patterns && !settings) return;
   if ((fissures || patterns) && entries.some((entry, i) => {

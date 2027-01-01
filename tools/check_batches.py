@@ -83,11 +83,11 @@ def check_batch(browser, url, mobile, *, device=None):
             expect(page.locator("#btn-batch-fissure")).to_be_disabled()
             page.select_option("#select-fissure-tone", "Mixed (Dark & Reddish-brown)")
             expect(page.locator("#btn-run-analysis")).to_be_enabled(timeout=20000)
+            perform("#btn-batch-fissure")
         if area:
             expand("pattern")
             expect(page.locator("#btn-run-pattern")).to_be_enabled()
-            if mode == "both":
-                activate("#batch-combined")
+            assert not page.locator("#batch-combined, #pattern-target option[value=plate]").count()
             ridge = page.locator("#pattern-area option[value=ridge]")
             assert ridge.evaluate("el => el.disabled") == (mode == "pattern")
             page.select_option("#pattern-area", area)
@@ -95,7 +95,7 @@ def check_batch(browser, url, mobile, *, device=None):
             page.fill("#pattern-axisDeg", "8")
             page.fill("#pattern-sensitivity", "42")
             activate("#pattern-options summary")
-        perform("#btn-batch-pattern" if area else "#btn-batch-fissure")
+            perform("#btn-batch-pattern")
         navigate("results")
         expand("batch-export")
         grid = page.locator("#collection-export .btn-group")
@@ -206,9 +206,11 @@ def check_batch(browser, url, mobile, *, device=None):
     activate("#repo-load")
     expect(page.locator("#file-number")).to_have_text("1 / 2")
     navigate("image")
+    canvas = page.locator("#main-canvas").bounding_box()
     for button in ("#file-next", "#file-prev"):
         box = page.locator(button).bounding_box()
         assert min(box["width"], box["height"]) >= (72 if mobile else 64)
+        assert box["y"] >= canvas["y"] + canvas["height"] - 1
     first = page.get_attribute("#file-number", "title")
     activate("#file-next")
     expect(page.locator("#file-number")).to_have_text("2 / 2")

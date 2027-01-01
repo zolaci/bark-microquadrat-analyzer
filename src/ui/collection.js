@@ -93,7 +93,6 @@ async function change(items, start, step, initial) {
         }
       }
       const revisiting = !!item.saved;
-      if (items !== entries) byId('batch-combined').checked = false;
       entries = items;
       defaults = initial;
       index = next;

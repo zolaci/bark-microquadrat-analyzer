@@ -364,7 +364,7 @@ test('standalone manuals and technical guides are available in both languages', 
     assert.ok(technical.match(/^## /gm).length >= 16);
     const labels = lang === 'en' ? en : hu;
     assert.doesNotMatch(manual, /test_images|geometry\.bark|Jelkulcs v05/);
-    for (const key of ['choose', 'fissure', 'pattern', 'combined', 'png', 'bark', 'csv', 'merged'])
+    for (const key of ['choose', 'fissure', 'pattern', 'export', 'single', 'png', 'bark', 'csv', 'merged'])
       assert.ok(manual.includes(labels['files.' + key]), lang + ' missing multi-file instruction for ' + key);
     for (const word of [labels['repo.open'], labels['btn.loadSession'], labels['tool.inspect'],
       labels['params.analyzeSides'], labels['rect.single'], labels['demo.combined'], 'Quercus cerris, DBH=47 cm', 'HEIC', 'Esc', 'CSV'])
@@ -372,6 +372,14 @@ test('standalone manuals and technical guides are available in both languages', 
     for (const word of ['Kernel_cm', 'Min_Line_Length_cm', 'RI =', 'R₂', 'CLAHE', 'Depth_Width_Ratio', 'Dice', 'npm test'])
       assert.ok(technical.includes(word));
   }
+});
+
+test('the streamlined analysis controls use current terminology', () => {
+  const html = read('index.html');
+  assert.doesNotMatch(html, /check-refine-channels|batch-combined|value="plate"/);
+  assert.match(html, /data-i18n="params.recommended"/);
+  assert.equal(hu['pattern.stripe'], 'Szalag');
+  assert.equal(hu['pattern.stripeDirection'], 'Szalagirány');
 });
 
 test('release 1.0 uses the same labels in the workspace, demos and help', () => {

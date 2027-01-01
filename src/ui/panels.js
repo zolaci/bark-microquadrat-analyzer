@@ -203,8 +203,6 @@ function _initAnalysisControls() {
       setState({ params: { minLineLengthCm: val } });
     });
 
-  document.getElementById('check-refine-channels')?.addEventListener('change', e =>
-    setState({ params: { refineChannels: e.target.checked } }));
 
   document.getElementById('check-analyze-sides')
     ?.addEventListener('change', (e) => {
@@ -435,8 +433,6 @@ function _syncFromState(state) {
   if (minAreaSlider) minAreaSlider.value = String(state.params.minAreaCm2);
   if (minLineSlider) minLineSlider.value = String(state.params.minLineLengthCm);
 
-  const channelCheck = document.getElementById('check-refine-channels');
-  if (channelCheck) channelCheck.checked = Boolean(state.params.refineChannels);
   const analyzeSidesCheck = document.getElementById('check-analyze-sides');
   if (analyzeSidesCheck) analyzeSidesCheck.checked = Boolean(state.params.analyzeSides);
 

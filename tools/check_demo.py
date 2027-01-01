@@ -83,6 +83,7 @@ def exercise(browser, url, mobile):
         photo = frame.locator("#main-canvas")
         dimensions = photo.evaluate("el => [el.ownerDocument.documentElement.dataset.page, el.width, el.height]")
         assert dimensions[0] == "image" and all(dimensions[1:])
+        assert frame.locator('[data-section="analysis"] .section-header').get_attribute("aria-expanded") == "false"
         if not mobile:
             activate("#demo-next")
             return
@@ -163,6 +164,7 @@ def exercise(browser, url, mobile):
 
     def exports(frame, analyzed, patterns=False):
         frame.locator("#export-controls.demo-target").wait_for()
+        assert frame.locator('[data-section="analysis"] .section-header').get_attribute("aria-expanded") == "false"
         assert frame.locator("#btn-export-csv-panel").is_enabled() == (analyzed or patterns)
         assert frame.locator("#btn-export-csv-panel").is_visible() == (analyzed or patterns)
         for button in ("#btn-export-session", "#btn-export-canvas"):

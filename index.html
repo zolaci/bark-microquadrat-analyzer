@@ -144,6 +144,7 @@
             </div>
 
             <div id="default-parameters">
+              <p class="param-label defaults-note" data-i18n="params.recommended">We recommend the default slider settings for 4/a.</p>
               <div class="param-row">
                 <div class="param-header">
                   <label for="slider-kernel" class="param-label" data-i18n="params.kernelCm">Structuring kernel (cm)</label>
@@ -170,10 +171,6 @@
 
             </div>
             <div class="param-row">
-              <label class="toggle-row">
-                <input type="checkbox" id="check-refine-channels" />
-                <span data-i18n="params.refineChannels">Refine narrow channels</span>
-              </label>
               <label class="toggle-row">
                 <input type="checkbox" id="check-analyze-sides" />
                 <span data-i18n="params.analyzeSides">Side analysis</span>
@@ -205,11 +202,7 @@
                 </select>
               </label>
               <button id="btn-run-pattern" class="panel-btn accent" disabled data-i18n="pattern.run">Run pattern analysis</button>
-              <div id="pattern-batch" hidden>
-                <label class="toggle-row"><input id="batch-combined" type="checkbox"> <span data-i18n="files.combined">Run 4/a first for the batch</span></label>
-                <p id="batch-hint" hidden data-i18n="files.tone">Select a fissure tone in 4/a first.</p>
-                <button id="btn-batch-pattern" class="panel-btn" data-i18n="files.pattern">Batch analysis · 4/b</button>
-              </div>
+              <button id="btn-batch-pattern" class="panel-btn" hidden data-i18n="files.pattern">Batch analysis · 4/b</button>
               <button id="btn-stop-pattern" hidden class="panel-btn" data-i18n="pattern.stop">Stop detection</button>
               <button id="btn-review-pattern" class="panel-btn" hidden data-i18n="pattern.review">Review</button>
               <details id="pattern-options">
@@ -222,7 +215,6 @@
                     <option value="diamondLenticel" data-i18n="pattern.diamondLenticel">Diamond-like lenticels</option>
                     <option value="warmLenticel" data-i18n="pattern.warmLenticel">Reddish-brown lenticels</option>
                     <option value="stripe" data-i18n="pattern.stripe">Stripe</option>
-                    <option value="plate" data-i18n="pattern.plate">Plate</option>
                     <option value="scale" data-i18n="pattern.scale">Scale</option>
                     <option value="knob" data-i18n="pattern.knob">Knob-like</option>
                     <option value="other" data-i18n="pattern.other">Other emergence</option>
@@ -281,11 +273,6 @@
 
         <!-- The actual canvas -->
         <canvas id="main-canvas"></canvas>
-        <nav id="file-switcher" hidden>
-          <button type="button" id="file-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3l-9 9 9 9"/></svg></button>
-          <span id="file-number" aria-live="polite"></span>
-          <button type="button" id="file-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l9 9-9 9"/></svg></button>
-        </nav>
         <div id="touch-pointer" hidden>
           <div id="pointer-box" hidden></div>
           <div id="pointer-origin" hidden></div>
@@ -307,6 +294,11 @@
       </div>
       <div id="pan-x" class="pan-track" role="scrollbar" aria-controls="main-canvas" aria-orientation="horizontal" tabindex="0"><div></div></div>
       <div id="pan-y" class="pan-track" role="scrollbar" aria-controls="main-canvas" aria-orientation="vertical" tabindex="0"><div></div></div>
+      <nav id="file-switcher" hidden>
+        <button type="button" id="file-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3l-9 9 9 9"/></svg></button>
+        <span id="file-number" aria-live="polite"></span>
+        <button type="button" id="file-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l9 9-9 9"/></svg></button>
+      </nav>
       <div id="canvas-actions">
         <div id="pointer-tools" hidden>
           <p id="pointer-help" role="status"></p>

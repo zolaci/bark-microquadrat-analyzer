@@ -310,7 +310,7 @@ export function lenticelSearch(image, mean, mask, px, settings) {
     features.push(f);
     if (features.length >= 4 * MAX_OBJECTS) break;
   }
-  // The global threshold already includes the dark interior. Preserve
-  // separate neighbours when their tips nearly touch.
-  return warm || dark ? features : joinStrips(features, image);
+  // The global threshold and smooth-field search already include the core.
+  // Only bridge broken texture. Smooth gaps separate neighbouring marks.
+  return warm || dark || smooth ? features : joinStrips(features, image);
 }

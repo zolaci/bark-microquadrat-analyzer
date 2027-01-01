@@ -315,3 +315,16 @@ test('low-contrast bars on smooth bark retain the centre between their two tips'
     }
   }
 });
+
+test('end-to-end transverse bars on smooth bark stay separate across a visible gap', () => {
+  for (const sign of [-1, 1]) for (const gap of [1, 4, 8]) {
+    const img = image(240, 150, (x, y) => {
+      const first = x >= 54 && x <= 100, second = x > 100+gap && x <= 147+gap;
+      return Math.abs(y-80) <= 6 && (first || second) ? sign*70 : 0;
+    });
+    const { objects } = detectPatterns(img, 40, { target: 'acrossLenticel' });
+    const xs = objects.map(o => measureObject(o.points, 40).center[0]).sort((a,b) => a-b);
+    assert.equal(xs.length, 2);
+    assert.ok(Math.abs(xs[0]-77.5) < 1 && Math.abs(xs[1]-124.5-gap) < 1);
+  }
+});

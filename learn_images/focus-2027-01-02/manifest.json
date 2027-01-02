@@ -1,0 +1,608 @@
+[
+  {
+    "id": "B025",
+    "path": null,
+    "species": "chestnut",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "chestnut/20.JPG",
+    "original_sha256": "ddf8e9db4a02148a5c8fa17f44572c781f66a2d7149a385adc0f437f625ef29c",
+    "input_sha256": "a54430a96fca06f49efee331c5e637330c4134e3fec46eb2de84ec843b14c3bb",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "mixed",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B026",
+    "path": null,
+    "species": "chestnut",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "chestnut/14.JPG",
+    "original_sha256": "4fe095443b93bc021ecb43f3e36775b52cbd90471c6b4b663456bb8858392880",
+    "input_sha256": "2b1e59d251db8cafd3bec46cb537e9d2ee5ca317dee8b5c0c564369598e0017c",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "mixed",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B027",
+    "path": null,
+    "species": "chestnut",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "chestnut/19.JPG",
+    "original_sha256": "26421f8908382d0e88a99645814853586f3e073e29c2cf33ce66efee4243be97",
+    "input_sha256": "24d880f03fb992fc004ea79e68c82fffe4c839f3375fae68cfe08b68faf1bf64",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B028",
+    "path": null,
+    "species": "chestnut",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "chestnut/23.JPG",
+    "original_sha256": "d2a9202f1d7d1101d560517e4f0c8e695e0fc5b4d30febd8e233453cdb080302",
+    "input_sha256": "8824d8d1d11db73b796d9f393364358fb442db00f15455e9023e12a7d0512020",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "mixed",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B030",
+    "path": null,
+    "species": "chestnut",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "chestnut/11.JPG",
+    "original_sha256": "822952af68ee3c5c5fc55630f25fc4cd26994828abe6b19961735591618ab738",
+    "input_sha256": "a6317d1626cf274cad49c50130260f0c51affbb5c6b00cd168c5238dc8a52d99",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "mixed",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B031",
+    "path": null,
+    "species": "chestnut",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "chestnut/32.JPG",
+    "original_sha256": "05f32ee7cd212865e66a42bf3175186fb597a3dcbe6cc56783daa883345eef3e",
+    "input_sha256": "d8d26fa5fcd7d43f05d5667be435957a9e6822cb9d8d893c4f261b19cbcdee41",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B035",
+    "path": null,
+    "species": "ginkgo biloba",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "ginkgo biloba/24.JPG",
+    "original_sha256": "816dcd32cb559bbea54b38c02541dd730759c25908d2f86f4305bd07fbba1f1b",
+    "input_sha256": "98f1903fe8bcb425bdef26512d6d187220de40fba57627e205cd1e55ce7d0dc5",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "light",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B039",
+    "path": null,
+    "species": "ginkgo biloba",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "ginkgo biloba/2.JPG",
+    "original_sha256": "7f7b6a95b58ef466417e5b2b9a3cf3c45e6f5d2602d2f74899642f05dfa8b413",
+    "input_sha256": "98f7de32ea97de6dd1dea5d77cdd41eaa5c7f7f87ee810c47cda3998ad71978d",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "light",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B040",
+    "path": null,
+    "species": "ginkgo biloba",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "ginkgo biloba/17.JPG",
+    "original_sha256": "c798c6fab8f4697a6716e8b009099db1164e16a682133140b7ea6dad96abf292",
+    "input_sha256": "5305bd2f1c9d514296e532ddb8d372557f999e62c037ae0d9b83f480732e64f9",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "light",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B057",
+    "path": null,
+    "species": "linden",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "linden/20.JPG",
+    "original_sha256": "6477dc02c6c5fff6dd7802b4a1af7d03d7243f3b3e813844df5dd4d1dccea1b1",
+    "input_sha256": "e86f393aa7b8e0f91463c3b6a982eaf7e47c764b8f01f789fea4136367afaa07",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B060",
+    "path": null,
+    "species": "linden",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "linden/14.JPG",
+    "original_sha256": "eaf66a265d551e0bf1486a2ade90ccf94f1b6327ed499d7a3f4127778adafa8d",
+    "input_sha256": "145691ff069942fc460969a9f70f7f2aeacf0c367ce39ac727476b622c7403af",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "B061",
+    "path": null,
+    "species": "linden",
+    "collection": "TRUNK12",
+    "source_url": "https://data.vicos.si/datasets/TRUNK12/TRUNK12.zip",
+    "source_page": "https://www.vicos.si/resources/trunk12/",
+    "member": "linden/10.JPG",
+    "original_sha256": "1c2290eebf2c7e1a27eb71343a4c426a391dd9b4ad63b218892a5e181fbbf804",
+    "input_sha256": "e47076121f7c5e648188f115a12355727c7c6fc506d65305cee37dc549c6a62e",
+    "original_width": 3000,
+    "original_height": 4000,
+    "crop": [
+      150,
+      650,
+      2850,
+      3350
+    ],
+    "tree_id": "",
+    "author": "Matic Švab / ViCoS",
+    "licence": "Nyilvánosan letölthető; kép-újraközlési licencet nem igazoltam.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  },
+  {
+    "id": "V051",
+    "path": "input/V051.jpg",
+    "species": "Gmelina arborea Roxb",
+    "collection": "BarkVN-50",
+    "source_url": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "source_page": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "archive_url": "https://data.mendeley.com/public-api/zip/gbt4tdmttn/download/1",
+    "member": "BarkVN-50_mendeley/Gmelina arborea Roxb/IMG_6069.JPG",
+    "original_sha256": "e7cb1899fdb58e05656a05fcfa0e5f87f104a568bc8a0cdc1b9343722fa6e0d5",
+    "input_sha256": "e753f924ffba33fa4b96c652a8a8ed4e4b57a4b3a42bef2cf9b265214705b618",
+    "original_width": 303,
+    "original_height": 404,
+    "crop": [
+      0,
+      50,
+      303,
+      353
+    ],
+    "tree_id": "",
+    "author": "Truong Hoang, Vinh (2020)",
+    "licence": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+    "source_note": "Original BarkVN-50 author label retained; camera-number bins, ≥7 detachment for same label, no known tree IDs. Central square; no upscaling.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "lenticel",
+    "patternSettings": {
+      "tone": "light"
+    }
+  },
+  {
+    "id": "V052",
+    "path": "input/V052.jpg",
+    "species": "Gmelina arborea Roxb",
+    "collection": "BarkVN-50",
+    "source_url": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "source_page": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "archive_url": "https://data.mendeley.com/public-api/zip/gbt4tdmttn/download/1",
+    "member": "BarkVN-50_mendeley/Gmelina arborea Roxb/IMG_6089.JPG",
+    "original_sha256": "ee9dfc2bbcfc466ee16ca155a9623a4e1c5226bed132ab5a0216f8c84934e2f1",
+    "input_sha256": "3f7ca607e4183e79c1e8b60a6d88664031c3eff9aa812bd7246b5808c320bbb5",
+    "original_width": 303,
+    "original_height": 404,
+    "crop": [
+      0,
+      50,
+      303,
+      353
+    ],
+    "tree_id": "",
+    "author": "Truong Hoang, Vinh (2020)",
+    "licence": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+    "source_note": "Original BarkVN-50 author label retained; camera-number bins, ≥7 detachment for same label, no known tree IDs. Central square; no upscaling.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "lenticel",
+    "patternSettings": {
+      "tone": "light"
+    }
+  },
+  {
+    "id": "V053",
+    "path": "input/V053.jpg",
+    "species": "Gmelina arborea Roxb",
+    "collection": "BarkVN-50",
+    "source_url": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "source_page": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "archive_url": "https://data.mendeley.com/public-api/zip/gbt4tdmttn/download/1",
+    "member": "BarkVN-50_mendeley/Gmelina arborea Roxb/IMG_6110.JPG",
+    "original_sha256": "f8103016058390fb8b5fbd5a30dab78afc45a59323f996d9e19208fe5a9230a2",
+    "input_sha256": "4d819cf060ff5a30c16866b41a18828ff666dfd0874ad98b2bbf642f49c232d2",
+    "original_width": 303,
+    "original_height": 404,
+    "crop": [
+      0,
+      50,
+      303,
+      353
+    ],
+    "tree_id": "",
+    "author": "Truong Hoang, Vinh (2020)",
+    "licence": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+    "source_note": "Original BarkVN-50 author label retained; camera-number bins, ≥7 detachment for same label, no known tree IDs. Central square; no upscaling.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "lenticel",
+    "patternSettings": {
+      "tone": "light"
+    }
+  },
+  {
+    "id": "V054",
+    "path": "input/V054.jpg",
+    "species": "Gmelina arborea Roxb",
+    "collection": "BarkVN-50",
+    "source_url": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "source_page": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "archive_url": "https://data.mendeley.com/public-api/zip/gbt4tdmttn/download/1",
+    "member": "BarkVN-50_mendeley/Gmelina arborea Roxb/IMG_6130.JPG",
+    "original_sha256": "0b5a67a513d68cf80c87082d38b2b6af7a6f96857ac6342c30bc4447175f8190",
+    "input_sha256": "2f9d8a20e7a19e3214907051793023151574fdbc0d96adde7caab934d2c905ab",
+    "original_width": 303,
+    "original_height": 404,
+    "crop": [
+      0,
+      50,
+      303,
+      353
+    ],
+    "tree_id": "",
+    "author": "Truong Hoang, Vinh (2020)",
+    "licence": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+    "source_note": "Original BarkVN-50 author label retained; camera-number bins, ≥7 detachment for same label, no known tree IDs. Central square; no upscaling.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "lenticel",
+    "patternSettings": {
+      "tone": "light"
+    }
+  },
+  {
+    "id": "V055",
+    "path": "input/V055.jpg",
+    "species": "Gmelina arborea Roxb",
+    "collection": "BarkVN-50",
+    "source_url": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "source_page": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "archive_url": "https://data.mendeley.com/public-api/zip/gbt4tdmttn/download/1",
+    "member": "BarkVN-50_mendeley/Gmelina arborea Roxb/IMG_6151.JPG",
+    "original_sha256": "1c9987b779fdbb7b669a8a67d5f2d2afc4245a5be95c0ea7ec508dade147c4fd",
+    "input_sha256": "a39c3c80949dd45195b5f43d6a2df74032e9a82fc9fb9671ed45ec8c971195f6",
+    "original_width": 303,
+    "original_height": 404,
+    "crop": [
+      0,
+      50,
+      303,
+      353
+    ],
+    "tree_id": "",
+    "author": "Truong Hoang, Vinh (2020)",
+    "licence": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+    "source_note": "Original BarkVN-50 author label retained; camera-number bins, ≥7 detachment for same label, no known tree IDs. Central square; no upscaling.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "lenticel",
+    "patternSettings": {
+      "tone": "light"
+    }
+  },
+  {
+    "id": "V071",
+    "path": "input/V071.jpg",
+    "species": "Melia azedarach",
+    "collection": "BarkVN-50",
+    "source_url": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "source_page": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "archive_url": "https://data.mendeley.com/public-api/zip/gbt4tdmttn/download/1",
+    "member": "BarkVN-50_mendeley/Melia azedarach/IMG_3592.JPG",
+    "original_sha256": "4fdf6246ce2633cc689415c5f5a0b1b3adaa1861edaa52db86c31e15da52836c",
+    "input_sha256": "7c183b009f910395aba97c7c4ccff799d6c85ded7d9732f038f8db8a17ffee8e",
+    "original_width": 303,
+    "original_height": 404,
+    "crop": [
+      0,
+      50,
+      303,
+      353
+    ],
+    "tree_id": "",
+    "author": "Truong Hoang, Vinh (2020)",
+    "licence": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+    "source_note": "Original BarkVN-50 author label retained; camera-number bins, ≥7 detachment for same label, no known tree IDs. Central square; no upscaling.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "lenticel",
+    "patternSettings": {
+      "tone": "light"
+    }
+  },
+  {
+    "id": "V072",
+    "path": "input/V072.jpg",
+    "species": "Melia azedarach",
+    "collection": "BarkVN-50",
+    "source_url": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "source_page": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "archive_url": "https://data.mendeley.com/public-api/zip/gbt4tdmttn/download/1",
+    "member": "BarkVN-50_mendeley/Melia azedarach/IMG_3612.JPG",
+    "original_sha256": "8c8a61d62bc7d0869c30eee07b3a0f86bfbb7755388181b28ee1887558cbbaad",
+    "input_sha256": "d8a169b80e763cc273896a2ef1a6f88876ed3bd51134ccb71fa6325975f33252",
+    "original_width": 303,
+    "original_height": 404,
+    "crop": [
+      0,
+      50,
+      303,
+      353
+    ],
+    "tree_id": "",
+    "author": "Truong Hoang, Vinh (2020)",
+    "licence": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+    "source_note": "Original BarkVN-50 author label retained; camera-number bins, ≥7 detachment for same label, no known tree IDs. Central square; no upscaling.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "acrossLenticel",
+    "patternSettings": {
+      "tone": "light"
+    }
+  },
+  {
+    "id": "V073",
+    "path": "input/V073.jpg",
+    "species": "Melia azedarach",
+    "collection": "BarkVN-50",
+    "source_url": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "source_page": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "archive_url": "https://data.mendeley.com/public-api/zip/gbt4tdmttn/download/1",
+    "member": "BarkVN-50_mendeley/Melia azedarach/IMG_3633.JPG",
+    "original_sha256": "0079f307f7c333fc2a562ae80c5c0b5f9f42415d02ddff1ad6fb21f9277ad136",
+    "input_sha256": "dd3f6d0269f8ee19dd897b7f56b5cb2131d536394e9fad8a29ba23251d7bf5d2",
+    "original_width": 303,
+    "original_height": 404,
+    "crop": [
+      0,
+      50,
+      303,
+      353
+    ],
+    "tree_id": "",
+    "author": "Truong Hoang, Vinh (2020)",
+    "licence": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+    "source_note": "Original BarkVN-50 author label retained; camera-number bins, ≥7 detachment for same label, no known tree IDs. Central square; no upscaling.",
+    "nominalWidthCm": 10,
+    "fissureTone": "dark",
+    "patternTarget": "lenticel",
+    "patternSettings": {
+      "tone": "light"
+    }
+  },
+  {
+    "id": "V074",
+    "path": "input/V074.jpg",
+    "species": "Melia azedarach",
+    "collection": "BarkVN-50",
+    "source_url": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "source_page": "https://data.mendeley.com/datasets/gbt4tdmttn/1",
+    "archive_url": "https://data.mendeley.com/public-api/zip/gbt4tdmttn/download/1",
+    "member": "BarkVN-50_mendeley/Melia azedarach/IMG_3653.JPG",
+    "original_sha256": "149c458f9fc376bf62951a718ade211e729f26335b29adbbb354fb58ad20c398",
+    "input_sha256": "0b152eab9533b229ba20d6e2f8386577bdcb521bc2054e5f030e8a9507ac0f58",
+    "original_width": 303,
+    "original_height": 404,
+    "crop": [
+      0,
+      50,
+      303,
+      353
+    ],
+    "tree_id": "",
+    "author": "Truong Hoang, Vinh (2020)",
+    "licence": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/",
+    "source_note": "Original BarkVN-50 author label retained; camera-number bins, ≥7 detachment for same label, no known tree IDs. Central square; no upscaling.",
+    "nominalWidthCm": 10,
+    "fissureTone": "mixed",
+    "patternTarget": "mixed",
+    "patternSettings": {
+      "tone": "both"
+    }
+  }
+]

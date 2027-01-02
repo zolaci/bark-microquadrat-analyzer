@@ -38,6 +38,7 @@ import {
   rgbaToBgrMat,
   smoothAndDeislandMask,
 } from '../../src/algorithms/cvUtils.js';
+import { warmChannels, recoverCrosscuts } from '../v53/relief.js';
 import { refineChannels, refineWalls } from '../v53/channels.js';
 import { FISSURE_TONES, runToneSegmentation } from '../../src/algorithms/segmentation.js';
 import { classifyRidgeAndSide } from '../../src/algorithms/ridgeSideClassify.js';
@@ -490,6 +491,9 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
       closeAxial(cv, fusedMat, fusedMat, pxPerCm / 10, 4);
       recoverLightBands(cv, bgrMat, fusedMat, pxPerCm);
     }
+    const checkRelief = refine && params.v53 && !params.refineChannels;
+    let adjusted = checkRelief && fissureTone === FISSURE_TONES.LIGHT &&
+      warmChannels(cv, imageInput, fusedMat, pxPerCm/10);
     if (refine && params.refineChannels)
       refineChannels(cv, imageInput, fusedMat, pxPerCm/10, fissureTone === FISSURE_TONES.LIGHT, mixed);
     const intermediateMasks = segRes.intermediateMasks;
@@ -633,6 +637,8 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     try {
       smoothedFissureMat = smoothAndDeislandMask(cv, filteredMat, minAreaPx, smoothRadius);
       fissureMask = matToUint8Array(smoothedFissureMat);
+      if (checkRelief && (mixed || fissureTone === FISSURE_TONES.DARK))
+        adjusted = recoverCrosscuts(cv, imageInput, fissureMask, pxPerCm/10);
     } finally {
       filteredMat.delete();
       smoothedFissureMat?.delete();
@@ -641,7 +647,7 @@ export function runSegmentationAndFissures(cv, imageInput, params, onProgress) {
     return {
       bgrMat,
       labMat,
-      v53: params.v53, gain: segRes.gain, refine, combinedSides: segRes.sides,
+      adjusted, v53: params.v53, gain: segRes.gain, refine, combinedSides: segRes.sides,
       width,
       height,
       pxPerCm,
@@ -1036,6 +1042,7 @@ export function runFissurePipelineV50(cv, imageInput, params, onProgress, option
     stage1.preserveChannels = true;
   }
   const out = runPostRidgeStage(cv, stage1, ridgeMaskData, sideMaskData, analyzeSides, onProgress);
+  if (stage1.adjusted) out.methodRevision = '1.0-r9-relief';
   out.paramsUsed = {
     pxPerCm: stage1.pxPerCm,
     fissureTone: params.fissureTone,

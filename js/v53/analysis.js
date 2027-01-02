@@ -100,6 +100,7 @@ export function runV53(cv, image, params, progress) {
     }
     raw = runFissurePipelineV50(cv, image, { ...params, settings: base.lineSettings, v53: true }, progress);
   }
+  if (!stored && raw.methodRevision) base.methodRevision = raw.methodRevision;
   const a = { ...base };
   for (const key of maskKeys) a[key] = stored ? raw[key] : mask(raw[key]);
   const f = a.fissureMask?.data;

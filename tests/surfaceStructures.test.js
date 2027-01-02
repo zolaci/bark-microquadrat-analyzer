@@ -51,3 +51,14 @@ test('a visible seam separates adjacent scales at different assumed widths',()=>
     assert.equal(summary.edgeCount,0);
   }
 });
+
+test('adjacent flat pigmentation, broad shade and an isolated pale disk do not split into scales',()=>{
+  for (const level of [
+    (x,y)=>x>40 && x<200 && y>45 && y<155 ? (x<110 ? 185 : 125) : 130,
+    (x,y)=>x>40 && x<200 && y>45 && y<155 ? 60 : 130,
+    (x,y)=>(x-110)**2+(y-90)**2<40**2 ? 198 : 130,
+  ]) {
+    const {entries}=analyze('scale',level,'both');
+    assert.equal(entries.length,0);
+  }
+});

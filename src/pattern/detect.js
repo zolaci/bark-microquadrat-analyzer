@@ -1,3 +1,4 @@
+import { repeatedCores } from './repeated.js';
 import { marginPixels, restricted, validSamplingMask } from './area.js';
 import { checkDimensions, checkScale } from '../algorithms/limits.js';
 import { structureSearch } from './structures.js';
@@ -189,12 +190,18 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
     progress(100);
     return { ...output, method: config.target };
   }
+  function withRepetitions(features) {
+    const field = repeatedCores(image, mean, mask, px, config, appearance);
+    if (!field) return features;
+    const extra = field.features.filter(f => f.major >= minPx && f.major <= maxPx);
+    return extra.length ? features.filter(field.supported).concat(extra) : features;
+  }
   if (lenticelTargets.includes(config.target)) {
     const features = config.target === 'diamondLenticel'
       ? reliefCandidates(image, mean, mask, px, config)
       : lenticelSearch(image, mean, mask, px, config);
     progress(85);
-    const output = rank(features.filter(f => f.major >= minPx && f.major <= maxPx),
+    const output = rank(withRepetitions(features.filter(f => f.major >= minPx && f.major <= maxPx)),
       examples, config, image, mean, features.length >= 4 * MAX_OBJECTS);
     progress(100);
     return { ...output, method: config.target };
@@ -271,7 +278,7 @@ export function detectPatterns(imageData, pxPerCm, settings, examples = [], prog
     }
     progress(Math.round(10 + 80 * (band+1) / bands));
   }
-  const output = rank(grouped.concat(candidates), examples, config, image, mean, truncated);
+  const output = rank(withRepetitions(grouped.concat(candidates)), examples, config, image, mean, truncated);
   progress(100);
   return field ? { ...output, method: field.method } : output;
 }
